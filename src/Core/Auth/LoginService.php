@@ -9,7 +9,6 @@ namespace App\Core\Auth;
 
 use App\Core\Audit\AuditLogger;
 use App\Core\Tenancy\TenantContext;
-use Nata\Http\Session;
 use Nata\I18n\Time;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
@@ -25,6 +24,10 @@ use Nata\ORM\TableRegistry;
  * - Resists brute force: limit on FAILED attempts per email and per IP
  *   (LoginThrottle); successful logins never count.
  * - Logins, logouts and failures go to the audit_log (the email only as an HMAC).
+ *
+ * It does not touch the session: on success the controller opens it with the
+ * Auth component (Auth::setUser(), which renews the session id), records the
+ * instants (UserSession::start()) and binds it to the tenant (TenantSession::bind()).
  */
 class LoginService {
 
@@ -65,10 +68,9 @@ class LoginService {
  * @param string $email Email as typed.
  * @param string $password Password.
  * @param string $ip Request IP.
- * @param \Nata\Http\Session $session Request session.
  * @return \Nata\ORM\Entity|null The user, or null (always the same response on any failure).
  */
-    public function login(string $email, string $password, string $ip, Session $session): ?Entity {
+    public function login(string $email, string $password, string $ip): ?Entity {
         $tenantId = TenantContext::id();
         $scope = 'tenant-' . $tenantId;
         $emailHmac = Secrets::hmac(Email::normalize($email));
@@ -106,25 +108,23 @@ class LoginService {
         }
         TableRegistry::get('Auth.Users')->updateAll($changes, ['id' => $user->id]);
 
-        UserSession::start($session, $user);
         AuditLogger::event('auth.login', Actor::user($user), $tenantId, 'Login', [], $ip);
 
         return $user;
     }
 
 /**
- * Ends the session of the authenticated user (if any).
+ * Records the logout of the authenticated user (if any). The controller ends
+ * the session (Auth::logout()).
  *
- * @param \Nata\Http\Session $session Request session.
+ * @param \Nata\ORM\Entity|null $user Authenticated user.
  * @param string $ip Request IP.
  * @return void
  */
-    public function logout(Session $session, string $ip): void {
-        $user = UserSession::current($session);
+    public function logout(?Entity $user, string $ip): void {
         if ($user !== null) {
             AuditLogger::event('auth.logout', Actor::user($user), TenantContext::id(), 'Logout', [], $ip);
         }
-        UserSession::end($session);
     }
 
 }

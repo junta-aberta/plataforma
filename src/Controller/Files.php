@@ -23,6 +23,20 @@ use NotFoundException;
 class Files extends App {
 
 /**
+ * serve() is open to the Auth component: some files are public to the
+ * fregueses (and visitors), and the FilePolicy of each category decides who
+ * gets each file.
+ *
+ * @return mixed
+ */
+    public function beforeFilter() {
+        $result = parent::beforeFilter();
+        $this->Auth->allow(['serve']);
+
+        return $result;
+    }
+
+/**
  * Sends a private file.
  *
  * @param string|null $uuid UUID of the file.

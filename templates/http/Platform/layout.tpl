@@ -16,5 +16,6 @@
         <main id="content" tabindex="-1" class="flex-1">
             {block name='content'}{/block}
         </main>
+        {include file='shared/_scripts.tpl'}
     </body>
 </html>

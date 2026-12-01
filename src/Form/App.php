@@ -1,0 +1,118 @@
+<?php
+/**
+ * Junta Aberta
+ *
+ * @license EUPL-1.2
+ */
+
+namespace App\Form;
+
+use Nata\Form\Element\Password;
+use Nata\Form\Form;
+use Nata\Routing\Router;
+
+/**
+ * Base of every form of the application (NataPHP form builder, theme
+ * templates/Form/junta).
+ *
+ * The forms are AJAX by default (nata.form.min.js sends them as JSON, with the
+ * X-CSRF-Token header) and also work as a plain POST without JavaScript: this
+ * base adds the CSRF token as a hidden field when the controller has the Csrf
+ * component (the Form component only does it for non-AJAX forms).
+ *
+ * Errors that only appear after isValid() (a refused login, the password
+ * policy) are set on their element with error(); toArray() puts them back in
+ * the JSON of an AJAX submission.
+ */
+class App extends Form {
+
+/**
+ * Name of the element of the form-level message (FORM_ERROR_ELEMENT).
+ *
+ * @var string
+ */
+    public const FORM_ERROR_ELEMENT = 'form_error';
+
+/**
+ * Project theme and the CSRF field.
+ *
+ * @return void
+ */
+    public function initialize() {
+        $this->theme('junta');
+        $this->_addCsrfField();
+    }
+
+/**
+ * Shows a message for the whole form (in its role="alert" region, the element
+ * fieldFormError() of the form).
+ *
+ * @param string $message Message (pt-PT).
+ * @return void
+ */
+    public function formError(string $message): void {
+        $this->elements()->get(self::FORM_ERROR_ELEMENT)->error($message);
+    }
+
+/**
+ * Shows an error on a field.
+ *
+ * @param string $field Field name.
+ * @param string $message Message (pt-PT).
+ * @return void
+ */
+    public function fieldError(string $field, string $message): void {
+        $this->elements()->get($field)->error($message);
+    }
+
+/**
+ * Form state sent to nata.form.js after an AJAX submission.
+ *
+ * Nata snapshots each element while isValid() runs, so an error set later (a
+ * refused login) would be missing from the JSON: they are applied again here and
+ * the form is marked invalid. A typed password is never sent back.
+ *
+ * @return array Form state.
+ */
+    public function toArray() {
+        $state = parent::toArray();
+        foreach ($this->elements()->get() as $element) {
+            $elementId = $element->attrs()->id();
+            if ($element instanceof Password && isset($state['elements'][$elementId])) {
+                $state['elements'][$elementId]['value'] = null;
+            }
+            if ($element->error() === null || !isset($state['elements'][$elementId])) {
+                continue;
+            }
+            $state['elements'][$elementId]['error'] = $element->error();
+            $state['elements'][$elementId]['isValid'] = false;
+            $state['isValid'] = false;
+        }
+
+        return $state;
+    }
+
+/**
+ * Hidden _csrfToken field (top-level name, as the Csrf component reads it), so
+ * that the form also works as a plain POST without JavaScript. It is readOnly:
+ * its value never comes from the request (the Csrf component removes the token
+ * from the request data), so a form shown again after a refused submission
+ * still has it.
+ *
+ * @return void
+ */
+    protected function _addCsrfField(): void {
+        $request = Router::getRequest();
+        $csrfToken = $request === null ? '' : (string)($request->params['_csrfToken'] ?? '');
+        if ($csrfToken === '' || !$this->ajax()) {
+            return;
+        }
+        $this->elements()->load([
+            'type' => 'hidden',
+            'name' => '_csrfToken',
+            'value' => $csrfToken,
+            'readOnly' => true,
+        ])->attributes()->set('name', '_csrfToken');
+    }
+
+}

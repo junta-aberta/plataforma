@@ -20,6 +20,8 @@ PHP 8.2+ com [NataPHP](https://github.com/nataphp/core), MySQL 8 ou MariaDB 10.1
    npm run build:css
    ```
 
+   O `composer install` (e o `composer update`) também copia para `public/nata/` os scripts e estilos do NataPHP (formulários), que não vão para o repositório. As traduções desses scripts estão em `public/i18n/pt.js`, gerado de `resources/locales/por/default.po` com `php bin/nata.php generate_i18n_js --locale pt --force`.
+
 2. Configuração: copiar `.env.example` para `.env` e preencher a base de dados local (`DB_DEV_*`) e a de testes (`DB_TEST_NAME`, tem de acabar em `_test`). Copiar `config/local.inc.php.example` para `config/local.inc.php`.
 
 3. Criar as bases de dados (utf8mb4) e aplicar as migrações:
@@ -47,6 +49,8 @@ PHP 8.2+ com [NataPHP](https://github.com/nataphp/core), MySQL 8 ou MariaDB 10.1
    ```sh
    vendor/bin/phpunit
    ```
+
+   Os testes das páginas arrancam o servidor do PHP (`php -S`, numa porta livre) com `tests/Http/router.php` e fazem pedidos reais com o host de cada freguesia; os ficheiros, sessões e cache desses testes ficam em `var/tests/`. Mais pormenores na secção «Testes» do [CLAUDE.md](CLAUDE.md).
 
 ## Criar uma freguesia
 

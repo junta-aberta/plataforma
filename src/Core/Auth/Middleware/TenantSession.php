@@ -18,9 +18,11 @@ use Nata\Http\Session;
 /**
  * Binds the session to the tenant where it was created.
  *
- * On login, bind() stores the tenant_id in the session. On every request, a
- * session with the tenant_id of another tenant is destroyed: a session created
- * on one tenant never authenticates on another.
+ * On login (after Auth::setUser()), bind() stores the tenant_id in the
+ * session. On every request, a session with the tenant_id of another tenant
+ * is destroyed: a session created on one tenant never authenticates on
+ * another. App\Controller\Traits\AuthUser also refuses an Auth user whose
+ * session is not bound to the current tenant.
  *
  * The session cookie is host-only (no Domain attribute), Secure, HttpOnly and
  * SameSite=Lax (config/bootstrap.inc.php, Session).
@@ -35,11 +37,13 @@ class TenantSession implements MiddlewareInterface {
     public const KEY = 'Tenancy.tenant_id';
 
 /**
- * Key that marks a platform administration session.
+ * Session namespace of the platform administration (the Auth component's
+ * 'Platform.Admin', the second-factor marker and the pending login step of
+ * App\Core\Auth\Platform\PlatformLogin): any data in it marks a platform session.
  *
  * @var string
  */
-    public const PLATFORM_KEY = 'Platform.admin_id';
+    public const PLATFORM_KEY = 'Platform';
 
 /**
  * Checks the request session and continues the queue.

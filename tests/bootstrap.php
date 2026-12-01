@@ -7,6 +7,10 @@
  * rebuilt from the migrations once per run (TestCase\DatabaseTestCase). Files go to
  * var/tests/.
  *
+ * The HTTP tests (TestCase\HttpTestCase) run the application in PHP's built-in
+ * server, with tests/Http/router.php, which applies the same test configuration
+ * (database, files, hosts and keys): keep both in step.
+ *
  * @license EUPL-1.2
  */
 
@@ -25,18 +29,6 @@ define('TMP', ROOT . 'var' . DS . 'tests' . DS . 'tmp' . DS);
 define('LOGS', ROOT . 'var' . DS . 'tests' . DS . 'logs' . DS);
 
 require ROOT . 'vendor' . DS . 'autoload.php';
-
-// The HTTP tests run without Apache: Nata's Request also reads the headers from $_SERVER.
-if (!function_exists('apache_request_headers')) {
-    /**
-     * Without Apache on the command line: Nata reads the headers from $_SERVER.
-     *
-     * @return array Headers.
-     */
-    function apache_request_headers(): array {
-        return [];
-    }
-}
 
 ClassLoader::register();
 

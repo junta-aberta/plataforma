@@ -1,0 +1,277 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Junta Aberta\n"
+"Language: pt_PT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Nata core form messages (pt-PT).
+msgid " -- Select Country -- "
+msgstr " -- Selecionar País -- "
+
+msgid " -- Select timezone -- "
+msgstr " -- Selecionar fuso horário -- "
+
+msgid "-- Select --"
+msgstr "-- Selecionar --"
+
+msgid "%s"
+msgstr "%s"
+
+msgid "{count} More"
+msgstr "Mais {count}"
+
+msgid "Add \"{keyword}\"."
+msgstr "Adicionar \"{keyword}\"."
+
+msgid "Add another"
+msgstr "Adicionar outro"
+
+msgid "and"
+msgstr "e"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Clear"
+msgstr "Limpar"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "Contact"
+msgstr "Contacto"
+
+msgid "Date must be from %s."
+msgstr "A data tem de ser a partir de %s."
+
+msgid "Date must be until %s."
+msgstr "A data tem de ser até %s."
+
+msgid "Female"
+msgstr "Feminino"
+
+msgid "Gender"
+msgstr "Género"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "Invalid characters. Only letters, whitespace and hyphens (-) are allowed."
+msgstr "Caracteres inválidos. Apenas letras, espaços e hífenes (-) são permitidos."
+
+msgid "It must be a valid hexadecimal color code (ex: #000000)."
+msgstr "Tem de ser um código de cor hexadecimal válido (ex: #000000)."
+
+msgid "It must be a valid URL."
+msgstr "Tem de ser um URL válido."
+
+msgid "Latitude and longitude must be numeric!"
+msgstr "Latitude e longitude têm de ser numéricas!"
+
+msgid "Latitude and longitude must be separated by a comma (e.g. 45.3454656, -34.435632)!"
+msgstr "Latitude e longitude têm de ser separadas por uma vírgula (ex: 45.3454656, -34.435632)!"
+
+msgid "Latitude must be numeric!"
+msgstr "A latitude tem de ser numérica!"
+
+msgid "Longitude must be numeric!"
+msgstr "A longitude tem de ser numérica!"
+
+msgid "Male"
+msgstr "Masculino"
+
+msgid "Must be a decimal number."
+msgstr "Tem de ser um número decimal."
+
+msgid "Must be a valid date and time format."
+msgstr "Tem de ser um formato de data e hora válido."
+
+msgid "Must be a valid fiscal ID."
+msgstr "Tem de ser um NIF válido."
+
+msgid "Must be a valid phone number."
+msgstr "Tem de ser um número de telefone válido."
+
+msgid "Must be a valid postal code."
+msgstr "Tem de ser um código postal válido."
+
+msgid "Must be numeric."
+msgstr "Tem de ser numérico."
+
+msgid "My Location"
+msgstr "A minha localização"
+
+msgid "New"
+msgstr "Novo"
+
+msgid "No"
+msgstr "Não"
+
+msgid "No options"
+msgstr "Sem opções"
+
+msgid "No results found for \"{keyword}\""
+msgstr "Sem resultados para \"{keyword}\""
+
+msgid "Open map"
+msgstr "Abrir mapa"
+
+msgid "Remove this row?"
+msgstr "Remover esta linha?"
+
+msgid "Select location"
+msgstr "Selecionar localização"
+
+msgid "Show map"
+msgstr "Mostrar mapa"
+
+msgid "Show password"
+msgstr "Mostrar palavra-passe"
+
+msgid "The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form"
+msgstr "O ficheiro enviado excede a diretiva MAX_FILE_SIZE especificada no formulário HTML"
+
+msgid "The uploaded file exceeds the upload_max_filesize directive in php.ini"
+msgstr "O ficheiro enviado excede a diretiva upload_max_filesize em php.ini"
+
+msgid "The uploaded file was only partially uploaded"
+msgstr "O ficheiro enviado foi apenas parcialmente carregado"
+
+msgid "This email is invalid."
+msgstr "Este email é inválido."
+
+msgid "This field is required!"
+msgstr "Este campo é obrigatório!"
+
+msgid "Unknown upload error"
+msgstr "Erro desconhecido no envio"
+
+msgid "URLs are not allowed."
+msgstr "URLs não são permitidos."
+
+msgid "Use this location"
+msgstr "Usar esta localização"
+
+msgid "Yes"
+msgstr "Sim"
+
+msgid "User"
+msgstr "Utilizador"
+
+msgid "between"
+msgstr "entre"
+
+msgid "expires"
+msgstr "expira"
+
+msgid "None"
+msgstr "Nenhum"
+
+msgid "request"
+msgstr "pedido"
+
+msgid "Alert"
+msgstr "Alerta"
+
+msgid "min"
+msgstr "min"
+
+# Nata upload field (server validation and the browser uploader, nata.form.js).
+msgid "Store mismatch for uploaded file."
+msgstr "Ficheiro inválido. Volte a enviá-lo."
+
+msgid "Invalid file path."
+msgstr "Ficheiro inválido. Volte a enviá-lo."
+
+msgid "Uploaded file is no longer available."
+msgstr "O ficheiro enviado já não está disponível. Volte a enviá-lo."
+
+msgid "Invalid upload data. Use the upload control to select a file."
+msgstr "Envio inválido. Escolha o ficheiro outra vez."
+
+msgid "Missing data from file(s). Error processing image."
+msgstr "Faltam dados do ficheiro. Volte a enviá-lo."
+
+msgid "File \"%s\" is not allowed. Allowed files are: %s"
+msgstr "O ficheiro \"%s\" não é aceite. Formatos aceites: %s"
+
+msgid "Unable to determine the file's mime type."
+msgstr "Não foi possível identificar o tipo do ficheiro."
+
+msgid "Unable to determine the file's extension."
+msgstr "Não foi possível identificar a extensão do ficheiro."
+
+msgid "Maximum number of files of \"%d\""
+msgstr "Número máximo de ficheiros: %d"
+
+msgid "Upload files!"
+msgstr "Toque para escolher o ficheiro"
+
+msgid "Maximum: <strong>%s</strong>"
+msgstr "Máximo: <strong>%s</strong>"
+
+msgid "Limit of <strong>%d</strong>"
+msgstr "Limite: <strong>%d</strong>"
+
+msgid "Pick a file"
+msgid_plural "Pick files"
+msgstr[0] "Escolher ficheiro"
+msgstr[1] "Escolher ficheiros"
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "Cancel upload"
+msgstr "Cancelar envio"
+
+msgid "Are you sure you want to cancel this upload?"
+msgstr "Cancelar este envio?"
+
+msgid "Done"
+msgstr "Concluído"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "File %s"
+msgstr "Ficheiro %s"
+
+msgid "File %s not uploaded"
+msgstr "O ficheiro %s não foi enviado"
+
+msgid "File is too big. Max filesize: %s."
+msgstr "O ficheiro é demasiado grande. Máximo: %s."
+
+msgid "You can't upload files of this type."
+msgstr "Este tipo de ficheiro não é aceite."
+
+msgid "You can not upload any more files."
+msgstr "Não pode enviar mais ficheiros."
+
+msgid "Upload disabled"
+msgstr "Envio desativado"
+
+msgid "Upload failed."
+msgstr "O envio falhou. Verifique a rede e tente novamente."
+
+msgid "Could not get upload URL."
+msgstr "Não foi possível preparar o envio. Tente novamente."
+
+msgid "Error calculating file hash or requesting URL."
+msgstr "Não foi possível preparar o envio. Tente novamente."
+
+msgid "Unknown error."
+msgstr "Erro desconhecido."
+
+# Junta Aberta: core messages used here and missing above.
+msgid "Please wait..."
+msgstr "Aguarde..."
+
+msgid "%s has %d characters. Must have at most %d characters."
+msgstr "%s tem %d caracteres. Pode ter no máximo %d caracteres."
+
+msgid "%s has %d characters. Must have at least %d characters."
+msgstr "%s tem %d caracteres. Tem de ter pelo menos %d caracteres."

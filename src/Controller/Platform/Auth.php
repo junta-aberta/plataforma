@@ -9,30 +9,51 @@ namespace App\Controller\Platform;
 
 use App\Core\Auth\LoginService;
 use App\Core\Auth\Platform\PlatformLogin;
+use BadRequestException;
 use MethodNotAllowedException;
+use Nata\ORM\Entity;
 
 /**
  * Login of the platform administrators: password, 2FA code, mandatory 2FA
- * setup and logout.
+ * setup and logout. The session is only opened (Auth::setUser()) after the
+ * second factor. Forms of the Nata form builder (src/Form/Platform).
  */
 class Auth extends App {
 
 /**
- * First step: email and password.
+ * Message of a wrong code.
+ *
+ * @var string
+ */
+    public const INVALID_CODE_MESSAGE = 'Código inválido.';
+
+/**
+ * Every step of the login is public.
+ *
+ * @return mixed
+ */
+    public function beforeFilter() {
+        $result = parent::beforeFilter();
+        $this->Auth->allow(['login', 'verify', 'setup2fa', 'logout']);
+
+        return $result;
+    }
+
+/**
+ * First step: email and password. Every failure shows the same message.
  *
  * @return \Nata\Http\Response|null
  */
     public function login() {
         $this->title('Entrar · Administração da plataforma');
-        $this->set(['error' => null, 'email' => '']);
-        if (!$this->request->is('post')) {
+        $form = $this->Form->get('Platform/Login');
+        if (!$form->isValid()) {
             return null;
         }
 
-        $email = (string)$this->request->data('email');
-        $step = $this->_login->login($email, (string)$this->request->data('password'), (string)$this->request->clientIp(), $this->request->getSession());
+        $step = $this->_login->login((string)$form->data('email'), (string)$form->data('password'), (string)$this->request->clientIp(), $this->request->getSession());
         if ($step === null) {
-            $this->set(['error' => LoginService::FAILURE_MESSAGE, 'email' => $email]);
+            $form->formError(LoginService::FAILURE_MESSAGE);
 
             return null;
         }
@@ -47,42 +68,50 @@ class Auth extends App {
  */
     public function verify() {
         $session = $this->request->getSession();
-        if ($this->_login->inStep($session, PlatformLogin::PENDING_2FA) === null) {
+        $platformAdmin = $this->_login->inStep($session, PlatformLogin::PENDING_2FA);
+        if ($platformAdmin === null) {
             return $this->_redirectTo('/plataforma/entrar');
         }
         $this->title('Verificação · Administração da plataforma');
-        $this->set('error', null);
-        if (!$this->request->is('post')) {
+        $form = $this->Form->get('Platform/Code');
+        if (!$form->isValid()) {
             return null;
         }
 
-        if ($this->_login->verifyCode((string)$this->request->data('code'), (string)$this->request->clientIp(), $session)) {
+        if ($this->_login->verifyCode((string)$form->data('code'), (string)$this->request->clientIp(), $session)) {
+            $this->_startSession($platformAdmin);
+
             return $this->_redirectTo('/plataforma');
         }
         if ($this->_login->inStep($session, PlatformLogin::PENDING_2FA) === null) {
             return $this->_redirectTo('/plataforma/entrar');
         }
-        $this->set('error', 'Código inválido.');
+        $form->fieldError('code', self::INVALID_CODE_MESSAGE);
 
         return null;
     }
 
 /**
- * Mandatory 2FA setup (first access).
+ * Mandatory 2FA setup (first access). The recovery codes are shown once, on the
+ * page of the confirmation: this form is a plain POST (not AJAX).
  *
  * @return \Nata\Http\Response|null
  */
     public function setup2fa() {
         $session = $this->request->getSession();
-        if ($this->_login->inStep($session, PlatformLogin::SETUP_2FA) === null) {
+        $platformAdmin = $this->_login->inStep($session, PlatformLogin::SETUP_2FA);
+        if ($platformAdmin === null) {
             return $this->_redirectTo('/plataforma/entrar');
         }
         $this->title('Configurar a verificação em dois passos · Administração da plataforma');
-        $this->set(['error' => null, 'recovery_codes' => null]);
+        $this->set('recovery_codes', null);
+        $form = $this->Form->get('Platform/Code');
+        $form->ajax(false);
 
-        if ($this->request->is('post')) {
-            $recoveryCodes = $this->_login->confirmSetup((string)$this->request->data('code'), (string)$this->request->clientIp(), $session);
+        if ($form->isValid()) {
+            $recoveryCodes = $this->_login->confirmSetup((string)$form->data('code'), (string)$this->request->clientIp(), $session);
             if ($recoveryCodes !== null) {
+                $this->_startSession($platformAdmin);
                 $this->set('recovery_codes', $recoveryCodes);
 
                 return null;
@@ -90,7 +119,7 @@ class Auth extends App {
             if ($this->_login->inStep($session, PlatformLogin::SETUP_2FA) === null) {
                 return $this->_redirectTo('/plataforma/entrar');
             }
-            $this->set('error', 'Código inválido.');
+            $form->fieldError('code', self::INVALID_CODE_MESSAGE);
         }
 
         $this->set('setup', $this->_login->startSetup($session));
@@ -99,18 +128,36 @@ class Auth extends App {
     }
 
 /**
- * Ends the session (POST only, with CSRF).
+ * Ends the session (the "Sair" button: POST only, with CSRF).
  *
  * @return \Nata\Http\Response
  * @throws \MethodNotAllowedException Outside POST.
+ * @throws \BadRequestException A POST without the logout form.
  */
     public function logout() {
         if (!$this->request->is('post')) {
             throw new MethodNotAllowedException('Use o botão "Sair".');
         }
+        if (!$this->Form->get('Auth/Logout', ['action' => '/plataforma/sair'])->isValid()) {
+            throw new BadRequestException('Use o botão "Sair".');
+        }
         $this->_login->logout($this->request->getSession(), (string)$this->request->clientIp());
+        $this->Auth->logout();
 
         return $this->_redirectTo('/plataforma/entrar');
+    }
+
+/**
+ * Opens the session after the second factor: Auth::setUser() (new session id)
+ * and the second-factor marker.
+ *
+ * @param \Nata\ORM\Entity $platformAdmin Platform administrator.
+ * @return void
+ */
+    protected function _startSession(Entity $platformAdmin): void {
+        $this->Auth->setUser($platformAdmin);
+        $this->_login->recordSecondFactor($this->request->getSession(), $platformAdmin);
+        $this->_admin = $platformAdmin;
     }
 
 }

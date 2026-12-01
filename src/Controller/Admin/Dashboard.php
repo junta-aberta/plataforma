@@ -15,23 +15,19 @@ use App\Core\Auth\Roles;
 class Dashboard extends App {
 
 /**
- * Home page of the management area (no features yet).
+ * Home page of the management area (no features yet), with the "Sair" button.
  *
- * @return \Nata\Http\Response|null
+ * @return void
  */
-    public function index() {
+    public function index(): void {
         $user = $this->_requireManagement();
-        if ($user === null) {
-            return $this->response;
-        }
 
         $this->_title('Gestão');
+        $this->Form->get('Auth/Logout', ['action' => '/sair']);
         $this->set([
             'user' => $user,
             'roles' => Roles::labels(Roles::forUser((int)$user->id)),
         ]);
-
-        return null;
     }
 
 }

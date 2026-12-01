@@ -7,21 +7,18 @@
 
 namespace TestCase\Http;
 
-use App\Core\Files\FilePolicy;
 use App\Core\Files\FileStorage;
-use TestCase\DatabaseTestCase;
-use TestCase\HttpRequests;
+use TestCase\HttpTestCase;
 
 /**
  * Private files (only through the controller, with tenant and permission) and public
  * files (public directory separated per tenant).
  */
-class FilesTest extends DatabaseTestCase {
-
-    use HttpRequests;
+class FilesTest extends HttpTestCase {
 
 /**
- * Test category with access allowed.
+ * Test category whose access the test server allows (policy registered only in
+ * tests/Http/router.php).
  *
  * @var string
  */
@@ -35,7 +32,7 @@ class FilesTest extends DatabaseTestCase {
     private string $_sourceFile;
 
 /**
- * Creates the source file and registers the policy of the test category.
+ * Creates the source file.
  *
  * @return void
  */
@@ -43,17 +40,15 @@ class FilesTest extends DatabaseTestCase {
         parent::setUp();
         $this->_sourceFile = TMP . 'source-' . bin2hex(random_bytes(4)) . '.pdf';
         file_put_contents($this->_sourceFile, '%PDF-1.4 conteúdo de teste');
-        FilePolicy::register(self::ALLOWED_CATEGORY, fn () => true);
     }
 
 /**
- * Removes the source file and the policy.
+ * Removes the source file.
  *
  * @return void
  */
     protected function tearDown(): void {
         @unlink($this->_sourceFile);
-        FilePolicy::unregister(self::ALLOWED_CATEGORY);
         parent::tearDown();
     }
 
@@ -87,12 +82,13 @@ class FilesTest extends DatabaseTestCase {
         $file = $this->withTenant($tenantA, fn () => FileStorage::storePrivate($this->_sourceFile, 'anexo.pdf', self::ALLOWED_CATEGORY));
 
         $this->get('ficheiros-b.localhost', '/ficheiros/' . $file->uuid);
-        $this->assertSame(404, $this->_response->statusCode(), 'A file from another tenant should give 404.');
+        $this->assertSame(404, $this->statusCode(), 'A file from another tenant should give 404.');
         $this->assertStringNotContainsString('anexo.pdf', $this->body());
 
-        $response = $this->get('ficheiros-a.localhost', '/ficheiros/' . $file->uuid);
-        $this->assertSame(200, $response->statusCode());
-        $this->assertSame('private, no-store', $response->header()['Cache-Control'] ?? null);
+        $this->get('ficheiros-a.localhost', '/ficheiros/' . $file->uuid);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertSame('private, no-store', $this->header('Cache-Control'));
+        $this->assertSame('%PDF-1.4 conteúdo de teste', $this->body());
     }
 
 /**
@@ -104,7 +100,7 @@ class FilesTest extends DatabaseTestCase {
         $tenant = $this->createTenant('sem-politica');
         $file = $this->withTenant($tenant, fn () => FileStorage::storePrivate($this->_sourceFile, 'anexo.pdf', 'category-without-policy'));
 
-        $this->assertSame(404, $this->get('sem-politica.localhost', '/ficheiros/' . $file->uuid)->statusCode());
+        $this->assertSame(404, $this->get('sem-politica.localhost', '/ficheiros/' . $file->uuid)['status']);
     }
 
 /**

@@ -19,7 +19,6 @@ use InvalidArgumentException;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
 use TestCase\DatabaseTestCase;
-use TestCase\MemorySession;
 
 /**
  * Roles, per-module permissions, links to set the password and retention period of
@@ -133,7 +132,7 @@ class AccountsTest extends DatabaseTestCase {
             $this->assertStringContainsString('já não é válido', (string)PasswordSetup::setPassword($token, 'outra frase longa e minha', '203.0.113.9'), 'Single use.');
         });
 
-        $loggedIn = $this->withTenant($this->_tenant, fn () => (new LoginService())->login('nova@exemplo.pt', 'uma frase longa e minha', '203.0.113.9', new MemorySession()));
+        $loggedIn = $this->withTenant($this->_tenant, fn () => (new LoginService())->login('nova@exemplo.pt', 'uma frase longa e minha', '203.0.113.9'));
         $this->assertNotNull($loggedIn);
 
         // In another tenant the same token does not work.

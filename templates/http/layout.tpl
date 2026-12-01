@@ -87,5 +87,6 @@
                 </p>
             </div>
         </footer>
+        {include file='shared/_scripts.tpl'}
     </body>
 </html>

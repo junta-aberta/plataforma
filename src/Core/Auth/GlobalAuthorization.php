@@ -20,7 +20,8 @@ use Nata\Http\Session;
  * The constructor is private. It is only issued:
  *  - forConsole(): by a console command (seeds, migrations, maintenance);
  *  - forPlatformAdmin(): for the platform administrator authenticated in the
- *    session, with password and 2FA (global table platform_admins).
+ *    session, with password and 2FA (global table platform_admins): the Auth
+ *    user of the platform area and the second-factor marker (PlatformLogin).
  * Every use is recorded in the audit_log with the type and identifier of whoever
  * obtained it.
  */

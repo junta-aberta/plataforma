@@ -22,8 +22,11 @@ use TestCase\DatabaseTestCase;
 use TestCase\MemorySession;
 
 /**
- * Tenant login: normalised emails, accounts without a password, brute force, not
- * revealing accounts, sessions and audit.
+ * Tenant login (LoginService): normalised emails, accounts without a password,
+ * brute force, not revealing accounts and audit; session expiry rules
+ * (UserSession). The session itself is opened by the controller with the Auth
+ * component: Http\LoginHttpTest covers the session id renewal, the tenant binding,
+ * the expiry and the deactivated accounts through real requests.
  */
 class LoginTest extends DatabaseTestCase {
 
@@ -60,7 +63,7 @@ class LoginTest extends DatabaseTestCase {
         $this->_createAccount('ana.silva@exemplo.pt');
 
         foreach (['ana.silva@exemplo.pt', '  Ana.Silva@Exemplo.PT ', 'ANA.SILVA@EXEMPLO.PT'] as $email) {
-            $user = $this->_login($email, self::PASSWORD, new MemorySession());
+            $user = $this->_login($email, self::PASSWORD);
             $this->assertNotNull($user, $email);
         }
 
@@ -80,7 +83,7 @@ class LoginTest extends DatabaseTestCase {
         $this->_createAccount('sem.palavra@exemplo.pt', null);
 
         foreach (['', ' ', 'qualquer coisa', LoginService::DUMMY_HASH] as $password) {
-            $this->assertNull($this->_login('sem.palavra@exemplo.pt', $password, new MemorySession()), var_export($password, true));
+            $this->assertNull($this->_login('sem.palavra@exemplo.pt', $password), var_export($password, true));
         }
         $this->assertSame(['no_password'], array_unique(array_column($this->_failures(), 'reason')));
     }
@@ -94,8 +97,8 @@ class LoginTest extends DatabaseTestCase {
     public function testFailuresDoNotRevealWhetherThereIsAnAccount(): void {
         $this->_createAccount('existe@exemplo.pt');
 
-        $timeWithAccount = $this->_minimumTime(fn () => $this->assertNull($this->_login('existe@exemplo.pt', 'errada errada errada', new MemorySession())));
-        $timeWithoutAccount = $this->_minimumTime(fn () => $this->assertNull($this->_login('nao.existe@exemplo.pt', 'errada errada errada', new MemorySession())));
+        $timeWithAccount = $this->_minimumTime(fn () => $this->assertNull($this->_login('existe@exemplo.pt', 'errada errada errada')));
+        $timeWithoutAccount = $this->_minimumTime(fn () => $this->assertNull($this->_login('nao.existe@exemplo.pt', 'errada errada errada')));
 
         // Both verify a bcrypt hash: the times are of the same order.
         $ratio = $timeWithAccount / max($timeWithoutAccount, 0.000001);
@@ -114,23 +117,18 @@ class LoginTest extends DatabaseTestCase {
     }
 
 /**
- * Successful login: session id renewed, session bound to the tenant and audited.
+ * Successful login: the user, with last_login_at, audited. The service does not
+ * touch the session.
  *
  * @return void
  */
-    public function testLoginRenewsTheSessionAndIsAudited(): void {
+    public function testLoginIsAudited(): void {
         $account = $this->_createAccount('funcionario@exemplo.pt');
-        $session = new MemorySession();
-        $session->write('Before.the.login', 'x');
 
-        $user = $this->_login('funcionario@exemplo.pt', self::PASSWORD, $session);
+        $user = $this->_login('funcionario@exemplo.pt', self::PASSWORD);
 
         $this->assertSame((int)$account->id, (int)$user->id);
-        $this->assertGreaterThanOrEqual(1, $session->renewals, 'The session id must change on login (NATAPHP-6).');
-        $this->assertSame((int)$this->_tenant->id, $session->read('Tenancy.tenant_id'));
-        $this->assertSame((int)$account->id, $session->read(UserSession::ID_KEY));
-        $this->assertSame((int)$account->id, (int)$this->withTenant($this->_tenant, fn () => UserSession::current($session)->id));
-
+        $this->assertNotNull(self::_connection()->fetchOne('SELECT last_login_at FROM users WHERE id = ?', [(int)$account->id]));
         $login = self::_connection()->fetchAssociative("SELECT * FROM audit_log WHERE action = 'auth.login'");
         $this->assertSame('user', $login['actor_type']);
         $this->assertSame((string)$account->id, $login['actor_id']);
@@ -138,21 +136,18 @@ class LoginTest extends DatabaseTestCase {
     }
 
 /**
- * Logout: audited, session destroyed and id renewed.
+ * Logout: audited with the user (nothing is recorded without one).
  *
  * @return void
  */
     public function testLogoutIsAudited(): void {
         $account = $this->_createAccount('sai@exemplo.pt');
-        $session = new MemorySession();
-        $this->_login('sai@exemplo.pt', self::PASSWORD, $session);
-        $renewalsBefore = $session->renewals;
+        $user = $this->_login('sai@exemplo.pt', self::PASSWORD);
 
-        $this->withTenant($this->_tenant, fn () => (new LoginService())->logout($session, '203.0.113.9'));
+        $this->withTenant($this->_tenant, fn () => (new LoginService())->logout($user, '203.0.113.9'));
+        $this->withTenant($this->_tenant, fn () => (new LoginService())->logout(null, '203.0.113.9'));
 
-        $this->assertNull($session->read(UserSession::ID_KEY));
-        $this->assertGreaterThan($renewalsBefore, $session->renewals);
-        $this->assertSame((string)$account->id, self::_connection()->fetchOne("SELECT actor_id FROM audit_log WHERE action = 'auth.logout'"));
+        $this->assertSame([(string)$account->id], self::_connection()->fetchFirstColumn("SELECT actor_id FROM audit_log WHERE action = 'auth.logout'"));
     }
 
 /**
@@ -166,13 +161,13 @@ class LoginTest extends DatabaseTestCase {
         $this->_createAccount('colega@exemplo.pt');
 
         for ($attempt = 0; $attempt < 5; $attempt++) {
-            $this->assertNull($this->_login('alvo@exemplo.pt', 'tentativa ' . $attempt . ' errada', new MemorySession()));
+            $this->assertNull($this->_login('alvo@exemplo.pt', 'tentativa ' . $attempt . ' errada'));
         }
 
-        $this->assertNull($this->_login(' ALVO@exemplo.pt', self::PASSWORD, new MemorySession()), 'Blocked, even with the right password.');
+        $this->assertNull($this->_login(' ALVO@exemplo.pt', self::PASSWORD), 'Blocked, even with the right password.');
         $failures = $this->_failures();
         $this->assertSame('blocked', end($failures)['reason']);
-        $this->assertNotNull($this->_login('colega@exemplo.pt', self::PASSWORD, new MemorySession()), 'Another email on the same IP logs in.');
+        $this->assertNotNull($this->_login('colega@exemplo.pt', self::PASSWORD), 'Another email on the same IP logs in.');
     }
 
 /**
@@ -190,17 +185,17 @@ class LoginTest extends DatabaseTestCase {
         // 60 successful logins from the same IP (3x the limit of 20).
         for ($round = 0; $round < 10; $round++) {
             foreach ($emails as $email) {
-                $this->assertNotNull($this->_login($email, self::PASSWORD, new MemorySession(), '198.51.100.1'), $email . ' in round ' . $round);
+                $this->assertNotNull($this->_login($email, self::PASSWORD, '198.51.100.1'), $email . ' in round ' . $round);
             }
         }
 
         // 20 failures (different emails, 4 per email, below the per-email limit) from that IP...
         for ($failure = 0; $failure < 20; $failure++) {
-            $this->assertNull($this->_login('desconhecido' . ($failure % 5) . '@exemplo.pt', 'errada errada errada', new MemorySession(), '198.51.100.1'));
+            $this->assertNull($this->_login('desconhecido' . ($failure % 5) . '@exemplo.pt', 'errada errada errada', '198.51.100.1'));
         }
         // ...block that IP, but not the others.
-        $this->assertNull($this->_login($emails[0], self::PASSWORD, new MemorySession(), '198.51.100.1'));
-        $this->assertNotNull($this->_login($emails[0], self::PASSWORD, new MemorySession(), '198.51.100.2'));
+        $this->assertNull($this->_login($emails[0], self::PASSWORD, '198.51.100.1'));
+        $this->assertNotNull($this->_login($emails[0], self::PASSWORD, '198.51.100.2'));
     }
 
 /**
@@ -212,35 +207,38 @@ class LoginTest extends DatabaseTestCase {
         $this->_createAccount('ana@exemplo.pt');
         $otherTenant = $this->createTenant('outra-login');
 
-        $session = new MemorySession();
-        $result = $this->withTenant($otherTenant, fn () => (new LoginService())->login('ana@exemplo.pt', self::PASSWORD, '203.0.113.9', $session));
+        $result = $this->withTenant($otherTenant, fn () => (new LoginService())->login('ana@exemplo.pt', self::PASSWORD, '203.0.113.9'));
 
         $this->assertNull($result);
     }
 
 /**
- * The session expires after inactivity and after the maximum duration; a deactivated
- * account loses its session on the next request.
+ * The session expires after inactivity (Login.idleSeconds) and after the maximum
+ * duration (Login.maxDurationSeconds); a session without the instants of start()
+ * counts as expired.
  *
  * @return void
  */
-    public function testSessionExpiresAndDeactivatedAccount(): void {
-        $account = $this->_createAccount('expira@exemplo.pt');
+    public function testSessionExpiry(): void {
+        $session = new MemorySession();
+        $this->assertTrue(UserSession::expired($session), 'Without start(), expired.');
 
-        $idleSession = new MemorySession();
-        $this->_login('expira@exemplo.pt', self::PASSWORD, $idleSession);
-        $idleSession->write(UserSession::ACTIVITY_KEY, time() - 2 * 3600 - 1);
-        $this->assertNull($this->withTenant($this->_tenant, fn () => UserSession::current($idleSession)));
+        UserSession::start($session);
+        $this->assertFalse(UserSession::expired($session));
 
-        $oldSession = new MemorySession();
-        $this->_login('expira@exemplo.pt', self::PASSWORD, $oldSession);
-        $oldSession->write(UserSession::STARTED_KEY, time() - 12 * 3600 - 1);
-        $this->assertNull($this->withTenant($this->_tenant, fn () => UserSession::current($oldSession)));
+        $session->write(UserSession::ACTIVITY_KEY, time() - 2 * 3600 + 5);
+        $this->assertFalse(UserSession::expired($session));
+        $session->write(UserSession::ACTIVITY_KEY, time() - 2 * 3600 - 1);
+        $this->assertTrue(UserSession::expired($session), 'Idle for more than 2 hours.');
 
-        $activeSession = new MemorySession();
-        $this->_login('expira@exemplo.pt', self::PASSWORD, $activeSession);
-        $this->withTenant($this->_tenant, fn () => TableRegistry::get('Auth.Users')->updateAll(['active' => 0], ['id' => $account->id]));
-        $this->assertNull($this->withTenant($this->_tenant, fn () => UserSession::current($activeSession)));
+        UserSession::start($session);
+        $session->write(UserSession::STARTED_KEY, time() - 12 * 3600 - 1);
+        UserSession::touch($session);
+        $this->assertTrue(UserSession::expired($session), 'Older than 12 hours, even if active.');
+
+        UserSession::forget($session);
+        $this->assertNull($session->read(UserSession::STARTED_KEY));
+        $this->assertTrue(UserSession::expired($session));
     }
 
 /**
@@ -269,12 +267,11 @@ class LoginTest extends DatabaseTestCase {
  *
  * @param string $email Email.
  * @param string $password Password.
- * @param \TestCase\MemorySession $session Session.
  * @param string $ip IP.
  * @return \Nata\ORM\Entity|null
  */
-    private function _login(string $email, string $password, MemorySession $session, string $ip = '203.0.113.9'): ?Entity {
-        return $this->withTenant($this->_tenant, fn () => (new LoginService())->login($email, $password, $ip, $session));
+    private function _login(string $email, string $password, string $ip = '203.0.113.9'): ?Entity {
+        return $this->withTenant($this->_tenant, fn () => (new LoginService())->login($email, $password, $ip));
     }
 
 /**

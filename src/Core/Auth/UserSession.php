@@ -7,27 +7,27 @@
 
 namespace App\Core\Auth;
 
-use App\Core\Auth\Middleware\TenantSession;
 use Nata\Core\Configure;
 use Nata\Http\Session;
-use Nata\ORM\Entity;
-use Nata\ORM\TableRegistry;
 
 /**
- * Authenticated user of a tenant, stored in the session.
+ * Session rules of the tenant accounts, on top of NataPHP's Auth component.
  *
- * The session only stores the id and the start and last activity instants. The
- * user and the roles are read from the database on every request: a deactivated
- * account or a revoked role take effect immediately.
+ * The Auth component keeps the user (id and table) under USER_KEY; this class
+ * keeps, next to it, the start and last activity instants, and says when the
+ * session expired (idle time or maximum duration, Login.idleSeconds and
+ * Login.maxDurationSeconds). The user and the roles are read from the database
+ * on every request (App\Controller\Traits\AuthUser): a deactivated account or a
+ * revoked role take effect immediately.
  */
 class UserSession {
 
 /**
- * Key of the user id.
+ * Session key of the Auth component (its sessionKey) in the tenant area.
  *
  * @var string
  */
-    public const ID_KEY = 'Auth.user_id';
+    public const USER_KEY = 'Auth.User';
 
 /**
  * Key of the session start instant.
@@ -44,62 +44,55 @@ class UserSession {
     public const ACTIVITY_KEY = 'Auth.activity';
 
 /**
- * Starts the user's session on the current tenant.
- *
- * The session id is renewed here (TenantSession::bind() calls renew()),
- * against session fixation.
+ * Records the start of the session (right after Auth::setUser()).
  *
  * @param \Nata\Http\Session $session Request session.
- * @param \Nata\ORM\Entity $user User.
  * @return void
  */
-    public static function start(Session $session, Entity $user): void {
-        TenantSession::bind($session);
+    public static function start(Session $session): void {
         $now = time();
-        $session->write(self::ID_KEY, (int)$user->id);
         $session->write(self::STARTED_KEY, $now);
         $session->write(self::ACTIVITY_KEY, $now);
     }
 
 /**
- * Authenticated user, or null. Ends an expired session (idle time or maximum
- * duration) or the session of a deactivated account.
+ * Whether the session expired: idle for longer than Login.idleSeconds, older
+ * than Login.maxDurationSeconds, or without the instants of start().
  *
  * @param \Nata\Http\Session $session Request session.
- * @return \Nata\ORM\Entity|null
+ * @return bool
  */
-    public static function current(Session $session): ?Entity {
-        $userId = $session->read(self::ID_KEY);
-        if ($userId === null) {
-            return null;
+    public static function expired(Session $session): bool {
+        $startedAt = $session->read(self::STARTED_KEY);
+        $lastActivityAt = $session->read(self::ACTIVITY_KEY);
+        if ($startedAt === null || $lastActivityAt === null) {
+            return true;
         }
-
         $now = time();
-        $startedAt = (int)$session->read(self::STARTED_KEY);
-        $lastActivityAt = (int)$session->read(self::ACTIVITY_KEY);
-        $expired = $now - $lastActivityAt > (int)Configure::read('Login.idleSeconds')
-            || $now - $startedAt > (int)Configure::read('Login.maxDurationSeconds');
-        $user = $expired ? null : TableRegistry::get('Auth.Users')->activeById((int)$userId);
-        if ($user === null) {
-            self::end($session);
 
-            return null;
-        }
-
-        $session->write(self::ACTIVITY_KEY, $now);
-
-        return $user;
+        return $now - (int)$lastActivityAt > (int)Configure::read('Login.idleSeconds')
+            || $now - (int)$startedAt > (int)Configure::read('Login.maxDurationSeconds');
     }
 
 /**
- * Ends the session (destroys the data and renews the id).
+ * Records activity now (every request of an authenticated user).
  *
  * @param \Nata\Http\Session $session Request session.
  * @return void
  */
-    public static function end(Session $session): void {
-        $session->destroy();
-        $session->renew();
+    public static function touch(Session $session): void {
+        $session->write(self::ACTIVITY_KEY, time());
+    }
+
+/**
+ * Forgets the instants (after Auth::logout()).
+ *
+ * @param \Nata\Http\Session $session Request session.
+ * @return void
+ */
+    public static function forget(Session $session): void {
+        $session->delete(self::STARTED_KEY);
+        $session->delete(self::ACTIVITY_KEY);
     }
 
 }

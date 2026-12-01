@@ -7,25 +7,27 @@
 
 namespace App\Controller\Platform;
 
+use ForbiddenException;
+
 /**
  * Home page of the platform administration (/plataforma).
  */
 class Dashboard extends App {
 
 /**
- * Home page of the administration.
+ * Home page of the administration, with the "Sair" button (only with password
+ * and 2FA: without them, the Auth component redirects to the login).
  *
- * @return \Nata\Http\Response|null
+ * @return void
+ * @throws \ForbiddenException Without an authenticated administrator (never reached: the Auth component redirects first).
  */
-    public function index() {
-        $admin = $this->_login->authenticated($this->request->getSession());
-        if ($admin === null) {
-            return $this->_redirectTo('/plataforma/entrar');
+    public function index(): void {
+        if ($this->_admin === null) {
+            throw new ForbiddenException('Sem sessão.');
         }
         $this->title('Administração da plataforma');
-        $this->set('admin', $admin);
-
-        return null;
+        $this->Form->get('Auth/Logout', ['action' => '/plataforma/sair']);
+        $this->set('admin', $this->_admin);
     }
 
 }

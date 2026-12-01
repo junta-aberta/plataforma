@@ -281,4 +281,60 @@
     color: var(--color-danger-800);
     font-weight: 500;
   }
+
+  /* Forms of the Nata form builder (theme templates/Form/junta). */
+  .field-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .field-required {
+    color: var(--color-danger-800);
+  }
+
+  .field-description {
+    margin-bottom: var(--spacing-8);
+    color: var(--color-neutral-800);
+  }
+
+  .field.is-invalid {
+    border-color: var(--color-danger-700);
+  }
+
+  /* The error elements stay in the page (aria-describedby, role="alert"), empty
+     and hidden until there is a message. */
+  .nata-field-error:not(.nata-field-error--visible) {
+    display: none;
+  }
+
+  /* Form-level message (e.g. the single login failure message). */
+  .form-alert {
+    border-left: 8px solid var(--color-danger-700);
+    background-color: var(--color-danger-50);
+    padding: var(--spacing-16);
+    color: var(--color-neutral-900);
+    font-weight: 500;
+  }
+
+  /* Empty, the alert region stays displayed (a live region that appears together
+     with its text may not be announced), without any box. */
+  .form-alert.nata-field-error:not(.nata-field-error--visible) {
+    display: block;
+    border: 0;
+    padding: 0;
+    background: none;
+  }
+
+  /* Status message (e.g. the password was set). */
+  .form-status {
+    border-left: 8px solid var(--color-success-700);
+    background-color: var(--color-success-50);
+    padding: var(--spacing-16);
+    font-weight: 500;
+  }
+
+  .button:disabled {
+    cursor: wait;
+    opacity: 0.8;
+  }
 }

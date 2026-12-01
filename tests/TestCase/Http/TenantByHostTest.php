@@ -9,16 +9,12 @@ namespace TestCase\Http;
 
 use App\Core\Tenancy\Middleware\ResolveTenant;
 use App\Core\Tenancy\TenantContext;
-use NotFoundException;
-use TestCase\DatabaseTestCase;
-use TestCase\HttpRequests;
+use TestCase\HttpTestCase;
 
 /**
  * Resolving the tenant by host, and features per tenant.
  */
-class TenantByHostTest extends DatabaseTestCase {
-
-    use HttpRequests;
+class TenantByHostTest extends HttpTestCase {
 
 /**
  * The tenant's own domain and the platform subdomain lead to the same tenant; the
@@ -31,27 +27,24 @@ class TenantByHostTest extends DatabaseTestCase {
 
         foreach (['junta.vale-teste.pt', 'JUNTA.Vale-Teste.pt:443', 'vale.junta-aberta.test'] as $host) {
             $this->get($host, '/');
-            $this->assertSame(200, $this->_response->statusCode(), $host);
+            $this->assertSame(200, $this->statusCode(), $host);
             $this->assertStringContainsString('Freguesia de Vale Teste', $this->body(), $host);
         }
         $this->assertFalse(TenantContext::isSet());
     }
 
 /**
- * Host without a tenant: 404 before any controller.
+ * Host without a tenant: 404 before any controller, without the identity of any tenant.
  *
  * @return void
  */
     public function testHostWithoutTenantGives404(): void {
-        $this->createTenant('vale');
+        $this->createTenant('vale', ['name' => 'Freguesia de Vale Teste']);
 
         foreach (['outro.localhost', 'vale.junta-aberta.test.evil.pt', 'a.vale.junta-aberta.test', 'junta-aberta.test'] as $host) {
-            try {
-                $this->get($host, '/');
-                $this->fail($host . ' should give 404.');
-            } catch (NotFoundException $exception) {
-                $this->assertSame(404, $exception->getCode());
-            }
+            $this->get($host, '/');
+            $this->assertSame(404, $this->statusCode(), $host . ' should give 404.');
+            $this->assertStringNotContainsString('Freguesia de Vale Teste', $this->body(), $host);
         }
     }
 
@@ -63,8 +56,8 @@ class TenantByHostTest extends DatabaseTestCase {
     public function testInactiveTenantGives404(): void {
         $this->createTenant('inativa', ['active' => 0]);
 
-        $this->expectException(NotFoundException::class);
         $this->get('inativa.localhost', '/');
+        $this->assertSame(404, $this->statusCode());
     }
 
 /**
@@ -92,10 +85,10 @@ class TenantByHostTest extends DatabaseTestCase {
         $this->setFeatures($withoutNews, ['news' => false, 'notices' => false, 'events' => true]);
 
         $this->get('com-noticias.localhost', '/noticias');
-        $this->assertSame(200, $this->_response->statusCode());
+        $this->assertSame(200, $this->statusCode());
 
         $this->get('sem-noticias.localhost', '/noticias');
-        $this->assertSame(404, $this->_response->statusCode(), 'A disabled feature should give 404.');
+        $this->assertSame(404, $this->statusCode(), 'A disabled feature should give 404.');
 
         $this->get('com-noticias.localhost', '/');
         $this->assertStringContainsString('id="news"', $this->body());
@@ -118,7 +111,7 @@ class TenantByHostTest extends DatabaseTestCase {
     public function testFeatureWithoutConfigurationIsDisabled(): void {
         $this->createTenant('nova');
 
-        $this->assertSame(404, $this->get('nova.localhost', '/agenda')->statusCode());
+        $this->assertSame(404, $this->get('nova.localhost', '/agenda')['status']);
     }
 
 }

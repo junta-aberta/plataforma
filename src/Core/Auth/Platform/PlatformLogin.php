@@ -12,7 +12,9 @@ use App\Core\Auth\Actor;
 use App\Core\Auth\Email;
 use App\Core\Auth\LoginService;
 use App\Core\Auth\LoginThrottle;
+use App\Core\Auth\Middleware\TenantSession;
 use App\Core\Auth\Secrets;
+use LogicException;
 use Nata\Core\Configure;
 use Nata\Http\Session;
 use Nata\I18n\Time;
@@ -27,7 +29,14 @@ use Nata\ORM\TableRegistry;
  * 2. TOTP code (or recovery code), in a step with limited validity and a limited
  *    number of attempts. Without 2FA configured, setting it up is mandatory before
  *    any access.
- * Only then is the session authenticated and able to issue a GlobalAuthorization.
+ * 3. Only then does the controller open the session with NataPHP's Auth component
+ *    (Auth::setUser(), sessionKey SESSION_KEY) and call recordSecondFactor(),
+ *    which marks the session as having passed the second factor.
+ * authenticated() (and so GlobalAuthorization::forPlatformAdmin()) requires both
+ * the Auth user and that marker: a session with an Auth user and no second
+ * factor is not authenticated.
+ *
+ * Every key lives under 'Platform' in the session (TenantSession::PLATFORM_KEY).
  */
 class PlatformLogin {
 
@@ -46,11 +55,47 @@ class PlatformLogin {
     public const SETUP_2FA = 'setup_2fa';
 
 /**
- * Authenticated session (password and 2FA).
+ * Session key of the Auth component in the platform area (its sessionKey).
  *
  * @var string
  */
-    public const AUTHENTICATED = 'authenticated';
+    public const SESSION_KEY = 'Platform.Admin';
+
+/**
+ * Key of the second-factor marker: the id of the administrator who passed it.
+ *
+ * @var string
+ */
+    public const SECOND_FACTOR_KEY = 'Platform.second_factor';
+
+/**
+ * Key of the administrator who has just passed the second factor, waiting for
+ * the controller to open the session (recordSecondFactor()).
+ *
+ * @var string
+ */
+    public const VERIFIED_KEY = 'Platform.verified_admin_id';
+
+/**
+ * Key of the pending login step (password accepted, 2FA in progress).
+ *
+ * @var string
+ */
+    public const PENDING_KEY = 'Platform.Pending';
+
+/**
+ * Key of the session start instant.
+ *
+ * @var string
+ */
+    public const STARTED_KEY = 'Platform.started';
+
+/**
+ * Key of the last activity instant.
+ *
+ * @var string
+ */
+    public const ACTIVITY_KEY = 'Platform.activity';
 
 /**
  * Number of recovery codes.
@@ -120,10 +165,12 @@ class PlatformLogin {
         $step = empty($platformAdmin->totp_confirmed_at) ? self::SETUP_2FA : self::PENDING_2FA;
         $session->destroy();
         $session->renew();
-        $session->write('Platform.admin_id', (int)$platformAdmin->id);
-        $session->write('Platform.step', $step);
-        $session->write('Platform.pending_until', time() + (int)Configure::read('Login.pending2faSeconds'));
-        $session->write('Platform.attempts_2fa', 0);
+        $session->write(self::PENDING_KEY, [
+            'admin_id' => (int)$platformAdmin->id,
+            'step' => $step,
+            'until' => time() + (int)Configure::read('Login.pending2faSeconds'),
+            'attempts' => 0,
+        ]);
 
         return $step;
     }
@@ -137,11 +184,11 @@ class PlatformLogin {
  * @return \Nata\ORM\Entity|null
  */
     public function inStep(Session $session, string $step): ?Entity {
-        if ($session->read('Platform.step') !== $step || (int)$session->read('Platform.pending_until') < time()) {
+        if ($session->read(self::PENDING_KEY . '.step') !== $step || (int)$session->read(self::PENDING_KEY . '.until') < time()) {
             return null;
         }
 
-        return TableRegistry::get('Auth.PlatformAdmins')->activeById((int)$session->read('Platform.admin_id'));
+        return TableRegistry::get('Auth.PlatformAdmins')->activeById((int)$session->read(self::PENDING_KEY . '.admin_id'));
     }
 
 /**
@@ -150,7 +197,7 @@ class PlatformLogin {
  * @param string $code Typed code.
  * @param string $ip Request IP.
  * @param \Nata\Http\Session $session Request session.
- * @return bool Whether the session became authenticated.
+ * @return bool Whether the code was accepted (the controller then opens the session).
  */
     public function verifyCode(string $code, string $ip, Session $session): bool {
         $platformAdmin = $this->inStep($session, self::PENDING_2FA);
@@ -173,7 +220,7 @@ class PlatformLogin {
             $method = 'recovery_code';
         }
 
-        $this->_authenticate($platformAdmin, $changes, $session, $ip, ['method' => $method]);
+        $this->_secondFactorPassed($platformAdmin, $changes, $session, $ip, ['method' => $method]);
 
         return true;
     }
@@ -191,9 +238,9 @@ class PlatformLogin {
             return null;
         }
 
-        $encrypted = $session->read('Platform.new_secret');
+        $encrypted = $session->read(self::PENDING_KEY . '.new_secret');
         $secret = is_string($encrypted) ? Secrets::decrypt($encrypted) : $this->_totp->newSecret();
-        $session->write('Platform.new_secret', Secrets::encrypt($secret));
+        $session->write(self::PENDING_KEY . '.new_secret', Secrets::encrypt($secret));
         $uri = $this->_totp->uri($secret, (string)$platformAdmin->email);
 
         return ['secret' => $secret, 'uri' => $uri, 'qr' => $this->_totp->qr($uri)];
@@ -205,11 +252,11 @@ class PlatformLogin {
  * @param string $code Typed code.
  * @param string $ip Request IP.
  * @param \Nata\Http\Session $session Request session.
- * @return array<int, string>|null Recovery codes (shown once), or null.
+ * @return array<int, string>|null Recovery codes (shown once), or null. With codes, the controller then opens the session.
  */
     public function confirmSetup(string $code, string $ip, Session $session): ?array {
         $platformAdmin = $this->inStep($session, self::SETUP_2FA);
-        $encrypted = $session->read('Platform.new_secret');
+        $encrypted = $session->read(self::PENDING_KEY . '.new_secret');
         if ($platformAdmin === null || !is_string($encrypted)) {
             return null;
         }
@@ -226,7 +273,7 @@ class PlatformLogin {
         for ($index = 0; $index < self::RECOVERY_CODES; $index++) {
             $recoveryCodes[] = implode('-', str_split(strtolower(bin2hex(random_bytes(6))), 4));
         }
-        $this->_authenticate($platformAdmin, [
+        $this->_secondFactorPassed($platformAdmin, [
             'totp_secret' => Secrets::encrypt($secret),
             'totp_confirmed_at' => (new Time())->timezone('UTC')->format('Y-m-d H:i:s'),
             'totp_last_step' => $acceptedStep,
@@ -238,33 +285,62 @@ class PlatformLogin {
     }
 
 /**
- * Authenticated platform administrator (password and 2FA, session not
- * expired), or null.
+ * Marks the session as having passed the second factor, right after the
+ * controller opened it with Auth::setUser($platformAdmin). Only the
+ * administrator who has just passed verifyCode() or confirmSetup() in this
+ * session, and who is the Auth user, is accepted.
+ *
+ * @param \Nata\Http\Session $session Request session.
+ * @param \Nata\ORM\Entity $platformAdmin Platform administrator.
+ * @return void
+ * @throws \LogicException Without a second factor just passed by this administrator, or without the Auth user.
+ */
+    public function recordSecondFactor(Session $session, Entity $platformAdmin): void {
+        $adminId = (int)$platformAdmin->id;
+        if ((int)$session->read(self::VERIFIED_KEY) !== $adminId || (int)$session->read(self::SESSION_KEY . '.id') !== $adminId) {
+            throw new LogicException('The second factor is only recorded right after it was passed, for the Auth user.');
+        }
+        $now = time();
+        $session->delete(self::VERIFIED_KEY);
+        $session->write(self::SECOND_FACTOR_KEY, $adminId);
+        $session->write(self::STARTED_KEY, $now);
+        $session->write(self::ACTIVITY_KEY, $now);
+    }
+
+/**
+ * Authenticated platform administrator: the Auth user of the session, with the
+ * second-factor marker of the same administrator, session not expired, account
+ * active. Otherwise null; a session with an Auth user that fails these rules
+ * loses the platform data and gets a new id (the controller also calls
+ * Auth::logout()).
  *
  * @param \Nata\Http\Session $session Request session.
  * @return \Nata\ORM\Entity|null
  */
     public function authenticated(Session $session): ?Entity {
-        if ($session->read('Platform.step') !== self::AUTHENTICATED) {
+        $authUserId = (int)$session->read(self::SESSION_KEY . '.id');
+        if ($authUserId <= 0) {
             return null;
         }
         $now = time();
-        $expired = $now - (int)$session->read('Platform.activity') > (int)Configure::read('Login.idleSeconds')
-            || $now - (int)$session->read('Platform.started') > (int)Configure::read('Login.maxDurationSeconds');
-        $platformAdmin = $expired ? null : TableRegistry::get('Auth.PlatformAdmins')->activeById((int)$session->read('Platform.admin_id'));
+        $passedSecondFactor = (int)$session->read(self::SECOND_FACTOR_KEY) === $authUserId;
+        $expired = $now - (int)$session->read(self::ACTIVITY_KEY) > (int)Configure::read('Login.idleSeconds')
+            || $now - (int)$session->read(self::STARTED_KEY) > (int)Configure::read('Login.maxDurationSeconds');
+        $platformAdmin = $passedSecondFactor && !$expired ? TableRegistry::get('Auth.PlatformAdmins')->activeById($authUserId) : null;
         if ($platformAdmin === null) {
-            $session->destroy();
+            $session->delete(TenantSession::PLATFORM_KEY);
             $session->renew();
 
             return null;
         }
-        $session->write('Platform.activity', $now);
+        $session->write(self::ACTIVITY_KEY, $now);
 
         return $platformAdmin;
     }
 
 /**
- * Ends the session.
+ * Records the logout and forgets the platform data of the session (the
+ * controller then calls Auth::logout(), which renews the session id).
  *
  * @param \Nata\Http\Session $session Request session.
  * @param string $ip Request IP.
@@ -275,12 +351,12 @@ class PlatformLogin {
         if ($platformAdmin !== null) {
             AuditLogger::event('auth.logout', Actor::platformAdmin($platformAdmin), null, 'Platform logout', [], $ip);
         }
-        $session->destroy();
-        $session->renew();
+        $session->delete(TenantSession::PLATFORM_KEY);
     }
 
 /**
- * Marks the session as authenticated and records the login.
+ * Records a passed second factor: saves the changes, audits the login and
+ * leaves the administrator waiting for recordSecondFactor().
  *
  * @param \Nata\ORM\Entity $platformAdmin Platform administrator.
  * @param array $changes Changes to save on the platform administrator.
@@ -289,21 +365,15 @@ class PlatformLogin {
  * @param array $details Audit details.
  * @return void
  */
-    private function _authenticate(Entity $platformAdmin, array $changes, Session $session, string $ip, array $details): void {
+    private function _secondFactorPassed(Entity $platformAdmin, array $changes, Session $session, string $ip, array $details): void {
         $changes['last_login_at'] = (new Time())->timezone('UTC')->format('Y-m-d H:i:s');
         if (isset($changes['recovery_codes'])) {
             $changes['recovery_codes'] = json_encode(array_values($changes['recovery_codes']));
         }
         TableRegistry::get('Auth.PlatformAdmins')->updateAll($changes, ['id' => $platformAdmin->id]);
 
-        $now = time();
-        $session->renew();
-        $session->write('Platform.step', self::AUTHENTICATED);
-        $session->write('Platform.started', $now);
-        $session->write('Platform.activity', $now);
-        $session->delete('Platform.new_secret');
-        $session->delete('Platform.pending_until');
-        $session->delete('Platform.attempts_2fa');
+        $session->delete(self::PENDING_KEY);
+        $session->write(self::VERIFIED_KEY, (int)$platformAdmin->id);
         AuditLogger::event('auth.login', Actor::platformAdmin($platformAdmin), null, 'Platform login', $details + ['area' => 'platform'], $ip);
     }
 
@@ -341,11 +411,11 @@ class PlatformLogin {
  * @return bool Always false.
  */
     private function _failed2fa(Entity $platformAdmin, string $ip, Session $session): bool {
-        $attempts = (int)$session->read('Platform.attempts_2fa') + 1;
-        $session->write('Platform.attempts_2fa', $attempts);
+        $attempts = (int)$session->read(self::PENDING_KEY . '.attempts') + 1;
+        $session->write(self::PENDING_KEY . '.attempts', $attempts);
         AuditLogger::event('auth.2fa_failed', Actor::platformAdmin($platformAdmin), null, 'Wrong 2FA code', ['attempt' => $attempts], $ip, false);
         if ($attempts >= (int)Configure::read('Login.attempts2fa')) {
-            $session->destroy();
+            $session->delete(self::PENDING_KEY);
             $session->renew();
         }
 
