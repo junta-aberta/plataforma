@@ -94,12 +94,8 @@ class TenantPorHostTest extends DatabaseTestCase {
         $this->get('com-noticias.localhost', '/noticias');
         $this->assertSame(200, $this->_response->statusCode());
 
-        try {
-            $this->get('sem-noticias.localhost', '/noticias');
-            $this->fail('Feature desativada devia dar 404.');
-        } catch (NotFoundException $exception) {
-            $this->assertSame(404, $exception->getCode());
-        }
+        $this->get('sem-noticias.localhost', '/noticias');
+        $this->assertSame(404, $this->_response->statusCode(), 'Feature desativada devia dar 404.');
 
         $this->get('com-noticias.localhost', '/');
         $this->assertStringContainsString('id="noticias"', $this->corpo());
@@ -122,8 +118,7 @@ class TenantPorHostTest extends DatabaseTestCase {
     public function testFeatureSemConfiguracaoEstaDesativada(): void {
         $this->criarTenant('nova');
 
-        $this->expectException(NotFoundException::class);
-        $this->get('nova.localhost', '/agenda');
+        $this->assertSame(404, $this->get('nova.localhost', '/agenda')->statusCode());
     }
 
 }

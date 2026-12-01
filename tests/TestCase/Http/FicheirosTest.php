@@ -9,7 +9,6 @@ namespace TestCase\Http;
 
 use App\Core\Ficheiros\ArmazenamentoFicheiros;
 use App\Core\Ficheiros\PoliticaFicheiros;
-use NotFoundException;
 use TestCase\DatabaseTestCase;
 use TestCase\HttpRequests;
 
@@ -87,12 +86,9 @@ class FicheirosTest extends DatabaseTestCase {
         $this->criarTenant('ficheiros-b');
         $ficheiro = $this->comTenant($tenantA, fn () => ArmazenamentoFicheiros::guardarPrivado($this->_origem, 'anexo.pdf', self::CATEGORIA_PERMITIDA));
 
-        try {
-            $this->get('ficheiros-b.localhost', '/ficheiros/' . $ficheiro->uuid);
-            $this->fail('Devia dar 404.');
-        } catch (NotFoundException $exception) {
-            $this->assertSame(404, $exception->getCode());
-        }
+        $this->get('ficheiros-b.localhost', '/ficheiros/' . $ficheiro->uuid);
+        $this->assertSame(404, $this->_response->statusCode(), 'Ficheiro de outra freguesia devia dar 404.');
+        $this->assertStringNotContainsString('anexo.pdf', $this->corpo());
 
         // Response::file() fecha um buffer de saída: abre-se um próprio para não fechar o do PHPUnit.
         $nivel = ob_get_level();
@@ -117,8 +113,7 @@ class FicheirosTest extends DatabaseTestCase {
         $tenant = $this->criarTenant('sem-politica');
         $ficheiro = $this->comTenant($tenant, fn () => ArmazenamentoFicheiros::guardarPrivado($this->_origem, 'anexo.pdf', 'categoria-sem-politica'));
 
-        $this->expectException(NotFoundException::class);
-        $this->get('sem-politica.localhost', '/ficheiros/' . $ficheiro->uuid);
+        $this->assertSame(404, $this->get('sem-politica.localhost', '/ficheiros/' . $ficheiro->uuid)->statusCode());
     }
 
 /**

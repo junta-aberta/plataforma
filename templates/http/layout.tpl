@@ -13,6 +13,9 @@
         {if isset($description) && $description}
         <meta name="description" content="{$description|escape}">
         {/if}
+        {if isset($titulo_erro)}
+        <meta name="robots" content="noindex">
+        {/if}
         <link rel="preload" href="/fonts/noto-sans/noto-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
         <link rel="stylesheet" href="/css/app.css?v={$css_versao}">
         <style>{$tenant_css nofilter}</style>

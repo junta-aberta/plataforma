@@ -33,9 +33,10 @@ trait HttpRequests {
  *
  * @param string $host Host do pedido (decide a freguesia).
  * @param string $caminho Caminho, com query string se houver.
+ * @param \Nata\Http\MiddlewareQueue|null $fila Fila de middleware à medida (por omissão, a da aplicação).
  * @return \Nata\Http\Response
  */
-    protected function get(string $host, string $caminho): Response {
+    protected function get(string $host, string $caminho, ?MiddlewareQueue $fila = null): Response {
         $guardado = [$_SERVER, $_GET, $_POST];
         $query = (string)parse_url($caminho, PHP_URL_QUERY);
         $_SERVER['REQUEST_METHOD'] = 'GET';
@@ -50,9 +51,11 @@ trait HttpRequests {
         $_POST = [];
 
         try {
-            $aplicacao = new Application(ROOT . 'config' . DS);
-            $fila = $aplicacao->middleware(new MiddlewareQueue());
-            $fila->add($aplicacao);
+            if ($fila === null) {
+                $aplicacao = new Application(ROOT . 'config' . DS);
+                $fila = $aplicacao->middleware(new MiddlewareQueue());
+                $fila->add($aplicacao);
+            }
             $resposta = (new Runner())->run($fila, new Request(), new Response());
         } finally {
             [$_SERVER, $_GET, $_POST] = $guardado;

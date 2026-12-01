@@ -9,6 +9,7 @@ namespace App\Controller;
 
 use App\Core\Features\Features;
 use App\Core\Tema\CoresTenant;
+use App\Core\Tenancy\Model\Entity\Tenant;
 use App\Core\Tenancy\TenantContext;
 use Nata\Controller\Controller;
 
@@ -38,11 +39,23 @@ class App extends Controller {
  */
     public function beforeRender() {
         $tenant = TenantContext::atual();
-        $cores = CoresTenant::calcular($tenant->cor_primaria, $tenant->cor_secundaria);
-
         if (empty($this->title)) {
             $this->title((string)$tenant->nome);
         }
+        $this->set(self::variaveisDaFreguesia($tenant));
+
+        return parent::beforeRender();
+    }
+
+/**
+ * Variáveis de vista com a identidade da freguesia, usadas pelo layout público
+ * (também pelas páginas de erro de uma freguesia).
+ *
+ * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Freguesia do pedido.
+ * @return array<string, mixed>
+ */
+    public static function variaveisDaFreguesia(Tenant $tenant): array {
+        $cores = CoresTenant::calcular($tenant->cor_primaria, $tenant->cor_secundaria);
 
         $features = Features::mapa();
         $menu = [];
@@ -52,16 +65,14 @@ class App extends Controller {
             }
         }
 
-        $this->set([
+        return [
             'tenant' => $tenant,
             'tenant_css' => CoresTenant::css($cores['variaveis']),
             'features' => $features,
             'menu' => $menu,
             'horario' => $tenant->linhasHorario(),
             'css_versao' => self::versaoRecurso('css/app.css'),
-        ]);
-
-        return parent::beforeRender();
+        ];
     }
 
 /**
