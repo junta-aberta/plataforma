@@ -10,8 +10,8 @@ namespace App\Core\Features\Model\Table;
 use App\Core\Tenancy\TenantScopedTable;
 
 /**
- * Features (módulos) ativas por freguesia, com configuração própria em JSON.
+ * Features (modules) enabled per freguesia, each with its own JSON configuration.
  *
- * Tabela de domínio: cada freguesia só vê as suas linhas.
+ * Domain table: each freguesia only sees its own rows.
  */
 class TenantFeatures extends TenantScopedTable {}

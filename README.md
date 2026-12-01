@@ -37,7 +37,7 @@ PHP 8.2+ com [NataPHP](https://github.com/nataphp/core), MySQL 8 ou MariaDB 10.1
 5. Servir a pasta `public/` e abrir `http://vale-exemplo.localhost`. Com o servidor do PHP:
 
    ```sh
-   php -S 127.0.0.1:8080 -t public public/index.php
+   php -S 127.0.0.1:8080 -t public bin/dev-server.php
    ```
 
    e abrir `http://vale-exemplo.localhost:8080` (os browsers resolvem `*.localhost` para a própria máquina).
@@ -51,29 +51,34 @@ PHP 8.2+ com [NataPHP](https://github.com/nataphp/core), MySQL 8 ou MariaDB 10.1
 ## Criar uma freguesia
 
 ```sh
-php bin/nata.php tenant_criar --slug=vale-exemplo --nome="Freguesia de Vale Exemplo" \
-  --dominio=junta.vale-exemplo.pt --concelho="Vale Exemplo" \
-  --cor-primaria=#1d5c4a --cor-secundaria=#b4632a --todas-features
+php bin/nata.php tenant_create --slug=vale-exemplo --name="Freguesia de Vale Exemplo" \
+  --domain=junta.vale-exemplo.pt --concelho="Vale Exemplo" \
+  --primary-color=#1d5c4a --secondary-color=#b4632a --all-features
 ```
 
-- A freguesia responde no domínio indicado e também em `<slug>.<TENANCY_DOMINIO_BASE>` (por omissão `vale-exemplo.junta-aberta.pt`).
-- `--features=noticias,avisos,agenda` ativa só algumas. As features existentes estão em `config/features.php`.
+- A freguesia responde no domínio indicado e também em `<slug>.<TENANCY_BASE_DOMAIN>` (por omissão `vale-exemplo.junta-aberta.pt`).
+- `--features=news,notices,events` ativa só algumas. As features existentes (chave em inglês e nome em português) estão em `config/features.php`.
+- Outras opções: `--distrito`, `--email`, `--phone`.
 - Se as cores não tiverem contraste suficiente (AA), o comando avisa e diz que tom é usado em vez delas.
 
 ## Contas
 
-- **Chaves:** o `.env` precisa de `SEGURANCA_CHAVE_HMAC` e `SEGURANCA_CHAVE_SEGREDOS` (32 bytes em base64, ver `.env.example`). Sem elas, o login recusa funcionar.
-- **Conta numa freguesia:** `php bin/nata.php utilizador_criar --tenant=vale-exemplo --email=nome@exemplo.pt --nome="Nome" --papel=funcionario`. A conta é criada sem palavra-passe e o comando mostra um link de uso único (válido 24 h) para o titular a definir. Papéis: `fregues`, `funcionario`, `executivo`, `administrador_junta`. O login está em `/entrar` e a gestão em `/gestao`.
-- **Administrador da plataforma:** `php bin/nata.php admin_plataforma_criar --email=… --nome=…` mostra uma palavra-passe inicial uma única vez. O login é só no host `TENANCY_HOST_PLATAFORMA` (localmente `admin.junta-aberta.localhost`), em `/plataforma/entrar`, e no primeiro acesso é obrigatório configurar a verificação em dois passos (TOTP).
-- **Cron diário:** `php bin/nata.php auditoria_limpar` apaga as falhas de login com mais de 90 dias.
+- **Chaves:** o `.env` precisa de `SECRETS_HMAC_KEY` e `SECRETS_ENCRYPTION_KEY` (32 bytes em base64, ver `.env.example`). Sem elas, o login recusa funcionar.
+- **Conta numa freguesia:** `php bin/nata.php user_create --tenant=vale-exemplo --email=nome@exemplo.pt --name="Nome" --role=staff`. A conta é criada sem palavra-passe e o comando mostra um link de uso único (válido 24 h) para o titular a definir. Papéis: `fregues`, `staff` (funcionário), `executivo`, `junta_admin` (administrador da junta); vários separados por vírgulas. O login está em `/entrar` e a gestão em `/gestao`.
+- **Administrador da plataforma:** `php bin/nata.php platform_admin_create --email=… --name=…` mostra uma palavra-passe inicial uma única vez. O login é só no host `TENANCY_PLATFORM_HOST` (localmente `admin.junta-aberta.localhost`), em `/plataforma/entrar`, e no primeiro acesso é obrigatório configurar a verificação em dois passos (TOTP).
+- **Cron diário:** `php bin/nata.php audit_purge` apaga as falhas de login com mais de 90 dias.
 
 Para uma freguesia de demonstração com conteúdo, crie `seeds/private/<nome>/seed.json` com o formato de `seeds/vale-exemplo/seed.json` e corra `php bin/nata.php seed seeds/private/<nome>/seed.json`. A pasta `seeds/private/` não vai para o repositório: nomes, brasões e dados de freguesias reais nunca entram no git.
 
 ## Estrutura
 
-- `src/Core/`: núcleo partilhado. Tenancy (freguesia do pedido e scoping), Features, Auth, Audit, Ficheiros, Cache e Tema.
+- `src/Core/`: núcleo partilhado. Tenancy (freguesia do pedido e scoping), Features, Auth, Audit, Files, Cache e Theme.
 - `Domain/<Módulo>/`: um módulo por pasta, com modelos, controladores, vistas, rotas e migrações próprios. Cada módulo é um plugin local, pronto a ser extraído para um pacote.
 - `config/schema/updates/`: migrações do núcleo. As de cada módulo estão em `Domain/<Módulo>/config/schema/`.
 - `tokens/agora.css`: tokens do Ágora Design System. `resources/css/app.css`: CSS principal.
 
 As regras de arquitetura estão em [CLAUDE.md](CLAUDE.md).
+
+## Língua do código
+
+O código, o schema e os comentários estão em inglês; a interface, os URLs e esta documentação estão em português de Portugal. Os termos institucionais e jurídicos portugueses sem equivalente fiel (freguês, edital, atestado, concelho, …) ficam em português no código e estão explicados no [GLOSSARY.md](GLOSSARY.md). No código, uma freguesia é um *tenant*.

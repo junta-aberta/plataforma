@@ -8,21 +8,23 @@
 namespace App\Controller;
 
 use App\Core\Features\Features;
-use App\Core\Tema\CoresTenant;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use App\Core\Tenancy\TenantContext;
+use App\Core\Theme\TenantColors;
 use Nata\Controller\Controller;
+use Nata\Core\Configure;
 
 /**
- * Controlador base de todas as páginas (da aplicação e dos domínios).
+ * Base controller of every page (of the application and of the modules).
  *
- * Dá às vistas a freguesia do pedido ($tenant), as features ativas ($features),
- * as variáveis CSS das cores da freguesia ($tenant_css) e o horário.
+ * Gives the views the tenant of the request ($tenant), the enabled features
+ * ($features), the CSS variables of the tenant's colours ($tenant_css) and the
+ * opening hours.
  */
 class App extends Controller {
 
 /**
- * Antes de cada ação: as páginas dependem da freguesia, nunca de uma cache partilhada.
+ * Before each action: pages depend on the tenant, never on a shared cache.
  *
  * @return mixed
  */
@@ -33,70 +35,74 @@ class App extends Controller {
     }
 
 /**
- * Antes de desenhar a vista: identidade da freguesia e features.
+ * Before rendering the view: the tenant's identity and features.
  *
  * @return mixed
  */
     public function beforeRender() {
-        $tenant = TenantContext::atual();
+        $tenant = TenantContext::current();
         if (empty($this->title)) {
-            $this->title((string)$tenant->nome);
+            $this->title((string)$tenant->name);
         }
-        $this->set(self::variaveisDaFreguesia($tenant));
+        $this->set(self::tenantViewVars($tenant));
         $this->set('csrf_token', (string)($this->request->params['_csrfToken'] ?? ''));
 
         return parent::beforeRender();
     }
 
 /**
- * Variáveis de vista com a identidade da freguesia, usadas pelo layout público
- * (também pelas páginas de erro de uma freguesia).
+ * View variables with the tenant's identity, used by the public layout (also
+ * by the error pages of a tenant).
  *
- * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Freguesia do pedido.
+ * The menu has one entry per enabled feature whose module registered its path
+ * (Features.urls.<feature>, in the module's bootstrap).
+ *
+ * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Tenant of the request.
  * @return array<string, mixed>
  */
-    public static function variaveisDaFreguesia(Tenant $tenant): array {
-        $cores = CoresTenant::calcular($tenant->cor_primaria, $tenant->cor_secundaria);
+    public static function tenantViewVars(Tenant $tenant): array {
+        $colors = TenantColors::calculate($tenant->primary_color, $tenant->secondary_color);
 
-        $features = Features::mapa();
+        $features = Features::map();
+        $featureUrls = (array)Configure::read('Features.urls');
         $menu = [];
-        foreach (Features::disponiveis() as $feature => $nome) {
-            if ($features[$feature]) {
-                $menu[] = ['url' => '/' . $feature, 'nome' => $nome];
+        foreach (Features::available() as $feature => $label) {
+            if ($features[$feature] && isset($featureUrls[$feature])) {
+                $menu[] = ['url' => (string)$featureUrls[$feature], 'name' => $label];
             }
         }
 
         return [
             'tenant' => $tenant,
-            'tenant_css' => CoresTenant::css($cores['variaveis']),
+            'tenant_css' => TenantColors::css($colors['variables']),
             'features' => $features,
             'menu' => $menu,
-            'horario' => $tenant->linhasHorario(),
-            'css_versao' => self::versaoRecurso('css/app.css'),
+            'opening_hours' => $tenant->openingHoursLines(),
+            'css_version' => self::assetVersion('css/app.css'),
         ];
     }
 
 /**
- * Versão de um recurso de public/ (data de modificação), para o URL mudar a cada
- * alteração e o recurso poder ficar em cache um ano.
+ * Version of an asset in public/ (its modification time), so that the URL
+ * changes with every change and the asset can be cached for a year.
  *
- * @param string $caminho Caminho relativo a public/.
+ * @param string $path Path relative to public/.
  * @return string
  */
-    public static function versaoRecurso(string $caminho): string {
-        $ficheiro = ROOT . 'public' . DS . str_replace('/', DS, $caminho);
+    public static function assetVersion(string $path): string {
+        $file = ROOT . 'public' . DS . str_replace('/', DS, $path);
 
-        return is_file($ficheiro) ? (string)filemtime($ficheiro) : '0';
+        return is_file($file) ? (string)filemtime($file) : '0';
     }
 
 /**
- * Título da página: "<página> · <freguesia>".
+ * Page title: "<page> · <tenant>".
  *
- * @param string $pagina Título da página.
+ * @param string $page Title of the page.
  * @return void
  */
-    protected function _titulo(string $pagina): void {
-        $this->title($pagina, (string)TenantContext::atual()->nome);
+    protected function _title(string $page): void {
+        $this->title($page, (string)TenantContext::current()->name);
     }
 
 }

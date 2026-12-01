@@ -7,7 +7,7 @@
 
 namespace App\Command;
 
-use App\Core\Tenancy\ExecutorTenant;
+use App\Core\Tenancy\TenantRunner;
 use Nata\Console\Arguments;
 use Nata\Console\Command;
 use Nata\Console\Io;
@@ -16,16 +16,16 @@ use Nata\ORM\TableRegistry;
 use RuntimeException;
 
 /**
- * Base dos comandos de consola.
+ * Base of the console commands.
  *
- * Fora do pedido HTTP não há tenant: um comando que use tabelas de domínio tem de
- * o definir explicitamente com _paraTenant() (ou ExecutorTenant), que limpa o
- * contexto no fim.
+ * Outside the HTTP request there is no tenant: a command that uses domain tables
+ * must set it explicitly with _forTenant() (or TenantRunner), which clears the
+ * context at the end.
  */
 class App extends Command {
 
 /**
- * Opções do comando.
+ * Command options.
  *
  * @param \Nata\Console\OptionParser $optionParser Parser.
  * @return \Nata\Console\OptionParser
@@ -35,42 +35,42 @@ class App extends Command {
     }
 
 /**
- * Executa o comando.
+ * Runs the command.
  *
- * @param \Nata\Console\Arguments $args Argumentos.
- * @param \Nata\Console\Io $io Entrada e saída.
- * @return int|null Código de saída.
+ * @param \Nata\Console\Arguments $args Arguments.
+ * @param \Nata\Console\Io $io Input and output.
+ * @return int|null Exit code.
  */
     public function execute(Arguments $args, Io $io): ?int {
         return $this->_run($args, $io);
     }
 
 /**
- * Trabalho do comando (subclasses).
+ * Work of the command (subclasses).
  *
- * @param \Nata\Console\Arguments $args Argumentos.
- * @param \Nata\Console\Io $io Entrada e saída.
- * @return int|null Código de saída.
+ * @param \Nata\Console\Arguments $args Arguments.
+ * @param \Nata\Console\Io $io Input and output.
+ * @return int|null Exit code.
  */
     protected function _run(Arguments $args, Io $io): ?int {
         return Command::CODE_SUCCESS;
     }
 
 /**
- * Executa $trabalho no contexto da freguesia com o slug indicado.
+ * Runs $job in the context of the tenant with the given slug.
  *
- * @param string $slug Slug da freguesia.
- * @param callable $trabalho Recebe o tenant.
- * @return mixed O que $trabalho devolver.
- * @throws \RuntimeException Freguesia inexistente ou inativa.
+ * @param string $slug Slug of the tenant.
+ * @param callable $job Receives the tenant.
+ * @return mixed Whatever $job returns.
+ * @throws \RuntimeException Tenant missing or inactive.
  */
-    protected function _paraTenant(string $slug, callable $trabalho): mixed {
-        $tenant = TableRegistry::get('Tenancy.Tenants')->ativoPorSlug($slug);
+    protected function _forTenant(string $slug, callable $job): mixed {
+        $tenant = TableRegistry::get('Tenancy.Tenants')->activeBySlug($slug);
         if ($tenant === null) {
             throw new RuntimeException(sprintf('Freguesia inexistente ou inativa: %s', $slug));
         }
 
-        return ExecutorTenant::executar($tenant, $trabalho);
+        return TenantRunner::run($tenant, $job);
     }
 
 }

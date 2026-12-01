@@ -1,0 +1,118 @@
+<?php
+/**
+ * Junta Aberta
+ *
+ * @license EUPL-1.2
+ */
+
+namespace App\Core\Tenancy;
+
+use App\Core\Audit\AuditLogger;
+use App\Core\Auth\GlobalAuthorization;
+use App\Core\Features\Features;
+use App\Core\Files\FileStorage;
+use App\Core\Tenancy\Model\Entity\Tenant;
+use App\Core\Theme\Contrast;
+use App\Core\Theme\TenantColors;
+use InvalidArgumentException;
+use Nata\ORM\TableRegistry;
+
+/**
+ * Creation of a freguesia (global administration, recorded in the audit_log).
+ */
+class TenantCreator {
+
+/**
+ * Creates the freguesia and enables the given features.
+ *
+ * @param array $data slug, name, domain and, optionally, concelho, distrito,
+ *   primary_color, secondary_color, email, phone, address, opening_hours (array).
+ * @param array<int, string> $features Features to enable.
+ * @param \App\Core\Auth\GlobalAuthorization $authorization Who creates it.
+ * @return array{tenant: \App\Core\Tenancy\Model\Entity\Tenant, warnings: array<int, string>}
+ *   warnings: contrast adjustments of the colours (to show to whoever created it).
+ * @throws \InvalidArgumentException Invalid data, or slug/domain already in use (pt-PT message, shown to the operator).
+ */
+    public static function create(array $data, array $features, GlobalAuthorization $authorization): array {
+        $data = self::validate($data);
+        $tenants = TableRegistry::get('Tenancy.Tenants');
+        if ($tenants->exists(['Tenants.slug' => $data['slug']]) || $tenants->exists(['Tenants.domain' => $data['domain']])) {
+            throw new InvalidArgumentException(sprintf('Já existe uma freguesia com o slug "%s" ou o domínio "%s".', $data['slug'], $data['domain']));
+        }
+
+        // JSON columns: the array is encoded by the ORM (a string would be encoded again).
+        if (isset($data['opening_hours']) && is_array($data['opening_hours'])) {
+            $data['opening_hours'] = array_values($data['opening_hours']);
+        }
+        $tenant = $tenants->save($data + ['active' => 1]);
+
+        $auditId = AuditLogger::record('tenancy.tenant_created', $authorization, 'Tenant created: ' . $data['slug'], (int)$tenant->id);
+        AuditLogger::finish($auditId, ['insert tenants']);
+
+        TenantRunner::run($tenant, function () use ($features) {
+            foreach ($features as $feature) {
+                Features::set($feature, true);
+            }
+        });
+
+        $colors = TenantColors::calculate($tenant->primary_color, $tenant->secondary_color);
+
+        return ['tenant' => $tenant, 'warnings' => $colors['warnings']];
+    }
+
+/**
+ * Validates and normalizes the data of a freguesia.
+ *
+ * @param array $data Data.
+ * @return array Normalized data.
+ * @throws \InvalidArgumentException Invalid data (pt-PT message, shown to the operator).
+ */
+    public static function validate(array $data): array {
+        foreach (['slug', 'name', 'domain'] as $requiredField) {
+            if (trim((string)($data[$requiredField] ?? '')) === '') {
+                throw new InvalidArgumentException(sprintf('Falta o campo "%s".', $requiredField));
+            }
+        }
+
+        $data['slug'] = strtolower(trim((string)$data['slug']));
+        if (!preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/', $data['slug'])) {
+            throw new InvalidArgumentException('O slug só pode ter letras minúsculas, algarismos e hífenes.');
+        }
+
+        $data['domain'] = strtolower(trim((string)$data['domain']));
+        if (!preg_match('/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$/', $data['domain'])) {
+            throw new InvalidArgumentException(sprintf('Domínio inválido: %s', $data['domain']));
+        }
+
+        foreach (['primary_color', 'secondary_color'] as $colorField) {
+            if (isset($data[$colorField])) {
+                if (!Contrast::isValid((string)$data[$colorField])) {
+                    throw new InvalidArgumentException(sprintf('Cor inválida em %s: %s', $colorField, $data[$colorField]));
+                }
+                $data[$colorField] = Contrast::normalize((string)$data[$colorField]);
+            }
+        }
+
+        return array_intersect_key($data, array_flip([
+            'slug', 'name', 'domain', 'concelho', 'distrito', 'primary_color', 'secondary_color',
+            'email', 'phone', 'address', 'opening_hours', 'active',
+        ]));
+    }
+
+/**
+ * Stores the coat of arms (public file of the freguesia) and updates
+ * tenants.coat_of_arms_path.
+ *
+ * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Freguesia.
+ * @param string $sourceFile Path of the coat of arms SVG/PNG.
+ * @return string Path relative to public/.
+ */
+    public static function setCoatOfArms(Tenant $tenant, string $sourceFile): string {
+        $storedFile = TenantRunner::run($tenant, fn () => FileStorage::storePublic($sourceFile, basename($sourceFile), 'coat_of_arms'));
+        TableRegistry::get('Tenancy.Tenants')->updateAll(['coat_of_arms_path' => $storedFile->path], ['id' => $tenant->id]);
+        $tenant->set('coat_of_arms_path', $storedFile->path);
+
+        return (string)$storedFile->path;
+    }
+
+}

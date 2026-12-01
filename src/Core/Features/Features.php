@@ -13,148 +13,147 @@ use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
 /**
- * Feature toggles por freguesia.
+ * Feature toggles per freguesia.
  *
- * As features existentes estão em config/features.php (Features.disponiveis). O
- * estado de cada uma está em tenant_features: sem linha, ou com ativo = 0, a
- * feature está desativada.
+ * The existing features are in config/features.php (Features.available). The
+ * state of each one is in tenant_features: with no row, or with enabled = 0, the
+ * feature is disabled.
  *
- * Nos controladores: Features::ativa('noticias'). Nas vistas: a variável
- * $features (feature => bool), definida pelo controlador base. As rotas com o
- * parâmetro 'feature' devolvem 404 quando a feature está desativada
- * (middleware VerificarFeature).
+ * In controllers: Features::enabled('news'). In views: the $features variable
+ * (feature => bool), set by the base controller. Routes with the 'feature'
+ * parameter return 404 when the feature is disabled (CheckFeature middleware).
  */
 class Features {
 
 /**
- * Estado lido da base de dados, por tenant: [tenantId => [feature => [ativo, config]]].
+ * State read from the database, per tenant: [tenantId => [feature => [enabled, config]]].
  *
- * @var array<int, array<string, array{ativo: bool, config: array}>>
+ * @var array<int, array<string, array{enabled: bool, config: array}>>
  */
-    private static array $_estado = [];
+    private static array $_state = [];
 
 /**
- * Features existentes (chave => nome).
+ * Existing features (key => name).
  *
  * @return array<string, string>
  */
-    public static function disponiveis(): array {
-        return (array)Configure::read('Features.disponiveis');
+    public static function available(): array {
+        return (array)Configure::read('Features.available');
     }
 
 /**
- * Se a feature está ativa no tenant atual.
+ * Whether the feature is enabled in the current tenant.
  *
- * @param string $feature Chave da feature.
+ * @param string $feature Feature key.
  * @return bool
- * @throws \InvalidArgumentException Feature desconhecida.
+ * @throws \InvalidArgumentException Unknown feature.
  */
-    public static function ativa(string $feature): bool {
-        self::_validar($feature);
+    public static function enabled(string $feature): bool {
+        self::_validate($feature);
 
-        return self::_estadoDoTenant()[$feature]['ativo'] ?? false;
+        return self::_tenantState()[$feature]['enabled'] ?? false;
     }
 
 /**
- * Configuração da feature no tenant atual.
+ * Configuration of the feature in the current tenant.
  *
- * @param string $feature Chave da feature.
+ * @param string $feature Feature key.
  * @return array
- * @throws \InvalidArgumentException Feature desconhecida.
+ * @throws \InvalidArgumentException Unknown feature.
  */
     public static function config(string $feature): array {
-        self::_validar($feature);
+        self::_validate($feature);
 
-        return self::_estadoDoTenant()[$feature]['config'] ?? [];
+        return self::_tenantState()[$feature]['config'] ?? [];
     }
 
 /**
- * Mapa feature => ativa, de todas as features existentes (para as vistas).
+ * Map feature => enabled, of every existing feature (for the views).
  *
  * @return array<string, bool>
  */
-    public static function mapa(): array {
-        $mapa = [];
-        foreach (array_keys(self::disponiveis()) as $feature) {
-            $mapa[$feature] = self::ativa($feature);
+    public static function map(): array {
+        $map = [];
+        foreach (array_keys(self::available()) as $feature) {
+            $map[$feature] = self::enabled($feature);
         }
 
-        return $mapa;
+        return $map;
     }
 
 /**
- * Ativa ou desativa uma feature no tenant atual.
+ * Enables or disables a feature in the current tenant.
  *
- * @param string $feature Chave da feature.
- * @param bool $ativo Novo estado.
- * @param array|null $config Configuração (null mantém a atual).
+ * @param string $feature Feature key.
+ * @param bool $enabled New state.
+ * @param array|null $config Configuration (null keeps the current one).
  * @return void
- * @throws \InvalidArgumentException Feature desconhecida.
+ * @throws \InvalidArgumentException Unknown feature.
  */
-    public static function definir(string $feature, bool $ativo, ?array $config = null): void {
-        self::_validar($feature);
-        $tabela = TableRegistry::get('Features.TenantFeatures');
-        $linha = $tabela->find()->where(['TenantFeatures.feature' => $feature])->first();
+    public static function set(string $feature, bool $enabled, ?array $config = null): void {
+        self::_validate($feature);
+        $table = TableRegistry::get('Features.TenantFeatures');
+        $existingRow = $table->find()->where(['TenantFeatures.feature' => $feature])->first();
 
-        $dados = ['feature' => $feature, 'ativo' => $ativo ? 1 : 0];
+        $data = ['feature' => $feature, 'enabled' => $enabled ? 1 : 0];
         if ($config !== null) {
-            // Coluna json: o array é codificado pelo ORM.
-            $dados['config'] = $config;
+            // JSON column: the array is encoded by the ORM.
+            $data['config'] = $config;
         }
-        if ($linha) {
-            $dados['id'] = $linha->id;
+        if ($existingRow) {
+            $data['id'] = $existingRow->id;
         }
-        $tabela->save($dados);
+        $table->save($data);
 
-        self::limparCache();
+        self::clearCache();
     }
 
 /**
- * Esquece o estado lido (depois de alterações, ou entre testes).
+ * Forgets the state read (after changes, or between tests).
  *
  * @return void
  */
-    public static function limparCache(): void {
-        self::$_estado = [];
+    public static function clearCache(): void {
+        self::$_state = [];
     }
 
 /**
- * Estado das features do tenant atual (lido uma vez por tenant).
+ * State of the current tenant's features (read once per tenant).
  *
- * @return array<string, array{ativo: bool, config: array}>
+ * @return array<string, array{enabled: bool, config: array}>
  */
-    private static function _estadoDoTenant(): array {
+    private static function _tenantState(): array {
         $tenantId = TenantContext::id();
-        if (isset(self::$_estado[$tenantId])) {
-            return self::$_estado[$tenantId];
+        if (isset(self::$_state[$tenantId])) {
+            return self::$_state[$tenantId];
         }
 
-        $estado = [];
-        $linhas = TableRegistry::get('Features.TenantFeatures')->find()->hydrate(false)->toArray();
-        foreach ($linhas as $linha) {
-            $config = $linha['config'] ?? null;
+        $state = [];
+        $rows = TableRegistry::get('Features.TenantFeatures')->find()->hydrate(false)->toArray();
+        foreach ($rows as $row) {
+            $config = $row['config'] ?? null;
             if (is_string($config)) {
                 $config = json_decode($config, true);
             }
-            $estado[(string)$linha['feature']] = [
-                'ativo' => (bool)$linha['ativo'],
+            $state[(string)$row['feature']] = [
+                'enabled' => (bool)$row['enabled'],
                 'config' => is_array($config) ? $config : [],
             ];
         }
 
-        return self::$_estado[$tenantId] = $estado;
+        return self::$_state[$tenantId] = $state;
     }
 
 /**
- * Garante que a feature existe.
+ * Ensures the feature exists.
  *
- * @param string $feature Chave da feature.
+ * @param string $feature Feature key.
  * @return void
- * @throws \InvalidArgumentException Feature desconhecida.
+ * @throws \InvalidArgumentException Unknown feature.
  */
-    private static function _validar(string $feature): void {
-        if (!array_key_exists($feature, self::disponiveis())) {
-            throw new InvalidArgumentException(sprintf('Feature desconhecida: %s', $feature));
+    private static function _validate(string $feature): void {
+        if (!array_key_exists($feature, self::available())) {
+            throw new InvalidArgumentException(sprintf('Unknown feature: %s', $feature));
         }
     }
 

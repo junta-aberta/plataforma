@@ -1,11 +1,11 @@
 <?php
 /**
- * Arranque dos testes.
+ * Test bootstrap.
  *
- * Carrega a configuração da aplicação (sem despachar um pedido) e aponta todas as
- * tabelas para a ligação 'test' (DB_TEST_NAME, que tem de acabar em _test). O
- * schema é reconstruído a partir das migrações uma vez por execução
- * (TestCase\DatabaseTestCase). Os ficheiros vão para var/tests/.
+ * Loads the application configuration (without dispatching a request) and points every
+ * table at the 'test' connection (DB_TEST_NAME, which must end in _test). The schema is
+ * rebuilt from the migrations once per run (TestCase\DatabaseTestCase). Files go to
+ * var/tests/.
  *
  * @license EUPL-1.2
  */
@@ -26,12 +26,12 @@ define('LOGS', ROOT . 'var' . DS . 'tests' . DS . 'logs' . DS);
 
 require ROOT . 'vendor' . DS . 'autoload.php';
 
-// Os testes HTTP correm sem Apache: o Request do Nata lê os cabeçalhos também de $_SERVER.
+// The HTTP tests run without Apache: Nata's Request also reads the headers from $_SERVER.
 if (!function_exists('apache_request_headers')) {
     /**
-     * Sem Apache na linha de comandos: o Nata lê os cabeçalhos de $_SERVER.
+     * Without Apache on the command line: Nata reads the headers from $_SERVER.
      *
-     * @return array Cabeçalhos.
+     * @return array Headers.
      */
     function apache_request_headers(): array {
         return [];
@@ -40,33 +40,33 @@ if (!function_exists('apache_request_headers')) {
 
 ClassLoader::register();
 
-$pastaFicheirosTestes = ROOT . 'var' . DS . 'tests' . DS . 'ficheiros' . DS;
-foreach ([TMP, TMP . 'cache', TMP . 'sessions', LOGS, $pastaFicheirosTestes . 'privados', $pastaFicheirosTestes . 'public'] as $pasta) {
-    if (!is_dir($pasta)) {
-        mkdir($pasta, 0775, true);
+$testFilesDir = ROOT . 'var' . DS . 'tests' . DS . 'files' . DS;
+foreach ([TMP, TMP . 'cache', TMP . 'sessions', LOGS, $testFilesDir . 'private', $testFilesDir . 'public'] as $directory) {
+    if (!is_dir($directory)) {
+        mkdir($directory, 0775, true);
     }
 }
 
 (new Application(ROOT . 'config' . DS))->bootstrap();
 
-// Os testes nunca tocam na base de desenvolvimento nem na de produção.
+// The tests never touch the development or the production database.
 Configure::write('debug', true);
 Configure::write('Database.config', 'test');
-Configure::write('Ficheiros.pastaPrivada', $pastaFicheirosTestes . 'privados');
-Configure::write('Ficheiros.pastaPublica', $pastaFicheirosTestes . 'public');
-Configure::write('Tenancy.dominioBase', 'junta-aberta.test');
-Configure::write('Tenancy.hostPlataforma', 'admin.junta-aberta.test');
-// Chaves só de teste (nunca usadas noutro ambiente).
-Configure::write('Seguranca', [
-    'chaveHmac' => base64_encode(str_repeat('h', 32)),
-    'chaveSegredos' => base64_encode(str_repeat('s', 32)),
+Configure::write('Files.privateDir', $testFilesDir . 'private');
+Configure::write('Files.publicDir', $testFilesDir . 'public');
+Configure::write('Tenancy.baseDomain', 'junta-aberta.test');
+Configure::write('Tenancy.platformHost', 'admin.junta-aberta.test');
+// Test-only keys (never used in any other environment).
+Configure::write('Secrets', [
+    'hmacKey' => base64_encode(str_repeat('h', 32)),
+    'encryptionKey' => base64_encode(str_repeat('s', 32)),
 ]);
 
-// A base de testes é reconstruída em cada execução (os ids repetem-se): nada em cache sobrevive.
-foreach (['default', 'hourly', 'rate_limit'] as $configuracaoCache) {
-    Cache::clear(false, $configuracaoCache);
+// The test database is rebuilt on every run (ids repeat): nothing in the cache survives.
+foreach (['default', 'hourly', 'rate_limit'] as $cacheConfig) {
+    Cache::clear(false, $cacheConfig);
 }
 
-// O handler de erros do bootstrap desenharia páginas; o PHPUnit tem de ver os erros.
+// The bootstrap's error handler would render pages; PHPUnit has to see the errors.
 restore_error_handler();
 restore_exception_handler();

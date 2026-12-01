@@ -1,37 +1,37 @@
 {
-    "_nota": "Freguesia fictícia para desenvolvimento e demonstração. Nenhum dado é real.",
+    "_note": "Freguesia fictícia para desenvolvimento e demonstração. Nenhum dado é real.",
     "tenant": {
         "slug": "vale-exemplo",
-        "nome": "Freguesia de Vale Exemplo",
-        "dominio": "vale-exemplo.localhost",
+        "name": "Freguesia de Vale Exemplo",
+        "domain": "vale-exemplo.localhost",
         "concelho": "Vale Exemplo",
-        "cor_primaria": "#1d5c4a",
-        "cor_secundaria": "#b4632a",
+        "primary_color": "#1d5c4a",
+        "secondary_color": "#b4632a",
         "email": "geral@vale-exemplo.example",
-        "telefone": "200 000 000",
-        "morada": "Largo da Junta, 1, 0000-000 Vale Exemplo",
-        "horario": [
-            {"dias": "Segunda a sexta", "horas": "9h00–12h30 e 14h00–17h30"},
-            {"dias": "Sábado", "horas": "9h00–12h00 (primeiro sábado do mês)"}
+        "phone": "200 000 000",
+        "address": "Largo da Junta, 1, 0000-000 Vale Exemplo",
+        "opening_hours": [
+            {"days": "Segunda a sexta", "hours": "9h00–12h30 e 14h00–17h30"},
+            {"days": "Sábado", "hours": "9h00–12h00 (primeiro sábado do mês)"}
         ]
     },
-    "brasao": "brasao.svg",
-    "features": "todas",
-    "conteudo": {
-        "noticias": [
-            {"titulo": "Arranjo do jardim da praça principal", "slug": "arranjo-jardim-praca", "resumo": "Começaram os trabalhos de requalificação do jardim.", "corpo": "Texto de exemplo.", "publicado_em": "2026-11-20 10:00:00"},
-            {"titulo": "Nova data da assembleia de freguesia", "slug": "nova-data-assembleia", "resumo": "A sessão ordinária passa para a última semana do mês.", "corpo": "Texto de exemplo.", "publicado_em": "2026-11-25 09:00:00"},
-            {"titulo": "Recolha de monos no último sábado do mês", "slug": "recolha-monos", "resumo": "Inscrições abertas no atendimento da junta.", "corpo": "Texto de exemplo.", "publicado_em": "2026-11-28 15:00:00"}
+    "coat_of_arms": "coat-of-arms.svg",
+    "features": "all",
+    "content": {
+        "news_items": [
+            {"title": "Arranjo do jardim da praça principal", "slug": "arranjo-jardim-praca", "summary": "Começaram os trabalhos de requalificação do jardim.", "body": "Texto de exemplo.", "published_at": "2026-11-20 10:00:00"},
+            {"title": "Nova data da assembleia de freguesia", "slug": "nova-data-assembleia", "summary": "A sessão ordinária passa para a última semana do mês.", "body": "Texto de exemplo.", "published_at": "2026-11-25 09:00:00"},
+            {"title": "Recolha de monos no último sábado do mês", "slug": "recolha-monos", "summary": "Inscrições abertas no atendimento da junta.", "body": "Texto de exemplo.", "published_at": "2026-11-28 15:00:00"}
         ],
-        "avisos": [
-            {"titulo": "Corte de água na rua principal", "texto": "Texto de exemplo de um aviso urgente.", "urgente": 1, "inicio": "2026-12-01 08:00:00", "fim": "2026-12-31 23:59:00"}
+        "notices": [
+            {"title": "Corte de água na rua principal", "body": "Texto de exemplo de um aviso urgente.", "urgent": 1, "starts_at": "2026-12-01 08:00:00", "ends_at": "2026-12-31 23:59:00"}
         ],
-        "eventos": [
-            {"titulo": "Feira de Natal", "local": "Largo da Junta", "descricao": "Evento de exemplo.", "inicio": "2026-12-13 10:00:00", "fim": "2026-12-13 19:00:00"},
-            {"titulo": "Concerto de Ano Novo", "local": "Salão da Junta", "descricao": "Evento de exemplo.", "inicio": "2027-01-04 21:00:00"}
+        "events": [
+            {"title": "Feira de Natal", "location": "Largo da Junta", "description": "Evento de exemplo.", "starts_at": "2026-12-13 10:00:00", "ends_at": "2026-12-13 19:00:00"},
+            {"title": "Concerto de Ano Novo", "location": "Salão da Junta", "description": "Evento de exemplo.", "starts_at": "2027-01-04 21:00:00"}
         ],
-        "paginas": [
-            {"titulo": "A freguesia", "slug": "a-freguesia", "corpo": "Texto de exemplo sobre uma freguesia fictícia.", "publicada": 1}
+        "pages": [
+            {"title": "A freguesia", "slug": "a-freguesia", "body": "Texto de exemplo sobre uma freguesia fictícia.", "published": 1}
         ]
     }
 }

@@ -1,0 +1,225 @@
+<?php
+/**
+ * Junta Aberta: tests
+ *
+ * @license EUPL-1.2
+ */
+
+namespace TestCase;
+
+use App\Core\Tenancy\TenantScopedTable;
+use FilesystemIterator;
+use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use ReflectionClass;
+
+/**
+ * Architecture rules (see CLAUDE.md), checked in the code.
+ */
+class ArchitectureTest extends TestCase {
+
+/**
+ * Marker that justifies a manual join() in Domain/ (on the same line).
+ *
+ * @var string
+ */
+    public const JOIN_JUSTIFICATION = 'junta-aberta: join-justified:';
+
+/**
+ * Forbidden patterns in the Domain/ code: [regex => reason].
+ *
+ * @return array<string, string>
+ */
+    public static function forbiddenPatterns(): array {
+        return [
+            '/\b(executeQuery|executeStatement|fetchAssociative|fetchAllAssociative|getDoctrineConnection)\s*\(/' => 'Direct SQL on the connection: bypasses the tenant scoping.',
+            '/\bConnectionManager\b/' => 'Direct access to the connection: use the domain tables.',
+            '/\bNata\\\\Database\\\\Query\b|new\s+DatabaseQuery\b/' => 'Query without scoping: use Table::find()/query().',
+            '/->execute\s*\(\s*[\'"$]/' => 'Raw SQL.',
+            '/->upsert\s*\(/' => 'UPSERT does not go through the scoping.',
+            '/\bNata\\\\Cache\\\\Cache\b|\bCache::/' => 'Cache only through App\\Core\\Cache\\TenantCache (keys per tenant).',
+            '/TenantContext::(run|runAs|withoutScoping)\b|\bGlobalAuthorization\b|\bTenantRunner\b/' => 'Domain code never sets nor switches the tenant.',
+            '/->file\s*\(|\bmove_uploaded_file\s*\(|\breadfile\s*\(/' => 'Files only through FileStorage and the Files controller.',
+            '/->(join|innerJoin|leftJoin|rightJoin)\s*\(/' => 'A manual join() is not filtered by tenant: use associations (or justify it).',
+        ];
+    }
+
+/**
+ * No file in Domain/ uses forbidden patterns (joins only with a justification).
+ *
+ * @return void
+ */
+    public function testDomainDoesNotUseForbiddenPatterns(): void {
+        $violations = [];
+        foreach (self::_files(ROOT . 'Domain', ['php', 'tpl']) as $file) {
+            foreach (file($file) as $lineNumber => $line) {
+                foreach (self::forbiddenPatterns() as $pattern => $reason) {
+                    if (!preg_match($pattern, $line)) {
+                        continue;
+                    }
+                    if (str_contains($pattern, 'join') && str_contains($line, self::JOIN_JUSTIFICATION)) {
+                        continue;
+                    }
+                    $violations[] = sprintf('%s:%d %s', self::_relative($file), $lineNumber + 1, $reason);
+                }
+            }
+        }
+
+        $this->assertSame([], $violations, "Architecture rules violated:\n" . implode("\n", $violations));
+    }
+
+/**
+ * The patterns detect what they should detect (safeguard against regexes that never match).
+ *
+ * @return void
+ */
+    public function testPatternsDetectExamples(): void {
+        $examples = [
+            '$this->getConnection()->executeQuery("SELECT 1");',
+            'use Nata\\Cache\\Cache;',
+            'Cache::write("x", 1);',
+            '$query->leftJoin(["t" => "tenants"]);',
+            'TenantContext::withoutScoping($auth, "x", fn () => 1);',
+            '$this->response->file($path);',
+            '$query->execute("DELETE FROM news_items");',
+        ];
+        foreach ($examples as $example) {
+            $detected = false;
+            foreach (array_keys(self::forbiddenPatterns()) as $pattern) {
+                $detected = $detected || (bool)preg_match($pattern, $example);
+            }
+            $this->assertTrue($detected, $example);
+        }
+    }
+
+/**
+ * Every table in Domain/ extends TenantScopedTable.
+ *
+ * @return void
+ */
+    public function testDomainTablesHaveScoping(): void {
+        $withoutScoping = [];
+        foreach (self::_files(ROOT . 'Domain', ['php']) as $file) {
+            if (!str_contains(str_replace('\\', '/', $file), '/Model/Table/')) {
+                continue;
+            }
+            $code = (string)file_get_contents($file);
+            if (!preg_match('/^namespace\s+([^;]+);/m', $code, $namespace) || !preg_match('/^(?:abstract\s+|final\s+)?class\s+(\w+)/m', $code, $class)) {
+                continue;
+            }
+            $className = trim($namespace[1]) . '\\' . $class[1];
+            if (!(new ReflectionClass($className))->isSubclassOf(TenantScopedTable::class)) {
+                $withoutScoping[] = $className;
+            }
+        }
+
+        $this->assertSame([], $withoutScoping, 'Domain tables without TenantScopedTable.');
+    }
+
+/**
+ * No resource (CSS, JS, fonts, images) is loaded from third-party domains.
+ *
+ * @return void
+ */
+    public function testResourcesAreLocal(): void {
+        $files = array_merge(
+            self::_files(ROOT . 'templates', ['tpl']),
+            self::_files(ROOT . 'Domain', ['tpl']),
+            self::_files(ROOT . 'resources' . DS . 'css', ['css']),
+            self::_files(ROOT . 'tokens', ['css']),
+            [ROOT . 'public' . DS . 'css' . DS . 'app.css']
+        );
+        $patterns = [
+            '/<(link|script|img|source|iframe|video|audio|embed|object)\b[^>]*\b(src|href|data|srcset)\s*=\s*["\']?\s*(https?:)?\/\//i',
+            '/url\(\s*["\']?\s*(https?:)?\/\//i',
+            '/@import\s+(url\()?\s*["\']?\s*(https?:)?\/\//i',
+        ];
+
+        $external = [];
+        foreach ($files as $file) {
+            $contents = (string)file_get_contents($file);
+            foreach ($patterns as $pattern) {
+                if (preg_match_all($pattern, $contents, $matches)) {
+                    foreach ($matches[0] as $match) {
+                        $external[] = self::_relative($file) . ': ' . $match;
+                    }
+                }
+            }
+        }
+
+        $this->assertSame([], $external, 'Third-party resources.');
+    }
+
+/**
+ * Accessible public layout: lang, viewport without zoom lock, skip link and landmarks.
+ *
+ * @return void
+ */
+    public function testLayoutIsAccessible(): void {
+        foreach (['layout.tpl', 'error_layout.tpl'] as $layoutName) {
+            // Without the Smarty comments, which may mention the forbidden attributes.
+            $layout = (string)preg_replace('/\{\*.*?\*\}/s', '', (string)file_get_contents(ROOT . 'templates' . DS . 'http' . DS . $layoutName));
+
+            $this->assertStringContainsString('<html lang="pt-PT">', $layout, $layoutName);
+            $this->assertMatchesRegularExpression('/<meta name="viewport" content="width=device-width, initial-scale=1">/', $layout, $layoutName);
+            $this->assertDoesNotMatchRegularExpression('/maximum-scale|user-scalable/i', $layout, $layoutName);
+            $this->assertStringContainsString('href="#content" class="skip-link"', $layout, $layoutName);
+            $this->assertStringContainsString('<main id="content"', $layout, $layoutName);
+        }
+
+        $layout = (string)file_get_contents(ROOT . 'templates' . DS . 'http' . DS . 'layout.tpl');
+        foreach (['<header', '<nav aria-label="Principal"', '<main', '<footer'] as $landmark) {
+            $this->assertStringContainsString($landmark, $layout);
+        }
+        $this->assertStringContainsString('$tenant->coat_of_arms_path', $layout, 'The coat of arms of the tenant must be in the header.');
+        $this->assertStringContainsString('{$tenant_css nofilter}', $layout, 'The tenant colours must be applied in the layout.');
+    }
+
+/**
+ * The Ágora tokens do not carry the gov.pt primary/secondary palettes.
+ *
+ * @return void
+ */
+    public function testTokensWithoutGovPtPalettes(): void {
+        $tokens = (string)file_get_contents(ROOT . 'tokens' . DS . 'agora.css');
+
+        $this->assertDoesNotMatchRegularExpression('/--color-(primary|secondary)|--color-mask-(primary|secondary)/', $tokens);
+        $this->assertStringContainsString('MIT — Copyright (c) AMA', $tokens);
+        $this->assertStringContainsString('@ama-pt/agora-design-system, versão 4.0.4', $tokens);
+    }
+
+/**
+ * Files with the given extensions in a directory.
+ *
+ * @param string $directory Directory.
+ * @param array<int, string> $extensions Extensions.
+ * @return array<int, string>
+ */
+    private static function _files(string $directory, array $extensions): array {
+        if (!is_dir($directory)) {
+            return [];
+        }
+        $files = [];
+        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS));
+        foreach ($iterator as $file) {
+            if (in_array($file->getExtension(), $extensions, true)) {
+                $files[] = $file->getPathname();
+            }
+        }
+        sort($files);
+
+        return $files;
+    }
+
+/**
+ * Path relative to the project root.
+ *
+ * @param string $file Absolute path.
+ * @return string
+ */
+    private static function _relative(string $file): string {
+        return str_replace('\\', '/', substr($file, strlen(ROOT)));
+    }
+
+}

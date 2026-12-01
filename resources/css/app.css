@@ -1,8 +1,8 @@
 /*
- * Junta Aberta: CSS principal (Tailwind CSS v4).
+ * Junta Aberta: main CSS (Tailwind CSS v4).
  *
- * Compilado para public/css/app.css (npm run build:css). Todos os recursos são
- * locais: nenhum @import, fonte ou imagem de domínios de terceiros.
+ * Compiled to public/css/app.css (npm run build:css). Every asset is local: no
+ * @import, font or image from third-party domains.
  */
 
 @import "tailwindcss";
@@ -13,8 +13,9 @@
 @source "../../src";
 
 /*
- * Noto Sans: só os pesos usados pelos tokens (300 a 700), subsets latin e
- * latin-ext, woff2, servida pela instalação (public/fonts/noto-sans, SIL OFL 1.1).
+ * Noto Sans: only the weights used by the tokens (300 to 700), latin and
+ * latin-ext subsets, woff2, served by the installation (public/fonts/noto-sans,
+ * SIL OFL 1.1).
  */
 @font-face {
   font-family: 'Noto Sans';
@@ -98,13 +99,13 @@
 }
 
 /*
- * Cores da freguesia. As variáveis --tenant-* são definidas no <head> do layout
- * a partir da base de dados (App\Core\Tema\CoresTenant, com contraste AA
- * garantido). Os tons de hover, ativo e subtil saem das mesmas variáveis com
- * color-mix(): --tenant-*-shade é preto ou branco, escolhido para afastar a cor
- * do texto que leva por cima (o contraste nunca baixa).
+ * Tenant colours. The --tenant-* variables are set in the <head> of the layout
+ * from the database (App\Core\Theme\TenantColors, with guaranteed AA
+ * contrast). The hover, active and subtle shades come from the same variables
+ * with color-mix(): --tenant-*-shade is black or white, chosen to move the
+ * colour away from the text on top of it (the contrast never drops).
  *
- * Valores por omissão (neutros) para páginas sem freguesia, como as de erro.
+ * Default (neutral) values for pages without a tenant, such as the error pages.
  */
 :root {
   --tenant-primary: #2b363c;
@@ -119,7 +120,7 @@
   --tenant-secondary-shade: #000000;
 }
 
-/* Monoespaçada (códigos de recuperação, chaves): só fontes do sistema. */
+/* Monospace (recovery codes, keys): system fonts only. */
 @theme {
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 }
@@ -152,7 +153,7 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Foco visível em todos os elementos interativos (cor de foco do Ágora). */
+  /* Visible focus on every interactive element (Ágora focus colour). */
   :focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
@@ -178,8 +179,8 @@
 }
 
 @layer components {
-  /* Largura de conteúdo. */
-  .conteudo {
+  /* Content width. */
+  .content {
     margin-inline: auto;
     width: 100%;
     max-width: 1200px;
@@ -187,13 +188,13 @@
   }
 
   @media (min-width: 768px) {
-    .conteudo {
+    .content {
       padding-inline: var(--spacing-32);
     }
   }
 
-  /* Ligação para saltar para o conteúdo: escondida até receber foco. */
-  .saltar-conteudo {
+  /* Skip link to the content: hidden until it receives focus. */
+  .skip-link {
     position: absolute;
     left: var(--spacing-16);
     top: -100px;
@@ -204,12 +205,12 @@
     font-weight: 600;
   }
 
-  .saltar-conteudo:focus {
+  .skip-link:focus {
     top: var(--spacing-16);
   }
 
-  /* Botões. */
-  .botao {
+  /* Buttons. */
+  .button {
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-8);
@@ -223,23 +224,23 @@
     transition: background-color var(--duration-default);
   }
 
-  .botao:hover {
+  .button:hover {
     background-color: var(--color-primary-hover);
     color: var(--color-primary-contrast);
   }
 
-  .botao:active {
+  .button:active {
     background-color: var(--color-primary-active);
   }
 
-  /* Campos de formulário (estados do Ágora: contorno neutro, foco magenta). */
-  .campo-rotulo {
+  /* Form fields (Ágora states: neutral border, magenta focus). */
+  .field-label {
     display: block;
     margin-bottom: var(--spacing-8);
     font-weight: 600;
   }
 
-  .campo {
+  .field {
     display: block;
     width: 100%;
     min-height: 48px;
@@ -250,32 +251,32 @@
     color: var(--color-neutral-900);
   }
 
-  .campo::placeholder {
+  .field::placeholder {
     color: var(--color-neutral-700);
   }
 
-  .campo:hover {
+  .field:hover {
     border-color: var(--color-neutral-900);
   }
 
-  .campo:focus-visible {
+  .field:focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
     border-color: var(--color-neutral-900);
   }
 
-  .campo:disabled,
-  .campo:read-only {
+  .field:disabled,
+  .field:read-only {
     cursor: not-allowed;
     border-color: var(--color-neutral-100);
     background-color: var(--color-neutral-100);
   }
 
-  .campo[aria-invalid="true"] {
+  .field[aria-invalid="true"] {
     border-color: var(--color-danger-700);
   }
 
-  .campo-erro {
+  .field-error {
     margin-top: var(--spacing-8);
     color: var(--color-danger-800);
     font-weight: 500;

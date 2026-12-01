@@ -1,6 +1,6 @@
 <?php
 /**
- * Junta Aberta: testes
+ * Junta Aberta: tests
  *
  * @license EUPL-1.2
  */
@@ -18,75 +18,75 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * Base dos testes com base de dados.
+ * Base class for the database tests.
  *
- * O schema da base _test é reconstruído uma vez por execução a partir das
- * migrações (núcleo e domínios) e de tests/fixtures/schema_testes.sql. Cada
- * teste corre numa transação desfeita no fim.
+ * The schema of the _test database is rebuilt once per run from the migrations
+ * (core and domains) and from tests/fixtures/test_schema.sql. Each test runs in a
+ * transaction that is rolled back at the end.
  */
 abstract class DatabaseTestCase extends TestCase {
 
 /**
- * Se o schema já foi reconstruído nesta execução.
+ * Whether the schema has already been rebuilt in this run.
  *
  * @var bool
  */
-    protected static bool $_schemaPronto = false;
+    protected static bool $_schemaReady = false;
 
 /**
- * Prepara a base de dados e abre a transação do teste.
+ * Prepares the database and opens the test transaction.
  *
  * @return void
  */
     protected function setUp(): void {
         parent::setUp();
 
-        if (!self::$_schemaPronto) {
-            self::_reconstruirSchema();
-            self::$_schemaPronto = true;
+        if (!self::$_schemaReady) {
+            self::_rebuildSchema();
+            self::$_schemaReady = true;
         }
-        self::_ligacao()->executeStatement("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
+        self::_connection()->executeStatement("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
 
         TableRegistry::clear();
-        Features::limparCache();
-        // Os limites de tentativas de login vivem na cache: cada teste começa sem falhas.
+        Features::clearCache();
+        // The login attempt limits live in the cache: each test starts without failures.
         Cache::clear(false, 'rate_limit');
-        self::_ligacao()->beginTransaction();
+        self::_connection()->beginTransaction();
     }
 
 /**
- * Desfaz a transação do teste e confirma que nenhum tenant ficou definido.
+ * Rolls back the test transaction and confirms that no tenant was left set.
  *
  * @return void
  */
     protected function tearDown(): void {
-        $ligacao = self::_ligacao();
-        while ($ligacao->isTransactionActive()) {
-            $ligacao->rollBack();
+        $connection = self::_connection();
+        while ($connection->isTransactionActive()) {
+            $connection->rollBack();
         }
         TableRegistry::clear();
-        Features::limparCache();
+        Features::clearCache();
 
-        $tenantFicou = TenantContext::definido();
+        $tenantLeftSet = TenantContext::isSet();
         parent::tearDown();
-        $this->assertFalse($tenantFicou, 'O teste deixou um tenant definido no TenantContext.');
+        $this->assertFalse($tenantLeftSet, 'The test left a tenant set in the TenantContext.');
     }
 
 /**
- * Cria uma freguesia (a tabela tenants é global, sem scoping).
+ * Creates a tenant (the tenants table is global, without scoping).
  *
  * @param string $slug Slug.
- * @param array $dados Outros campos.
+ * @param array $data Other fields.
  * @return \App\Core\Tenancy\Model\Entity\Tenant
  */
-    protected function criarTenant(string $slug, array $dados = []): Tenant {
-        $tenant = TableRegistry::get('Tenancy.Tenants')->save($dados + [
+    protected function createTenant(string $slug, array $data = []): Tenant {
+        $tenant = TableRegistry::get('Tenancy.Tenants')->save($data + [
             'slug' => $slug,
-            'nome' => 'Freguesia de ' . ucfirst($slug),
-            'dominio' => $slug . '.localhost',
-            'cor_primaria' => '#1f5f8b',
-            'cor_secundaria' => '#8b3a1f',
-            'ativo' => 1,
+            'name' => 'Freguesia de ' . ucfirst($slug),
+            'domain' => $slug . '.localhost',
+            'primary_color' => '#1f5f8b',
+            'secondary_color' => '#8b3a1f',
+            'active' => 1,
         ]);
         $this->assertNotEmpty($tenant->id);
 
@@ -94,64 +94,64 @@ abstract class DatabaseTestCase extends TestCase {
     }
 
 /**
- * Executa $bloco com $tenant como tenant atual.
+ * Runs $callback with $tenant as the current tenant.
  *
- * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Freguesia.
- * @param callable $bloco Código.
+ * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Tenant.
+ * @param callable $callback Code.
  * @return mixed
  */
-    protected function comTenant(Tenant $tenant, callable $bloco): mixed {
-        return TenantContext::executarCom($tenant, $bloco);
+    protected function withTenant(Tenant $tenant, callable $callback): mixed {
+        return TenantContext::run($tenant, $callback);
     }
 
 /**
- * Ativa ou desativa features numa freguesia.
+ * Enables or disables features for a tenant.
  *
- * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Freguesia.
- * @param array<string, bool> $estados feature => ativa.
+ * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Tenant.
+ * @param array<string, bool> $states feature => enabled.
  * @return void
  */
-    protected function definirFeatures(Tenant $tenant, array $estados): void {
-        $this->comTenant($tenant, function () use ($estados) {
-            foreach ($estados as $feature => $ativa) {
-                Features::definir($feature, $ativa);
+    protected function setFeatures(Tenant $tenant, array $states): void {
+        $this->withTenant($tenant, function () use ($states) {
+            foreach ($states as $feature => $enabled) {
+                Features::set($feature, $enabled);
             }
         });
     }
 
 /**
- * Ligação Doctrine à base de testes.
+ * Doctrine connection to the test database.
  *
  * @return \Doctrine\DBAL\Connection
  */
-    protected static function _ligacao() {
+    protected static function _connection() {
         return ConnectionManager::get('test')->getDoctrineConnection();
     }
 
 /**
- * Apaga todas as tabelas da base _test e aplica as migrações e as tabelas de teste.
+ * Drops every table of the _test database and applies the migrations and the test tables.
  *
  * @return void
- * @throws \RuntimeException Se a base não for uma base de testes.
+ * @throws \RuntimeException If the database is not a test database.
  */
-    protected static function _reconstruirSchema(): void {
-        $ligacao = self::_ligacao();
-        $nomeBase = (string)$ligacao->fetchOne('SELECT DATABASE()');
-        if (!str_ends_with($nomeBase, '_test')) {
-            throw new RuntimeException(sprintf('Recusado reconstruir "%s": não é uma base *_test.', $nomeBase));
+    protected static function _rebuildSchema(): void {
+        $connection = self::_connection();
+        $databaseName = (string)$connection->fetchOne('SELECT DATABASE()');
+        if (!str_ends_with($databaseName, '_test')) {
+            throw new RuntimeException(sprintf('Refused to rebuild "%s": it is not a *_test database.', $databaseName));
         }
 
-        $ligacao->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
-        foreach ($ligacao->fetchFirstColumn('SHOW TABLES') as $tabela) {
-            $ligacao->executeStatement('DROP TABLE `' . $tabela . '`');
+        $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
+        foreach ($connection->fetchFirstColumn('SHOW TABLES') as $table) {
+            $connection->executeStatement('DROP TABLE `' . $table . '`');
         }
-        $ligacao->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
+        $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
 
-        $ficheiros = SchemaMigrate::ficheiros();
-        $ficheiros['tests/fixtures/schema_testes.sql'] = ROOT . 'tests' . DS . 'fixtures' . DS . 'schema_testes.sql';
-        foreach ($ficheiros as $caminho) {
-            foreach (SchemaMigrate::instrucoes((string)file_get_contents($caminho)) as $instrucao) {
-                $ligacao->executeStatement($instrucao);
+        $files = SchemaMigrate::files();
+        $files['tests/fixtures/test_schema.sql'] = ROOT . 'tests' . DS . 'fixtures' . DS . 'test_schema.sql';
+        foreach ($files as $path) {
+            foreach (SchemaMigrate::statements((string)file_get_contents($path)) as $statement) {
+                $connection->executeStatement($statement);
             }
         }
     }

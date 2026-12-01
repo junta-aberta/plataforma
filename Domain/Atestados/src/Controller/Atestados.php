@@ -10,17 +10,17 @@ namespace Domain\Atestados\Controller;
 use App\Controller\App;
 
 /**
- * Atestados: páginas públicas.
+ * Atestados: public pages.
  */
 class Atestados extends App {
 
 /**
- * Página inicial da secção (ainda sem conteúdo).
+ * Landing page of the section (no content yet).
  *
  * @return void
  */
     public function index(): void {
-        $this->_titulo('Atestados');
+        $this->_title('Atestados');
     }
 
 }

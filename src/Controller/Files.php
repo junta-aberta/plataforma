@@ -1,0 +1,62 @@
+<?php
+/**
+ * Junta Aberta
+ *
+ * @license EUPL-1.2
+ */
+
+namespace App\Controller;
+
+use App\Core\Files\FilePolicy;
+use App\Core\Files\FileStorage;
+use Nata\ORM\TableRegistry;
+use NotFoundException;
+
+/**
+ * The only path to the private files of the tenants.
+ *
+ * The file is looked up in the domain table (only the tenant of the request)
+ * and the policy of its category has to allow it. A missing file, a file of
+ * another tenant or one without permission: always 404, so as not to reveal
+ * that it exists.
+ */
+class Files extends App {
+
+/**
+ * Sends a private file.
+ *
+ * @param string|null $uuid UUID of the file.
+ * @return \Nata\Http\Response
+ * @throws \NotFoundException Missing, of another tenant or without permission.
+ */
+    public function serve($uuid = null) {
+        $uuid = strtolower((string)$uuid);
+        if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $uuid)) {
+            throw new NotFoundException('Ficheiro não encontrado.');
+        }
+
+        $file = TableRegistry::get('Files.Files')->privateByUuid($uuid);
+        if ($file === null || !FilePolicy::allows($file, $this->request)) {
+            throw new NotFoundException('Ficheiro não encontrado.');
+        }
+
+        $path = FileStorage::absolutePath($file);
+        if (!is_file($path)) {
+            throw new NotFoundException('Ficheiro não encontrado.');
+        }
+
+        $this->autoRender = false;
+        $this->response->header([
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+        $this->response->type((string)$file->mime);
+        $this->response->file($path, [
+            'name' => (string)$file->original_name,
+            'download' => $file->mime !== 'application/pdf' && !str_starts_with((string)$file->mime, 'image/'),
+        ]);
+
+        return $this->response;
+    }
+
+}

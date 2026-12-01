@@ -1,9 +1,14 @@
 <?php
 /**
- * Domínio Atestados: arranque.
+ * Atestados module: bootstrap.
  *
- * Aqui o domínio regista o que precisa no núcleo (ex. políticas de acesso aos
- * seus ficheiros privados, PoliticaFicheiros::registar).
+ * Here the module registers what it needs in the core (e.g. the access
+ * policies of its private files, FilePolicy::register()) and the path of its
+ * entry in the public menu (the same path as its index route).
  *
  * @license EUPL-1.2
  */
+
+use Nata\Core\Configure;
+
+    Configure::write('Features.urls.atestados', '/atestados');

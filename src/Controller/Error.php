@@ -11,88 +11,89 @@ use App\Core\Tenancy\TenantContext;
 use Nata\Controller\Controller;
 
 /**
- * Páginas de erro.
+ * Error pages.
  *
- * - Dentro de uma freguesia válida (o middleware ErrosDaFreguesia desenha o
- *   erro com o contexto ainda ativo): layout público, com a identidade da freguesia.
- * - Sem freguesia (host desconhecido, ou erro desenhado pelo handler global do
- *   NataPHP): layout neutro.
+ * - Inside a valid tenant (the TenantErrorPages middleware renders the error
+ *   with the context still active): public layout, with the tenant's identity.
+ * - Without a tenant (unknown host, or an error rendered by NataPHP's global
+ *   handler): neutral layout.
  */
 class Error extends Controller {
 
 /**
- * Títulos e mensagens por código HTTP.
+ * Titles and messages by HTTP status code.
  *
  * @var array<int, array{0: string, 1: string}>
  */
-    private const TEXTOS = [
+    private const MESSAGES = [
         403 => ['Acesso negado', 'Não tem permissão para ver esta página.'],
         404 => ['Página não encontrada', 'A página que procura não existe ou já não está disponível.'],
     ];
 
 /**
- * Erros 4xx.
+ * 4xx errors.
  *
- * @param \Throwable $exception Exceção.
- * @param int $code Código HTTP.
+ * @param \Throwable $exception Exception.
+ * @param int $code HTTP status code.
  * @return void
  */
     public function error400($exception, $code) {
-        $this->_paginaErro((int)$code);
+        $this->_errorPage((int)$code);
     }
 
 /**
- * Erros 5xx.
+ * 5xx errors.
  *
- * @param \Throwable $exception Exceção.
- * @param int $code Código HTTP.
+ * @param \Throwable $exception Exception.
+ * @param int $code HTTP status code.
  * @return void
  */
     public function error500($exception, $code) {
-        $this->_paginaErro((int)$code);
+        $this->_errorPage((int)$code);
     }
 
 /**
- * Outros erros da aplicação (modo de depuração do handler global).
+ * Other application errors (debug mode of the global handler).
  *
- * @param \Throwable $exception Exceção.
- * @param int $code Código HTTP.
+ * @param \Throwable $exception Exception.
+ * @param int $code HTTP status code.
  * @return void
  */
     public function appError($exception, $code) {
-        $this->_paginaErro((int)$code);
+        $this->_errorPage((int)$code);
     }
 
 /**
- * Prepara a página de erro: template, textos e layout (da freguesia ou neutro).
+ * Prepares the error page: template, texts and layout (the tenant's or the
+ * neutral one).
  *
- * @param int $codigo Código HTTP.
+ * @param int $statusCode HTTP status code.
  * @return void
  */
-    protected function _paginaErro(int $codigo): void {
-        [$titulo, $mensagem] = self::TEXTOS[$codigo] ?? ($codigo >= 500
+    protected function _errorPage(int $statusCode): void {
+        [$title, $message] = self::MESSAGES[$statusCode] ?? ($statusCode >= 500
             ? ['Ocorreu um erro', 'Não foi possível mostrar esta página. Tente novamente dentro de alguns minutos.']
             : ['Pedido inválido', 'Não foi possível responder a este pedido.']);
 
         $this->viewBuilder()->prefix('');
         $this->viewBuilder()->templatePath('Error');
-        $this->viewBuilder()->template($codigo >= 500 ? 'error500' : 'error400');
+        $this->viewBuilder()->template($statusCode >= 500 ? 'error500' : 'error400');
         $this->response->header(['X-Robots-Tag' => 'noindex']);
 
-        if (TenantContext::definido()) {
-            $tenant = TenantContext::atual();
+        if (TenantContext::isSet()) {
+            $tenant = TenantContext::current();
             $this->viewBuilder()->layout('layout');
-            $this->title($titulo, (string)$tenant->nome);
-            $this->set(App::variaveisDaFreguesia($tenant));
+            $this->title($title, (string)$tenant->name);
+            $this->set(App::tenantViewVars($tenant));
         } else {
-            $this->viewBuilder()->layout('layout_erro');
-            $this->title($titulo);
-            $this->set('css_versao', App::versaoRecurso('css/app.css'));
+            $this->viewBuilder()->layout('error_layout');
+            $this->title($title);
+            $this->set('css_version', App::assetVersion('css/app.css'));
         }
 
         $this->set([
-            'titulo_erro' => $titulo,
-            'mensagem_erro' => $mensagem,
+            'error_title' => $title,
+            'error_message' => $message,
         ]);
     }
 

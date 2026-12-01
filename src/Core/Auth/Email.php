@@ -10,36 +10,36 @@ namespace App\Core\Auth;
 use Normalizer;
 
 /**
- * Normalização de emails das contas.
+ * Normalization of account emails.
  *
- * O mesmo email com maiúsculas ou espaços diferentes é o mesmo email: as contas
- * guardam-no normalizado e todas as pesquisas normalizam o que foi escrito.
+ * The same email with different case or spaces is the same email: accounts
+ * store it normalized and every lookup normalizes what was typed.
  */
 class Email {
 
 /**
- * Email normalizado: sem espaços nas pontas, Unicode NFC, em minúsculas.
+ * Normalized email: trimmed, Unicode NFC, lowercase.
  *
- * @param string $email Email tal como foi escrito.
+ * @param string $email Email as typed.
  * @return string
  */
-    public static function normalizar(string $email): string {
+    public static function normalize(string $email): string {
         $email = trim($email);
-        $normalizado = Normalizer::normalize($email, Normalizer::FORM_C);
-        if (is_string($normalizado)) {
-            $email = $normalizado;
+        $normalized = Normalizer::normalize($email, Normalizer::FORM_C);
+        if (is_string($normalized)) {
+            $email = $normalized;
         }
 
         return mb_strtolower($email, 'UTF-8');
     }
 
 /**
- * Se o email (já normalizado) tem um formato válido.
+ * Whether the email (already normalized) has a valid format.
  *
  * @param string $email Email.
  * @return bool
  */
-    public static function valido(string $email): bool {
+    public static function isValid(string $email): bool {
         return strlen($email) <= 254 && filter_var($email, FILTER_VALIDATE_EMAIL, FILTER_FLAG_EMAIL_UNICODE) !== false;
     }
 

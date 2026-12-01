@@ -7,84 +7,84 @@
 
 namespace App\Core\Tenancy;
 
-use App\Core\Tenancy\Exception\SchemaTenantInvalidoException;
-use App\Core\Tenancy\Exception\TenantViolacaoException;
+use App\Core\Tenancy\Exception\InvalidTenantSchemaException;
+use App\Core\Tenancy\Exception\TenantViolationException;
 use Nata\Database\Query as DatabaseQuery;
 use Nata\Event\Event;
 use Nata\ORM\Entity;
 use Nata\ORM\Table;
 
 /**
- * Base obrigatória de todas as tabelas de domínio (tabelas com tenant_id).
+ * Mandatory base of every domain table (tables with tenant_id).
  *
- * - query() devolve uma TenantScopedQuery: todas as leituras e escritas ficam
- *   limitadas ao tenant do TenantContext.
- * - Antes de guardar: preenche tenant_id, recusa tenant_id de outro tenant,
- *   recusa mudar o tenant_id de um registo e recusa guardar com a PK de um
- *   registo de outro tenant (o ORM trataria esse registo como existente).
- * - truncate() é recusado.
- * - Na primeira query valida o schema: tenant_id NOT NULL e indexado, e todos os
- *   índices UNIQUE começados por tenant_id (o ORM decide se um registo é novo
- *   pela PK e pelos UNIQUE, sem scoping).
+ * - query() returns a TenantScopedQuery: every read and write is limited to the
+ *   tenant of the TenantContext.
+ * - Before saving: fills in tenant_id, refuses another tenant's tenant_id,
+ *   refuses changing the tenant_id of a record and refuses saving with the PK of
+ *   another tenant's record (the ORM would treat that record as existing).
+ * - truncate() is refused.
+ * - On the first query it validates the schema: tenant_id NOT NULL and indexed,
+ *   and every UNIQUE index starting with tenant_id (the ORM decides whether a
+ *   record is new by the PK and the UNIQUE keys, without scoping).
  */
 abstract class TenantScopedTable extends Table {
 
 /**
- * Tabelas cujo schema já foi validado (por nome de tabela).
+ * Tables whose schema has already been validated (by table name).
  *
  * @var array<string, bool>
  */
-    private static array $_schemasValidados = [];
+    private static array $_validatedSchemas = [];
 
 /**
- * Regista a guarda de tenant no beforeSave, com prioridade máxima.
+ * Registers the tenant guard on beforeSave, with top priority.
  *
- * É um listener próprio (não o método beforeSave da tabela) para que uma
- * subclasse que sobreponha beforeSave() não a possa saltar.
+ * It is a listener of its own (not the table's beforeSave method) so that a
+ * subclass overriding beforeSave() cannot skip it.
  *
- * @param array $config Configuração da tabela.
+ * @param array $config Table configuration.
  */
     public function __construct(array $config = []) {
         parent::__construct($config);
-        $this->eventManager()->on('Model.beforeSave', [$this, 'impoeTenantAntesDeGuardar'], ['priority' => 1]);
+        $this->eventManager()->on('Model.beforeSave', [$this, 'enforceTenantBeforeSave'], ['priority' => 1]);
     }
 
 /**
- * Query com scoping de tenant.
+ * Query with tenant scoping.
  *
  * @return \App\Core\Tenancy\TenantScopedQuery
  */
     public function query() {
-        $this->validarSchemaTenant();
+        $this->validateTenantSchema();
 
         return new TenantScopedQuery($this);
     }
 
 /**
- * Recusado: apagaria os dados de todos os tenants.
+ * Refused: it would delete the data of every tenant.
  *
  * @return never
- * @throws \App\Core\Tenancy\Exception\TenantViolacaoException Sempre.
+ * @throws \App\Core\Tenancy\Exception\TenantViolationException Always.
  */
     public function truncate() {
-        throw new TenantViolacaoException(sprintf('truncate() não é permitido numa tabela de domínio (%s).', $this->table()));
+        throw new TenantViolationException(sprintf('truncate() is not allowed on a domain table (%s).', $this->table()));
     }
 
 /**
- * Guarda de tenant antes de guardar uma entidade.
+ * Tenant guard before an entity is saved.
  *
- * @param \Nata\Event\Event $event Evento Model.beforeSave.
- * @param \Nata\ORM\Entity $entity Entidade a guardar.
+ * @param \Nata\Event\Event $event Model.beforeSave event.
+ * @param \Nata\ORM\Entity $entity Entity being saved.
  * @return void
- * @throws \App\Core\Tenancy\Exception\TenantViolacaoException Se a operação tocaria noutro tenant.
+ * @throws \App\Core\Tenancy\Exception\TenantViolationException If the operation would touch another tenant.
  */
-    final public function impoeTenantAntesDeGuardar(Event $event, Entity $entity): void {
-        $coluna = TenantScopedQuery::COLUNA;
-        $indicado = $entity->get($coluna);
+    final public function enforceTenantBeforeSave(Event $event, Entity $entity): void {
+        $column = TenantScopedQuery::COLUMN;
+        $givenTenantId = $entity->get($column);
 
-        if (TenantContext::semScopingAtivo()) {
-            if (empty($indicado)) {
-                throw new TenantViolacaoException(sprintf('Sem scoping, guardar em %s exige tenant_id explícito.', $this->table()));
+        if (TenantContext::isScopingDisabled()) {
+            if (empty($givenTenantId)) {
+                throw new TenantViolationException(sprintf('Without scoping, saving to %s requires an explicit tenant_id.', $this->table()));
             }
 
             return;
@@ -92,130 +92,130 @@ abstract class TenantScopedTable extends Table {
 
         $tenantId = TenantContext::id();
 
-        if (!empty($indicado) && (int)$indicado !== $tenantId) {
-            throw new TenantViolacaoException(sprintf('Registo de %s com tenant_id de outro tenant.', $this->table()));
+        if (!empty($givenTenantId) && (int)$givenTenantId !== $tenantId) {
+            throw new TenantViolationException(sprintf('Record of %s with the tenant_id of another tenant.', $this->table()));
         }
 
-        $chave = $this->_valoresChavePrimaria($entity);
-        if ($chave !== null && !$this->_pertenceAoTenant($chave)) {
-            if ($this->_existeNoutroTenant($chave)) {
-                throw new TenantViolacaoException(sprintf('O registo de %s pertence a outro tenant.', $this->table()));
+        $primaryKey = $this->_primaryKeyValues($entity);
+        if ($primaryKey !== null && !$this->_belongsToTenant($primaryKey)) {
+            if ($this->_existsInOtherTenant($primaryKey)) {
+                throw new TenantViolationException(sprintf('The record of %s belongs to another tenant.', $this->table()));
             }
         }
 
-        if (empty($indicado)) {
-            $entity->set($coluna, $tenantId);
+        if (empty($givenTenantId)) {
+            $entity->set($column, $tenantId);
         }
     }
 
 /**
- * Valida (uma vez por tabela) as regras de tenancy do schema.
+ * Validates (once per table) the tenancy rules of the schema.
  *
  * @return void
- * @throws \App\Core\Tenancy\Exception\SchemaTenantInvalidoException Se o schema não as cumprir.
+ * @throws \App\Core\Tenancy\Exception\InvalidTenantSchemaException If the schema breaks them.
  */
-    public function validarSchemaTenant(): void {
-        $tabela = $this->table();
-        if (isset(self::$_schemasValidados[$tabela])) {
+    public function validateTenantSchema(): void {
+        $tableName = $this->table();
+        if (isset(self::$_validatedSchemas[$tableName])) {
             return;
         }
 
-        $erros = self::errosSchemaTenant($this->schema());
-        if ($erros !== []) {
-            throw new SchemaTenantInvalidoException(sprintf('Tabela de domínio %s: %s', $tabela, implode(' ', $erros)));
+        $errors = self::tenantSchemaErrors($this->schema());
+        if ($errors !== []) {
+            throw new InvalidTenantSchemaException(sprintf('Domain table %s: %s', $tableName, implode(' ', $errors)));
         }
 
-        self::$_schemasValidados[$tabela] = true;
+        self::$_validatedSchemas[$tableName] = true;
     }
 
 /**
- * Erros das regras de tenancy num schema (vazio se estiver correto).
+ * Tenancy rule errors in a schema (empty if it is correct).
  *
- * @param \Nata\Database\Schema $schema Schema da tabela.
- * @return array<int, string> Mensagens de erro.
+ * @param \Nata\Database\Schema $schema Table schema.
+ * @return array<int, string> Error messages.
  */
-    public static function errosSchemaTenant($schema): array {
-        $coluna = TenantScopedQuery::COLUNA;
-        $erros = [];
+    public static function tenantSchemaErrors($schema): array {
+        $column = TenantScopedQuery::COLUMN;
+        $errors = [];
 
-        $definicao = $schema->column($coluna);
-        if ($definicao === null) {
-            return ['falta a coluna tenant_id.'];
+        $columnDefinition = $schema->column($column);
+        if ($columnDefinition === null) {
+            return ['the tenant_id column is missing.'];
         }
-        if (!$definicao->getNotnull()) {
-            $erros[] = 'tenant_id tem de ser NOT NULL.';
+        if (!$columnDefinition->getNotnull()) {
+            $errors[] = 'tenant_id must be NOT NULL.';
         }
 
-        $indexado = false;
-        foreach ((array)$schema->indexes() as $indice) {
-            $colunas = $indice->getColumns();
-            if (($colunas[0] ?? null) === $coluna) {
-                $indexado = true;
+        $isIndexed = false;
+        foreach ((array)$schema->indexes() as $index) {
+            $indexColumns = $index->getColumns();
+            if (($indexColumns[0] ?? null) === $column) {
+                $isIndexed = true;
             }
         }
-        if (!$indexado) {
-            $erros[] = 'tenant_id tem de ter um índice (a começar por tenant_id).';
+        if (!$isIndexed) {
+            $errors[] = 'tenant_id must have an index (starting with tenant_id).';
         }
 
-        foreach ($schema->uniqueIndexes() as $indice) {
-            if ($indice->isPrimary()) {
+        foreach ($schema->uniqueIndexes() as $index) {
+            if ($index->isPrimary()) {
                 continue;
             }
-            $colunas = $indice->getColumns();
-            if (($colunas[0] ?? null) !== $coluna) {
-                $erros[] = sprintf('o índice UNIQUE %s tem de começar por tenant_id.', $indice->getName());
+            $indexColumns = $index->getColumns();
+            if (($indexColumns[0] ?? null) !== $column) {
+                $errors[] = sprintf('the UNIQUE index %s must start with tenant_id.', $index->getName());
             }
         }
 
-        return $erros;
+        return $errors;
     }
 
 /**
- * Valores da chave primária da entidade, ou null se faltar algum.
+ * Values of the entity's primary key, or null if any is missing.
  *
- * @param \Nata\ORM\Entity $entity Entidade.
+ * @param \Nata\ORM\Entity $entity Entity.
  * @return array<string, mixed>|null
  */
-    private function _valoresChavePrimaria(Entity $entity): ?array {
-        $valores = [];
-        foreach ((array)$this->primaryKey() as $campo) {
-            $valor = $entity->get($campo);
-            if (empty($valor)) {
+    private function _primaryKeyValues(Entity $entity): ?array {
+        $values = [];
+        foreach ((array)$this->primaryKey() as $field) {
+            $value = $entity->get($field);
+            if (empty($value)) {
                 return null;
             }
-            $valores[$campo] = $valor;
+            $values[$field] = $value;
         }
 
-        return $valores;
+        return $values;
     }
 
 /**
- * Se existe um registo com esta chave no tenant atual.
+ * Whether a record with this key exists in the current tenant.
  *
- * @param array<string, mixed> $chave Valores da chave primária.
+ * @param array<string, mixed> $primaryKey Primary key values.
  * @return bool
  */
-    private function _pertenceAoTenant(array $chave): bool {
-        $condicoes = [];
-        foreach ($chave as $campo => $valor) {
-            $condicoes[$this->aliasField($campo)] = $valor;
+    private function _belongsToTenant(array $primaryKey): bool {
+        $conditions = [];
+        foreach ($primaryKey as $field => $value) {
+            $conditions[$this->aliasField($field)] = $value;
         }
 
-        return (bool)$this->query()->select(array_keys($condicoes))->where($condicoes)->hydrate(false)->first();
+        return (bool)$this->query()->select(array_keys($conditions))->where($conditions)->hydrate(false)->first();
     }
 
 /**
- * Se existe um registo com esta chave em qualquer tenant (consulta sem scoping,
- * só para recusar a operação: nada é devolvido a quem chama).
+ * Whether a record with this key exists in any tenant (unscoped lookup, only to
+ * refuse the operation: nothing is returned to the caller).
  *
- * @param array<string, mixed> $chave Valores da chave primária.
+ * @param array<string, mixed> $primaryKey Primary key values.
  * @return bool
  */
-    private function _existeNoutroTenant(array $chave): bool {
+    private function _existsInOtherTenant(array $primaryKey): bool {
         $query = (new DatabaseQuery($this->connection()))
-            ->select(array_keys($chave))
+            ->select(array_keys($primaryKey))
             ->from($this->table(), $this->table())
-            ->where($chave)
+            ->where($primaryKey)
             ->limit(1);
 
         return (bool)$query->fetch();

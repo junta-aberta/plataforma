@@ -11,40 +11,40 @@ use App\Core\Tenancy\Model\Entity\Tenant;
 use Nata\ORM\Table;
 
 /**
- * Freguesias (tenants) da instalação.
+ * Freguesias (tenants) of the installation.
  *
- * É a única tabela lida sem scoping: é por ela que o tenant do pedido é resolvido.
- * Não estende TenantScopedTable.
+ * It is the only table read without scoping: it is the one the request's tenant
+ * is resolved from. It does not extend TenantScopedTable.
  */
 class Tenants extends Table {
 
 /**
- * Tenant ativo com o domínio próprio $dominio.
+ * Active tenant with its own domain $domain.
  *
- * @param string $dominio Host normalizado (minúsculas, sem porta).
+ * @param string $domain Normalized host (lowercase, without port).
  * @return \App\Core\Tenancy\Model\Entity\Tenant|null
  */
-    public function ativoPorDominio(string $dominio): ?Tenant {
-        return $this->find()->where(['Tenants.dominio' => $dominio, 'Tenants.ativo' => 1])->first() ?: null;
+    public function activeByDomain(string $domain): ?Tenant {
+        return $this->find()->where(['Tenants.domain' => $domain, 'Tenants.active' => 1])->first() ?: null;
     }
 
 /**
- * Tenant ativo com o slug $slug (subdomínio <slug>.<domínio base>).
+ * Active tenant with the slug $slug (subdomain <slug>.<base domain>).
  *
  * @param string $slug Slug.
  * @return \App\Core\Tenancy\Model\Entity\Tenant|null
  */
-    public function ativoPorSlug(string $slug): ?Tenant {
-        return $this->find()->where(['Tenants.slug' => $slug, 'Tenants.ativo' => 1])->first() ?: null;
+    public function activeBySlug(string $slug): ?Tenant {
+        return $this->find()->where(['Tenants.slug' => $slug, 'Tenants.active' => 1])->first() ?: null;
     }
 
 /**
- * Todos os tenants ativos (para trabalhos que correm em cada freguesia).
+ * All active tenants (for jobs that run in each freguesia).
  *
  * @return array<int, \App\Core\Tenancy\Model\Entity\Tenant>
  */
-    public function ativos(): array {
-        return $this->find()->where(['Tenants.ativo' => 1])->order(['Tenants.id' => 'ASC'])->toArray();
+    public function allActive(): array {
+        return $this->find()->where(['Tenants.active' => 1])->order(['Tenants.id' => 'ASC'])->toArray();
     }
 
 }

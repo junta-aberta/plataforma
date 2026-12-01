@@ -1,22 +1,22 @@
 <?php
 /**
- * Features (módulos) que uma freguesia pode ativar ou desativar: chave => nome.
+ * Features (modules) a tenant can enable or disable: key => name.
  *
- * O estado por freguesia está em tenant_features. Cada feature corresponde a um
- * domínio em Domain/ (as rotas desse domínio indicam a feature).
+ * The state per tenant is in tenant_features. Each feature matches a module in
+ * Domain/ (that module's routes name the feature).
  *
  * @license EUPL-1.2
  */
 
 return [
-    'noticias' => 'Notícias',
-    'avisos' => 'Avisos',
-    'agenda' => 'Agenda',
-    'documentos' => 'Documentos',
-    'paginas' => 'Páginas',
+    'news' => 'Notícias',
+    'notices' => 'Avisos',
+    'events' => 'Agenda',
+    'documents' => 'Documentos',
+    'pages' => 'Páginas',
     'orgaos' => 'Órgãos',
-    'servicos' => 'Serviços',
-    'pedidos' => 'Pedidos',
+    'services' => 'Serviços',
+    'requests' => 'Pedidos',
     'atestados' => 'Atestados',
-    'ocorrencias' => 'Ocorrências',
+    'issues' => 'Ocorrências',
 ];

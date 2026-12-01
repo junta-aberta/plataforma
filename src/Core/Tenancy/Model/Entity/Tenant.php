@@ -10,47 +10,47 @@ namespace App\Core\Tenancy\Model\Entity;
 use Nata\ORM\Entity;
 
 /**
- * Uma freguesia (tenant).
+ * A freguesia (tenant).
  *
  * @property int $id
  * @property string $slug
- * @property string $nome
- * @property string $dominio
+ * @property string $name
+ * @property string $domain
  * @property string|null $concelho
  * @property string|null $distrito
- * @property string|null $brasao_path Caminho relativo a public/ (ex. tenants/1/brasao-<uuid>.svg).
- * @property string $cor_primaria #rrggbb
- * @property string $cor_secundaria #rrggbb
+ * @property string|null $coat_of_arms_path Path relative to public/ (e.g. tenants/1/coat_of_arms/<uuid>.svg).
+ * @property string $primary_color #rrggbb
+ * @property string $secondary_color #rrggbb
  * @property string|null $email
- * @property string|null $telefone
- * @property string|null $morada
- * @property string|array|null $horario JSON: [{"dias": "...", "horas": "..."}]
- * @property bool $ativo
+ * @property string|null $phone
+ * @property string|null $address
+ * @property string|array|null $opening_hours JSON: [{"days": "...", "hours": "..."}]
+ * @property bool $active
  */
 class Tenant extends Entity {
 
 /**
- * Linhas do horário de atendimento.
+ * Lines of the opening hours.
  *
- * @return array<int, array{dias: string, horas: string}>
+ * @return array<int, array{days: string, hours: string}>
  */
-    public function linhasHorario(): array {
-        $horario = $this->get('horario');
-        if (is_string($horario)) {
-            $horario = json_decode($horario, true);
+    public function openingHoursLines(): array {
+        $openingHours = $this->get('opening_hours');
+        if (is_string($openingHours)) {
+            $openingHours = json_decode($openingHours, true);
         }
-        if (!is_array($horario)) {
+        if (!is_array($openingHours)) {
             return [];
         }
 
-        $linhas = [];
-        foreach ($horario as $linha) {
-            if (is_array($linha) && isset($linha['dias'], $linha['horas'])) {
-                $linhas[] = ['dias' => (string)$linha['dias'], 'horas' => (string)$linha['horas']];
+        $lines = [];
+        foreach ($openingHours as $line) {
+            if (is_array($line) && isset($line['days'], $line['hours'])) {
+                $lines[] = ['days' => (string)$line['days'], 'hours' => (string)$line['hours']];
             }
         }
 
-        return $linhas;
+        return $lines;
     }
 
 }

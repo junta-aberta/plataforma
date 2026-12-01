@@ -1,9 +1,9 @@
 <?php
 /**
- * Junta Aberta: configuração da aplicação.
+ * Junta Aberta: application configuration.
  *
- * Valores por ambiente vêm do .env (ver .env.example). Tudo o que é específico de
- * uma freguesia está na base de dados (tenants, tenant_features), nunca aqui.
+ * Per-environment values come from .env (see .env.example). Everything specific
+ * to a tenant is in the database (tenants, tenant_features), never here.
  *
  * @license EUPL-1.2
  */
@@ -13,7 +13,12 @@ use Nata\Core\Configure;
 use Nata\I18n\I18n;
 
 /**
- * Plataforma
+ * Inflection rules for the Portuguese institutional terms (glossary).
+ */
+    require __DIR__ . DS . 'inflections.php';
+
+/**
+ * Platform
  */
     Configure::write('Config', [
         'name' => 'Junta Aberta',
@@ -24,75 +29,76 @@ use Nata\I18n\I18n;
     Configure::write('App.base', '');
 
 /**
- * Multi-tenancy: subdomínios <slug>.<dominioBase>. Os domínios próprios das
- * juntas estão em tenants.dominio.
+ * Multi-tenancy: subdomains <slug>.<baseDomain>. The juntas' own domains are in
+ * tenants.domain.
  */
     Configure::write('Tenancy', [
-        'dominioBase' => (string)env('TENANCY_DOMINIO_BASE', 'junta-aberta.pt'),
-        // Host dedicado da administração da plataforma (sem freguesia).
-        'hostPlataforma' => (string)env('TENANCY_HOST_PLATAFORMA', 'admin.junta-aberta.pt'),
+        'baseDomain' => (string)env('TENANCY_BASE_DOMAIN', 'junta-aberta.pt'),
+        // Dedicated host of the platform administration (without a tenant).
+        'platformHost' => (string)env('TENANCY_PLATFORM_HOST', 'admin.junta-aberta.pt'),
     ]);
 
 /**
- * Chaves de segurança (base64 de 32 bytes, geradas por ambiente; ver .env.example).
- * Sem elas, o login e a auditoria recusam funcionar.
+ * Security keys (base64 of 32 bytes, generated per environment; see .env.example).
+ * Without them, login and auditing refuse to work.
  */
-    Configure::write('Seguranca', [
-        // HMAC dos emails nas falhas de login (audit_log e limites de tentativas).
-        'chaveHmac' => (string)env('SEGURANCA_CHAVE_HMAC', ''),
-        // Cifra dos segredos TOTP dos administradores da plataforma.
-        'chaveSegredos' => (string)env('SEGURANCA_CHAVE_SEGREDOS', ''),
+    Configure::write('Secrets', [
+        // HMAC of the emails in the login failures (audit_log and attempt limits).
+        'hmacKey' => (string)env('SECRETS_HMAC_KEY', ''),
+        // Encryption of the TOTP secrets of the platform administrators.
+        'encryptionKey' => (string)env('SECRETS_ENCRYPTION_KEY', ''),
     ]);
 
 /**
- * Login: limites de tentativas falhadas, sessões e tokens.
+ * Login: limits of failed attempts, sessions and tokens.
  */
     Configure::write('Login', [
-        // Tentativas FALHADAS numa janela: por (freguesia, email) e por (freguesia, IP).
-        // Os logins com sucesso nunca contam (a rede da junta partilha o IP).
-        'falhasPorEmail' => 5,
-        'falhasPorIp' => 20,
-        'janelaSegundos' => 15 * 60,
-        // Sessão: inatividade e duração máxima.
-        'inatividadeSegundos' => 2 * 3600,
-        'duracaoMaximaSegundos' => 12 * 3600,
-        // Link para definir a palavra-passe.
-        'validadeTokenSegundos' => 24 * 3600,
-        'minimoPalavraPasse' => 12,
-        // Plataforma: passo do código 2FA.
-        'pendente2faSegundos' => 5 * 60,
-        'tentativas2fa' => 5,
+        // FAILED attempts in a window: per (tenant, email) and per (tenant, IP).
+        // Successful logins never count (the junta's network shares the IP).
+        'failuresPerEmail' => 5,
+        'failuresPerIp' => 20,
+        'windowSeconds' => 15 * 60,
+        // Session: idle time and maximum duration.
+        'idleSeconds' => 2 * 3600,
+        'maxDurationSeconds' => 12 * 3600,
+        // Link to set the password.
+        'tokenValiditySeconds' => 24 * 3600,
+        'passwordMinLength' => 12,
+        // Platform: 2FA code step.
+        'pending2faSeconds' => 5 * 60,
+        'attempts2fa' => 5,
     ]);
 
 /**
- * Auditoria: prazo de conservação por ação (dias). Aplicado pelo comando
- * auditoria_limpar (cron diário).
+ * Audit: retention period per action (days). Applied by the audit_purge
+ * command (daily cron).
  */
-    Configure::write('Auditoria.conservacaoDias', [
-        'auth.login_falhado' => 90,
-        'auth.2fa_falhado' => 90,
+    Configure::write('Audit.retentionDays', [
+        'auth.login_failed' => 90,
+        'auth.2fa_failed' => 90,
     ]);
 
 /**
- * Features (módulos) que uma freguesia pode ativar: chave => nome.
+ * Features (modules) a tenant can enable: key => name. Each module registers
+ * the path of its menu entry in Features.urls.<key> (its config/bootstrap.inc.php).
  */
-    Configure::write('Features.disponiveis', require __DIR__ . DS . 'features.php');
+    Configure::write('Features.available', require __DIR__ . DS . 'features.php');
 
 /**
- * Ficheiros: privados fora de public/, públicos em public/tenants/.
+ * Files: private ones outside public/, public ones in public/tenants/.
  */
-    Configure::write('Ficheiros', [
-        'pastaPrivada' => (string)env('FICHEIROS_PASTA_PRIVADA', ROOT . 'storage' . DS . 'tenants'),
-        'pastaPublica' => ROOT . 'public',
+    Configure::write('Files', [
+        'privateDir' => (string)env('FILES_PRIVATE_DIR', ROOT . 'storage' . DS . 'tenants'),
+        'publicDir' => ROOT . 'public',
     ]);
 
 /**
- * Núcleo e domínios (cada domínio é um plugin local em Domain/).
+ * Core and modules (each module is a local plugin in Domain/).
  */
     require __DIR__ . DS . 'plugins.php';
 
 /**
- * Idioma: português de Portugal.
+ * Language: European Portuguese.
  */
     Configure::write('I18n.localeRoots', [
         ROOT . 'resources' . DS . 'locales',
@@ -101,7 +107,7 @@ use Nata\I18n\I18n;
     I18n::locale('pt');
 
 /**
- * Cache. O código de domínio usa App\Core\Cache\CacheTenant (chaves por tenant).
+ * Cache. Domain code uses App\Core\Cache\TenantCache (keys per tenant).
  */
     $cacheConfig = [
         'engine' => ['File'],
@@ -113,12 +119,16 @@ use Nata\I18n\I18n;
     ];
     Cache::config('default', ['duration' => 60] + $cacheConfig);
     Cache::config('hourly', ['duration' => '60 minutes'] + $cacheConfig);
-    // Limites de tentativas de login (RateLimiter do NataPHP).
-    Cache::config('rate_limit', ['duration' => '60 minutes', 'prefix' => 'junta_aberta_limite_'] + $cacheConfig);
+    // Login attempt limits (NataPHP's RateLimiter).
+    Cache::config('rate_limit', ['duration' => '60 minutes', 'prefix' => 'junta_aberta_throttle_'] + $cacheConfig);
     unset($cacheConfig);
 
+/**
+ * Routing prefixes: management area (/gestao) and platform administration
+ * (/plataforma).
+ */
     Configure::write('Routing', [
-        'prefixes' => ['admin'],
+        'prefixes' => ['admin', 'platform'],
     ]);
 
     Configure::write('View', [
@@ -134,9 +144,9 @@ use Nata\I18n\I18n;
     ]);
 
 /**
- * Sessão: cookie só do host (sem cookieDomain: nunca partilhado entre
- * freguesias), Secure, HttpOnly e SameSite=Lax. A sessão fica ligada ao tenant
- * onde foi criada (App\Core\Auth\Middleware\SessaoTenant).
+ * Session: host-only cookie (no cookieDomain: never shared between tenants),
+ * Secure, HttpOnly and SameSite=Lax. The session is bound to the tenant where
+ * it was created (App\Core\Auth\Middleware\TenantSession).
  */
     Configure::write('Session', [
         'defaults' => 'php',

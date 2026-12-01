@@ -1,12 +1,12 @@
 <?php
 /**
- * Ligações à base de dados (MySQL/MariaDB).
+ * Database connections (MySQL/MariaDB).
  *
- * - development: base local (DB_DEV_*).
- * - test: base local de testes (DB_TEST_NAME, tem de acabar em _test).
- * - default: produção (DB_*), só com APP_ENV=production.
+ * - development: local database (DB_DEV_*).
+ * - test: local test database (DB_TEST_NAME, must end in _test).
+ * - default: production (DB_*), only with APP_ENV=production.
  *
- * Fora de produção, uma ligação a um host que não seja local recusa arrancar.
+ * Outside production, a connection to a host that is not local refuses to start.
  *
  * @license EUPL-1.2
  */
@@ -50,7 +50,7 @@ use RuntimeException;
             $host = strtolower(trim((string)$connectionConfig['host']));
             if (!in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
                 throw new RuntimeException(sprintf(
-                    'A ligação "%s" aponta para "%s", que não é local, e APP_ENV não é production.',
+                    'Connection "%s" points to "%s", which is not local, and APP_ENV is not production.',
                     $connectionName,
                     $host
                 ));

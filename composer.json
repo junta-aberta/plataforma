@@ -24,16 +24,16 @@
     "autoload": {
         "psr-4": {
             "App\\": "src/",
-            "Domain\\Agenda\\": "Domain/Agenda/src/",
             "Domain\\Atestados\\": "Domain/Atestados/src/",
-            "Domain\\Avisos\\": "Domain/Avisos/src/",
-            "Domain\\Documentos\\": "Domain/Documentos/src/",
-            "Domain\\Noticias\\": "Domain/Noticias/src/",
-            "Domain\\Ocorrencias\\": "Domain/Ocorrencias/src/",
+            "Domain\\Documents\\": "Domain/Documents/src/",
+            "Domain\\Events\\": "Domain/Events/src/",
+            "Domain\\Issues\\": "Domain/Issues/src/",
+            "Domain\\News\\": "Domain/News/src/",
+            "Domain\\Notices\\": "Domain/Notices/src/",
             "Domain\\Orgaos\\": "Domain/Orgaos/src/",
-            "Domain\\Paginas\\": "Domain/Paginas/src/",
-            "Domain\\Pedidos\\": "Domain/Pedidos/src/",
-            "Domain\\Servicos\\": "Domain/Servicos/src/"
+            "Domain\\Pages\\": "Domain/Pages/src/",
+            "Domain\\Requests\\": "Domain/Requests/src/",
+            "Domain\\Services\\": "Domain/Services/src/"
         }
     },
     "autoload-dev": {

@@ -10,17 +10,17 @@ namespace Domain\Orgaos\Controller;
 use App\Controller\App;
 
 /**
- * Órgãos: páginas públicas.
+ * Orgaos (the freguesia's governing bodies): public pages.
  */
 class Orgaos extends App {
 
 /**
- * Página inicial da secção (ainda sem conteúdo).
+ * Landing page of the section (no content yet).
  *
  * @return void
  */
     public function index(): void {
-        $this->_titulo('Órgãos');
+        $this->_title('Órgãos');
     }
 
 }

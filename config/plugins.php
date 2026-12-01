@@ -1,34 +1,34 @@
 <?php
 /**
- * Carregamento do núcleo partilhado e dos domínios.
+ * Loading of the shared core and of the modules.
  *
- * - Núcleo (src/Core/*): plugins com namespace App\Core\<Nome>, só para que as
- *   tabelas se resolvam por TableRegistry::get('<Nome>.<Tabela>').
- * - Domínios (Domain/*): cada pasta é um plugin local, namespace Domain\<Nome>,
- *   com modelos, controladores, vistas, rotas e migrações próprios. Extrair um
- *   domínio para um pacote é mover a pasta e trocar o path.
+ * - Core (src/Core/*): plugins with namespace App\Core\<Name>, only so that
+ *   tables resolve through TableRegistry::get('<Name>.<Table>').
+ * - Modules (Domain/*): each folder is a local plugin, namespace Domain\<Name>,
+ *   with its own models, controllers, views, routes and migrations. Extracting
+ *   a module into a package is moving the folder and changing the path.
  *
  * @license EUPL-1.2
  */
 
 use Nata\Core\Plugin;
 
-    foreach (['Tenancy', 'Features', 'Audit', 'Ficheiros', 'Auth'] as $nucleo) {
-        Plugin::load($nucleo, [
-            'path' => APP . 'Core' . DS . $nucleo . DS,
-            'namespace' => 'App\\Core\\' . $nucleo,
+    foreach (['Tenancy', 'Features', 'Audit', 'Files', 'Auth'] as $corePlugin) {
+        Plugin::load($corePlugin, [
+            'path' => APP . 'Core' . DS . $corePlugin . DS,
+            'namespace' => 'App\\Core\\' . $corePlugin,
             'bootstrap' => false,
             'routes' => false,
         ]);
     }
 
-    foreach (glob(ROOT . 'Domain' . DS . '*', GLOB_ONLYDIR) ?: [] as $pastaDominio) {
-        $dominio = basename($pastaDominio);
-        Plugin::load($dominio, [
-            'path' => $pastaDominio . DS,
-            'namespace' => 'Domain\\' . $dominio,
-            'bootstrap' => is_file($pastaDominio . DS . 'config' . DS . 'bootstrap.inc.php'),
-            'routes' => is_file($pastaDominio . DS . 'config' . DS . 'routes.inc.php'),
+    foreach (glob(ROOT . 'Domain' . DS . '*', GLOB_ONLYDIR) ?: [] as $moduleDir) {
+        $module = basename($moduleDir);
+        Plugin::load($module, [
+            'path' => $moduleDir . DS,
+            'namespace' => 'Domain\\' . $module,
+            'bootstrap' => is_file($moduleDir . DS . 'config' . DS . 'bootstrap.inc.php'),
+            'routes' => is_file($moduleDir . DS . 'config' . DS . 'routes.inc.php'),
         ]);
     }
-    unset($nucleo, $pastaDominio, $dominio);
+    unset($corePlugin, $moduleDir, $module);

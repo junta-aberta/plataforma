@@ -10,9 +10,9 @@ namespace App\Core\Audit\Model\Table;
 use Nata\ORM\Table;
 
 /**
- * Registo de auditoria da plataforma (tabela global: tenant_id pode ser NULL).
+ * Audit log of the platform (global table: tenant_id may be NULL).
  *
- * Guarda, entre outras, cada desativação do scoping de tenant e cada ação de
- * administração global sobre uma freguesia.
+ * Stores, among others, every time tenant scoping is disabled and every global
+ * administration action on a freguesia.
  */
 class AuditLog extends Table {}

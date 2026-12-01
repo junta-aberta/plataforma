@@ -1,6 +1,6 @@
 <?php
 /**
- * Junta Aberta: testes
+ * Junta Aberta: tests
  *
  * @license EUPL-1.2
  */
@@ -14,130 +14,130 @@ use Nata\Http\Response;
 use Nata\Http\Runner;
 
 /**
- * Pedidos HTTP nos testes: a fila de middleware completa e o controlador, sem
- * Apache. Guarda os cookies entre pedidos (como um browser) e, se definida, usa
- * uma sessão em memória (SessaoMemoria).
+ * HTTP requests in the tests: the full middleware queue and the controller, without
+ * Apache. Keeps the cookies between requests (like a browser) and, when set, uses an
+ * in-memory session (MemorySession).
  *
- * As exceções lançadas antes do middleware de erros (ex. host sem freguesia)
- * chegam ao teste.
+ * Exceptions thrown before the error middleware (e.g. a host without a tenant) reach
+ * the test.
  */
 trait HttpRequests {
 
 /**
- * Última resposta.
+ * Last response.
  *
  * @var \Nata\Http\Response|null
  */
     protected ?Response $_response = null;
 
 /**
- * Cookies guardados entre pedidos.
+ * Cookies kept between requests.
  *
  * @var array<string, string>
  */
     protected array $_cookies = [];
 
 /**
- * Sessão dos pedidos (null: a do core, que não arranca na CLI).
+ * Session of the requests (null: the core one, which does not start on the CLI).
  *
- * @var \TestCase\SessaoMemoria|null
+ * @var \TestCase\MemorySession|null
  */
-    protected ?SessaoMemoria $_sessaoTeste = null;
+    protected ?MemorySession $_testSession = null;
 
 /**
- * Faz um pedido GET.
+ * Makes a GET request.
  *
- * @param string $host Host do pedido (decide a freguesia).
- * @param string $caminho Caminho, com query string se houver.
- * @param \Nata\Http\MiddlewareQueue|null $fila Fila de middleware à medida (por omissão, a da aplicação).
+ * @param string $host Request host (decides the tenant).
+ * @param string $path Path, with the query string if any.
+ * @param \Nata\Http\MiddlewareQueue|null $queue Custom middleware queue (by default, the application's).
  * @return \Nata\Http\Response
  */
-    protected function get(string $host, string $caminho, ?MiddlewareQueue $fila = null): Response {
-        return $this->_pedido('GET', $host, $caminho, [], $fila);
+    protected function get(string $host, string $path, ?MiddlewareQueue $queue = null): Response {
+        return $this->_request('GET', $host, $path, [], $queue);
     }
 
 /**
- * Faz um pedido POST (com o token CSRF do cookie, se não for indicado outro).
+ * Makes a POST request (with the CSRF token from the cookie, unless another is given).
  *
- * @param string $host Host do pedido.
- * @param string $caminho Caminho.
- * @param array $dados Dados do formulário.
- * @param bool $comCsrf Se acrescenta o token CSRF do cookie.
+ * @param string $host Request host.
+ * @param string $path Path.
+ * @param array $data Form data.
+ * @param bool $withCsrf Whether to add the CSRF token from the cookie.
  * @return \Nata\Http\Response
  */
-    protected function post(string $host, string $caminho, array $dados = [], bool $comCsrf = true): Response {
-        if ($comCsrf && !array_key_exists('_csrfToken', $dados) && isset($this->_cookies['csrfToken'])) {
-            $dados['_csrfToken'] = $this->_cookies['csrfToken'];
+    protected function post(string $host, string $path, array $data = [], bool $withCsrf = true): Response {
+        if ($withCsrf && !array_key_exists('_csrfToken', $data) && isset($this->_cookies['csrfToken'])) {
+            $data['_csrfToken'] = $this->_cookies['csrfToken'];
         }
 
-        return $this->_pedido('POST', $host, $caminho, $dados, null);
+        return $this->_request('POST', $host, $path, $data, null);
     }
 
 /**
- * Corpo da última resposta.
+ * Body of the last response.
  *
  * @return string
  */
-    protected function corpo(): string {
+    protected function body(): string {
         return (string)$this->_response?->body();
     }
 
 /**
- * Cabeçalho Location da última resposta.
+ * Location header of the last response.
  *
  * @return string|null
  */
-    protected function destino(): ?string {
-        $cabecalhos = (array)$this->_response?->header();
+    protected function location(): ?string {
+        $headers = (array)$this->_response?->header();
 
-        return $cabecalhos['Location'] ?? null;
+        return $headers['Location'] ?? null;
     }
 
 /**
- * Faz o pedido.
+ * Makes the request.
  *
- * @param string $metodo GET ou POST.
+ * @param string $method GET or POST.
  * @param string $host Host.
- * @param string $caminho Caminho.
- * @param array $dados Dados de POST.
- * @param \Nata\Http\MiddlewareQueue|null $fila Fila à medida.
+ * @param string $path Path.
+ * @param array $data POST data.
+ * @param \Nata\Http\MiddlewareQueue|null $queue Custom queue.
  * @return \Nata\Http\Response
  */
-    protected function _pedido(string $metodo, string $host, string $caminho, array $dados, ?MiddlewareQueue $fila): Response {
-        $guardado = [$_SERVER, $_GET, $_POST, $_COOKIE];
-        $query = (string)parse_url($caminho, PHP_URL_QUERY);
-        $_SERVER['REQUEST_METHOD'] = $metodo;
-        $_SERVER['REQUEST_URI'] = $caminho;
+    protected function _request(string $method, string $host, string $path, array $data, ?MiddlewareQueue $queue): Response {
+        $saved = [$_SERVER, $_GET, $_POST, $_COOKIE];
+        $query = (string)parse_url($path, PHP_URL_QUERY);
+        $_SERVER['REQUEST_METHOD'] = $method;
+        $_SERVER['REQUEST_URI'] = $path;
         $_SERVER['QUERY_STRING'] = $query;
         $_SERVER['HTTP_HOST'] = $host;
         $_SERVER['HTTPS'] = 'on';
         $_SERVER['REMOTE_ADDR'] = '203.0.113.7';
         $_SERVER['SCRIPT_NAME'] = '/index.php';
         $_SERVER['PHP_SELF'] = '/index.php';
-        if ($metodo === 'POST') {
+        if ($method === 'POST') {
             $_SERVER['CONTENT_TYPE'] = 'application/x-www-form-urlencoded';
         }
         parse_str($query, $_GET);
-        $_POST = $dados;
+        $_POST = $data;
         $_COOKIE = $this->_cookies;
 
         try {
-            if ($fila === null) {
-                $aplicacao = new Application(ROOT . 'config' . DS);
-                $fila = $aplicacao->middleware(new MiddlewareQueue());
-                $fila->add($aplicacao);
+            if ($queue === null) {
+                $application = new Application(ROOT . 'config' . DS);
+                $queue = $application->middleware(new MiddlewareQueue());
+                $queue->add($application);
             }
-            $pedido = $this->_sessaoTeste === null ? new Request() : new PedidoComSessao($this->_sessaoTeste);
-            $resposta = (new Runner())->run($fila, $pedido, new Response());
+            $request = $this->_testSession === null ? new Request() : new RequestWithSession($this->_testSession);
+            $response = (new Runner())->run($queue, $request, new Response());
         } finally {
-            [$_SERVER, $_GET, $_POST, $_COOKIE] = $guardado;
+            [$_SERVER, $_GET, $_POST, $_COOKIE] = $saved;
         }
 
-        foreach ((array)$resposta->cookie() as $nome => $cookie) {
-            $this->_cookies[(string)$nome] = (string)(is_array($cookie) ? ($cookie['value'] ?? '') : $cookie);
+        foreach ((array)$response->cookie() as $name => $cookie) {
+            $this->_cookies[(string)$name] = (string)(is_array($cookie) ? ($cookie['value'] ?? '') : $cookie);
         }
 
-        return $this->_response = $resposta;
+        return $this->_response = $response;
     }
 
 }

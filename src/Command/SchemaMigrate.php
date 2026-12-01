@@ -16,27 +16,27 @@ use Nata\Database\ConnectionManager;
 use Throwable;
 
 /**
- * Aplica as migrações que a base de dados ainda não tem.
+ * Applies the migrations the database does not have yet.
  *
- * Migrações: config/schema/updates/*.sql (núcleo) e Domain/<X>/config/schema/*.sql
- * (cada domínio traz as suas). São aplicadas por ordem do nome do ficheiro
- * (AAAA-MM-DD_NNN_descricao.sql) e registadas em schema_updates.
+ * Migrations: config/schema/updates/*.sql (core) and Domain/<X>/config/schema/*.sql
+ * (each domain module ships its own). They are applied in file name order
+ * (YYYY-MM-DD_NNN_description.sql) and recorded in schema_updates.
  */
 class SchemaMigrate extends App {
 
 /**
- * Descrição na ajuda.
+ * Description shown in the help.
  *
  * @var string
  */
     protected $_description = 'Aplica as migrações (núcleo e domínios) que a base de dados ainda não tem.';
 
 /**
- * Aplica as migrações em falta.
+ * Applies the missing migrations.
  *
- * @param \Nata\Console\Arguments $args Argumentos.
- * @param \Nata\Console\Io $io Entrada e saída.
- * @return int|null Código de saída.
+ * @param \Nata\Console\Arguments $args Arguments.
+ * @param \Nata\Console\Io $io Input and output.
+ * @return int|null Exit code.
  */
     protected function _run(Arguments $args, Io $io): ?int {
         $db = ConnectionManager::get((string)Configure::read('Database.config'))->getDoctrineConnection();
@@ -44,66 +44,66 @@ class SchemaMigrate extends App {
             'CREATE TABLE IF NOT EXISTS `schema_updates` (`name` varchar(190) NOT NULL, `applied_at` datetime NOT NULL, PRIMARY KEY (`name`))'
             . ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
         );
-        $aplicadas = array_flip($db->fetchFirstColumn('SELECT name FROM schema_updates'));
-        $contagem = 0;
-        foreach (self::ficheiros() as $nome => $caminho) {
-            if (isset($aplicadas[$nome])) {
+        $applied = array_flip($db->fetchFirstColumn('SELECT name FROM schema_updates'));
+        $count = 0;
+        foreach (self::files() as $name => $path) {
+            if (isset($applied[$name])) {
                 continue;
             }
             try {
-                foreach (self::instrucoes((string)file_get_contents($caminho)) as $instrucao) {
-                    $db->executeStatement($instrucao);
+                foreach (self::statements((string)file_get_contents($path)) as $statement) {
+                    $db->executeStatement($statement);
                 }
             } catch (Throwable $throwable) {
-                $io->err(sprintf('%s falhou: %s', $nome, $throwable->getMessage()));
+                $io->err(sprintf('%s falhou: %s', $name, $throwable->getMessage()));
 
                 return Command::CODE_ERROR;
             }
-            $db->executeStatement('INSERT INTO schema_updates (name, applied_at) VALUES (?, UTC_TIMESTAMP())', [$nome]);
-            $io->out('aplicada: ' . $nome);
-            $contagem++;
+            $db->executeStatement('INSERT INTO schema_updates (name, applied_at) VALUES (?, UTC_TIMESTAMP())', [$name]);
+            $io->out('aplicada: ' . $name);
+            $count++;
         }
-        $io->out($contagem === 0 ? 'Schema em dia.' : sprintf('Aplicadas: %d', $contagem));
+        $io->out($count === 0 ? 'Schema em dia.' : sprintf('Aplicadas: %d', $count));
 
         return Command::CODE_SUCCESS;
     }
 
 /**
- * Migrações existentes, por ordem de aplicação: [nome relativo => caminho].
+ * Existing migrations, in application order: [relative name => path].
  *
  * @return array<string, string>
  */
-    public static function ficheiros(): array {
-        $caminhos = array_merge(
+    public static function files(): array {
+        $paths = array_merge(
             glob(ROOT . 'config' . DS . 'schema' . DS . 'updates' . DS . '*.sql') ?: [],
             glob(ROOT . 'Domain' . DS . '*' . DS . 'config' . DS . 'schema' . DS . '*.sql') ?: []
         );
-        usort($caminhos, fn ($caminhoA, $caminhoB) => [basename($caminhoA), $caminhoA] <=> [basename($caminhoB), $caminhoB]);
+        usort($paths, fn ($pathA, $pathB) => [basename($pathA), $pathA] <=> [basename($pathB), $pathB]);
 
-        $ficheiros = [];
-        foreach ($caminhos as $caminho) {
-            $nome = str_replace(DS, '/', substr($caminho, strlen(ROOT)));
-            $ficheiros[$nome] = $caminho;
+        $files = [];
+        foreach ($paths as $path) {
+            $name = str_replace(DS, '/', substr($path, strlen(ROOT)));
+            $files[$name] = $path;
         }
 
-        return $ficheiros;
+        return $files;
     }
 
 /**
- * Instruções SQL de um ficheiro (sem comentários de linha).
+ * SQL statements of a file (without line comments).
  *
- * @param string $sql Conteúdo do ficheiro.
+ * @param string $sql File contents.
  * @return array<int, string>
  */
-    public static function instrucoes(string $sql): array {
-        $linhas = array_filter(preg_split('/\R/', $sql), fn ($linha) => !preg_match('/^\s*--/', $linha));
-        $instrucoes = preg_split('/;\s*$/m', implode("\n", $linhas));
+    public static function statements(string $sql): array {
+        $lines = array_filter(preg_split('/\R/', $sql), fn ($line) => !preg_match('/^\s*--/', $line));
+        $statements = preg_split('/;\s*$/m', implode("\n", $lines));
 
-        return array_values(array_filter(array_map('trim', $instrucoes), fn ($instrucao) => $instrucao !== ''));
+        return array_values(array_filter(array_map('trim', $statements), fn ($statement) => $statement !== ''));
     }
 
 /**
- * Opções do comando.
+ * Command options.
  *
  * @param \Nata\Console\OptionParser $optionParser Parser.
  * @return \Nata\Console\OptionParser

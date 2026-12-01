@@ -1,6 +1,10 @@
 <?php
 /**
- * Rotas da aplicação. As rotas de cada domínio estão em Domain/<X>/config/routes.inc.php.
+ * Application routes. The routes of each module are in
+ * Domain/<Module>/config/routes.inc.php.
+ *
+ * Portuguese URLs map to English controllers; the management area (/gestao)
+ * and the platform administration (/plataforma) are prefixes.
  *
  * @license EUPL-1.2
  */
@@ -10,34 +14,43 @@ namespace App\Config;
 use Nata\Routing\Router;
 
 /**
- * Página inicial da freguesia.
+ * Home page of the tenant.
  */
-    Router::connect('/', ['controller' => 'inicio', 'action' => 'index']);
+    Router::connect('/', ['controller' => 'home', 'action' => 'index']);
 
 /**
- * Contas das freguesias.
+ * Accounts of the tenants.
  */
-    Router::connect('/entrar', ['controller' => 'conta', 'action' => 'entrar']);
-    Router::connect('/sair', ['controller' => 'conta', 'action' => 'sair']);
-    Router::connect('/definir-palavra-passe/:token', ['controller' => 'conta', 'action' => 'definirPalavraPasse'], [
+    Router::connect('/entrar', ['controller' => 'auth', 'action' => 'login']);
+    Router::connect('/sair', ['controller' => 'auth', 'action' => 'logout']);
+    Router::connect('/definir-palavra-passe/:token', ['controller' => 'auth', 'action' => 'setPassword'], [
         'pass' => ['token'],
         'token' => '[A-Za-z0-9_-]{43}',
     ]);
-    Router::connect('/gestao', ['controller' => 'gestao', 'action' => 'index']);
 
 /**
- * Administração da plataforma: só no host da plataforma (VerificarArea).
+ * Management area of a tenant (PT url /gestao → EN prefix 'admin').
  */
-    Router::connect('/plataforma', ['controller' => 'plataforma', 'action' => 'index', 'plataforma' => true]);
-    Router::connect('/plataforma/entrar', ['controller' => 'plataforma', 'action' => 'entrar', 'plataforma' => true]);
-    Router::connect('/plataforma/verificar', ['controller' => 'plataforma', 'action' => 'verificar', 'plataforma' => true]);
-    Router::connect('/plataforma/configurar-2fa', ['controller' => 'plataforma', 'action' => 'configurar2fa', 'plataforma' => true]);
-    Router::connect('/plataforma/sair', ['controller' => 'plataforma', 'action' => 'sair', 'plataforma' => true]);
+    Router::scope('/gestao', ['prefix' => 'admin'], function () {
+        Router::connect('/', ['controller' => 'dashboard', 'action' => 'index']);
+    });
 
 /**
- * Ficheiros privados: só por aqui (confirma o tenant e a permissão).
+ * Platform administration (PT url /plataforma → EN prefix 'platform'): only on
+ * the platform host (CheckArea recognises these routes by the prefix).
  */
-    Router::connect('/ficheiros/:uuid', ['controller' => 'ficheiros', 'action' => 'ver'], [
+    Router::scope('/plataforma', ['prefix' => 'platform'], function () {
+        Router::connect('/', ['controller' => 'dashboard', 'action' => 'index']);
+        Router::connect('/entrar', ['controller' => 'auth', 'action' => 'login']);
+        Router::connect('/verificar', ['controller' => 'auth', 'action' => 'verify']);
+        Router::connect('/configurar-2fa', ['controller' => 'auth', 'action' => 'setup2fa']);
+        Router::connect('/sair', ['controller' => 'auth', 'action' => 'logout']);
+    });
+
+/**
+ * Private files: only through here (checks the tenant and the permission).
+ */
+    Router::connect('/ficheiros/:uuid', ['controller' => 'files', 'action' => 'serve'], [
         'pass' => ['uuid'],
         'uuid' => '[0-9a-fA-F-]{36}',
     ]);

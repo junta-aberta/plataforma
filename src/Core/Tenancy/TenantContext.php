@@ -7,209 +7,212 @@
 
 namespace App\Core\Tenancy;
 
-use App\Core\Audit\RegistoAuditoria;
-use App\Core\Auth\AutorizacaoGlobal;
-use App\Core\Tenancy\Exception\TenantContextAusenteException;
+use App\Core\Audit\AuditLogger;
+use App\Core\Auth\GlobalAuthorization;
+use App\Core\Tenancy\Exception\MissingTenantContextException;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use LogicException;
 use Throwable;
 
 /**
- * Tenant (freguesia) do pedido ou do trabalho em curso.
+ * Tenant (freguesia) of the current request or job.
  *
- * Todas as tabelas de domínio filtram por este tenant (TenantScopedQuery). Sem
- * tenant definido, nenhuma query a uma tabela de domínio corre: o contexto falha
- * fechado.
+ * Every domain table filters by this tenant (TenantScopedQuery). With no tenant
+ * set, no query on a domain table runs: the context fails closed.
  *
- * O tenant só é definido por blocos com início e fim garantido:
- *  - executarCom(): o middleware ResolverTenant (pedido HTTP), o ExecutorTenant
- *    (comandos e trabalhos) e os testes. Não aceita trocar de tenant a meio.
- *  - executarComo() e semScoping(): administração global, com AutorizacaoGlobal,
- *    sempre registados no audit_log.
- * No fim de cada bloco (finally) o estado anterior é reposto, para que um processo
- * longo nunca herde o tenant do trabalho anterior.
+ * The tenant is only set by blocks with a guaranteed start and end:
+ *  - run(): the ResolveTenant middleware (HTTP request), the TenantRunner
+ *    (commands and jobs) and the tests. Switching tenants midway is refused.
+ *  - runAs() and withoutScoping(): global administration, with a
+ *    GlobalAuthorization, always recorded in the audit_log.
+ * At the end of each block (finally) the previous state is restored, so that a
+ * long-running process never inherits the tenant of the previous job.
  */
 class TenantContext {
 
 /**
- * Tenant atual, ou null.
+ * Current tenant, or null.
  *
  * @var \App\Core\Tenancy\Model\Entity\Tenant|null
  */
     private static ?Tenant $_tenant = null;
 
 /**
- * True enquanto corre um bloco semScoping().
+ * True while a withoutScoping() block is running.
  *
  * @var bool
  */
-    private static bool $_semScoping = false;
+    private static bool $_withoutScoping = false;
 
 /**
- * Id da entrada do audit_log do bloco global em curso (semScoping/executarComo).
+ * Id of the audit_log entry of the running global block (withoutScoping/runAs).
  *
  * @var int|null
  */
-    private static ?int $_auditoriaId = null;
+    private static ?int $_auditId = null;
 
 /**
- * Operações (tipo e tabela) executadas no bloco global em curso.
+ * Operations (type and table) executed in the running global block.
  *
  * @var array<int, string>
  */
-    private static array $_operacoes = [];
+    private static array $_operations = [];
 
 /**
- * Tenant atual.
+ * Current tenant.
  *
  * @return \App\Core\Tenancy\Model\Entity\Tenant
- * @throws \App\Core\Tenancy\Exception\TenantContextAusenteException Sem tenant definido.
+ * @throws \App\Core\Tenancy\Exception\MissingTenantContextException No tenant set.
  */
-    public static function atual(): Tenant {
+    public static function current(): Tenant {
         if (self::$_tenant === null) {
-            throw new TenantContextAusenteException();
+            throw new MissingTenantContextException();
         }
 
         return self::$_tenant;
     }
 
 /**
- * Id do tenant atual.
+ * Id of the current tenant.
  *
  * @return int
- * @throws \App\Core\Tenancy\Exception\TenantContextAusenteException Sem tenant definido.
+ * @throws \App\Core\Tenancy\Exception\MissingTenantContextException No tenant set.
  */
     public static function id(): int {
-        return (int)self::atual()->id;
+        return (int)self::current()->id;
     }
 
 /**
- * Se há um tenant definido.
+ * Whether a tenant is set.
  *
  * @return bool
  */
-    public static function definido(): bool {
+    public static function isSet(): bool {
         return self::$_tenant !== null;
     }
 
 /**
- * Se o scoping está desativado (bloco semScoping em curso).
+ * Whether scoping is disabled (a withoutScoping block is running).
  *
  * @return bool
  */
-    public static function semScopingAtivo(): bool {
-        return self::$_semScoping;
+    public static function isScopingDisabled(): bool {
+        return self::$_withoutScoping;
     }
 
 /**
- * Executa $bloco com $tenant como tenant atual e limpa o contexto no fim, mesmo
- * com exceção.
+ * Runs $block with $tenant as the current tenant and clears the context at the
+ * end, even on exception.
  *
- * Não pode ser chamado com outro tenant já definido: trocar de freguesia a meio
- * de um pedido ou de um trabalho só é possível com executarComo().
+ * Cannot be called with another tenant already set: switching freguesia midway
+ * through a request or a job is only possible with runAs().
  *
- * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Tenant do pedido ou do trabalho.
- * @param callable $bloco Código a executar.
- * @return mixed O que $bloco devolver.
- * @throws \LogicException Se já houver um tenant ou um bloco global em curso.
+ * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Tenant of the request or job.
+ * @param callable $block Code to run.
+ * @return mixed Whatever $block returns.
+ * @throws \LogicException If a tenant or a global block is already running.
  */
-    public static function executarCom(Tenant $tenant, callable $bloco): mixed {
-        if (self::$_tenant !== null || self::$_semScoping) {
-            throw new LogicException('Já existe um tenant definido: não é possível trocar de tenant sem AutorizacaoGlobal.');
+    public static function run(Tenant $tenant, callable $block): mixed {
+        if (self::$_tenant !== null || self::$_withoutScoping) {
+            throw new LogicException('A tenant is already set: switching tenants requires a GlobalAuthorization.');
         }
         if (empty($tenant->id)) {
-            throw new LogicException('Tenant sem id.');
+            throw new LogicException('Tenant without an id.');
         }
 
         self::$_tenant = $tenant;
         try {
-            return $bloco();
+            return $block();
         } finally {
             self::$_tenant = null;
         }
     }
 
 /**
- * Executa $bloco como se o pedido fosse da freguesia $tenant (administração global).
+ * Runs $block as if the request belonged to the freguesia $tenant (global
+ * administration).
  *
- * O scoping continua ativo, mas para $tenant. Fica registado no audit_log.
+ * Scoping stays active, but for $tenant. It is recorded in the audit_log.
  *
- * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Freguesia sobre a qual se age.
- * @param \App\Core\Auth\AutorizacaoGlobal $autorizacao Quem pede e com que origem.
- * @param string $motivo Porque é preciso (fica no audit_log).
- * @param callable $bloco Código a executar.
- * @return mixed O que $bloco devolver.
+ * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Freguesia being acted on.
+ * @param \App\Core\Auth\GlobalAuthorization $authorization Who asks, and from where.
+ * @param string $reason Why it is needed (recorded in the audit_log).
+ * @param callable $block Code to run.
+ * @return mixed Whatever $block returns.
+ * @throws \LogicException Without a reason.
  */
-    public static function executarComo(Tenant $tenant, AutorizacaoGlobal $autorizacao, string $motivo, callable $bloco): mixed {
-        return self::_blocoGlobal('tenancy.executar_como', $tenant, false, $autorizacao, $motivo, $bloco);
+    public static function runAs(Tenant $tenant, GlobalAuthorization $authorization, string $reason, callable $block): mixed {
+        return self::_globalBlock('tenancy.run_as', $tenant, false, $authorization, $reason, $block);
     }
 
 /**
- * Executa $bloco sem scoping de tenant (administração global).
+ * Runs $block without tenant scoping (global administration).
  *
- * Fica registado no audit_log, com cada operação (tipo e tabela) executada.
- * Mesmo sem scoping, um INSERT numa tabela de domínio continua a exigir tenant_id.
+ * It is recorded in the audit_log, with every operation (type and table)
+ * executed. Even without scoping, an INSERT into a domain table still requires
+ * a tenant_id.
  *
- * @param \App\Core\Auth\AutorizacaoGlobal $autorizacao Quem pede e com que origem.
- * @param string $motivo Porque é preciso (fica no audit_log).
- * @param callable $bloco Código a executar.
- * @return mixed O que $bloco devolver.
+ * @param \App\Core\Auth\GlobalAuthorization $authorization Who asks, and from where.
+ * @param string $reason Why it is needed (recorded in the audit_log).
+ * @param callable $block Code to run.
+ * @return mixed Whatever $block returns.
+ * @throws \LogicException Without a reason.
  */
-    public static function semScoping(AutorizacaoGlobal $autorizacao, string $motivo, callable $bloco): mixed {
-        return self::_blocoGlobal('tenancy.sem_scoping', null, true, $autorizacao, $motivo, $bloco);
+    public static function withoutScoping(GlobalAuthorization $authorization, string $reason, callable $block): mixed {
+        return self::_globalBlock('tenancy.without_scoping', null, true, $authorization, $reason, $block);
     }
 
 /**
- * Regista uma operação executada durante um bloco global (chamado pela query).
+ * Records an operation executed during a global block (called by the query).
  *
- * @param string $operacao Tipo de operação e tabela, ex. "update noticias".
+ * @param string $operation Operation type and table, e.g. "update news_items".
  * @return void
  */
-    public static function registarOperacao(string $operacao): void {
-        if (self::$_auditoriaId === null) {
+    public static function recordOperation(string $operation): void {
+        if (self::$_auditId === null) {
             return;
         }
-        self::$_operacoes[] = $operacao;
+        self::$_operations[] = $operation;
     }
 
 /**
- * Corre um bloco de administração global, registado no audit_log, e repõe o
- * contexto anterior no fim.
+ * Runs a global administration block, recorded in the audit_log, and restores
+ * the previous context at the end.
  *
- * @param string $acao Ação registada no audit_log.
- * @param \App\Core\Tenancy\Model\Entity\Tenant|null $tenant Tenant a usar, ou null.
- * @param bool $semScoping Se o scoping fica desativado.
- * @param \App\Core\Auth\AutorizacaoGlobal $autorizacao Autorização de administração global.
- * @param string $motivo Motivo (obrigatório).
- * @param callable $bloco Código a executar.
- * @return mixed O que $bloco devolver.
- * @throws \LogicException Sem motivo.
+ * @param string $action Action recorded in the audit_log.
+ * @param \App\Core\Tenancy\Model\Entity\Tenant|null $tenant Tenant to use, or null.
+ * @param bool $withoutScoping Whether scoping is disabled.
+ * @param \App\Core\Auth\GlobalAuthorization $authorization Global administration authorization.
+ * @param string $reason Reason (mandatory).
+ * @param callable $block Code to run.
+ * @return mixed Whatever $block returns.
+ * @throws \LogicException Without a reason.
  */
-    private static function _blocoGlobal(string $acao, ?Tenant $tenant, bool $semScoping, AutorizacaoGlobal $autorizacao, string $motivo, callable $bloco): mixed {
-        if (trim($motivo) === '') {
-            throw new LogicException('A administração global exige um motivo.');
+    private static function _globalBlock(string $action, ?Tenant $tenant, bool $withoutScoping, GlobalAuthorization $authorization, string $reason, callable $block): mixed {
+        if (trim($reason) === '') {
+            throw new LogicException('Global administration requires a reason.');
         }
 
-        $anterior = [self::$_tenant, self::$_semScoping, self::$_auditoriaId, self::$_operacoes];
+        $previousState = [self::$_tenant, self::$_withoutScoping, self::$_auditId, self::$_operations];
 
-        // A entrada é escrita antes de o bloco correr: se falhar, o bloco não corre.
-        $auditoriaId = RegistoAuditoria::registar($acao, $autorizacao, $motivo, $tenant?->id === null ? null : (int)$tenant->id);
+        // The entry is written before the block runs: if writing fails, the block does not run.
+        $auditId = AuditLogger::record($action, $authorization, $reason, $tenant?->id === null ? null : (int)$tenant->id);
 
         self::$_tenant = $tenant;
-        self::$_semScoping = $semScoping;
-        self::$_auditoriaId = $auditoriaId;
-        self::$_operacoes = [];
+        self::$_withoutScoping = $withoutScoping;
+        self::$_auditId = $auditId;
+        self::$_operations = [];
 
-        $erro = null;
+        $error = null;
         try {
-            return $bloco();
+            return $block();
         } catch (Throwable $throwable) {
-            $erro = $throwable;
+            $error = $throwable;
             throw $throwable;
         } finally {
-            $operacoes = self::$_operacoes;
-            [self::$_tenant, self::$_semScoping, self::$_auditoriaId, self::$_operacoes] = $anterior;
-            RegistoAuditoria::concluir($auditoriaId, $operacoes, $erro);
+            $operations = self::$_operations;
+            [self::$_tenant, self::$_withoutScoping, self::$_auditId, self::$_operations] = $previousState;
+            AuditLogger::finish($auditId, $operations, $error);
         }
     }
 
