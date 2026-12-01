@@ -16,3 +16,13 @@ use Nata\Routing\Router;
         'action' => 'index',
         'feature' => 'notices',
     ]);
+
+    Router::connect('/avisos/:id', [
+        'plugin' => 'Notices',
+        'controller' => 'notices',
+        'action' => 'view',
+        'feature' => 'notices',
+    ], [
+        'pass' => ['id'],
+        'id' => '[0-9]+',
+    ]);

@@ -1,5 +1,5 @@
 {* Public home page of the tenant: identity, opening hours, contacts and the
-   sections of the enabled features (still empty). *}
+   sections registered by the modules of the enabled features (HomeSections). *}
 {block name='content'}
 <div class="bg-primary-subtle">
     <div class="content flex flex-col items-start gap-24 py-48 md:flex-row md:items-center">
@@ -19,28 +19,11 @@
 
 <div class="content grid gap-48 py-48 md:grid-cols-3">
     <div class="flex flex-col gap-48 md:col-span-2">
-        {if $features.notices}
-        <section aria-labelledby="urgent-notices" class="border-l-8 border-danger-700 bg-danger-50 p-24">
-            <h2 id="urgent-notices" class="text-xl-bold text-neutral-900">Avisos urgentes</h2>
-            <p class="mt-8 text-m-regular text-neutral-800">De momento não há avisos urgentes.</p>
-        </section>
-        {/if}
-
-        {if $features.news}
-        <section aria-labelledby="news">
-            <h2 id="news" class="text-xl-bold text-neutral-900">Notícias</h2>
-            <p class="mt-8 text-m-regular text-neutral-800">Ainda não há notícias publicadas.</p>
-            <p class="mt-16"><a href="/noticias" class="text-m-semibold">Ver todas as notícias</a></p>
-        </section>
-        {/if}
-
-        {if $features.events}
-        <section aria-labelledby="events">
-            <h2 id="events" class="text-xl-bold text-neutral-900">Agenda</h2>
-            <p class="mt-8 text-m-regular text-neutral-800">Não há eventos agendados.</p>
-            <p class="mt-16"><a href="/agenda" class="text-m-semibold">Ver a agenda</a></p>
-        </section>
-        {/if}
+        {foreach $home_sections as $section}
+        {include file="file:`$section.template`" section=$section.vars}
+        {foreachelse}
+        <p class="text-m-regular text-neutral-800">Bem-vindo ao site da {$tenant->name|escape}.</p>
+        {/foreach}
     </div>
 
     <aside aria-label="Atendimento" class="flex flex-col gap-32">

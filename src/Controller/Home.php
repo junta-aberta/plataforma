@@ -7,6 +7,8 @@
 
 namespace App\Controller;
 
+use App\Core\Home\HomeSections;
+
 /**
  * Public home page of the tenant.
  */
@@ -25,11 +27,13 @@ class Home extends App {
     }
 
 /**
- * Name, coat of arms, opening hours, contacts and the sections of the enabled
- * features (urgent notices, news, events), still empty.
+ * Name, coat of arms, opening hours, contacts and the sections the modules of
+ * the enabled features register (HomeSections): urgent notices, news, events...
  *
  * @return void
  */
-    public function index(): void {}
+    public function index(): void {
+        $this->set('home_sections', HomeSections::forCurrentTenant());
+    }
 
 }

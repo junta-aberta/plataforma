@@ -8,8 +8,36 @@
 namespace Domain\Notices\Model\Table;
 
 use App\Core\Tenancy\TenantScopedTable;
+use DateTimeImmutable;
+use DateTimeZone;
+use Nata\ORM\Query;
 
 /**
  * Notices: table notices (domain table, scoped by tenant).
+ *
+ * General notices of the junta (water cuts, closed roads...), never editais. A
+ * notice is visible between starts_at and ends_at (UTC; either may be empty).
  */
-class Notices extends TenantScopedTable {}
+class Notices extends TenantScopedTable {
+
+/**
+ * Notices in force, urgent first, then the newest.
+ *
+ * @param \Nata\ORM\Query $query Query.
+ * @param array $options Options (`now`: DateTimeInterface, for tests).
+ * @return \Nata\ORM\Query
+ */
+    public function findCurrent(Query $query, array $options): Query {
+        $now = ($options['now'] ?? new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+
+        return $query
+            ->where([
+                'OR' => ['Notices.starts_at IS' => null, 'Notices.starts_at <=' => $now],
+            ])
+            ->andWhere([
+                'OR' => ['Notices.ends_at IS' => null, 'Notices.ends_at >=' => $now],
+            ])
+            ->order(['Notices.urgent' => 'DESC', 'Notices.starts_at' => 'DESC', 'Notices.id' => 'DESC']);
+    }
+
+}

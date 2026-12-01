@@ -1,0 +1,246 @@
+<?php
+/**
+ * Junta Aberta: tests
+ *
+ * @license EUPL-1.2
+ */
+
+namespace TestCase\Http;
+
+use App\Core\Tenancy\Model\Entity\Tenant;
+use DateTimeImmutable;
+use DateTimeZone;
+use Nata\ORM\TableRegistry;
+use TestCase\HttpTestCase;
+
+/**
+ * Public pages of the content modules (news, notices, events, pages) through
+ * real requests: what is public and what is not (drafts, future, expired,
+ * unpublished), detail pages and 404s, pagination, the sections of the home
+ * page, escaping, and the content of another tenant.
+ */
+class PublicContentHttpTest extends HttpTestCase {
+
+/**
+ * Host of the test tenant.
+ *
+ * @var string
+ */
+    private const HOST = 'conteudo.localhost';
+
+/**
+ * Tenant of the test.
+ *
+ * @var \App\Core\Tenancy\Model\Entity\Tenant
+ */
+    private Tenant $_tenant;
+
+/**
+ * Tenant with every content feature.
+ *
+ * @return void
+ */
+    protected function setUp(): void {
+        parent::setUp();
+        $this->_tenant = $this->createTenant('conteudo', ['name' => 'Freguesia de Conteúdo Teste']);
+        $this->setFeatures($this->_tenant, ['news' => true, 'notices' => true, 'events' => true, 'pages' => true]);
+    }
+
+/**
+ * Only published news are listed and opened; drafts and future news give 404.
+ *
+ * @return void
+ */
+    public function testNewsListAndDetail(): void {
+        $this->_save('News.NewsItems', [
+            ['title' => 'Notícia publicada', 'slug' => 'publicada', 'summary' => 'Resumo <b>em</b> texto', 'body' => "Primeiro parágrafo.\n\nSegundo <script>parágrafo</script>.", 'published_at' => $this->_utc('-1 day')],
+            ['title' => 'Rascunho', 'slug' => 'rascunho', 'published_at' => null],
+            ['title' => 'Notícia futura', 'slug' => 'futura', 'published_at' => $this->_utc('+1 day')],
+        ]);
+
+        $this->get(self::HOST, '/noticias');
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('href="/noticias/publicada"', $this->body());
+        $this->assertStringNotContainsString('Rascunho', $this->body());
+        $this->assertStringNotContainsString('Notícia futura', $this->body());
+        $this->assertStringContainsString('Resumo &lt;b&gt;em&lt;/b&gt; texto', $this->body());
+
+        $this->get(self::HOST, '/noticias/publicada');
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('<p>Primeiro parágrafo.</p>', $this->body());
+        $this->assertStringContainsString('<p>Segundo &lt;script&gt;parágrafo&lt;/script&gt;.</p>', $this->body());
+        $this->assertStringContainsString('<title>Notícia publicada · Freguesia de Conteúdo Teste</title>', $this->body());
+
+        foreach (['/noticias/rascunho', '/noticias/futura', '/noticias/nao-existe'] as $path) {
+            $this->get(self::HOST, $path);
+            $this->assertSame(404, $this->statusCode(), $path);
+        }
+    }
+
+/**
+ * 10 news per page; the second page has the rest, a page beyond the last gives 404.
+ *
+ * @return void
+ */
+    public function testNewsPagination(): void {
+        $items = [];
+        for ($number = 1; $number <= 12; $number++) {
+            $items[] = ['title' => sprintf('Notícia %02d', $number), 'slug' => 'noticia-' . $number, 'published_at' => $this->_utc(sprintf('-%d hours', $number))];
+        }
+        $this->_save('News.NewsItems', $items);
+
+        $this->get(self::HOST, '/noticias');
+        $this->assertStringContainsString('Notícia 01', $this->body());
+        $this->assertStringContainsString('Notícia 10', $this->body());
+        $this->assertStringNotContainsString('Notícia 11', $this->body());
+        $this->assertStringContainsString('Página 1 de 2', $this->body());
+        $this->assertStringContainsString('href="/noticias?page=2"', $this->body());
+
+        $this->get(self::HOST, '/noticias?page=2');
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Notícia 12', $this->body());
+        $this->assertStringContainsString('href="/noticias" rel="prev"', $this->body());
+
+        $this->get(self::HOST, '/noticias?page=3');
+        $this->assertSame(404, $this->statusCode());
+    }
+
+/**
+ * Notices in force are listed (urgent first); expired and future ones are not.
+ * Urgent notices in force are at the top of the home page, which hides the
+ * section when there are none.
+ *
+ * @return void
+ */
+    public function testNoticesAndUrgentNoticesOnTheHomePage(): void {
+        $this->get(self::HOST, '/');
+        $this->assertStringNotContainsString('id="home-urgent-notices"', $this->body(), 'No urgent notices: no section.');
+
+        $this->_save('Notices.Notices', [
+            ['title' => 'Aviso normal', 'urgent' => 0, 'starts_at' => $this->_utc('-2 days')],
+            ['title' => 'Corte de água', 'urgent' => 1, 'starts_at' => $this->_utc('-1 day'), 'ends_at' => $this->_utc('+1 day')],
+            ['title' => 'Aviso expirado', 'urgent' => 1, 'ends_at' => $this->_utc('-1 hour')],
+            ['title' => 'Aviso futuro', 'urgent' => 0, 'starts_at' => $this->_utc('+1 day')],
+        ]);
+
+        $this->get(self::HOST, '/avisos');
+        $this->assertSame(200, $this->statusCode());
+        $this->assertLessThan(strpos($this->body(), 'Aviso normal'), strpos($this->body(), 'Corte de água'), 'Urgent first.');
+        $this->assertStringNotContainsString('Aviso expirado', $this->body());
+        $this->assertStringNotContainsString('Aviso futuro', $this->body());
+
+        $this->get(self::HOST, '/');
+        $this->assertStringContainsString('id="home-urgent-notices"', $this->body());
+        $this->assertStringContainsString('Corte de água', $this->body());
+        $this->assertStringNotContainsString('Aviso normal', $this->body(), 'Only urgent notices on the home page.');
+
+        $expiredId = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Notices.Notices')->find()->where(['Notices.title' => 'Aviso expirado'])->first()->id);
+        $this->get(self::HOST, '/avisos/' . $expiredId);
+        $this->assertSame(404, $this->statusCode());
+    }
+
+/**
+ * The agenda lists events that have not ended, soonest first, with the period
+ * in pt-PT; past events leave the list but keep their page.
+ *
+ * @return void
+ */
+    public function testAgenda(): void {
+        $this->_save('Events.Events', [
+            ['title' => 'Concerto', 'location' => 'Salão', 'starts_at' => '2099-01-04 21:00:00'],
+            ['title' => 'Feira', 'location' => 'Largo', 'starts_at' => '2099-01-02 10:00:00', 'ends_at' => '2099-01-02 19:00:00'],
+            ['title' => 'Festa passada', 'starts_at' => $this->_utc('-3 days'), 'ends_at' => $this->_utc('-2 days')],
+            ['title' => 'Exposição a decorrer', 'starts_at' => $this->_utc('-1 day'), 'ends_at' => $this->_utc('+1 day')],
+        ]);
+
+        $this->get(self::HOST, '/agenda');
+        $this->assertSame(200, $this->statusCode());
+        $body = $this->body();
+        $this->assertStringNotContainsString('Festa passada', $body);
+        $this->assertLessThan(strpos($body, 'Feira'), strpos($body, 'Exposição a decorrer'));
+        $this->assertLessThan(strpos($body, 'Concerto'), strpos($body, 'Feira'));
+        $this->assertStringContainsString('2 de janeiro de 2099, das 10:00 às 19:00', $body);
+        $this->assertStringContainsString('4 de janeiro de 2099, às 21:00', $body);
+
+        $pastId = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Events.Events')->find()->where(['Events.title' => 'Festa passada'])->first()->id);
+        $this->get(self::HOST, '/agenda/' . $pastId);
+        $this->assertSame(200, $this->statusCode(), 'A past event keeps its page.');
+
+        $this->get(self::HOST, '/');
+        $this->assertStringContainsString('id="home-events"', $this->body());
+        $this->assertStringContainsString('Exposição a decorrer', $this->body());
+    }
+
+/**
+ * Only published pages are listed and opened.
+ *
+ * @return void
+ */
+    public function testPages(): void {
+        $this->_save('Pages.Pages', [
+            ['title' => 'A freguesia', 'slug' => 'a-freguesia', 'body' => 'História.', 'published' => 1],
+            ['title' => 'Página escondida', 'slug' => 'escondida', 'published' => 0],
+        ]);
+
+        $this->get(self::HOST, '/paginas');
+        $this->assertStringContainsString('href="/paginas/a-freguesia"', $this->body());
+        $this->assertStringNotContainsString('Página escondida', $this->body());
+
+        $this->get(self::HOST, '/paginas/a-freguesia');
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('<p>História.</p>', $this->body());
+
+        $this->get(self::HOST, '/paginas/escondida');
+        $this->assertSame(404, $this->statusCode());
+    }
+
+/**
+ * The content of another tenant is never listed nor opened.
+ *
+ * @return void
+ */
+    public function testContentOfAnotherTenant(): void {
+        $other = $this->createTenant('outra-conteudo');
+        $this->setFeatures($other, ['news' => true, 'events' => true]);
+        $this->withTenant($other, function () {
+            TableRegistry::get('News.NewsItems')->save(['title' => 'Notícia de outra freguesia', 'slug' => 'de-outra', 'published_at' => $this->_utc('-1 day')]);
+            TableRegistry::get('Events.Events')->save(['title' => 'Evento de outra freguesia', 'starts_at' => '2099-01-01 10:00:00']);
+        });
+        $otherEventId = $this->withTenant($other, fn () => TableRegistry::get('Events.Events')->find()->first()->id);
+
+        $this->get(self::HOST, '/noticias');
+        $this->assertStringNotContainsString('Notícia de outra freguesia', $this->body());
+        $this->get(self::HOST, '/noticias/de-outra');
+        $this->assertSame(404, $this->statusCode());
+        $this->get(self::HOST, '/agenda/' . $otherEventId);
+        $this->assertSame(404, $this->statusCode());
+        $this->get('outra-conteudo.localhost', '/noticias/de-outra');
+        $this->assertSame(200, $this->statusCode());
+    }
+
+/**
+ * Saves rows of a content table in the test tenant.
+ *
+ * @param string $table Table (plugin.Table).
+ * @param array<int, array> $rows Rows.
+ * @return void
+ */
+    private function _save(string $table, array $rows): void {
+        $this->withTenant($this->_tenant, function () use ($table, $rows) {
+            foreach ($rows as $row) {
+                $this->assertNotFalse(TableRegistry::get($table)->save($row));
+            }
+        });
+    }
+
+/**
+ * A moment relative to now, in UTC, as stored.
+ *
+ * @param string $modifier Relative time ("-1 day").
+ * @return string
+ */
+    private function _utc(string $modifier): string {
+        return (new DateTimeImmutable($modifier, new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+    }
+
+}

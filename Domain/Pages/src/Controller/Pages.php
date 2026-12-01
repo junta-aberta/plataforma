@@ -8,6 +8,8 @@
 namespace Domain\Pages\Controller;
 
 use App\Controller\App;
+use Nata\ORM\TableRegistry;
+use NotFoundException;
 
 /**
  * Pages: public pages.
@@ -21,18 +23,38 @@ class Pages extends App {
  */
     public function beforeFilter() {
         $result = parent::beforeFilter();
-        $this->Auth->allow(['index']);
+        $this->Auth->allow(['index', 'view']);
 
         return $result;
     }
 
 /**
- * Landing page of the section (no content yet).
+ * Published pages, by title.
  *
  * @return void
  */
     public function index(): void {
         $this->_title('Páginas');
+        $this->set('pages', TableRegistry::get('Pages.Pages')->find('published')->toArray());
+    }
+
+/**
+ * A published page.
+ *
+ * @param string|null $slug Slug.
+ * @return void
+ * @throws \NotFoundException Unknown or not published.
+ */
+    public function view($slug = null): void {
+        $page = TableRegistry::get('Pages.Pages')->find('published')
+            ->andWhere(['Pages.slug' => (string)$slug])
+            ->first();
+        if ($page === null) {
+            throw new NotFoundException('Página não encontrada.');
+        }
+
+        $this->_title((string)$page->title);
+        $this->set('page', $page);
     }
 
 }

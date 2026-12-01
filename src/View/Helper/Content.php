@@ -1,0 +1,178 @@
+<?php
+/**
+ * Junta Aberta
+ *
+ * @license EUPL-1.2
+ */
+
+namespace App\View\Helper;
+
+use DateTimeImmutable;
+use DateTimeInterface;
+use DateTimeZone;
+use IntlDateFormatter;
+use Nata\Core\Configure;
+use Nata\View\Helper;
+
+/**
+ * Display of the content of the modules: dates in pt-PT and plain text as
+ * paragraphs.
+ *
+ * Datetimes are stored in UTC and shown in `Config.displayTimezone`.
+ */
+class Content extends Helper {
+
+/**
+ * ICU patterns of the date formats.
+ *
+ * @var array<string, string>
+ */
+    public const PATTERNS = [
+        'date' => "d 'de' MMMM 'de' y",
+        'datetime' => "d 'de' MMMM 'de' y', às' HH:mm",
+        'time' => 'HH:mm',
+        'weekday' => "EEEE, d 'de' MMMM",
+        'day' => 'd',
+        'month' => 'MMM',
+    ];
+
+/**
+ * Plain text as HTML paragraphs: escaped; a blank line separates paragraphs and
+ * a single line break becomes <br>.
+ *
+ * Smarty: `{Content->paragraphs text=$item->body}`.
+ *
+ * @param array $params `text`, and `class` for the paragraphs (optional).
+ * @return string HTML.
+ */
+    public function paragraphs(array $params): string {
+        return self::toParagraphs((string)($params['text'] ?? ''), (string)($params['class'] ?? ''));
+    }
+
+/**
+ * A date in pt-PT, in the display timezone.
+ *
+ * Smarty: `{Content->date value=$item->published_at format='datetime'}`.
+ *
+ * @param array $params `value` (DateTimeInterface or "Y-m-d H:i:s" in UTC) and
+ *   `format` (a key of PATTERNS, default 'date').
+ * @return string Escaped text ('' without a value).
+ */
+    public function date(array $params): string {
+        $formatted = self::format($params['value'] ?? null, (string)($params['format'] ?? 'date'));
+
+        return htmlspecialchars($formatted, ENT_QUOTES, 'UTF-8');
+    }
+
+/**
+ * A period in pt-PT: "13 de dezembro de 2026, das 10:00 às 19:00" on one day,
+ * "de 13 de dezembro de 2026, às 10:00, a 14 de dezembro de 2026, às 19:00"
+ * across days, or just the start without an end.
+ *
+ * Smarty: `{Content->period start=$event->starts_at end=$event->ends_at}`.
+ *
+ * @param array $params `start` and `end` (optional).
+ * @return string Escaped text.
+ */
+    public function period(array $params): string {
+        return htmlspecialchars(self::formatPeriod($params['start'] ?? null, $params['end'] ?? null), ENT_QUOTES, 'UTF-8');
+    }
+
+/**
+ * A period in pt-PT (see period()).
+ *
+ * @param mixed $start Start.
+ * @param mixed $end End (null for none).
+ * @return string Plain text.
+ */
+    public static function formatPeriod(mixed $start, mixed $end): string {
+        $startDate = self::toDisplayTimezone($start);
+        $endDate = self::toDisplayTimezone($end);
+        if ($startDate === null) {
+            return '';
+        }
+        if ($endDate === null || $endDate <= $startDate) {
+            return self::format($startDate, 'datetime');
+        }
+        if ($startDate->format('Y-m-d') === $endDate->format('Y-m-d')) {
+            return sprintf('%s, das %s às %s', self::format($startDate, 'date'), self::format($startDate, 'time'), self::format($endDate, 'time'));
+        }
+
+        return sprintf('de %s a %s', self::format($startDate, 'datetime'), self::format($endDate, 'datetime'));
+    }
+
+/**
+ * Value for the datetime attribute of <time> (ISO 8601 with the offset).
+ *
+ * Smarty: `<time datetime="{Content->isoDate value=$event->starts_at}">`.
+ *
+ * @param array $params `value`.
+ * @return string
+ */
+    public function isoDate(array $params): string {
+        $date = self::toDisplayTimezone($params['value'] ?? null);
+
+        return $date === null ? '' : $date->format(DateTimeInterface::ATOM);
+    }
+
+/**
+ * Plain text as HTML paragraphs.
+ *
+ * @param string $text Plain text.
+ * @param string $class Class of each paragraph ('' for none).
+ * @return string HTML.
+ */
+    public static function toParagraphs(string $text, string $class = ''): string {
+        $text = trim(str_replace(["\r\n", "\r"], "\n", $text));
+        if ($text === '') {
+            return '';
+        }
+        $classAttribute = $class === '' ? '' : ' class="' . htmlspecialchars($class, ENT_QUOTES, 'UTF-8') . '"';
+        $paragraphs = [];
+        foreach (preg_split('/\n\s*\n/', $text) as $paragraph) {
+            $paragraphs[] = '<p' . $classAttribute . '>' . nl2br(htmlspecialchars(trim($paragraph), ENT_QUOTES, 'UTF-8'), false) . '</p>';
+        }
+
+        return implode("\n", $paragraphs);
+    }
+
+/**
+ * Formats a date in pt-PT, in the display timezone.
+ *
+ * @param mixed $value DateTimeInterface or "Y-m-d H:i:s" in UTC.
+ * @param string $format Key of PATTERNS.
+ * @return string Plain text ('' without a value).
+ */
+    public static function format(mixed $value, string $format = 'date'): string {
+        $date = self::toDisplayTimezone($value);
+        if ($date === null) {
+            return '';
+        }
+        $formatter = new IntlDateFormatter('pt_PT', IntlDateFormatter::NONE, IntlDateFormatter::NONE, $date->getTimezone(), IntlDateFormatter::GREGORIAN, self::PATTERNS[$format] ?? self::PATTERNS['date']);
+
+        return (string)$formatter->format($date);
+    }
+
+/**
+ * The date in the display timezone.
+ *
+ * @param mixed $value DateTimeInterface or "Y-m-d H:i:s" in UTC.
+ * @return \DateTimeImmutable|null Null without a valid value.
+ */
+    public static function toDisplayTimezone(mixed $value): ?DateTimeImmutable {
+        if ($value instanceof DateTimeInterface) {
+            $date = DateTimeImmutable::createFromInterface($value);
+        } elseif (is_string($value) && trim($value) !== '') {
+            $date = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', trim($value), new DateTimeZone('UTC'))
+                ?: DateTimeImmutable::createFromFormat('!Y-m-d', trim($value), new DateTimeZone('UTC'));
+            if ($date === false) {
+                return null;
+            }
+        } else {
+            return null;
+        }
+
+        return $date->setTimezone(new DateTimeZone((string)(Configure::read('Config.displayTimezone') ?: 'Europe/Lisbon')));
+    }
+
+}

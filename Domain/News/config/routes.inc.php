@@ -16,3 +16,13 @@ use Nata\Routing\Router;
         'action' => 'index',
         'feature' => 'news',
     ]);
+
+    Router::connect('/noticias/:slug', [
+        'plugin' => 'News',
+        'controller' => 'news',
+        'action' => 'view',
+        'feature' => 'news',
+    ], [
+        'pass' => ['slug'],
+        'slug' => '[a-z0-9]+(?:-[a-z0-9]+)*',
+    ]);

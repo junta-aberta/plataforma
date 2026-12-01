@@ -1,6 +1,6 @@
 <?php
 /**
- * Events (agenda) module: routes.
+ * Events module: routes.
  *
  * Every route names the feature 'events': with the feature disabled for the
  * tenant, they return 404 (CheckFeature middleware).
@@ -15,4 +15,14 @@ use Nata\Routing\Router;
         'controller' => 'events',
         'action' => 'index',
         'feature' => 'events',
+    ]);
+
+    Router::connect('/agenda/:id', [
+        'plugin' => 'Events',
+        'controller' => 'events',
+        'action' => 'view',
+        'feature' => 'events',
+    ], [
+        'pass' => ['id'],
+        'id' => '[0-9]+',
     ]);

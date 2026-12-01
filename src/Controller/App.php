@@ -16,6 +16,7 @@ use App\Core\Tenancy\TenantContext;
 use App\Core\Theme\TenantColors;
 use Nata\Controller\Controller;
 use Nata\Core\Configure;
+use Nata\ORM\Query;
 
 /**
  * Base controller of every page (of the application and of the modules).
@@ -34,6 +35,13 @@ class App extends Controller {
 
     use AuthUser;
     use FormRendering;
+
+/**
+ * View helpers added to Nata's defaults (Content: dates and paragraphs).
+ *
+ * @var array<int, string>
+ */
+    public $helpers = ['Content'];
 
 /**
  * Before each action: pages depend on the tenant, never on a shared cache;
@@ -142,6 +150,43 @@ class App extends Controller {
         $file = ROOT . 'public' . DS . str_replace('/', DS, $path);
 
         return is_file($file) ? (string)filemtime($file) : '0';
+    }
+
+/**
+ * Paginates a query of the public pages and returns the rows; the view gets
+ * `$pagination` (see _pagination()) for `shared/_pagination.tpl`.
+ *
+ * @param \Nata\ORM\Query $query Query (already scoped by tenant).
+ * @param int $perPage Rows per page.
+ * @return array<int, \Nata\ORM\Entity>
+ * @throws \NotFoundException A page beyond the last one.
+ */
+    protected function _paginatePublic(Query $query, int $perPage = 10): array {
+        $this->paginate = ['limit' => $perPage, 'maxLimit' => $perPage, 'whitelist' => ['page']];
+        $rows = $this->paginate($query)->toArray();
+        $this->set('pagination', $this->_pagination($query->repository()->alias()));
+
+        return $rows;
+    }
+
+/**
+ * Pagination data for the views, from what paginate() left in the request.
+ *
+ * @param string $alias Alias of the paginated table.
+ * @return array{page: int, pages: int, total: int, previous: int|null, next: int|null, path: string}
+ */
+    protected function _pagination(string $alias): array {
+        $paging = $this->request->paging[$alias] ?? [];
+        $page = (int)($paging['page'] ?? 1);
+
+        return [
+            'page' => $page,
+            'pages' => max(1, (int)($paging['pageCount'] ?? 1)),
+            'total' => (int)($paging['count'] ?? 0),
+            'previous' => !empty($paging['prevPage']) ? $page - 1 : null,
+            'next' => !empty($paging['nextPage']) ? $page + 1 : null,
+            'path' => (string)parse_url((string)$this->request->here(), PHP_URL_PATH),
+        ];
     }
 
 /**

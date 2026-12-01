@@ -94,6 +94,36 @@ class ArchitectureTest extends TestCase {
     }
 
 /**
+ * Pattern of a where() after a custom finder in the same statement. In NataPHP,
+ * Query::where() clears the WHERE clause, so it would drop the finder's
+ * conditions (a draft or an expired notice would become public): use andWhere().
+ *
+ * @var string
+ */
+    public const WHERE_AFTER_FINDER = '/->find\(\s*[\'"](?!all[\'"])\w+[\'"][^;]*?->where\s*\(/s';
+
+/**
+ * No where() after a custom finder in src/ or Domain/ (it would replace the
+ * finder's conditions).
+ *
+ * @return void
+ */
+    public function testNoWhereAfterCustomFinder(): void {
+        $this->assertSame(1, preg_match(self::WHERE_AFTER_FINDER, "\$table->find('published')\n    ->where(['slug' => \$slug])"));
+        $this->assertSame(0, preg_match(self::WHERE_AFTER_FINDER, "\$table->find('published')\n    ->andWhere(['slug' => \$slug])"));
+        $this->assertSame(0, preg_match(self::WHERE_AFTER_FINDER, "\$table->find('all')->where(['id' => 1])"));
+
+        $violations = [];
+        foreach (array_merge(self::_files(ROOT . 'src', ['php']), self::_files(ROOT . 'Domain', ['php'])) as $file) {
+            if (preg_match(self::WHERE_AFTER_FINDER, (string)file_get_contents($file))) {
+                $violations[] = self::_relative($file);
+            }
+        }
+
+        $this->assertSame([], $violations, "where() after a custom finder replaces its conditions: use andWhere().\n" . implode("\n", $violations));
+    }
+
+/**
  * The visitor's IP comes only from App\Core\Http\ClientIp, never from Nata's
  * Request::clientIp(), which trusts headers sent by the client (CONTORNO-NATAPHP-7).
  *
