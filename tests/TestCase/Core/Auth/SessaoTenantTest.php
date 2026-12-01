@@ -16,8 +16,10 @@ use TestCase\DatabaseTestCase;
 /**
  * Sessões ligadas à freguesia onde foram criadas, e cookie só do host.
  *
- * Usa uma sessão em memória: a Session do Nata não arranca na linha de
- * comandos (start() e id() chamam-se um ao outro).
+ * CONTORNO-NATAPHP-2 (docs/nataphp-bugs.md): usa uma sessão em memória, porque a
+ * Session do core não arranca na linha de comandos (start() e id() chamam-se um
+ * ao outro). Com o core corrigido, trocar pela Session real e acrescentar o teste
+ * HTTP completo (pedido com cookie de sessão de outra freguesia).
  */
 class SessaoTenantTest extends DatabaseTestCase {
 

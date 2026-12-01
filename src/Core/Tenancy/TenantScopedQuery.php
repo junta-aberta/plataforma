@@ -103,6 +103,10 @@ class TenantScopedQuery extends Query {
  * gerar o SQL: a condição de tenant é aplicada primeiro para que o parâmetro do
  * tenant_id esteja incluído.
  *
+ * CONTORNO-NATAPHP-3 (docs/nataphp-bugs.md): Comparison lê params() antes de
+ * sql(). Com o core corrigido, este método pode ser apagado (a condição passa a
+ * ser aplicada no sql(), que é chamado primeiro).
+ *
  * @param mixed $param Nome do parâmetro (null para os ler todos).
  * @param mixed $value Valor.
  * @return mixed

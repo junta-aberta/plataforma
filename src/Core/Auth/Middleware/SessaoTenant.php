@@ -44,7 +44,8 @@ class SessaoTenant implements MiddlewareInterface {
  */
     public function process(Request $request, Response $response, Runner $next) {
         // Sem cookie de sessão não há sessão a verificar (e um visitante anónimo
-        // não abre uma sessão só por visitar o site).
+        // não abre uma sessão só por visitar o site). Isto é intencional e fica
+        // mesmo depois de corrigido o NATAPHP-2 (não é um contorno).
         $cookie = (string)Configure::read('Session.cookie');
         if ($cookie !== '' && $request->cookies($cookie) !== null) {
             self::verificar($request->getSession());

@@ -384,6 +384,8 @@ class IsolamentoTest extends DatabaseTestCase {
  */
     public function testCacheDeGetEPorTenant(): void {
         $id = $this->_ids['a'][0];
+        // CONTORNO-NATAPHP-1 (docs/nataphp-bugs.md): chave explícita, porque sem ela o
+        // Table::get() do core emite um warning. Com o core corrigido, testar também sem 'key'.
         $opcoes = ['cache' => 'default', 'key' => 'noticia_' . $id];
         $titulo = $this->comTenant($this->_tenantA, fn () => $this->_noticias()->get($id, $opcoes)->titulo);
         $this->assertSame('Notícia a1', $titulo);

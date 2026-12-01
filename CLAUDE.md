@@ -23,6 +23,17 @@ Plataforma para juntas de freguesia: uma instalação, uma ou muitas freguesias 
 - Sessões: o cookie é só do host (sem `cookieDomain`), Secure, HttpOnly e SameSite=Lax. No login, chamar `SessaoTenant::associar()`. Uma sessão de outra freguesia é destruída.
 - `tests/TestCase/ArquiteturaTest.php` verifica estas regras e `IsolamentoGenericoTest` cobre automaticamente qualquer tabela nova. Ambos têm de passar sempre.
 
+## Bugs do NataPHP
+
+Os bugs do core contornados aqui estão em `docs/nataphp-bugs.md`, com reprodução para o core. Cada contorno tem o marcador `CONTORNO-NATAPHP-<n>` no código (`git grep -n "CONTORNO-NATAPHP"`) e um sentinela em `tests/TestCase/NataphpBugsTest.php`, que falha quando o core for corrigido. Um contorno novo leva marcador, secção no documento e sentinela. Nunca alterar o core a partir daqui.
+
+## Utilizadores e permissões
+
+- Contas por freguesia (`utilizadores`, com scoping): o mesmo email em duas freguesias são duas contas. O email é comparado normalizado (sem espaços nas pontas, em minúsculas).
+- Papéis fixos por freguesia: `fregues`, `funcionario`, `executivo`, `administrador_junta`.
+- Administradores da plataforma numa tabela global separada, com 2FA obrigatório, só no host dedicado. São os únicos que obtêm `AutorizacaoGlobal`.
+- **Dados sensíveis exigem permissão por módulo.** Ser funcionário não basta para ver os dados da ação social (nem de outros módulos com dados sensíveis): o acesso exige uma permissão explícita desse módulo, atribuída a cada utilizador e auditada. Um módulo destes nunca verifica só o papel.
+
 ## Feature toggles
 
 - As features estão em `config/features.php` e o estado de cada freguesia em `tenant_features`. Sem linha, a feature está desativada.

@@ -90,7 +90,8 @@ class FicheirosTest extends DatabaseTestCase {
         $this->assertSame(404, $this->_response->statusCode(), 'Ficheiro de outra freguesia devia dar 404.');
         $this->assertStringNotContainsString('anexo.pdf', $this->corpo());
 
-        // Response::file() fecha um buffer de saída: abre-se um próprio para não fechar o do PHPUnit.
+        // CONTORNO-NATAPHP-5 (docs/nataphp-bugs.md): Response::file() fecha um buffer de
+        // saída que não abriu; abre-se um próprio para não fechar o do PHPUnit.
         $nivel = ob_get_level();
         ob_start();
         try {
