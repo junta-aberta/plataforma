@@ -13,7 +13,7 @@
 
 use Nata\Core\Plugin;
 
-    foreach (['Tenancy', 'Features', 'Audit', 'Ficheiros'] as $nucleo) {
+    foreach (['Tenancy', 'Features', 'Audit', 'Ficheiros', 'Auth'] as $nucleo) {
         Plugin::load($nucleo, [
             'path' => APP . 'Core' . DS . $nucleo . DS,
             'namespace' => 'App\\Core\\' . $nucleo,

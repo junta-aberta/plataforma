@@ -29,6 +29,48 @@ use Nata\I18n\I18n;
  */
     Configure::write('Tenancy', [
         'dominioBase' => (string)env('TENANCY_DOMINIO_BASE', 'junta-aberta.pt'),
+        // Host dedicado da administração da plataforma (sem freguesia).
+        'hostPlataforma' => (string)env('TENANCY_HOST_PLATAFORMA', 'admin.junta-aberta.pt'),
+    ]);
+
+/**
+ * Chaves de segurança (base64 de 32 bytes, geradas por ambiente; ver .env.example).
+ * Sem elas, o login e a auditoria recusam funcionar.
+ */
+    Configure::write('Seguranca', [
+        // HMAC dos emails nas falhas de login (audit_log e limites de tentativas).
+        'chaveHmac' => (string)env('SEGURANCA_CHAVE_HMAC', ''),
+        // Cifra dos segredos TOTP dos administradores da plataforma.
+        'chaveSegredos' => (string)env('SEGURANCA_CHAVE_SEGREDOS', ''),
+    ]);
+
+/**
+ * Login: limites de tentativas falhadas, sessões e tokens.
+ */
+    Configure::write('Login', [
+        // Tentativas FALHADAS numa janela: por (freguesia, email) e por (freguesia, IP).
+        // Os logins com sucesso nunca contam (a rede da junta partilha o IP).
+        'falhasPorEmail' => 5,
+        'falhasPorIp' => 20,
+        'janelaSegundos' => 15 * 60,
+        // Sessão: inatividade e duração máxima.
+        'inatividadeSegundos' => 2 * 3600,
+        'duracaoMaximaSegundos' => 12 * 3600,
+        // Link para definir a palavra-passe.
+        'validadeTokenSegundos' => 24 * 3600,
+        'minimoPalavraPasse' => 12,
+        // Plataforma: passo do código 2FA.
+        'pendente2faSegundos' => 5 * 60,
+        'tentativas2fa' => 5,
+    ]);
+
+/**
+ * Auditoria: prazo de conservação por ação (dias). Aplicado pelo comando
+ * auditoria_limpar (cron diário).
+ */
+    Configure::write('Auditoria.conservacaoDias', [
+        'auth.login_falhado' => 90,
+        'auth.2fa_falhado' => 90,
     ]);
 
 /**
@@ -71,6 +113,8 @@ use Nata\I18n\I18n;
     ];
     Cache::config('default', ['duration' => 60] + $cacheConfig);
     Cache::config('hourly', ['duration' => '60 minutes'] + $cacheConfig);
+    // Limites de tentativas de login (RateLimiter do NataPHP).
+    Cache::config('rate_limit', ['duration' => '60 minutes', 'prefix' => 'junta_aberta_limite_'] + $cacheConfig);
     unset($cacheConfig);
 
     Configure::write('Routing', [

@@ -13,11 +13,7 @@
             <directory>tests/TestCase</directory>
         </testsuite>
     </testsuites>
-    <!-- Só as depreciações do próprio projeto contam (as do NataPHP ficam de fora).
-         CONTORNO-NATAPHP-4 (docs/nataphp-bugs.md): a View do core cria propriedades
-         dinâmicas, depreciadas no PHP 8.2. A restrição pode ficar mesmo depois da
-         correção, mas convém removê-la uma vez para confirmar que o core já não as emite. -->
-    <source restrictDeprecations="true">
+    <source>
         <include>
             <directory>src</directory>
             <directory>Domain</directory>

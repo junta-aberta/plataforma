@@ -7,8 +7,10 @@
 
 namespace App\Core\Auth;
 
+use App\Core\Auth\Plataforma\LoginPlataforma;
 use LogicException;
 use Nata\Console\Command;
+use Nata\Http\Session;
 
 /**
  * Autorização de administração global: a única forma de desativar o scoping de
@@ -17,8 +19,8 @@ use Nata\Console\Command;
  *
  * O construtor é privado. Só é emitida:
  *  - paraConsola(): por um comando de consola (seeds, migrações, manutenção);
- *  - para administradores da plataforma autenticados, quando o modelo de
- *    utilizadores existir (tabela global separada; ainda por implementar).
+ *  - paraAdministrador(): para o administrador da plataforma autenticado na
+ *    sessão, com palavra-passe e 2FA (tabela global administradores_plataforma).
  * Cada uso fica no audit_log com o tipo e o identificador de quem a obteve.
  */
 final class AutorizacaoGlobal {
@@ -29,6 +31,13 @@ final class AutorizacaoGlobal {
  * @var string
  */
     public const CONSOLA = 'consola';
+
+/**
+ * Origem: administrador da plataforma (com 2FA).
+ *
+ * @var string
+ */
+    public const ADMINISTRADOR = 'administrador';
 
 /**
  * Constrói a autorização (só pelos métodos de emissão).
@@ -54,6 +63,24 @@ final class AutorizacaoGlobal {
         }
 
         return new self(self::CONSOLA, get_class($comando));
+    }
+
+/**
+ * Autorização para o administrador da plataforma autenticado na sessão (com
+ * palavra-passe e 2FA).
+ *
+ * @param \Nata\Http\Session $sessao Sessão do pedido (host da plataforma).
+ * @param \App\Core\Auth\Plataforma\LoginPlataforma|null $login Serviço de login.
+ * @return self
+ * @throws \LogicException Sem administrador autenticado com 2FA.
+ */
+    public static function paraAdministrador(Session $sessao, ?LoginPlataforma $login = null): self {
+        $administrador = ($login ?? new LoginPlataforma())->autenticado($sessao);
+        if ($administrador === null) {
+            throw new LogicException('Só um administrador da plataforma autenticado (com 2FA) obtém uma autorização global.');
+        }
+
+        return new self(self::ADMINISTRADOR, (string)$administrador->id);
     }
 
 }

@@ -60,6 +60,13 @@ php bin/nata.php tenant_criar --slug=vale-exemplo --nome="Freguesia de Vale Exem
 - `--features=noticias,avisos,agenda` ativa só algumas. As features existentes estão em `config/features.php`.
 - Se as cores não tiverem contraste suficiente (AA), o comando avisa e diz que tom é usado em vez delas.
 
+## Contas
+
+- **Chaves:** o `.env` precisa de `SEGURANCA_CHAVE_HMAC` e `SEGURANCA_CHAVE_SEGREDOS` (32 bytes em base64, ver `.env.example`). Sem elas, o login recusa funcionar.
+- **Conta numa freguesia:** `php bin/nata.php utilizador_criar --tenant=vale-exemplo --email=nome@exemplo.pt --nome="Nome" --papel=funcionario`. A conta é criada sem palavra-passe e o comando mostra um link de uso único (válido 24 h) para o titular a definir. Papéis: `fregues`, `funcionario`, `executivo`, `administrador_junta`. O login está em `/entrar` e a gestão em `/gestao`.
+- **Administrador da plataforma:** `php bin/nata.php admin_plataforma_criar --email=… --nome=…` mostra uma palavra-passe inicial uma única vez. O login é só no host `TENANCY_HOST_PLATAFORMA` (localmente `admin.junta-aberta.localhost`), em `/plataforma/entrar`, e no primeiro acesso é obrigatório configurar a verificação em dois passos (TOTP).
+- **Cron diário:** `php bin/nata.php auditoria_limpar` apaga as falhas de login com mais de 90 dias.
+
 Para uma freguesia de demonstração com conteúdo, crie `seeds/private/<nome>/seed.json` com o formato de `seeds/vale-exemplo/seed.json` e corra `php bin/nata.php seed seeds/private/<nome>/seed.json`. A pasta `seeds/private/` não vai para o repositório: nomes, brasões e dados de freguesias reais nunca entram no git.
 
 ## Estrutura

@@ -21,6 +21,8 @@ use NotFoundException;
  * Resolve a freguesia (tenant) pelo host do pedido, antes do routing e de
  * qualquer controlador.
  *
+ * 0. Host da administração da plataforma (Tenancy.hostPlataforma): continua sem
+ *    freguesia; só as rotas da plataforma respondem (VerificarArea).
  * 1. Domínio próprio da junta: tenants.dominio = host.
  * 2. Subdomínio da plataforma: <slug>.<Tenancy.dominioBase>.
  * Sem tenant ativo, o pedido termina com 404.
@@ -29,6 +31,27 @@ use NotFoundException;
  * com exceção, o contexto fica limpo.
  */
 class ResolverTenant implements MiddlewareInterface {
+
+/**
+ * Parâmetro do pedido com a área do host.
+ *
+ * @var string
+ */
+    public const PARAMETRO_AREA = 'hostArea';
+
+/**
+ * Host de uma freguesia.
+ *
+ * @var string
+ */
+    public const AREA_FREGUESIA = 'freguesia';
+
+/**
+ * Host da administração da plataforma.
+ *
+ * @var string
+ */
+    public const AREA_PLATAFORMA = 'plataforma';
 
 /**
  * Resolve o tenant e continua a fila dentro do seu contexto.
@@ -40,14 +63,34 @@ class ResolverTenant implements MiddlewareInterface {
  * @throws \NotFoundException Sem tenant ativo para o host.
  */
     public function process(Request $request, Response $response, Runner $next) {
+        if (self::ehHostPlataforma((string)$request->getHost())) {
+            // Administração da plataforma: sem freguesia (só as rotas da plataforma, ver VerificarArea).
+            $request->addParams([self::PARAMETRO_AREA => self::AREA_PLATAFORMA]);
+
+            return $next->process($request, $response);
+        }
+
         $tenant = self::resolver((string)$request->getHost());
         if ($tenant === null) {
             throw new NotFoundException('Página não encontrada.');
         }
+        $request->addParams([self::PARAMETRO_AREA => self::AREA_FREGUESIA]);
 
         return TenantContext::executarCom($tenant, function () use ($request, $response, $next) {
             return $next->process($request, $response);
         });
+    }
+
+/**
+ * Se o host é o da administração da plataforma (Tenancy.hostPlataforma).
+ *
+ * @param string $host Host do pedido.
+ * @return bool
+ */
+    public static function ehHostPlataforma(string $host): bool {
+        $hostPlataforma = self::normalizarHost((string)Configure::read('Tenancy.hostPlataforma'));
+
+        return $hostPlataforma !== '' && self::normalizarHost($host) === $hostPlataforma;
     }
 
 /**

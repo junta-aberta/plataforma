@@ -99,30 +99,6 @@ class TenantScopedQuery extends Query {
     }
 
 /**
- * Parâmetros da query. Usada como subquery, o core lê os parâmetros antes de
- * gerar o SQL: a condição de tenant é aplicada primeiro para que o parâmetro do
- * tenant_id esteja incluído.
- *
- * CONTORNO-NATAPHP-3 (docs/nataphp-bugs.md): Comparison lê params() antes de
- * sql(). Com o core corrigido, este método pode ser apagado (a condição passa a
- * ser aplicada no sql(), que é chamado primeiro).
- *
- * @param mixed $param Nome do parâmetro (null para os ler todos).
- * @param mixed $value Valor.
- * @return mixed
- */
-    public function params($param = null, $value = null) {
-        if ($param === null) {
-            $this->triggerBeforeFind();
-            $this->_aplicarScope();
-
-            return parent::params();
-        }
-
-        return func_num_args() === 2 ? parent::params($param, $value) : parent::params($param);
-    }
-
-/**
  * Executa a query. SQL em bruto é recusado: passaria ao lado da condição de tenant.
  *
  * @param string|null $sql Tem de ser null.

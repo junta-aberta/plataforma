@@ -11,6 +11,7 @@ use App\Command\SchemaMigrate;
 use App\Core\Features\Features;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use App\Core\Tenancy\TenantContext;
+use Nata\Cache\Cache;
 use Nata\Database\ConnectionManager;
 use Nata\ORM\TableRegistry;
 use PHPUnit\Framework\TestCase;
@@ -48,6 +49,8 @@ abstract class DatabaseTestCase extends TestCase {
 
         TableRegistry::clear();
         Features::limparCache();
+        // Os limites de tentativas de login vivem na cache: cada teste começa sem falhas.
+        Cache::clear(false, 'rate_limit');
         self::_ligacao()->beginTransaction();
     }
 

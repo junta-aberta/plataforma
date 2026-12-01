@@ -70,6 +70,10 @@ class ErrosDaFreguesia implements MiddlewareInterface {
  */
     public static function paginaDeErro(Throwable $exception, Request $request): Response {
         $codigo = self::codigoHttp($exception);
+        // Um erro antes do routing deixa o pedido sem ação; a vista precisa de uma.
+        if (empty($request->params['action'])) {
+            $request->addParams(['action' => 'error']);
+        }
         $controlador = new ControladorErro($request, new Response(['charset' => Configure::read('App.encoding')]));
         $controlador->startupProcess();
         $controlador->response->statusCode($codigo);

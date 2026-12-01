@@ -25,13 +25,16 @@ Plataforma para juntas de freguesia: uma instalação, uma ou muitas freguesias 
 
 ## Bugs do NataPHP
 
-Os bugs do core contornados aqui estão em `docs/nataphp-bugs.md`, com reprodução para o core. Cada contorno tem o marcador `CONTORNO-NATAPHP-<n>` no código (`git grep -n "CONTORNO-NATAPHP"`) e um sentinela em `tests/TestCase/NataphpBugsTest.php`, que falha quando o core for corrigido. Um contorno novo leva marcador, secção no documento e sentinela. Nunca alterar o core a partir daqui.
+Os bugs NATAPHP-1 a 6 encontrados aqui estão corrigidos no `nataphp/core` 1.1.9 (documentação em `nataphp-bugs.md`, no repositório do core) e já não há contornos no projeto. Se um bug novo do core obrigar a um contorno: documentá-lo com reprodução para o core, marcar o código com `CONTORNO-NATAPHP-<n>` e acrescentar um teste-sentinela que falhe quando o core for corrigido, para o contorno ser retirado. Nunca alterar o core a partir daqui.
 
 ## Utilizadores e permissões
 
 - Contas por freguesia (`utilizadores`, com scoping): o mesmo email em duas freguesias são duas contas. O email é comparado normalizado (sem espaços nas pontas, em minúsculas).
 - Papéis fixos por freguesia: `fregues`, `funcionario`, `executivo`, `administrador_junta`.
-- Administradores da plataforma numa tabela global separada, com 2FA obrigatório, só no host dedicado. São os únicos que obtêm `AutorizacaoGlobal`.
+- Administradores da plataforma numa tabela global separada, com 2FA obrigatório, só no host dedicado (`Tenancy.hostPlataforma`). São os únicos que obtêm `AutorizacaoGlobal`. As rotas da plataforma têm `'plataforma' => true` e só respondem nesse host (`VerificarArea`).
+- Login: `ServicoLogin` (freguesias) e `LoginPlataforma`. Nunca revelar se um email tem conta (mesma mensagem e tempo semelhante em todas as falhas); contas sem palavra-passe nunca entram; o id da sessão é renovado no login. Os limites contam só tentativas FALHADAS (5 por email, 20 por IP, em 15 minutos): logins com sucesso atrás do mesmo IP nunca bloqueiam ninguém.
+- Criar contas só com `Utilizadores::save()` de um registo novo: um email repetido é recusado (`ContaDuplicadaException`), porque o `save()` do NataPHP trataria o registo como existente e substituiria a outra conta.
+- Auditoria de contas: logins, logouts, falhas (o email só como HMAC), papéis e permissões. As falhas de login e de 2FA são apagadas ao fim de 90 dias (`auditoria_limpar`, cron diário).
 - **Dados sensíveis exigem permissão por módulo.** Ser funcionário não basta para ver os dados da ação social (nem de outros módulos com dados sensíveis): o acesso exige uma permissão explícita desse módulo, atribuída a cada utilizador e auditada. Um módulo destes nunca verifica só o papel.
 
 ## Feature toggles

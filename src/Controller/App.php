@@ -43,6 +43,7 @@ class App extends Controller {
             $this->title((string)$tenant->nome);
         }
         $this->set(self::variaveisDaFreguesia($tenant));
+        $this->set('csrf_token', (string)($this->request->params['_csrfToken'] ?? ''));
 
         return parent::beforeRender();
     }

@@ -384,14 +384,18 @@ class IsolamentoTest extends DatabaseTestCase {
  */
     public function testCacheDeGetEPorTenant(): void {
         $id = $this->_ids['a'][0];
-        // CONTORNO-NATAPHP-1 (docs/nataphp-bugs.md): chave explícita, porque sem ela o
-        // Table::get() do core emite um warning. Com o core corrigido, testar também sem 'key'.
-        $opcoes = ['cache' => 'default', 'key' => 'noticia_' . $id];
-        $titulo = $this->comTenant($this->_tenantA, fn () => $this->_noticias()->get($id, $opcoes)->titulo);
-        $this->assertSame('Notícia a1', $titulo);
+        // Com a chave gerada pelo core e com uma chave explícita igual nas duas freguesias.
+        foreach ([['cache' => 'default'], ['cache' => 'default', 'key' => 'noticia_' . $id]] as $opcoes) {
+            $titulo = $this->comTenant($this->_tenantA, fn () => $this->_noticias()->get($id, $opcoes)->titulo);
+            $this->assertSame('Notícia a1', $titulo);
 
-        $this->expectException(RecordNotFoundException::class);
-        $this->comTenant($this->_tenantB, fn () => $this->_noticias()->get($id, $opcoes));
+            try {
+                $this->comTenant($this->_tenantB, fn () => $this->_noticias()->get($id, $opcoes));
+                $this->fail('A freguesia B recebeu da cache o registo da A: ' . json_encode($opcoes));
+            } catch (RecordNotFoundException $exception) {
+                $this->assertNotEmpty($exception->getMessage());
+            }
+        }
     }
 
 /**

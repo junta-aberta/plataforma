@@ -119,6 +119,11 @@
   --tenant-secondary-shade: #000000;
 }
 
+/* Monoespaçada (códigos de recuperação, chaves): só fontes do sistema. */
+@theme {
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
 @theme inline {
   --color-primary: var(--tenant-primary);
   --color-primary-contrast: var(--tenant-primary-contrast);

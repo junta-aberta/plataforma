@@ -55,9 +55,15 @@ Configure::write('Database.config', 'test');
 Configure::write('Ficheiros.pastaPrivada', $pastaFicheirosTestes . 'privados');
 Configure::write('Ficheiros.pastaPublica', $pastaFicheirosTestes . 'public');
 Configure::write('Tenancy.dominioBase', 'junta-aberta.test');
+Configure::write('Tenancy.hostPlataforma', 'admin.junta-aberta.test');
+// Chaves só de teste (nunca usadas noutro ambiente).
+Configure::write('Seguranca', [
+    'chaveHmac' => base64_encode(str_repeat('h', 32)),
+    'chaveSegredos' => base64_encode(str_repeat('s', 32)),
+]);
 
 // A base de testes é reconstruída em cada execução (os ids repetem-se): nada em cache sobrevive.
-foreach (['default', 'hourly'] as $configuracaoCache) {
+foreach (['default', 'hourly', 'rate_limit'] as $configuracaoCache) {
     Cache::clear(false, $configuracaoCache);
 }
 

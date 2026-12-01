@@ -81,7 +81,10 @@
                 {/if}
             </div>
             <div class="border-t border-neutral-800">
-                <p class="conteudo py-16 text-s-regular">Site feito com Junta Aberta, software livre (EUPL-1.2).</p>
+                <p class="conteudo flex flex-wrap justify-between gap-16 py-16 text-s-regular">
+                    <span>Site feito com Junta Aberta, software livre (EUPL-1.2).</span>
+                    <a href="/entrar" class="text-white hover:text-white">Área reservada</a>
+                </p>
             </div>
         </footer>
     </body>

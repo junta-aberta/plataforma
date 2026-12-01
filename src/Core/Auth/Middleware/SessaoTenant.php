@@ -35,6 +35,13 @@ class SessaoTenant implements MiddlewareInterface {
     public const CHAVE = 'Tenancy.tenant_id';
 
 /**
+ * Chave que marca uma sessão da administração da plataforma.
+ *
+ * @var string
+ */
+    public const CHAVE_PLATAFORMA = 'Plataforma.administrador_id';
+
+/**
  * Verifica a sessão do pedido e continua a fila.
  *
  * @param \Nata\Http\Request $request Pedido.
@@ -55,14 +62,25 @@ class SessaoTenant implements MiddlewareInterface {
     }
 
 /**
- * Destrói a sessão se pertencer a outra freguesia.
+ * Destrói a sessão se pertencer a outra freguesia ou a outra área.
+ *
+ * - Host de uma freguesia: sessão de outra freguesia, ou da administração da
+ *   plataforma, é destruída.
+ * - Host da plataforma (sem freguesia): sessão de uma freguesia é destruída.
  *
  * @param \Nata\Http\Session $session Sessão do pedido.
  * @return bool True se a sessão foi destruída.
  */
     public static function verificar(Session $session): bool {
         $tenantDaSessao = $session->read(self::CHAVE);
-        if ($tenantDaSessao === null || (int)$tenantDaSessao === TenantContext::id()) {
+        $daPlataforma = $session->read(self::CHAVE_PLATAFORMA) !== null;
+
+        if (TenantContext::definido()) {
+            $alheia = $daPlataforma || ($tenantDaSessao !== null && (int)$tenantDaSessao !== TenantContext::id());
+        } else {
+            $alheia = $tenantDaSessao !== null;
+        }
+        if (!$alheia) {
             return false;
         }
 
