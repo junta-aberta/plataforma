@@ -1,0 +1,34 @@
+# Segredos e configuração local (nunca versionados)
+.env
+*.env
+!.env.example
+config/local.inc.php
+*.cnf
+
+# Dependências
+vendor/
+node_modules/
+
+# Dados de execução (sessões, logs, cache, testes)
+var/*
+!var/.gitkeep
+
+# Ficheiros das freguesias (privados e públicos): nunca no repositório
+storage/tenants/*
+!storage/tenants/.gitkeep
+public/tenants/
+
+# Recursos do NataPHP sincronizados pelo composer
+public/nata/
+
+# Freguesias de demonstração privadas (nomes, brasões e dados reais NUNCA no repositório)
+seeds/private/
+
+# Ferramentas
+.phpunit.result.cache
+.phpunit.cache/
+*.log
+*.map
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

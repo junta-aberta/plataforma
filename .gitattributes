@@ -1,0 +1,9 @@
+# Fins de linha LF no repositório (scripts de shell, SQL, PHP).
+* text=auto eol=lf
+*.bat text eol=crlf
+
+# Binários
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.ico binary

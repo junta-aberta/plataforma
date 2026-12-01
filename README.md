@@ -1,0 +1,72 @@
+# Junta Aberta
+
+Plataforma open source para juntas de freguesia: site público, back-office e, mais tarde, uma API pública. Uma só instalação serve uma ou muitas freguesias. Cada freguesia tem o seu domínio, o seu brasão, as suas cores e os módulos que quiser ativar (notícias, avisos, agenda, documentos, atestados, ocorrências…).
+
+Licença: [EUPL-1.2](LICENSE). Avisos de terceiros: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+> Estado: esqueleto. A estrutura, a separação por freguesia, os módulos e o tema estão feitos. As funcionalidades de cada módulo ainda não.
+
+## Tecnologia
+
+PHP 8.2+ com [NataPHP](https://github.com/nataphp/core), MySQL 8 ou MariaDB 10.11+, Tailwind CSS v4 e HTMX. Todos os recursos (fontes, scripts, imagens) são servidos pela própria instalação.
+
+## Instalação local
+
+1. Dependências:
+
+   ```sh
+   composer install
+   npm install
+   npm run build:css
+   ```
+
+2. Configuração: copiar `.env.example` para `.env` e preencher a base de dados local (`DB_DEV_*`) e a de testes (`DB_TEST_NAME`, tem de acabar em `_test`). Copiar `config/local.inc.php.example` para `config/local.inc.php`.
+
+3. Criar as bases de dados (utf8mb4) e aplicar as migrações:
+
+   ```sh
+   php bin/nata.php schema_migrate
+   ```
+
+4. Criar a freguesia de exemplo (fictícia), com brasão genérico, todas as features e algum conteúdo:
+
+   ```sh
+   php bin/nata.php seed
+   ```
+
+5. Servir a pasta `public/` e abrir `http://vale-exemplo.localhost`. Com o servidor do PHP:
+
+   ```sh
+   php -S 127.0.0.1:8080 -t public public/index.php
+   ```
+
+   e abrir `http://vale-exemplo.localhost:8080` (os browsers resolvem `*.localhost` para a própria máquina).
+
+6. Testes (usam só a base `_test`, que é reconstruída em cada execução):
+
+   ```sh
+   vendor/bin/phpunit
+   ```
+
+## Criar uma freguesia
+
+```sh
+php bin/nata.php tenant_criar --slug=vale-exemplo --nome="Freguesia de Vale Exemplo" \
+  --dominio=junta.vale-exemplo.pt --concelho="Vale Exemplo" \
+  --cor-primaria=#1d5c4a --cor-secundaria=#b4632a --todas-features
+```
+
+- A freguesia responde no domínio indicado e também em `<slug>.<TENANCY_DOMINIO_BASE>` (por omissão `vale-exemplo.junta-aberta.pt`).
+- `--features=noticias,avisos,agenda` ativa só algumas. As features existentes estão em `config/features.php`.
+- Se as cores não tiverem contraste suficiente (AA), o comando avisa e diz que tom é usado em vez delas.
+
+Para uma freguesia de demonstração com conteúdo, crie `seeds/private/<nome>/seed.json` com o formato de `seeds/vale-exemplo/seed.json` e corra `php bin/nata.php seed seeds/private/<nome>/seed.json`. A pasta `seeds/private/` não vai para o repositório: nomes, brasões e dados de freguesias reais nunca entram no git.
+
+## Estrutura
+
+- `src/Core/`: núcleo partilhado. Tenancy (freguesia do pedido e scoping), Features, Auth, Audit, Ficheiros, Cache e Tema.
+- `Domain/<Módulo>/`: um módulo por pasta, com modelos, controladores, vistas, rotas e migrações próprios. Cada módulo é um plugin local, pronto a ser extraído para um pacote.
+- `config/schema/updates/`: migrações do núcleo. As de cada módulo estão em `Domain/<Módulo>/config/schema/`.
+- `tokens/agora.css`: tokens do Ágora Design System. `resources/css/app.css`: CSS principal.
+
+As regras de arquitetura estão em [CLAUDE.md](CLAUDE.md).

@@ -1,0 +1,278 @@
+/*
+ * Junta Aberta: CSS principal (Tailwind CSS v4).
+ *
+ * Compilado para public/css/app.css (npm run build:css). Todos os recursos são
+ * locais: nenhum @import, fonte ou imagem de domínios de terceiros.
+ */
+
+@import "tailwindcss";
+@import "../../tokens/agora.css";
+
+@source "../../templates";
+@source "../../Domain";
+@source "../../src";
+
+/*
+ * Noto Sans: só os pesos usados pelos tokens (300 a 700), subsets latin e
+ * latin-ext, woff2, servida pela instalação (public/fonts/noto-sans, SIL OFL 1.1).
+ */
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/noto-sans/noto-sans-latin-ext-300-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/noto-sans/noto-sans-latin-300-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/noto-sans/noto-sans-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/noto-sans/noto-sans-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/noto-sans/noto-sans-latin-ext-500-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/noto-sans/noto-sans-latin-500-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/noto-sans/noto-sans-latin-ext-600-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/noto-sans/noto-sans-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/noto-sans/noto-sans-latin-ext-700-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/noto-sans/noto-sans-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * Cores da freguesia. As variáveis --tenant-* são definidas no <head> do layout
+ * a partir da base de dados (App\Core\Tema\CoresTenant, com contraste AA
+ * garantido). Os tons de hover, ativo e subtil saem das mesmas variáveis com
+ * color-mix(): --tenant-*-shade é preto ou branco, escolhido para afastar a cor
+ * do texto que leva por cima (o contraste nunca baixa).
+ *
+ * Valores por omissão (neutros) para páginas sem freguesia, como as de erro.
+ */
+:root {
+  --tenant-primary: #2b363c;
+  --tenant-primary-contrast: #ffffff;
+  --tenant-primary-text: #2b363c;
+  --tenant-primary-ui: #2b363c;
+  --tenant-primary-shade: #000000;
+  --tenant-secondary: #475164;
+  --tenant-secondary-contrast: #ffffff;
+  --tenant-secondary-text: #475164;
+  --tenant-secondary-ui: #475164;
+  --tenant-secondary-shade: #000000;
+}
+
+@theme inline {
+  --color-primary: var(--tenant-primary);
+  --color-primary-contrast: var(--tenant-primary-contrast);
+  --color-primary-text: var(--tenant-primary-text);
+  --color-primary-ui: var(--tenant-primary-ui);
+  --color-primary-hover: color-mix(in oklab, var(--tenant-primary) 85%, var(--tenant-primary-shade));
+  --color-primary-active: color-mix(in oklab, var(--tenant-primary) 70%, var(--tenant-primary-shade));
+  --color-primary-subtle: color-mix(in oklab, #ffffff 92%, var(--tenant-primary));
+  --color-primary-text-hover: color-mix(in oklab, var(--tenant-primary-text) 80%, #000000);
+
+  --color-secondary: var(--tenant-secondary);
+  --color-secondary-contrast: var(--tenant-secondary-contrast);
+  --color-secondary-text: var(--tenant-secondary-text);
+  --color-secondary-ui: var(--tenant-secondary-ui);
+  --color-secondary-hover: color-mix(in oklab, var(--tenant-secondary) 85%, var(--tenant-secondary-shade));
+  --color-secondary-active: color-mix(in oklab, var(--tenant-secondary) 70%, var(--tenant-secondary-shade));
+  --color-secondary-subtle: color-mix(in oklab, #ffffff 92%, var(--tenant-secondary));
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    color: var(--color-neutral-900);
+    background-color: var(--color-white);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Foco visível em todos os elementos interativos (cor de foco do Ágora). */
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  a {
+    color: var(--color-primary-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  a:hover {
+    color: var(--color-primary-text-hover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Largura de conteúdo. */
+  .conteudo {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 1200px;
+    padding-inline: var(--spacing-16);
+  }
+
+  @media (min-width: 768px) {
+    .conteudo {
+      padding-inline: var(--spacing-32);
+    }
+  }
+
+  /* Ligação para saltar para o conteúdo: escondida até receber foco. */
+  .saltar-conteudo {
+    position: absolute;
+    left: var(--spacing-16);
+    top: -100px;
+    z-index: var(--z-tooltip);
+    padding: var(--spacing-8) var(--spacing-16);
+    background-color: var(--color-white);
+    color: var(--color-neutral-900);
+    font-weight: 600;
+  }
+
+  .saltar-conteudo:focus {
+    top: var(--spacing-16);
+  }
+
+  /* Botões. */
+  .botao {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-height: 48px;
+    padding: var(--spacing-8) var(--spacing-24);
+    border-radius: var(--radius-8);
+    font-weight: 600;
+    text-decoration: none;
+    background-color: var(--color-primary);
+    color: var(--color-primary-contrast);
+    transition: background-color var(--duration-default);
+  }
+
+  .botao:hover {
+    background-color: var(--color-primary-hover);
+    color: var(--color-primary-contrast);
+  }
+
+  .botao:active {
+    background-color: var(--color-primary-active);
+  }
+
+  /* Campos de formulário (estados do Ágora: contorno neutro, foco magenta). */
+  .campo-rotulo {
+    display: block;
+    margin-bottom: var(--spacing-8);
+    font-weight: 600;
+  }
+
+  .campo {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: var(--spacing-8) var(--spacing-16);
+    border: 2px solid var(--color-neutral-700);
+    border-radius: var(--radius-4);
+    background-color: var(--color-white);
+    color: var(--color-neutral-900);
+  }
+
+  .campo::placeholder {
+    color: var(--color-neutral-700);
+  }
+
+  .campo:hover {
+    border-color: var(--color-neutral-900);
+  }
+
+  .campo:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+    border-color: var(--color-neutral-900);
+  }
+
+  .campo:disabled,
+  .campo:read-only {
+    cursor: not-allowed;
+    border-color: var(--color-neutral-100);
+    background-color: var(--color-neutral-100);
+  }
+
+  .campo[aria-invalid="true"] {
+    border-color: var(--color-danger-700);
+  }
+
+  .campo-erro {
+    margin-top: var(--spacing-8);
+    color: var(--color-danger-800);
+    font-weight: 500;
+  }
+}

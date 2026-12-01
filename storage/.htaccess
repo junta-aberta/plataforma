@@ -1,0 +1,3 @@
+# Ficheiros privados das freguesias: nunca servidos diretamente.
+# Só pelo controlador Ficheiros (/ficheiros/<uuid>), que confirma o tenant e a permissão.
+Require all denied

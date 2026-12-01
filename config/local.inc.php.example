@@ -1,0 +1,17 @@
+<?php
+/**
+ * Configuração local (copiar para local.inc.php; nunca versionado).
+ */
+
+use Nata\Core\Configure;
+
+/**
+ * Modo de depuração e de desenvolvimento (só localmente).
+ */
+Configure::write('debug', true);
+Configure::write('development', true);
+
+/**
+ * Ligação à base de dados: 'development' localmente.
+ */
+Configure::write('Database.config', 'development');

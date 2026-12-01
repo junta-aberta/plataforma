@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="tests/bootstrap.php"
+         colors="true"
+         executionOrder="default"
+         requireCoverageMetadata="false"
+         beStrictAboutCoverageMetadata="false"
+         beStrictAboutOutputDuringTests="true"
+         failOnRisky="true"
+         failOnWarning="true"
+         failOnDeprecation="true">
+    <testsuites>
+        <testsuite name="junta-aberta">
+            <directory>tests/TestCase</directory>
+        </testsuite>
+    </testsuites>
+    <!-- Só as depreciações do próprio projeto contam (as do NataPHP ficam de fora). -->
+    <source restrictDeprecations="true">
+        <include>
+            <directory>src</directory>
+            <directory>Domain</directory>
+        </include>
+    </source>
+</phpunit>

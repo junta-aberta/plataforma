@@ -1,0 +1,13 @@
+{
+    "name": "junta-aberta",
+    "private": true,
+    "license": "EUPL-1.2",
+    "scripts": {
+        "build:css": "npx @tailwindcss/cli -i ./resources/css/app.css -o ./public/css/app.css --minify",
+        "watch:css": "npx @tailwindcss/cli -i ./resources/css/app.css -o ./public/css/app.css --watch"
+    },
+    "devDependencies": {
+        "@tailwindcss/cli": "^4.1.17",
+        "tailwindcss": "^4.1.17"
+    }
+}
