@@ -15,6 +15,7 @@ use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
     Configure::write('Features.urls.news', '/noticias');
+    Configure::write('Features.adminUrls.news', '/gestao/noticias');
 
     HomeSections::register('news', 'news', 20, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
         return [

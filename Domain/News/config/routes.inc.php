@@ -17,6 +17,13 @@ use Nata\Routing\Router;
         'feature' => 'news',
     ]);
 
+    Router::scope('/gestao/noticias', ['prefix' => 'admin', 'plugin' => 'News', 'controller' => 'news', 'feature' => 'news'], function () {
+        Router::connect('/', ['action' => 'index']);
+        Router::connect('/nova', ['action' => 'add']);
+        Router::connect('/:id/editar', ['action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/:id/apagar', ['action' => 'delete'], ['pass' => ['id'], 'id' => '[0-9]+']);
+    });
+
     Router::connect('/noticias/:slug', [
         'plugin' => 'News',
         'controller' => 'news',

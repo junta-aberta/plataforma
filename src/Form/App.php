@@ -44,6 +44,22 @@ class App extends Form {
     }
 
 /**
+ * Region of the form-level message (role="alert"), e.g. the single login
+ * failure message.
+ *
+ * @param array $config Element config overrides.
+ * @return array Element config.
+ */
+    protected function fieldFormError(array $config = []): array {
+        return $config + [
+            'type' => 'static_text',
+            'name' => self::FORM_ERROR_ELEMENT,
+            'template' => 'form_error',
+            'layout' => false,
+        ];
+    }
+
+/**
  * Shows a message for the whole form (in its role="alert" region, the element
  * fieldFormError() of the form).
  *

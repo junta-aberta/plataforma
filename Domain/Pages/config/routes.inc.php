@@ -26,3 +26,10 @@ use Nata\Routing\Router;
         'pass' => ['slug'],
         'slug' => '[a-z0-9]+(?:-[a-z0-9]+)*',
     ]);
+
+    Router::scope('/gestao/paginas', ['prefix' => 'admin', 'plugin' => 'Pages', 'controller' => 'pages', 'feature' => 'pages'], function () {
+        Router::connect('/', ['action' => 'index']);
+        Router::connect('/nova', ['action' => 'add']);
+        Router::connect('/:id/editar', ['action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/:id/apagar', ['action' => 'delete'], ['pass' => ['id'], 'id' => '[0-9]+']);
+    });

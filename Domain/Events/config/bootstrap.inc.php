@@ -15,6 +15,7 @@ use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
     Configure::write('Features.urls.events', '/agenda');
+    Configure::write('Features.adminUrls.events', '/gestao/agenda');
 
     HomeSections::register('events', 'events', 30, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
         return [

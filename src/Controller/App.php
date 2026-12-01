@@ -190,6 +190,18 @@ class App extends Controller {
     }
 
 /**
+ * Redirects (303 after a POST; an AJAX form submission gets 201 and Nata-Location).
+ *
+ * @param string $url Path.
+ * @return \Nata\Http\Response
+ */
+    protected function _redirectTo(string $url) {
+        $this->redirect($url, 303, false);
+
+        return $this->response;
+    }
+
+/**
  * Page title: "<page> · <tenant>".
  *
  * @param string $page Title of the page.

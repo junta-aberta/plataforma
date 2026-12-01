@@ -26,3 +26,10 @@ use Nata\Routing\Router;
         'pass' => ['id'],
         'id' => '[0-9]+',
     ]);
+
+    Router::scope('/gestao/agenda', ['prefix' => 'admin', 'plugin' => 'Events', 'controller' => 'events', 'feature' => 'events'], function () {
+        Router::connect('/', ['action' => 'index']);
+        Router::connect('/novo', ['action' => 'add']);
+        Router::connect('/:id/editar', ['action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/:id/apagar', ['action' => 'delete'], ['pass' => ['id'], 'id' => '[0-9]+']);
+    });

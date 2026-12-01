@@ -12,3 +12,4 @@
 use Nata\Core\Configure;
 
     Configure::write('Features.urls.pages', '/paginas');
+    Configure::write('Features.adminUrls.pages', '/gestao/paginas');

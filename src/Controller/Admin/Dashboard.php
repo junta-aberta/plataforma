@@ -15,7 +15,7 @@ use App\Core\Auth\Roles;
 class Dashboard extends App {
 
 /**
- * Home page of the management area (no features yet), with the "Sair" button.
+ * Home page of the management area: who is logged in and the enabled modules.
  *
  * @return void
  */
@@ -23,7 +23,6 @@ class Dashboard extends App {
         $user = $this->_requireManagement();
 
         $this->_title('Gestão');
-        $this->Form->get('Auth/Logout', ['action' => '/sair']);
         $this->set([
             'user' => $user,
             'roles' => Roles::labels(Roles::forUser((int)$user->id)),

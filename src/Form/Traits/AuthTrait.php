@@ -7,8 +7,6 @@
 
 namespace App\Form\Traits;
 
-use App\Form\App;
-
 /**
  * Reusable fields of the login forms (tenants and platform).
  */
@@ -94,22 +92,6 @@ trait AuthTrait {
             'description' => '',
             'attrs' => ['inputmode' => 'numeric', 'autocomplete' => 'one-time-code', 'spellcheck' => 'false'],
             'required' => true,
-        ];
-    }
-
-/**
- * Region of the form-level message (role="alert"), e.g. the single login
- * failure message.
- *
- * @param array $config Element config overrides.
- * @return array Element config.
- */
-    protected function fieldFormError(array $config = []): array {
-        return $config + [
-            'type' => 'static_text',
-            'name' => App::FORM_ERROR_ELEMENT,
-            'template' => 'form_error',
-            'layout' => false,
         ];
     }
 

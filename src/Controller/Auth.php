@@ -170,16 +170,4 @@ class Auth extends App {
         $this->_authUser = null;
     }
 
-/**
- * Redirects (303 after a POST; an AJAX submission gets 201 and Nata-Location).
- *
- * @param string $url Path.
- * @return \Nata\Http\Response
- */
-    protected function _redirectTo(string $url) {
-        $this->redirect($url, 303, false);
-
-        return $this->response;
-    }
-
 }

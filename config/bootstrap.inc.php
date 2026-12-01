@@ -10,6 +10,7 @@
 
 use Nata\Cache\Cache;
 use Nata\Core\Configure;
+use Nata\Form\OptionRegistry;
 use Nata\I18n\I18n;
 
 /**
@@ -142,6 +143,13 @@ use Nata\I18n\I18n;
     ]);
     I18n::defaultLocale('pt');
     I18n::locale('pt');
+
+/**
+ * Options of the form elements (select, checkbox, radio) are written
+ * value => label, as in the author's other projects (Nata's default is
+ * label => value).
+ */
+    OptionRegistry::valueAsKey(true);
 
 /**
  * Cache. Domain code uses App\Core\Cache\TenantCache (keys per tenant).

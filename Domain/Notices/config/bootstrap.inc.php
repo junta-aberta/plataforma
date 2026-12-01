@@ -15,6 +15,7 @@ use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
     Configure::write('Features.urls.notices', '/avisos');
+    Configure::write('Features.adminUrls.notices', '/gestao/avisos');
 
     // Urgent notices in force, at the top of the home page (hidden when there are none).
     HomeSections::register('notices', 'notices', 10, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
