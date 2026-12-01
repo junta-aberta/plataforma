@@ -9,6 +9,7 @@ namespace App\Controller\Platform;
 
 use App\Core\Auth\LoginService;
 use App\Core\Auth\Platform\PlatformLogin;
+use App\Core\Http\ClientIp;
 use BadRequestException;
 use MethodNotAllowedException;
 use Nata\ORM\Entity;
@@ -51,7 +52,7 @@ class Auth extends App {
             return null;
         }
 
-        $step = $this->_login->login((string)$form->data('email'), (string)$form->data('password'), (string)$this->request->clientIp(), $this->request->getSession());
+        $step = $this->_login->login((string)$form->data('email'), (string)$form->data('password'), ClientIp::current(), $this->request->getSession());
         if ($step === null) {
             $form->formError(LoginService::FAILURE_MESSAGE);
 
@@ -78,7 +79,7 @@ class Auth extends App {
             return null;
         }
 
-        if ($this->_login->verifyCode((string)$form->data('code'), (string)$this->request->clientIp(), $session)) {
+        if ($this->_login->verifyCode((string)$form->data('code'), ClientIp::current(), $session)) {
             $this->_startSession($platformAdmin);
 
             return $this->_redirectTo('/plataforma');
@@ -109,7 +110,7 @@ class Auth extends App {
         $form->ajax(false);
 
         if ($form->isValid()) {
-            $recoveryCodes = $this->_login->confirmSetup((string)$form->data('code'), (string)$this->request->clientIp(), $session);
+            $recoveryCodes = $this->_login->confirmSetup((string)$form->data('code'), ClientIp::current(), $session);
             if ($recoveryCodes !== null) {
                 $this->_startSession($platformAdmin);
                 $this->set('recovery_codes', $recoveryCodes);
@@ -141,7 +142,7 @@ class Auth extends App {
         if (!$this->Form->get('Auth/Logout', ['action' => '/plataforma/sair'])->isValid()) {
             throw new BadRequestException('Use o botão "Sair".');
         }
-        $this->_login->logout($this->request->getSession(), (string)$this->request->clientIp());
+        $this->_login->logout($this->request->getSession(), ClientIp::current());
         $this->Auth->logout();
 
         return $this->_redirectTo('/plataforma/entrar');

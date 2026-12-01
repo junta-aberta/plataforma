@@ -13,6 +13,7 @@ use App\Core\Auth\PasswordPolicy;
 use App\Core\Auth\PasswordSetup;
 use App\Core\Auth\Roles;
 use App\Core\Auth\UserSession;
+use App\Core\Http\ClientIp;
 use BadRequestException;
 use MethodNotAllowedException;
 use Nata\ORM\Entity;
@@ -62,7 +63,7 @@ class Auth extends App {
             return null;
         }
 
-        $user = (new LoginService())->login((string)$form->data('email'), (string)$form->data('password'), (string)$this->request->clientIp());
+        $user = (new LoginService())->login((string)$form->data('email'), (string)$form->data('password'), ClientIp::current());
         if ($user === null) {
             $form->formError(LoginService::FAILURE_MESSAGE);
 
@@ -89,7 +90,7 @@ class Auth extends App {
         if (!$this->Form->get('Auth/Logout', ['action' => '/sair'])->isValid()) {
             throw new BadRequestException('Use o botão "Sair".');
         }
-        (new LoginService())->logout($this->getAuthUser(), (string)$this->request->clientIp());
+        (new LoginService())->logout($this->getAuthUser(), ClientIp::current());
         $this->_endSession();
 
         return $this->_redirectTo('/');
@@ -128,7 +129,7 @@ class Auth extends App {
 
             return null;
         }
-        $error = PasswordSetup::setPassword($token, $password, (string)$this->request->clientIp());
+        $error = PasswordSetup::setPassword($token, $password, ClientIp::current());
         if ($error !== null) {
             $form->formError($error);
 

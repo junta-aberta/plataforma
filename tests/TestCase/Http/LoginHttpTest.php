@@ -254,6 +254,35 @@ class LoginHttpTest extends HttpTestCase {
     }
 
 /**
+ * Headers sent by the client never change the IP that is counted (CONTORNO-NATAPHP-7):
+ * 20 failures from one connection, each with a different Client-IP, ClientAddress,
+ * X-Forwarded-For and CF-Connecting-IP, block that connection.
+ *
+ * @return void
+ */
+    public function testIpLimitIgnoresSpoofedHeaders(): void {
+        $this->get(self::HOST, '/entrar');
+        for ($failure = 0; $failure < 20; $failure++) {
+            $spoofed = '203.0.113.' . ($failure + 1);
+            $this->post(self::HOST, '/entrar', $this->_loginData('desconhecido' . ($failure % 5) . '@exemplo.pt', 'errada errada errada'), true, [
+                'X-Test-Remote-Addr' => '198.51.100.9',
+                'Client-IP' => $spoofed,
+                'ClientAddress' => $spoofed,
+                'X-Forwarded-For' => $spoofed,
+                'CF-Connecting-IP' => $spoofed,
+            ]);
+            $this->assertSame(200, $this->statusCode());
+        }
+
+        $this->post(self::HOST, '/entrar', $this->_loginData('funcionario@exemplo.pt', self::PASSWORD), true, [
+            'X-Test-Remote-Addr' => '198.51.100.9',
+            'Client-IP' => '203.0.113.200',
+        ]);
+        $this->assertSame(200, $this->statusCode(), 'The connection is blocked, whatever the headers say.');
+        $this->assertStringContainsString(LoginService::FAILURE_MESSAGE, $this->body());
+    }
+
+/**
  * 5 failures on one email block it (even with the right password); another email
  * from the same IP still logs in.
  *

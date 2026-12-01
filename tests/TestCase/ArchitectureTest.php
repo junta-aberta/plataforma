@@ -94,6 +94,25 @@ class ArchitectureTest extends TestCase {
     }
 
 /**
+ * The visitor's IP comes only from App\Core\Http\ClientIp, never from Nata's
+ * Request::clientIp(), which trusts headers sent by the client (CONTORNO-NATAPHP-7).
+ *
+ * @return void
+ */
+    public function testClientIpOnlyThroughService(): void {
+        $violations = [];
+        foreach (array_merge(self::_files(ROOT . 'src', ['php']), self::_files(ROOT . 'Domain', ['php'])) as $file) {
+            foreach (file($file) as $lineNumber => $line) {
+                if (preg_match('/->clientIp\s*\(/', $line)) {
+                    $violations[] = sprintf('%s:%d', self::_relative($file), $lineNumber + 1);
+                }
+            }
+        }
+
+        $this->assertSame([], $violations, "Use App\\Core\\Http\\ClientIp::current():\n" . implode("\n", $violations));
+    }
+
+/**
  * Every table in Domain/ extends TenantScopedTable.
  *
  * @return void

@@ -34,7 +34,10 @@ Plataforma para juntas de freguesia: uma instalação, uma ou muitas freguesias 
 
 ## Bugs do NataPHP
 
-Os bugs NATAPHP-1 a 6 encontrados aqui estão corrigidos no `nataphp/core` 1.1.9 (documentação em `nataphp-bugs.md`, no repositório do core) e já não há contornos no projeto. Se um bug novo do core obrigar a um contorno: documentá-lo com reprodução para o core, marcar o código com `CONTORNO-NATAPHP-<n>` e acrescentar um teste-sentinela que falhe quando o core for corrigido, para o contorno ser retirado. Nunca alterar o core a partir daqui.
+Os bugs NATAPHP-1 a 6 encontrados aqui estão corrigidos no `nataphp/core` 1.1.9 (documentação em `nataphp-bugs.md`, no repositório do core). Se um bug novo do core obrigar a um contorno: documentá-lo com reprodução para o core (em [docs/nataphp-bugs.md](docs/nataphp-bugs.md), até passar para o core), marcar o código com `CONTORNO-NATAPHP-<n>` e acrescentar um teste-sentinela que falhe quando o core for corrigido, para o contorno ser retirado. Nunca alterar o core a partir daqui.
+
+Contornos em vigor:
+- **CONTORNO-NATAPHP-7:** o `Request::clientIp()` aceita os cabeçalhos `Client-IP`/`ClientAddress` enviados pelo cliente. O IP do visitante é sempre `App\Core\Http\ClientIp::current()` (o `REMOTE_ADDR`; o `CF-Connecting-IP` só com `Http.trustCfConnectingIp` e numa ligação vinda dos intervalos da Cloudflare), nunca `$request->clientIp()` (o `ArchitectureTest` verifica-o). Sentinela: `ClientIpTest::testNataClientIpStillTrustsClientHeaders()`.
 
 ## Utilizadores e permissões
 
