@@ -32,7 +32,8 @@ trait ManagesContent {
  * - `url`: path of the list in the management area (e.g. '/gestao/noticias');
  * - `order`: order of the list;
  * - `titles`: ['index' => …, 'add' => …, 'edit' => …, 'delete' => …];
- * - `messages`: ['saved' => …, 'deleted' => …, 'notFound' => …].
+ * - `messages`: ['saved' => …, 'deleted' => …, 'notFound' => …];
+ * - `defaults` (optional): values of a new row (e.g. ['published' => 1]).
  *
  * @return array
  */
@@ -108,7 +109,7 @@ trait ManagesContent {
     protected function _contentEdit(?int $id) {
         $config = $this->_contentConfig();
         $table = TableRegistry::get($config['table']);
-        $entity = $id === null ? $table->newEntity() : $this->_contentRow($table, $id);
+        $entity = $id === null ? $table->newEntity((array)($config['defaults'] ?? [])) : $this->_contentRow($table, $id);
 
         $this->_title($id === null ? $config['titles']['add'] : $config['titles']['edit']);
         $this->set(['entity' => $entity, 'content_url' => $config['url']]);

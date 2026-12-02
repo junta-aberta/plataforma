@@ -66,6 +66,7 @@ class Seed extends App {
         'documents' => 'Documents.Documents',
         'office_terms' => 'Orgaos.OfficeTerms',
         'contact_requests' => 'Requests.ContactRequests',
+        'directory_entries' => 'Directory.DirectoryEntries',
     ];
 
 /**

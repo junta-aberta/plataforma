@@ -26,6 +26,7 @@
         "psr-4": {
             "App\\": "src/",
             "Domain\\Atestados\\": "Domain/Atestados/src/",
+            "Domain\\Directory\\": "Domain/Directory/src/",
             "Domain\\Documents\\": "Domain/Documents/src/",
             "Domain\\Events\\": "Domain/Events/src/",
             "Domain\\Issues\\": "Domain/Issues/src/",
