@@ -56,7 +56,7 @@ class App extends BaseApp {
             if ($user !== null) {
                 $this->set([
                     'admin_user' => $user,
-                    'admin_menu' => self::menu((string)parse_url((string)$this->request->here(), PHP_URL_PATH)),
+                    'admin_menu' => self::menu((string)parse_url((string)$this->request->here(), PHP_URL_PATH), $this->_isJuntaAdmin()),
                 ]);
             }
         }
@@ -68,18 +68,24 @@ class App extends BaseApp {
  * Management menu: the home of the area and one entry per enabled feature whose
  * module registered a management path (Features.adminUrls.<feature>, in the
  * module's bootstrap). `current` marks the entry of the current path (the
- * home only on itself; a module also on its sub-pages).
+ * home only on itself; a module also on its sub-pages). A junta admin also
+ * gets the accounts and the tenant's data.
  *
  * @param string $currentPath Path of the request.
+ * @param bool $isJuntaAdmin Whether the user is a junta admin.
  * @return array<int, array{name: string, url: string, current: bool}>
  */
-    public static function menu(string $currentPath = ''): array {
+    public static function menu(string $currentPath = '', bool $isJuntaAdmin = false): array {
         $entries = [['name' => 'Painel', 'url' => '/gestao']];
         $names = Features::available();
         foreach ((array)Configure::read('Features.adminUrls') as $feature => $url) {
             if (isset($names[$feature]) && Features::enabled($feature)) {
                 $entries[] = ['name' => $names[$feature], 'url' => (string)$url];
             }
+        }
+        if ($isJuntaAdmin) {
+            $entries[] = ['name' => 'Utilizadores', 'url' => '/gestao/utilizadores'];
+            $entries[] = ['name' => 'Dados da freguesia', 'url' => '/gestao/freguesia'];
         }
 
         $menu = [];
@@ -105,6 +111,31 @@ class App extends BaseApp {
         }
 
         return $user;
+    }
+
+/**
+ * Whether the logged-in user is a junta admin.
+ *
+ * @return bool
+ */
+    protected function _isJuntaAdmin(): bool {
+        $user = $this->getAuthUser();
+
+        return $user !== null && in_array(Roles::JUNTA_ADMIN, Roles::forUser((int)$user->id), true);
+    }
+
+/**
+ * Logged-in junta admin.
+ *
+ * @return \Nata\ORM\Entity
+ * @throws \ForbiddenException Not a junta admin.
+ */
+    protected function _requireJuntaAdmin(): Entity {
+        if (!$this->_isJuntaAdmin()) {
+            throw new ForbiddenException('Só o administrador da junta pode fazer isto.');
+        }
+
+        return $this->getAuthUser();
     }
 
 }

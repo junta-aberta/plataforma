@@ -18,6 +18,7 @@ use Nata\ORM\TableRegistry;
 
     Configure::write('Features.urls.atestados', '/atestados');
     Configure::write('Features.adminUrls.atestados', '/gestao/atestados');
+    Configure::write('Permissions.available.atestados/manage', 'Tratar atestados (vê o NIF, o agregado familiar e os rendimentos)');
 
     Configure::write('Atestados', [
         // Stored value => definition. The same for every junta; the text of each

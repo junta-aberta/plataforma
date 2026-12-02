@@ -38,7 +38,7 @@ class Uploads {
 /**
  * Files accepted from the request.
  *
- * @var array<int, array{path: string, name: string, mime: string}>
+ * @var array<int, array{path: string, name: string, mime: string, extension: string}>
  */
     private array $_files = [];
 
@@ -96,7 +96,7 @@ class Uploads {
 
                 return;
             }
-            $this->_files[] = ['path' => $path, 'name' => (string)$names[$index], 'mime' => $mime];
+            $this->_files[] = ['path' => $path, 'name' => (string)$names[$index], 'mime' => $mime, 'extension' => $allowedTypes[$mime]];
         }
     }
 
@@ -128,6 +128,24 @@ class Uploads {
         $stored = [];
         foreach ($this->_files as $file) {
             $stored[] = FileStorage::storePrivate($file['path'], $file['name'], $category, $file['mime']);
+        }
+
+        return $stored;
+    }
+
+/**
+ * Stores the accepted files as public files of the current tenant (e.g. the
+ * coat of arms): served straight from public/tenants/, so only for files
+ * anyone may see and never for a type that a browser runs (SVG, HTML). The
+ * extension on disk is the one of the detected type, never the sent name's.
+ *
+ * @param string $category File category.
+ * @return array<int, \Nata\ORM\Entity> Records in files (path relative to public/).
+ */
+    public function storePublic(string $category): array {
+        $stored = [];
+        foreach ($this->_files as $file) {
+            $stored[] = FileStorage::storePublic($file['path'], pathinfo($file['name'], PATHINFO_FILENAME) . '.' . $file['extension'], $category, $file['mime']);
         }
 
         return $stored;

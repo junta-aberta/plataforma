@@ -35,6 +35,10 @@ use Nata\Routing\Router;
  */
     Router::scope('/gestao', ['prefix' => 'admin'], function () {
         Router::connect('/', ['controller' => 'dashboard', 'action' => 'index']);
+        Router::connect('/freguesia', ['controller' => 'settings', 'action' => 'index']);
+        Router::connect('/utilizadores', ['controller' => 'users', 'action' => 'index']);
+        Router::connect('/utilizadores/nova', ['controller' => 'users', 'action' => 'add']);
+        Router::connect('/utilizadores/:id/editar', ['controller' => 'users', 'action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);
     });
 
 /**

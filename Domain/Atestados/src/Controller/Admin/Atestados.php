@@ -245,15 +245,4 @@ class Atestados extends App {
         return $request;
     }
 
-/**
- * Whether the user is a junta admin.
- *
- * @return bool
- */
-    private function _isJuntaAdmin(): bool {
-        $user = $this->getAuthUser();
-
-        return $user !== null && in_array(Roles::JUNTA_ADMIN, Roles::forUser((int)$user->id), true);
-    }
-
 }
