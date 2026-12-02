@@ -8,9 +8,13 @@
 namespace Domain\Orgaos\Controller;
 
 use App\Controller\App;
+use Domain\Orgaos\Model\Table\OrgaoMembers;
+use Nata\ORM\TableRegistry;
+use NotFoundException;
 
 /**
- * Orgaos (the freguesia's governing bodies): public pages.
+ * Orgaos (the freguesia's governing bodies): the members of the executivo and
+ * of the assembleia in the current term, and in past terms (/orgaos?mandato=…).
  */
 class Orgaos extends App {
 
@@ -27,12 +31,30 @@ class Orgaos extends App {
     }
 
 /**
- * Landing page of the section (no content yet).
+ * The orgaos of a term (default: the current one) and the list of terms.
  *
  * @return void
+ * @throws \NotFoundException Unknown term.
  */
     public function index(): void {
-        $this->_title('Órgãos');
+        $this->_title('Órgãos da freguesia');
+        $terms = TableRegistry::get('Orgaos.OfficeTerms');
+        $current = $terms->current();
+        $termId = (int)$this->request->query('mandato');
+        $term = $current;
+        if ($termId > 0) {
+            $term = $terms->find()->where(['OfficeTerms.id' => $termId])->first();
+            if ($term === null) {
+                throw new NotFoundException('Mandato não encontrado.');
+            }
+        }
+        $this->set([
+            'term' => $term,
+            'is_current' => $term !== null && $current !== null && (int)$term->id === (int)$current->id,
+            'groups' => $term === null ? [] : TableRegistry::get('Orgaos.OrgaoMembers')->byOrgao((int)$term->id),
+            'orgaos' => OrgaoMembers::ORGAOS,
+            'terms' => $terms->newestFirst(),
+        ]);
     }
 
 }

@@ -12,3 +12,4 @@
 use Nata\Core\Configure;
 
     Configure::write('Features.urls.orgaos', '/orgaos');
+    Configure::write('Features.adminUrls.orgaos', '/gestao/orgaos');

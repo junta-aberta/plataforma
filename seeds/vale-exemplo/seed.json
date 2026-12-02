@@ -179,6 +179,66 @@
                     "category": "documents"
                 }
             }
+        ],
+        "office_terms": [
+            {
+                "name": "2025–2029",
+                "starts_on": "2025-10-20",
+                "members": [
+                    {
+                        "orgao": "executivo",
+                        "name": "Maria Exemplo",
+                        "role": "Presidente",
+                        "party": "Lista Exemplo A",
+                        "responsibilities": "Administração, finanças, urbanismo",
+                        "position": 1
+                    },
+                    {
+                        "orgao": "executivo",
+                        "name": "Joaquim Fictício",
+                        "role": "Secretário",
+                        "party": "Lista Exemplo A",
+                        "responsibilities": "Ação social, educação",
+                        "position": 2
+                    },
+                    {
+                        "orgao": "executivo",
+                        "name": "Teresa Fictícia",
+                        "role": "Tesoureira",
+                        "party": "Lista Exemplo A",
+                        "responsibilities": "Espaços verdes, limpeza",
+                        "position": 3
+                    },
+                    {
+                        "orgao": "assembleia",
+                        "name": "Rui Exemplar",
+                        "role": "Presidente da Mesa",
+                        "party": "Lista Exemplo A",
+                        "position": 1
+                    },
+                    {
+                        "orgao": "assembleia",
+                        "name": "Sofia Fictícia",
+                        "role": "Primeira Secretária",
+                        "party": "Lista Exemplo B",
+                        "position": 2
+                    },
+                    {
+                        "orgao": "assembleia",
+                        "name": "Paulo Exemplo",
+                        "role": "Segundo Secretário",
+                        "party": "Lista Exemplo A",
+                        "position": 3
+                    },
+                    {
+                        "orgao": "assembleia",
+                        "name": "Helena Fictícia",
+                        "role": "Vogal",
+                        "party": "Lista Exemplo B",
+                        "position": 4
+                    }
+                ]
+            }
         ]
     },
     "users": [

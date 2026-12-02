@@ -39,7 +39,8 @@ use Throwable;
  * each password), `feature_config` (feature => config, e.g. the signatory of
  * the atestados) and `content` (type => records; a record's `user_email` becomes
  * the `user_id` of that account; a record's `file` {path, category}, relative to
- * the seed's folder, is stored as a private file and becomes its `file_id`; an issue without `token_hash` gets a random one).
+ * the seed's folder, is stored as a private file and becomes its `file_id`; an issue without `token_hash` gets a random one; an office term's `members`
+ * are the members of its orgaos).
  */
 class Seed extends App {
 
@@ -63,6 +64,7 @@ class Seed extends App {
         'issues' => 'Issues.Issues',
         'atestado_requests' => 'Atestados.AtestadoRequests',
         'documents' => 'Documents.Documents',
+        'office_terms' => 'Orgaos.OfficeTerms',
     ];
 
 /**
@@ -195,7 +197,12 @@ class Seed extends App {
                 if ($type === 'issues' && !isset($record['token_hash'])) {
                     $record['token_hash'] = hash('sha256', random_bytes(32));
                 }
-                $table->save($record);
+                $members = (array)($record['members'] ?? []);
+                unset($record['members']);
+                $saved = $table->save($record);
+                foreach ($members as $member) {
+                    TableRegistry::get('Orgaos.OrgaoMembers')->save(['office_term_id' => (int)$saved->id] + (array)$member);
+                }
                 $counts[$type]++;
             }
         }

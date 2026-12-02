@@ -33,7 +33,7 @@
         <li class="panel">
             <article>
                 <p class="text-s-semibold text-neutral-800">{$document->categoryLabel()|escape}</p>
-                <h2 class="mt-4 text-l-bold">{if $file}<a href="/ficheiros/{$file->uuid|escape}">{$document->title|escape}</a>{else}{$document->title|escape}{/if}</h2>
+                <h2 class="mt-8 text-l-bold">{if $file}<a href="/ficheiros/{$file->uuid|escape}">{$document->title|escape}</a>{else}{$document->title|escape}{/if}</h2>
                 <p class="mt-8 text-s-regular text-neutral-700">
                     Publicado em <time datetime="{Content->isoDate value=$document->published_at}">{Content->date value=$document->published_at}</time>
                     {if $file} · {Content->fileInfo name=$file->original_name bytes=$file->size}{/if}

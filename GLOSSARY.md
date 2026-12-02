@@ -17,9 +17,9 @@ A tabela é lida pelo `GlossaryInflectorTest`: cada linha começa pelo singular 
 |---|---|---|---|---|---|
 | `freguesia` | `freguesias` | `Freguesia` | `freguesias` | `freguesia_id` | Só na interface e em documentação: no código, a freguesia é um `tenant` (tabela `tenants`, `tenant_id`). |
 | `junta` | `juntas` | `Junta` | `juntas` | `junta_id` | Papel `junta_admin` (`Roles::JUNTA_ADMIN`). |
-| `assembleia` | `assembleias` | `Assembleia` | `assembleias` | `assembleia_id` | Ainda não usado (previsto no módulo `Orgaos`). |
-| `executivo` | `executivos` | `Executivo` | `executivos` | `executivo_id` | Papel `executivo` (`Roles::EXECUTIVO`). |
-| `orgao` | `orgaos` | `Orgao` | `orgaos` | `orgao_id` | Módulo `Domain/Orgaos`, feature `orgaos`. |
+| `assembleia` | `assembleias` | `Assembleia` | `assembleias` | `assembleia_id` | Valor `assembleia` de `orgao_members.orgao` (módulo `Orgaos`). |
+| `executivo` | `executivos` | `Executivo` | `executivos` | `executivo_id` | Papel `executivo` (`Roles::EXECUTIVO`); valor `executivo` de `orgao_members.orgao`. |
+| `orgao` | `orgaos` | `Orgao` | `orgaos` | `orgao_id` | Módulo `Domain/Orgaos`, feature `orgaos`; tabela `orgao_members` (coluna `orgao`). Um mandato é `office_term` (traduzido). |
 | `fregues` | `fregueses` | `Fregues` | `fregueses` | `fregues_id` | Papel `fregues` (`Roles::FREGUES`). |
 | `atestado` | `atestados` | `Atestado` | `atestados` | `atestado_id` | Módulo `Domain/Atestados`, feature `atestados`. |
 | `edital` | `editais` | `Edital` | `editais` | `edital_id` | Categoria `edital` do módulo `Documents` (`Documents.categories`). |

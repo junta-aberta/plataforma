@@ -41,7 +41,7 @@
             {foreach $types as $key => $type}
             <div>
                 <dt class="text-m-semibold"><a href="/atestados/pedir?tipo={$key|escape}">{$type.label|escape}</a></dt>
-                <dd class="mt-4 text-m-regular text-neutral-800">{$type.summary|escape}</dd>
+                <dd class="mt-8 text-m-regular text-neutral-800">{$type.summary|escape}</dd>
             </div>
             {/foreach}
         </dl>
