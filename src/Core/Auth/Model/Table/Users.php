@@ -34,9 +34,9 @@ class Users extends TenantScopedTable {
         $email = Email::normalize((string)$entity->get('email'));
         $entity->set('email', $email);
 
-        // The ORM's save() treats a new record with a repeated UNIQUE value as the
-        // existing record (it runs an UPDATE): creating an account with an email
-        // already in use would replace the other account. Refused.
+        // A new account with an email already in use is refused with its own
+        // exception. (NataPHP 1.1.9's save() would replace the other account;
+        // from 1.1.10, with $_matchUnique = false, the INSERT fails instead.)
         if (empty($entity->get('id')) && $this->exists(['Users.email' => $email])) {
             throw new DuplicateAccountException('Já existe uma conta com esse email nesta freguesia.');
         }

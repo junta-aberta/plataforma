@@ -24,10 +24,19 @@ use Nata\ORM\Table;
  *   another tenant's record (the ORM would treat that record as existing).
  * - truncate() is refused.
  * - On the first query it validates the schema: tenant_id NOT NULL and indexed,
- *   and every UNIQUE index starting with tenant_id (the ORM decides whether a
- *   record is new by the PK and the UNIQUE keys, without scoping).
+ *   and every UNIQUE index starting with tenant_id.
+ * - A new record is always inserted ($_matchUnique = false).
  */
 abstract class TenantScopedTable extends Table {
+
+/**
+ * A new record is always inserted: save() never takes a row with the same
+ * UNIQUE value as the existing one (NataPHP 1.1.10; ignored by 1.1.9, where the
+ * code checks the duplicates itself before saving).
+ *
+ * @var bool
+ */
+    protected $_matchUnique = false;
 
 /**
  * Tables whose schema has already been validated (by table name).

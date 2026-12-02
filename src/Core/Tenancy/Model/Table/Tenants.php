@@ -19,6 +19,15 @@ use Nata\ORM\Table;
 class Tenants extends Table {
 
 /**
+ * A new record is always inserted: save() never takes a row with the same
+ * UNIQUE value as the existing one (NataPHP 1.1.10; ignored by 1.1.9, where the
+ * code checks the duplicates itself before saving).
+ *
+ * @var bool
+ */
+    protected $_matchUnique = false;
+
+/**
  * Active tenant with its own domain $domain.
  *
  * @param string $domain Normalized host (lowercase, without port).

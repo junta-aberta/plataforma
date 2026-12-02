@@ -42,6 +42,7 @@ class ArchitectureTest extends TestCase {
             '/TenantContext::(run|runAs|withoutScoping)\b|\bGlobalAuthorization\b|\bTenantRunner\b/' => 'Domain code never sets nor switches the tenant.',
             '/->file\s*\(|\bmove_uploaded_file\s*\(|\breadfile\s*\(/' => 'Files only through FileStorage and the Files controller.',
             '/->(join|innerJoin|leftJoin|rightJoin)\s*\(/' => 'A manual join() is not filtered by tenant: use associations (or justify it).',
+            '/->clear(Where|Having)\s*\(/' => 'clearWhere()/clearHaving() drop the conditions of the finders: build a new query instead.',
         ];
     }
 
@@ -83,6 +84,7 @@ class ArchitectureTest extends TestCase {
             'TenantContext::withoutScoping($auth, "x", fn () => 1);',
             '$this->response->file($path);',
             '$query->execute("DELETE FROM news_items");',
+            '$query->clearWhere()->where(["id" => 1]);',
         ];
         foreach ($examples as $example) {
             $detected = false;
@@ -94,9 +96,11 @@ class ArchitectureTest extends TestCase {
     }
 
 /**
- * Pattern of a where() after a custom finder in the same statement. In NataPHP,
- * Query::where() clears the WHERE clause, so it would drop the finder's
- * conditions (a draft or an expired notice would become public): use andWhere().
+ * Pattern of a where() after a custom finder in the same statement. In NataPHP
+ * up to 1.1.9, Query::where() clears the WHERE clause, so it would drop the
+ * finder's conditions (a draft or an expired notice would become public): use
+ * andWhere(). From 1.1.10 where() adds and clearWhere() clears; this rule can
+ * go then (clearWhere() is forbidden in Domain/ by forbiddenPatterns()).
  *
  * @var string
  */

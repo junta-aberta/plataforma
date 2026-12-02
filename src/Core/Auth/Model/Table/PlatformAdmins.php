@@ -20,6 +20,15 @@ use Nata\ORM\Table;
 class PlatformAdmins extends Table {
 
 /**
+ * A new record is always inserted: save() never takes a row with the same
+ * UNIQUE value as the existing one (NataPHP 1.1.10; ignored by 1.1.9, where the
+ * code checks the duplicates itself before saving).
+ *
+ * @var bool
+ */
+    protected $_matchUnique = false;
+
+/**
  * Always stores the normalized email.
  *
  * @param \Nata\Event\Event $event Model.beforeSave event.
@@ -34,7 +43,7 @@ class PlatformAdmins extends Table {
         $email = Email::normalize((string)$entity->get('email'));
         $entity->set('email', $email);
 
-        // As in Users: a new one with a repeated email would replace the existing one.
+        // As in Users: a new one with a repeated email is refused.
         if (empty($entity->get('id')) && $this->exists(['PlatformAdmins.email' => $email])) {
             throw new DuplicateAccountException('Já existe um administrador com esse email.');
         }

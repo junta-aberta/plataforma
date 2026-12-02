@@ -13,9 +13,9 @@ use Nata\Utility\Inflector;
 /**
  * Slugs of the public URLs of the content (/noticias/<slug>, /paginas/<slug>).
  *
- * A slug is unique per tenant (UNIQUE (tenant_id, slug)). It must be unique
- * BEFORE saving: NataPHP's save() treats a new record with a repeated UNIQUE
- * value as the existing record and would replace it.
+ * A slug is unique per tenant (UNIQUE (tenant_id, slug)), so it is made unique
+ * BEFORE saving: a repeated title gets "-2", "-3", ... instead of failing on
+ * the duplicate (NataPHP 1.1.10) or replacing the other record (1.1.9's save()).
  */
 class Slugs {
 
