@@ -23,6 +23,8 @@ use Nata\Routing\Router;
  */
     Router::connect('/entrar', ['controller' => 'auth', 'action' => 'login']);
     Router::connect('/sair', ['controller' => 'auth', 'action' => 'logout']);
+    Router::connect('/criar-conta', ['controller' => 'auth', 'action' => 'register']);
+    Router::connect('/criar-conta/enviado', ['controller' => 'auth', 'action' => 'registerSent']);
     Router::connect('/definir-palavra-passe/:token', ['controller' => 'auth', 'action' => 'setPassword'], [
         'pass' => ['token'],
         'token' => '[A-Za-z0-9_-]{43}',

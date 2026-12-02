@@ -40,6 +40,16 @@
                         {/if}
                     </span>
                 </a>
+                <div class="ml-auto flex flex-wrap items-center gap-16">
+                    {if $auth_user}
+                    <span class="text-s-regular">{$auth_user->name|escape}</span>
+                    {Form->open form='Auth/Logout'}
+                        <button type="submit" class="button button-on-primary">Sair</button>
+                    {Form->close}
+                    {else}
+                    <a href="/entrar" class="text-s-semibold text-primary-contrast hover:text-primary-contrast">Entrar</a>
+                    {/if}
+                </div>
             </div>
         </header>
 

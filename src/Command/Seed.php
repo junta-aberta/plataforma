@@ -7,8 +7,15 @@
 
 namespace App\Command;
 
+use App\Core\Audit\AuditLogger;
+use App\Core\Auth\Actor;
+use App\Core\Auth\Email;
 use App\Core\Auth\GlobalAuthorization;
+use App\Core\Auth\PasswordSetup;
+use App\Core\Auth\Permissions;
+use App\Core\Auth\Roles;
 use App\Core\Features\Features;
+use App\Core\Tenancy\TenantContext;
 use App\Core\Tenancy\TenantCreator;
 use App\Core\Tenancy\TenantRunner;
 use InvalidArgumentException;
@@ -25,6 +32,12 @@ use Throwable;
  * By default, seeds/vale-exemplo/seed.json (fictional freguesia, versioned).
  * Private demo tenants live in seeds/private/<name>/seed.json, outside git:
  * no real names, coats of arms or data in the repository.
+ *
+ * Besides the tenant: `users` (accounts without a password, with roles and
+ * module permissions "module/permission"; the command prints the link to set
+ * each password), `feature_config` (feature => config, e.g. the signatory of
+ * the atestados) and `content` (type => records; a record's `user_email` becomes
+ * the `user_id` of that account; an issue without `token_hash` gets a random one).
  */
 class Seed extends App {
 
@@ -45,6 +58,8 @@ class Seed extends App {
         'notices' => 'Notices.Notices',
         'events' => 'Events.Events',
         'pages' => 'Pages.Pages',
+        'issues' => 'Issues.Issues',
+        'atestado_requests' => 'Atestados.AtestadoRequests',
     ];
 
 /**
@@ -81,7 +96,14 @@ class Seed extends App {
             if (!empty($seed['coat_of_arms'])) {
                 TenantCreator::setCoatOfArms($tenant, dirname($file) . DS . basename((string)$seed['coat_of_arms']));
             }
-            $counts = TenantRunner::run($tenant, fn () => $this->_createContent((array)($seed['content'] ?? [])));
+            [$links, $counts] = TenantRunner::run($tenant, function () use ($seed) {
+                $links = $this->_createUsers((array)($seed['users'] ?? []));
+                foreach ((array)($seed['feature_config'] ?? []) as $feature => $config) {
+                    Features::set((string)$feature, Features::enabled((string)$feature), (array)$config);
+                }
+
+                return [$links, $this->_createContent((array)($seed['content'] ?? []))];
+            });
         } catch (InvalidArgumentException $exception) {
             $io->err($exception->getMessage());
 
@@ -96,11 +118,41 @@ class Seed extends App {
         foreach ($counts as $type => $count) {
             $io->out(sprintf('  %s: %d', $type, $count));
         }
+        foreach ($links as $email => $token) {
+            $io->out(sprintf('  Conta %s: https://%s/definir-palavra-passe/%s', $email, $tenant->domain, $token));
+        }
         foreach ($created['warnings'] as $warning) {
             $io->warning('Cores: ' . $warning);
         }
 
         return Command::CODE_SUCCESS;
+    }
+
+/**
+ * Creates the accounts of the seed (without a password) with their roles and
+ * module permissions, in the current tenant.
+ *
+ * @param array $users List of {email, name, role, permissions}.
+ * @return array<string, string> Email => token of the link to set the password.
+ */
+    private function _createUsers(array $users): array {
+        $actor = Actor::console($this);
+        $links = [];
+        foreach ($users as $definition) {
+            $email = Email::normalize((string)($definition['email'] ?? ''));
+            $user = TableRegistry::get('Auth.Users')->save(['email' => $email, 'name' => (string)$definition['name'], 'active' => 1]);
+            AuditLogger::event('auth.account_created', $actor, TenantContext::id(), 'Account created by the seed', ['user_id' => (int)$user->id]);
+            foreach ((array)($definition['role'] ?? Roles::FREGUES) as $role) {
+                Roles::assign((int)$user->id, (string)$role, $actor);
+            }
+            foreach ((array)($definition['permissions'] ?? []) as $permission) {
+                [$module, $name] = explode('/', (string)$permission, 2) + [1 => ''];
+                Permissions::grant((int)$user->id, $module, $name, $actor);
+            }
+            $links[$email] = PasswordSetup::createToken((int)$user->id, $actor);
+        }
+
+        return $links;
     }
 
 /**
@@ -119,7 +171,19 @@ class Seed extends App {
             $table = TableRegistry::get(self::CONTENT_TABLES[$type]);
             $counts[$type] = 0;
             foreach ((array)$records as $record) {
-                $table->save((array)$record);
+                $record = (array)$record;
+                if (isset($record['user_email'])) {
+                    $user = TableRegistry::get('Auth.Users')->find()->where(['Users.email' => Email::normalize((string)$record['user_email'])])->first();
+                    if ($user === null) {
+                        throw new InvalidArgumentException(sprintf('Seed: no account %s for a %s record.', $record['user_email'], $type));
+                    }
+                    $record['user_id'] = (int)$user->id;
+                    unset($record['user_email']);
+                }
+                if ($type === 'issues' && !isset($record['token_hash'])) {
+                    $record['token_hash'] = hash('sha256', random_bytes(32));
+                }
+                $table->save($record);
                 $counts[$type]++;
             }
         }

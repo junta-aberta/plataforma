@@ -7,6 +7,7 @@
 
 namespace App\Core\Files;
 
+use App\Core\Auth\UserSession;
 use Nata\Http\Request;
 use Nata\ORM\Entity;
 
@@ -61,6 +62,21 @@ class FilePolicy {
         }
 
         return $policy($file, $request) === true;
+    }
+
+/**
+ * Id of the user logged in on the request, for the policies. The Files
+ * controller has already applied the session rules (AuthUser: tenant, expiry,
+ * active account) before the policy runs, so a session that breaks them has
+ * no user any more.
+ *
+ * @param \Nata\Http\Request $request Request.
+ * @return int|null
+ */
+    public static function userId(Request $request): ?int {
+        $userId = (int)$request->getSession()->read(UserSession::USER_KEY . ".id");
+
+        return $userId > 0 ? $userId : null;
     }
 
 }

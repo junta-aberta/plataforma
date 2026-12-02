@@ -28,13 +28,6 @@ use Nata\ORM\Entity;
 class App extends BaseApp {
 
 /**
- * Session key of the message shown once after an action (saved, deleted).
- *
- * @var string
- */
-    public const FLASH_KEY = 'Admin.flash';
-
-/**
  * CSRF protection; pages never cached; management role required.
  *
  * @return mixed
@@ -52,7 +45,8 @@ class App extends BaseApp {
     }
 
 /**
- * The layout's variables: the user, the management menu and the logout form.
+ * The layout's variables: the user and the management menu (the logout form
+ * comes from the base App).
  *
  * @return mixed
  */
@@ -60,7 +54,6 @@ class App extends BaseApp {
         if (!$this->_rendersJson()) {
             $user = $this->getAuthUser();
             if ($user !== null) {
-                $this->Form->get('Auth/Logout', ['action' => '/sair']);
                 $this->set([
                     'admin_user' => $user,
                     'admin_menu' => self::menu((string)parse_url((string)$this->request->here(), PHP_URL_PATH)),
@@ -97,29 +90,6 @@ class App extends BaseApp {
         }
 
         return $menu;
-    }
-
-/**
- * Message shown once on the next management page (e.g. "Notícia guardada.").
- *
- * @param string $message Message (pt-PT).
- * @return void
- */
-    protected function _putFlash(string $message): void {
-        $this->request->getSession()->write(self::FLASH_KEY, $message);
-    }
-
-/**
- * The pending message, removed from the session.
- *
- * @return string|null
- */
-    protected function _takeFlash(): ?string {
-        $session = $this->request->getSession();
-        $message = $session->read(self::FLASH_KEY);
-        $session->delete(self::FLASH_KEY);
-
-        return is_string($message) && $message !== '' ? $message : null;
     }
 
 /**

@@ -185,6 +185,9 @@ abstract class HttpTestCase extends DatabaseTestCase {
         parent::setUp();
         self::_connection()->rollBack();
         self::_emptyDirectory(self::serverTmp() . 'cache');
+        if (is_file(self::emailLog())) {
+            unlink(self::emailLog());
+        }
         $this->_cookies = [];
         $this->_response = null;
     }
@@ -314,6 +317,84 @@ abstract class HttpTestCase extends DatabaseTestCase {
             'X-Requested-With' => 'XMLHttpRequest',
             'X-CSRF-Token' => $this->csrfToken(),
         ]);
+    }
+
+/**
+ * POSTs a multipart form (fields and files), as a browser sends a form with a
+ * file input, with the CSRF token of the cookie.
+ *
+ * @param string $host Host.
+ * @param string $path Path.
+ * @param array $data Form fields (nested arrays become name[key]).
+ * @param array<string, array<int, array{name: string, type: string, content: string}>> $files Field name => files.
+ * @return array{status: int, headers: array<string, string>, body: string} Response.
+ */
+    protected function postMultipart(string $host, string $path, array $data, array $files = []): array {
+        if (!array_key_exists('_csrfToken', $data) && $this->csrfToken() !== '') {
+            $data['_csrfToken'] = $this->csrfToken();
+        }
+        $boundary = '----junta' . bin2hex(random_bytes(8));
+        $body = '';
+        foreach (explode('&', http_build_query($data)) as $pair) {
+            if ($pair === '') {
+                continue;
+            }
+            [$name, $value] = array_map('urldecode', explode('=', $pair, 2) + [1 => '']);
+            $body .= '--' . $boundary . "\r\n" . 'Content-Disposition: form-data; name="' . $name . '"' . "\r\n\r\n" . $value . "\r\n";
+        }
+        foreach ($files as $field => $fieldFiles) {
+            foreach ($fieldFiles as $file) {
+                $body .= '--' . $boundary . "\r\n"
+                    . 'Content-Disposition: form-data; name="' . $field . '[]"; filename="' . $file['name'] . '"' . "\r\n"
+                    . 'Content-Type: ' . $file['type'] . "\r\n\r\n"
+                    . $file['content'] . "\r\n";
+            }
+        }
+        $body .= '--' . $boundary . "--\r\n";
+
+        return $this->_request('POST', $host, $path, $body, ['Content-Type' => 'multipart/form-data; boundary=' . $boundary]);
+    }
+
+/**
+ * Log of the emails "sent" by the server (Log transport), emptied before each test.
+ *
+ * @return string Path.
+ */
+    public static function emailLog(): string {
+        return self::serverTmp() . 'logs' . DS . 'email.log';
+    }
+
+/**
+ * Emails sent by the server in this test: each with to, subject and body (text).
+ *
+ * @return array<int, array{to: string, subject: string, body: string}>
+ */
+    protected function sentEmails(): array {
+        if (!is_file(self::emailLog())) {
+            return [];
+        }
+        $emails = [];
+        foreach (preg_split('/^==== .+ ====\R/m', (string)file_get_contents(self::emailLog()), -1, PREG_SPLIT_NO_EMPTY) as $entry) {
+            preg_match('/^To: (.*)\R+Subject: (.*)\R/', $entry, $match);
+            $emails[] = ['to' => $match[1] ?? '', 'subject' => $match[2] ?? '', 'body' => $entry];
+        }
+
+        return $emails;
+    }
+
+/**
+ * The first link of the last email whose path starts with $pathPrefix
+ * (e.g. "/definir-palavra-passe/").
+ *
+ * @param string $pathPrefix Start of the path.
+ * @return string Path of the link (without scheme and host).
+ */
+    protected function linkInLastEmail(string $pathPrefix): string {
+        $emails = $this->sentEmails();
+        $this->assertNotEmpty($emails, 'No email was sent.');
+        $this->assertSame(1, preg_match('#https?://[^/\s]+(' . preg_quote($pathPrefix, '#') . '[^\s]*)#', end($emails)['body'], $match), 'No link ' . $pathPrefix . ' in the last email.');
+
+        return $match[1];
     }
 
 /**

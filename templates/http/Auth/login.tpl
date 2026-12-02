@@ -20,7 +20,7 @@
                 </div>
             {Form->close}
         </div>
-        <p class="mt-24 text-s-regular text-neutral-800">Não tem palavra-passe ou esqueceu-se dela? Contacte a junta para receber um link.</p>
+        <p class="mt-24 text-s-regular text-neutral-800">Não tem conta ou esqueceu-se da palavra-passe? <a href="/criar-conta">Criar conta ou recuperar o acesso</a>.</p>
     </div>
 </div>
 {/block}

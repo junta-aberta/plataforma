@@ -10,9 +10,14 @@
 
 use Nata\Routing\Router;
 
-    Router::connect('/ocorrencias', [
-        'plugin' => 'Issues',
-        'controller' => 'issues',
-        'action' => 'index',
-        'feature' => 'issues',
-    ]);
+    Router::scope('/ocorrencias', ['plugin' => 'Issues', 'controller' => 'issues', 'feature' => 'issues'], function () {
+        Router::connect('/', ['action' => 'index']);
+        Router::connect('/nova', ['action' => 'report']);
+        Router::connect('/enviada', ['action' => 'sent']);
+        Router::connect('/acompanhar/:token', ['action' => 'follow'], ['pass' => ['token'], 'token' => '[A-Za-z0-9_-]{43}']);
+    });
+
+    Router::scope('/gestao/ocorrencias', ['prefix' => 'admin', 'plugin' => 'Issues', 'controller' => 'issues', 'feature' => 'issues'], function () {
+        Router::connect('/', ['action' => 'index']);
+        Router::connect('/:id', ['action' => 'view'], ['pass' => ['id'], 'id' => '[0-9]+']);
+    });

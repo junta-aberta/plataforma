@@ -11,27 +11,179 @@
         "phone": "200 000 000",
         "address": "Largo da Junta, 1, 0000-000 Vale Exemplo",
         "opening_hours": [
-            {"days": "Segunda a sexta", "hours": "9h00–12h30 e 14h00–17h30"},
-            {"days": "Sábado", "hours": "9h00–12h00 (primeiro sábado do mês)"}
+            {
+                "days": "Segunda a sexta",
+                "hours": "9h00–12h30 e 14h00–17h30"
+            },
+            {
+                "days": "Sábado",
+                "hours": "9h00–12h00 (primeiro sábado do mês)"
+            }
         ]
     },
     "coat_of_arms": "coat-of-arms.svg",
     "features": "all",
     "content": {
         "news_items": [
-            {"title": "Arranjo do jardim da praça principal", "slug": "arranjo-jardim-praca", "summary": "Começaram os trabalhos de requalificação do jardim.", "body": "Texto de exemplo.", "published_at": "2026-11-20 10:00:00"},
-            {"title": "Nova data da assembleia de freguesia", "slug": "nova-data-assembleia", "summary": "A sessão ordinária passa para a última semana do mês.", "body": "Texto de exemplo.", "published_at": "2026-11-25 09:00:00"},
-            {"title": "Recolha de monos no último sábado do mês", "slug": "recolha-monos", "summary": "Inscrições abertas no atendimento da junta.", "body": "Texto de exemplo.", "published_at": "2026-11-28 15:00:00"}
+            {
+                "title": "Arranjo do jardim da praça principal",
+                "slug": "arranjo-jardim-praca",
+                "summary": "Começaram os trabalhos de requalificação do jardim.",
+                "body": "Texto de exemplo.",
+                "published_at": "2026-11-20 10:00:00"
+            },
+            {
+                "title": "Nova data da assembleia de freguesia",
+                "slug": "nova-data-assembleia",
+                "summary": "A sessão ordinária passa para a última semana do mês.",
+                "body": "Texto de exemplo.",
+                "published_at": "2026-11-25 09:00:00"
+            },
+            {
+                "title": "Recolha de monos no último sábado do mês",
+                "slug": "recolha-monos",
+                "summary": "Inscrições abertas no atendimento da junta.",
+                "body": "Texto de exemplo.",
+                "published_at": "2026-11-28 15:00:00"
+            }
         ],
         "notices": [
-            {"title": "Corte de água na rua principal", "body": "Texto de exemplo de um aviso urgente.", "urgent": 1, "starts_at": "2026-12-01 08:00:00", "ends_at": "2026-12-31 23:59:00"}
+            {
+                "title": "Corte de água na rua principal",
+                "body": "Texto de exemplo de um aviso urgente.",
+                "urgent": 1,
+                "starts_at": "2026-12-01 08:00:00",
+                "ends_at": "2026-12-31 23:59:00"
+            }
         ],
         "events": [
-            {"title": "Feira de Natal", "location": "Largo da Junta", "description": "Evento de exemplo.", "starts_at": "2026-12-13 10:00:00", "ends_at": "2026-12-13 19:00:00"},
-            {"title": "Concerto de Ano Novo", "location": "Salão da Junta", "description": "Evento de exemplo.", "starts_at": "2027-01-04 21:00:00"}
+            {
+                "title": "Feira de Natal",
+                "location": "Largo da Junta",
+                "description": "Evento de exemplo.",
+                "starts_at": "2026-12-13 10:00:00",
+                "ends_at": "2026-12-13 19:00:00"
+            },
+            {
+                "title": "Concerto de Ano Novo",
+                "location": "Salão da Junta",
+                "description": "Evento de exemplo.",
+                "starts_at": "2027-01-04 21:00:00"
+            }
         ],
         "pages": [
-            {"title": "A freguesia", "slug": "a-freguesia", "body": "Texto de exemplo sobre uma freguesia fictícia.", "published": 1}
+            {
+                "title": "A freguesia",
+                "slug": "a-freguesia",
+                "body": "Texto de exemplo sobre uma freguesia fictícia.",
+                "published": 1
+            }
+        ],
+        "issues": [
+            {
+                "number": 1,
+                "category": "roads",
+                "description": "Buraco grande junto à passadeira, perigoso para quem vai de mota.",
+                "address": "Rua Principal, 120",
+                "landmark": "Em frente à padaria",
+                "reporter_name": "Rui Fictício",
+                "reporter_email": "rui@exemplo.example",
+                "status": "open",
+                "confirmed_at": "2026-11-28 09:15:00"
+            },
+            {
+                "number": 2,
+                "category": "lighting",
+                "description": "Três candeeiros apagados há uma semana.",
+                "address": "Travessa do Moinho",
+                "reporter_name": "Carla Fictícia",
+                "reporter_email": "carla@exemplo.example",
+                "status": "in_progress",
+                "confirmed_at": "2026-11-25 20:40:00",
+                "response": "Pedido de reparação enviado à empresa de iluminação pública.",
+                "latitude": "41.450000",
+                "longitude": "-8.300000",
+                "location_accuracy": 15
+            },
+            {
+                "number": 3,
+                "category": "cleaning",
+                "description": "Monos deixados ao lado do ecoponto.",
+                "address": "Largo da Feira",
+                "reporter_name": "Rui Fictício",
+                "reporter_email": "rui@exemplo.example",
+                "status": "resolved",
+                "confirmed_at": "2026-11-20 11:00:00",
+                "resolved_at": "2026-11-21 16:00:00",
+                "response": "Os monos foram recolhidos. Obrigado pelo aviso."
+            },
+            {
+                "number": 4,
+                "category": "green_spaces",
+                "description": "Ramo de árvore partido em cima do banco do jardim.",
+                "address": "Jardim da Praça",
+                "reporter_name": "Luís Fictício",
+                "reporter_email": "luis@exemplo.example",
+                "status": "open",
+                "confirmed_at": "2026-12-01 08:30:00"
+            }
+        ],
+        "atestado_requests": [
+            {
+                "user_email": "ana.fregues@exemplo.example",
+                "type": "residence",
+                "full_name": "Ana Fictícia Exemplo",
+                "tax_number": "123456789",
+                "address": "Rua Principal, 45, 0000-000 Vale Exemplo",
+                "resident_since": 2012,
+                "purpose": "apresentar no centro de saúde",
+                "status": "submitted"
+            },
+            {
+                "user_email": "ana.fregues@exemplo.example",
+                "type": "household",
+                "full_name": "Ana Fictícia Exemplo",
+                "tax_number": "123456789",
+                "address": "Rua Principal, 45, 0000-000 Vale Exemplo",
+                "purpose": "apresentar na escola",
+                "details": "Ana Fictícia Exemplo, a própria, 1985-03-10\nTomás Fictício Exemplo, filho, 2015-09-02",
+                "status": "submitted"
+            }
         ]
+    },
+    "users": [
+        {
+            "email": "presidente@vale-exemplo.example",
+            "name": "Maria Exemplo",
+            "role": [
+                "junta_admin"
+            ],
+            "permissions": [
+                "atestados/manage"
+            ]
+        },
+        {
+            "email": "balcao@vale-exemplo.example",
+            "name": "Joana Balcão",
+            "role": [
+                "staff"
+            ],
+            "permissions": [
+                "atestados/manage"
+            ]
+        },
+        {
+            "email": "ana.fregues@exemplo.example",
+            "name": "Ana Fictícia",
+            "role": [
+                "fregues"
+            ]
+        }
+    ],
+    "feature_config": {
+        "atestados": {
+            "signatory_name": "Maria Exemplo",
+            "signatory_role": "A Presidente da Junta de Freguesia"
+        }
     }
 }

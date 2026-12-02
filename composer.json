@@ -15,6 +15,7 @@
         "ext-json": "*",
         "ext-sodium": "*",
         "chillerlan/php-qrcode": "^5",
+        "dompdf/dompdf": "^3.1",
         "nataphp/core": "^1.1.9",
         "spomky-labs/otphp": "^11"
     },

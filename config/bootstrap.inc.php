@@ -169,6 +169,48 @@ use Nata\I18n\I18n;
     unset($cacheConfig);
 
 /**
+ * Email. MAIL_TRANSPORT: Log (default, development: writes the messages to
+ * var/logs/email.log, App\Email\Mailer\Transport\Log) or Smtp (production, the
+ * server's Postfix on SMTP_HOST:SMTP_PORT). Smtp upgrades to STARTTLS when the
+ * server offers it; a local Postfix presents a certificate that does not match
+ * "localhost", so the certificate is only verified for a remote host
+ * (SMTP_VERIFY_PEER overrides it). As in the author's other projects.
+ *
+ * Every email goes out from MAIL_FROM_ADDRESS with the tenant's name as the
+ * sender's name and the tenant's email as Reply-To (App\Core\Mail\TenantMail).
+ */
+    $mailTransport = (string)env('MAIL_TRANSPORT', 'Log');
+    $mailTransportConfig = ['className' => $mailTransport];
+    if ($mailTransport === 'Smtp') {
+        $smtpHost = (string)env('SMTP_HOST', 'localhost');
+        $smtpVerifyPeer = env('SMTP_VERIFY_PEER');
+        $mailTransportConfig += [
+            'host' => $smtpHost,
+            'port' => (int)env('SMTP_PORT', 25),
+            'secure' => '',
+            'auth' => false,
+            'timeout' => 30,
+            'verifyPeer' => $smtpVerifyPeer === null || $smtpVerifyPeer === ''
+                ? !in_array($smtpHost, ['localhost', '127.0.0.1', '::1'], true)
+                : filter_var($smtpVerifyPeer, FILTER_VALIDATE_BOOLEAN),
+        ];
+        unset($smtpHost, $smtpVerifyPeer);
+    }
+    Configure::write('Mail.fromAddress', (string)env('MAIL_FROM_ADDRESS', 'nao-responder@junta-aberta.pt'));
+    Configure::write('Email', [
+        'Mailer' => [
+            'default' => [
+                'from' => (string)env('MAIL_FROM_ADDRESS', 'nao-responder@junta-aberta.pt'),
+                'contentType' => 'text/html',
+                'priority' => 'normal',
+                'domain' => (string)env('TENANCY_BASE_DOMAIN', 'junta-aberta.pt'),
+                'transport' => $mailTransportConfig,
+            ],
+        ],
+    ]);
+    unset($mailTransport, $mailTransportConfig);
+
+/**
  * Routing prefixes: management area (/gestao) and platform administration
  * (/plataforma).
  */

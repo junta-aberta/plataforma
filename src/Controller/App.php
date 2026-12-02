@@ -44,6 +44,13 @@ class App extends Controller {
     public $helpers = ['Content'];
 
 /**
+ * Session key of the message shown once after an action (saved, sent, deleted).
+ *
+ * @var string
+ */
+    public const FLASH_KEY = 'Flash.message';
+
+/**
  * Before each action: pages depend on the tenant, never on a shared cache;
  * the Auth component (login at /entrar) and the authenticated user.
  *
@@ -88,8 +95,36 @@ class App extends Controller {
         }
         $this->set(self::tenantViewVars($tenant));
         $this->set('csrf_token', (string)($this->request->params['_csrfToken'] ?? ''));
+        $user = $this->getAuthUser();
+        $this->set('auth_user', $user);
+        if ($user !== null) {
+            $this->Form->get('Auth/Logout', ['action' => '/sair']);
+        }
 
         return parent::beforeRender();
+    }
+
+/**
+ * Message shown once on the next page (e.g. "Notícia guardada.", "Pedido enviado.").
+ *
+ * @param string $message Message (pt-PT).
+ * @return void
+ */
+    protected function _putFlash(string $message): void {
+        $this->request->getSession()->write(self::FLASH_KEY, $message);
+    }
+
+/**
+ * The pending message, removed from the session.
+ *
+ * @return string|null
+ */
+    protected function _takeFlash(): ?string {
+        $session = $this->request->getSession();
+        $message = $session->read(self::FLASH_KEY);
+        $session->delete(self::FLASH_KEY);
+
+        return is_string($message) && $message !== '' ? $message : null;
     }
 
 /**
@@ -186,6 +221,7 @@ class App extends Controller {
             'previous' => !empty($paging['prevPage']) ? $page - 1 : null,
             'next' => !empty($paging['nextPage']) ? $page + 1 : null,
             'path' => (string)parse_url((string)$this->request->here(), PHP_URL_PATH),
+            'query' => '',
         ];
     }
 

@@ -78,7 +78,7 @@ class PasswordSetup {
         $tokenRecord = self::_validToken($token);
         $user = $tokenRecord === null ? null : TableRegistry::get('Auth.Users')->activeById((int)$tokenRecord->user_id);
         if ($user === null) {
-            return 'Este link já não é válido. Peça um novo à junta.';
+            return 'Este link já não é válido. Peça um novo em «Criar conta ou recuperar o acesso».';
         }
 
         $error = PasswordPolicy::error($password, (string)$user->email);

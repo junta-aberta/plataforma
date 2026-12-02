@@ -1,0 +1,250 @@
+<?php
+/**
+ * Junta Aberta: tests
+ *
+ * @license EUPL-1.2
+ */
+
+namespace TestCase\Http;
+
+use App\Command\App as ConsoleCommand;
+use App\Core\Auth\Actor;
+use App\Core\Auth\Roles;
+use App\Core\Tenancy\Model\Entity\Tenant;
+use Nata\ORM\Entity;
+use Nata\ORM\TableRegistry;
+use TestCase\HttpTestCase;
+
+/**
+ * Issues through real requests: reported without an account (with a photo and
+ * the location), confirmed through the emailed link, followed by the junta,
+ * and the answer seen by the reporter.
+ */
+class IssuesHttpTest extends HttpTestCase {
+
+/**
+ * Host of the test tenant.
+ *
+ * @var string
+ */
+    private const HOST = 'ocorrencias.localhost';
+
+/**
+ * Field prefix of the report form.
+ *
+ * @var string
+ */
+    private const FORM = 'issue__report';
+
+/**
+ * Password of the staff account.
+ *
+ * @var string
+ */
+    private const PASSWORD = 'uma frase longa de teste';
+
+/**
+ * A valid 1x1 PNG.
+ *
+ * @var string
+ */
+    private const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+/**
+ * Tenant of the test.
+ *
+ * @var \App\Core\Tenancy\Model\Entity\Tenant
+ */
+    private Tenant $_tenant;
+
+/**
+ * Tenant with the issues feature, an email for the junta and a staff account.
+ *
+ * @return void
+ */
+    protected function setUp(): void {
+        parent::setUp();
+        $this->_tenant = $this->createTenant('ocorrencias', ['email' => 'geral@ocorrencias.example']);
+        $this->setFeatures($this->_tenant, ['issues' => true]);
+        $this->withTenant($this->_tenant, function () {
+            $account = TableRegistry::get('Auth.Users')->save([
+                'email' => 'staff@ocorrencias.example',
+                'name' => 'Funcionária',
+                'password_hash' => password_hash(self::PASSWORD, PASSWORD_DEFAULT),
+                'active' => 1,
+            ]);
+            Roles::assign((int)$account->id, Roles::STAFF, Actor::console(new ConsoleCommand()));
+        });
+    }
+
+/**
+ * The whole life of an issue.
+ *
+ * @return void
+ */
+    public function testReportConfirmFollowAndAnswer(): void {
+        $this->get(self::HOST, '/ocorrencias/nova');
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('enctype="multipart/form-data"', $this->body());
+        $this->assertStringContainsString('data-geolocation', $this->body());
+
+        $this->postMultipart(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report()], [
+            'photos' => [['name' => 'buraco.png', 'type' => 'image/png', 'content' => base64_decode(self::PNG)]],
+        ]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->assertStringEndsWith('/ocorrencias/enviada', (string)$this->location());
+
+        $issue = $this->_issue();
+        $this->assertSame('unconfirmed', $issue->status);
+        $this->assertSame(1, (int)$issue->number);
+        $this->assertSame('ana@exemplo.test', $issue->reporter_email);
+        $this->assertSame('41.444400', (string)$issue->latitude);
+        $this->assertSame(12, (int)$issue->location_accuracy);
+        $photos = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Issues.IssuePhotos')->filesOf((int)$issue->id));
+        $this->assertCount(1, $photos);
+
+        // Not confirmed: the junta does not see it, and only the reporter got an email.
+        $this->assertCount(1, $this->sentEmails());
+        $this->assertSame('ana@exemplo.test', $this->sentEmails()[0]['to']);
+        $followPath = $this->linkInLastEmail('/ocorrencias/acompanhar/');
+        $this->_login();
+        $this->get(self::HOST, '/gestao/ocorrencias');
+        $this->assertStringNotContainsString('Buraco grande', $this->body());
+        $this->get(self::HOST, '/gestao/ocorrencias/' . $issue->id);
+        $this->assertSame(404, $this->statusCode());
+
+        // The reporter confirms (a POST: a GET of the link never confirms).
+        $this->get(self::HOST, $followPath);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Confirmar a ocorrência', $this->body());
+        $this->assertSame('unconfirmed', $this->_issue()->status);
+        $this->post(self::HOST, $followPath, ['confirm' => '1']);
+        $this->assertSame(303, $this->statusCode());
+        $this->assertSame('open', $this->_issue()->status);
+        $emails = $this->sentEmails();
+        $this->assertSame('geral@ocorrencias.example', end($emails)['to']);
+        $this->assertStringContainsString('Nova ocorrência n.º 1', end($emails)['subject']);
+
+        // The junta sees it, with the photo (only for the management roles).
+        $this->get(self::HOST, '/gestao/ocorrencias');
+        $this->assertStringContainsString('Avenida Central', $this->body());
+        $this->get(self::HOST, '/gestao/ocorrencias/' . $issue->id);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('/ficheiros/' . $photos[0]->uuid, $this->body());
+        $this->assertStringContainsString('openstreetmap.org/?mlat=41.444400&amp;mlon=-8.296200', $this->body());
+        $this->get(self::HOST, '/ficheiros/' . $photos[0]->uuid);
+        $this->assertSame(200, $this->statusCode());
+
+        $this->post(self::HOST, '/gestao/ocorrencias/' . $issue->id, ['issue__update' => [
+            'status' => 'resolved',
+            'response' => 'O buraco foi tapado.',
+            'internal_notes' => 'Equipa da manhã.',
+        ]]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->assertSame('resolved', $this->_issue()->status);
+        $this->assertNotNull($this->_issue()->resolved_at);
+        $emails = $this->sentEmails();
+        $this->assertSame('ana@exemplo.test', end($emails)['to']);
+        $this->assertStringContainsString('O buraco foi tapado.', end($emails)['body']);
+
+        // The reporter sees the answer, never the internal notes; nobody else gets the photo.
+        $this->post(self::HOST, '/sair', ['auth__logout' => ['logout' => '1']]);
+        $this->get(self::HOST, $followPath);
+        $this->assertStringContainsString('Resolvida', $this->body());
+        $this->assertStringContainsString('O buraco foi tapado.', $this->body());
+        $this->assertStringNotContainsString('Equipa da manhã.', $this->body());
+        $this->get(self::HOST, '/ficheiros/' . $photos[0]->uuid);
+        $this->assertSame(404, $this->statusCode());
+    }
+
+/**
+ * A logged-in user reporting with the account's email skips the confirmation.
+ *
+ * @return void
+ */
+    public function testAccountEmailIsConfirmedAtOnce(): void {
+        $this->_login();
+        $this->get(self::HOST, '/ocorrencias/nova');
+        $this->assertStringContainsString('value="staff@ocorrencias.example"', $this->body());
+        $this->postMultipart(self::HOST, '/ocorrencias/nova', [self::FORM => ['reporter_email' => 'staff@ocorrencias.example'] + $this->_report()]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->assertStringContainsString('/ocorrencias/acompanhar/', (string)$this->location());
+        $this->assertSame('open', $this->_issue()->status);
+    }
+
+/**
+ * A file that is not an image is refused and nothing is saved; the other
+ * fields come back filled.
+ *
+ * @return void
+ */
+    public function testRefusesFilesThatAreNotImages(): void {
+        $this->get(self::HOST, '/ocorrencias/nova');
+        $this->postMultipart(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report()], [
+            'photos' => [['name' => 'foto.jpg', 'type' => 'image/jpeg', 'content' => '<?php echo 1;']],
+        ]);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Só são aceites ficheiros JPG, PNG ou WebP.', $this->body());
+        $this->assertStringContainsString('Avenida Central', $this->body());
+        $this->assertSame(0, $this->withTenant($this->_tenant, fn () => TableRegistry::get('Issues.Issues')->find()->count()));
+        $this->assertSame([], $this->sentEmails());
+    }
+
+/**
+ * Reports per IP are limited.
+ *
+ * @return void
+ */
+    public function testLimitPerIp(): void {
+        $this->configureServer(['Issues.limitPerIp' => ['count' => 1, 'seconds' => 3600]]);
+        $this->get(self::HOST, '/ocorrencias/nova');
+        $this->postMultipart(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report()]);
+        $this->assertSame(303, $this->statusCode());
+        $this->postMultipart(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report()]);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Demasiadas ocorrências', $this->body());
+    }
+
+/**
+ * Fields of a report.
+ *
+ * @return array<string, string>
+ */
+    private function _report(): array {
+        return [
+            'category' => 'roads',
+            'description' => 'Buraco grande no meio da estrada.',
+            'address' => 'Avenida Central, 10',
+            'landmark' => 'Em frente à farmácia',
+            'latitude' => '41.4444',
+            'longitude' => '-8.2962',
+            'location_accuracy' => '12.4',
+            'reporter_name' => 'Ana',
+            'reporter_email' => ' Ana@Exemplo.test ',
+        ];
+    }
+
+/**
+ * Logs in as the staff account.
+ *
+ * @return void
+ */
+    private function _login(): void {
+        $this->get(self::HOST, '/entrar');
+        $this->post(self::HOST, '/entrar', ['auth__login' => ['email' => 'staff@ocorrencias.example', 'password' => self::PASSWORD]]);
+        $this->assertSame(303, $this->statusCode());
+    }
+
+/**
+ * The (only) issue of the test tenant.
+ *
+ * @return \Nata\ORM\Entity
+ */
+    private function _issue(): Entity {
+        $issue = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Issues.Issues')->find()->first());
+        $this->assertNotNull($issue);
+
+        return $issue;
+    }
+
+}

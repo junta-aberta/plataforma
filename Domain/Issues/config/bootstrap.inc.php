@@ -2,13 +2,44 @@
 /**
  * Issues (reported problems) module: bootstrap.
  *
- * Here the module registers what it needs in the core (e.g. the access
- * policies of its private files, FilePolicy::register()) and the path of its
- * entry in the public menu (the same path as its index route).
+ * The categories, the limits of the reports, the access policy of the photos
+ * and the paths of the module's entries in the public and management menus.
  *
  * @license EUPL-1.2
  */
 
+use App\Core\Auth\Roles;
+use App\Core\Files\FilePolicy;
+use Domain\Issues\Model\Table\IssuePhotos;
 use Nata\Core\Configure;
 
     Configure::write('Features.urls.issues', '/ocorrencias');
+    Configure::write('Features.adminUrls.issues', '/gestao/ocorrencias');
+
+    Configure::write('Issues', [
+        // Stored value => label. The same for every junta (no per-junta lists).
+        'categories' => [
+            'roads' => 'Pavimento, passeios e buracos',
+            'lighting' => 'Iluminação pública',
+            'cleaning' => 'Limpeza e recolha de lixo',
+            'green_spaces' => 'Jardins e espaços verdes',
+            'signage' => 'Sinalização e trânsito',
+            'urban_furniture' => 'Bancos, parques infantis e mobiliário urbano',
+            'animals' => 'Animais abandonados ou perigosos',
+            'other' => 'Outro',
+        ],
+        'maxPhotos' => 3,
+        'maxPhotoBytes' => 8 * 1024 * 1024,
+        // Reports per IP (a junta's own network shares one IP: generous).
+        'limitPerIp' => ['count' => 10, 'seconds' => 3600],
+    ]);
+
+/**
+ * The photos of an issue are seen only by the junta (any management role):
+ * they may show people, cars and houses.
+ */
+    FilePolicy::register(IssuePhotos::FILE_CATEGORY, function ($file, $request): bool {
+        $userId = FilePolicy::userId($request);
+
+        return $userId !== null && array_intersect(Roles::MANAGEMENT, Roles::forUser($userId)) !== [];
+    });

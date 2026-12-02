@@ -4,7 +4,7 @@
         <h1 class="text-2xl-bold">Avisos</h1>
         <a href="{$content_url}/novo" class="button">Novo aviso</a>
     </div>
-    {include file='Admin/shared/_flash.tpl'}
+    {include file='shared/_flash.tpl'}
     {if $rows}
     <div class="mt-32 overflow-x-auto">
         <table class="admin-table">

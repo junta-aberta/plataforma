@@ -11,6 +11,7 @@ use App\Core\Auth\LoginService;
 use App\Core\Auth\Middleware\TenantSession;
 use App\Core\Auth\PasswordPolicy;
 use App\Core\Auth\PasswordSetup;
+use App\Core\Auth\Registration;
 use App\Core\Auth\Roles;
 use App\Core\Auth\UserSession;
 use App\Core\Http\ClientIp;
@@ -42,7 +43,7 @@ class Auth extends App {
         $result = parent::beforeFilter();
         $this->loadComponent('Csrf');
         $this->response->header(['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex']);
-        $this->Auth->allow(['login', 'logout', 'setPassword']);
+        $this->Auth->allow(['login', 'logout', 'setPassword', 'register', 'registerSent']);
 
         return $result;
     }
@@ -71,9 +72,37 @@ class Auth extends App {
         }
         $this->_startSession($user);
 
-        $isManagement = array_intersect(Roles::MANAGEMENT, Roles::forUser((int)$user->id)) !== [];
+        return $this->_redirectTo($this->_afterLoginUrl($user));
+    }
 
-        return $this->_redirectTo($isManagement ? '/gestao' : '/');
+/**
+ * 'Criar conta ou recuperar o acesso': sends a link to set the password
+ * (Registration). The answer is the same whether the email has an account or not.
+ *
+ * @return \Nata\Http\Response|null
+ */
+    public function register() {
+        $this->_title('Criar conta ou recuperar o acesso');
+        $form = $this->Form->get('Auth/Register');
+        if (!$form->isValid()) {
+            return null;
+        }
+        if (!(new Registration())->request((string)$form->data('name'), (string)$form->data('email'), ClientIp::current())) {
+            $form->formError('Demasiados pedidos a partir desta ligação. Tente de novo daqui a uma hora.');
+
+            return null;
+        }
+
+        return $this->_redirectTo('/criar-conta/enviado');
+    }
+
+/**
+ * Page after a registration request ('Verifique o seu email').
+ *
+ * @return void
+ */
+    public function registerSent(): void {
+        $this->_title('Verifique o seu email');
     }
 
 /**
@@ -140,6 +169,26 @@ class Auth extends App {
         $this->request->getSession()->write(self::PASSWORD_SET_KEY, true);
 
         return $this->_redirectTo('/entrar');
+    }
+
+/**
+ * Where a login goes: the page that asked for it (Auth.redirect, kept by the
+ * Auth component when it sent the user to the login), else the management
+ * area for a management role and the home page for a fregues.
+ *
+ * @param \Nata\ORM\Entity $user User.
+ * @return string Path.
+ */
+    protected function _afterLoginUrl(Entity $user): string {
+        $session = $this->request->getSession();
+        $requested = $session->read('Auth.redirect');
+        $session->delete('Auth.redirect');
+        if (is_string($requested) && preg_match('#^/(?!/)[^\\\\]*$#', $requested) && !str_starts_with($requested, '/entrar')) {
+            return $requested;
+        }
+        $isManagement = array_intersect(Roles::MANAGEMENT, Roles::forUser((int)$user->id)) !== [];
+
+        return $isManagement ? '/gestao' : '/';
     }
 
 /**

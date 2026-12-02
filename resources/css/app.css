@@ -307,6 +307,49 @@
   }
 
   /* Flash messages (Alert helper). */
+  /* Box of information (no hover: not a link). */
+  .panel {
+    padding: var(--spacing-24);
+    border: 2px solid var(--color-neutral-200);
+    border-radius: var(--radius-8);
+    background-color: var(--color-white);
+  }
+
+  /* Status of an issue or a request: the text says it, the colour only helps
+     (dark text on a light tint, AA). */
+  .status-badge {
+    display: inline-block;
+    padding: 0 var(--spacing-8);
+    border-radius: var(--radius-8);
+    border: 1px solid var(--color-neutral-300);
+    background-color: var(--color-neutral-50);
+    color: var(--color-neutral-900);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .status-open,
+  .status-submitted {
+    border-color: var(--color-informative-300);
+    background-color: var(--color-informative-50);
+  }
+
+  .status-in_progress {
+    border-color: var(--color-warning-300);
+    background-color: var(--color-warning-50);
+  }
+
+  .status-resolved,
+  .status-issued {
+    border-color: var(--color-success-300);
+    background-color: var(--color-success-50);
+  }
+
+  .status-rejected {
+    border-color: var(--color-danger-300);
+    background-color: var(--color-danger-50);
+  }
+
   .flash {
     padding: var(--spacing-16) var(--spacing-24);
     border-left: 8px solid var(--color-success-700);
@@ -360,6 +403,25 @@
 
   .field-datetime {
     max-width: 20rem;
+  }
+
+  .field-select {
+    max-width: 32rem;
+    cursor: pointer;
+  }
+
+  /* File input of the plain multipart forms (photos, documents). */
+  .field-file {
+    display: block;
+    width: 100%;
+    max-width: 32rem;
+    padding: var(--spacing-8) 0;
+    font: inherit;
+  }
+
+  .field-file:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
   }
 
   .field-checkbox {
