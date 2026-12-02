@@ -310,6 +310,41 @@
                 "email": "associacao@vale-exemplo.example",
                 "position": 1
             }
+        ],
+        "highlights": [
+            {
+                "title": "Feira de Natal",
+                "subtitle": "Sábado, 13 de dezembro, no Largo da Junta.",
+                "link_url": "/agenda",
+                "position": 1,
+                "public_file": {
+                    "path": "destaques/feira-de-natal.png",
+                    "category": "highlights",
+                    "column": "image_path"
+                }
+            },
+            {
+                "title": "Viu um problema na rua?",
+                "subtitle": "Reporte uma ocorrência e acompanhe a resolução.",
+                "link_url": "/ocorrencias",
+                "position": 2,
+                "public_file": {
+                    "path": "destaques/ocorrencias.png",
+                    "category": "highlights",
+                    "column": "image_path"
+                }
+            },
+            {
+                "title": "Atestados pela internet",
+                "subtitle": "Peça e descarregue sem sair de casa.",
+                "link_url": "/atestados",
+                "position": 3,
+                "public_file": {
+                    "path": "destaques/atestados.png",
+                    "category": "highlights",
+                    "column": "image_path"
+                }
+            }
         ]
     },
     "users": [

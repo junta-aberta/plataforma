@@ -1,0 +1,68 @@
+<?php
+/**
+ * Junta Aberta
+ *
+ * @license EUPL-1.2
+ */
+
+namespace Domain\Highlights\Model\Table;
+
+use App\Core\Tenancy\TenantScopedTable;
+use Nata\ORM\Query;
+
+/**
+ * Highlights of the home page: table highlights (domain table, scoped by tenant).
+ */
+class Highlights extends TenantScopedTable {
+
+/**
+ * Published highlights, in their order.
+ *
+ * @param \Nata\ORM\Query $query Query.
+ * @param array $options Options.
+ * @return \Nata\ORM\Query
+ */
+    public function findPublished(Query $query, array $options): Query {
+        return $query
+            ->where(['Highlights.published' => 1])
+            ->order(['Highlights.position' => 'ASC', 'Highlights.id' => 'ASC']);
+    }
+
+/**
+ * Moves a highlight one place up or down in the order. The positions are
+ * renumbered 1..n first, so that gaps and repeated numbers never block a move.
+ *
+ * @param int $id Highlight.
+ * @param int $direction -1 (up) or 1 (down).
+ * @return bool Whether it moved.
+ */
+    public function move(int $id, int $direction): bool {
+        $ids = [];
+        foreach ($this->find()->select(['Highlights.id'])->order(['Highlights.position' => 'ASC', 'Highlights.id' => 'ASC'])->hydrate(false)->toArray() as $row) {
+            $ids[] = (int)$row['id'];
+        }
+        $index = array_search($id, $ids, true);
+        $target = $index === false ? false : $index + $direction;
+        if ($index === false || $target < 0 || $target >= count($ids)) {
+            return false;
+        }
+        [$ids[$index], $ids[$target]] = [$ids[$target], $ids[$index]];
+        foreach ($ids as $position => $highlightId) {
+            $this->updateAll(['position' => $position + 1], ['id' => $highlightId]);
+        }
+
+        return true;
+    }
+
+/**
+ * Position for a new highlight: after the last one.
+ *
+ * @return int
+ */
+    public function nextPosition(): int {
+        $row = $this->find()->select(['highest' => 'MAX(Highlights.position)'])->hydrate(false)->first();
+
+        return (int)($row['highest'] ?? 0) + 1;
+    }
+
+}

@@ -29,6 +29,7 @@
             "Domain\\Directory\\": "Domain/Directory/src/",
             "Domain\\Documents\\": "Domain/Documents/src/",
             "Domain\\Events\\": "Domain/Events/src/",
+            "Domain\\Highlights\\": "Domain/Highlights/src/",
             "Domain\\Issues\\": "Domain/Issues/src/",
             "Domain\\News\\": "Domain/News/src/",
             "Domain\\Notices\\": "Domain/Notices/src/",

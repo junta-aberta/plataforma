@@ -9,6 +9,7 @@
  */
 
 return [
+    'highlights' => 'Destaques',
     'news' => 'Notícias',
     'notices' => 'Avisos',
     'events' => 'Agenda',

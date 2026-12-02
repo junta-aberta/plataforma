@@ -39,7 +39,8 @@ use Throwable;
  * each password), `feature_config` (feature => config, e.g. the signatory of
  * the atestados) and `content` (type => records; a record's `user_email` becomes
  * the `user_id` of that account; a record's `file` {path, category}, relative to
- * the seed's folder, is stored as a private file and becomes its `file_id`; an issue or a contact message without `token_hash` gets a random one; an office term's `members`
+ * the seed's folder, is stored as a private file and becomes its `file_id`; a `public_file`
+ * {path, category, column} is stored as a public file, its path in `column`; an issue or a contact message without `token_hash` gets a random one; an office term's `members`
  * are the members of its orgaos).
  */
 class Seed extends App {
@@ -67,6 +68,7 @@ class Seed extends App {
         'office_terms' => 'Orgaos.OfficeTerms',
         'contact_requests' => 'Requests.ContactRequests',
         'directory_entries' => 'Directory.DirectoryEntries',
+        'highlights' => 'Highlights.Highlights',
     ];
 
 /**
@@ -195,6 +197,14 @@ class Seed extends App {
                     }
                     $record['file_id'] = (int)FileStorage::storePrivate($path, basename($path), (string)$record['file']['category'])->id;
                     unset($record['file']);
+                }
+                if (isset($record['public_file'])) {
+                    $path = $baseDir . DS . str_replace(['..', '/'], ['', DS], (string)$record['public_file']['path']);
+                    if (!is_file($path)) {
+                        throw new InvalidArgumentException(sprintf('Seed: missing file %s.', $record['public_file']['path']));
+                    }
+                    $record[(string)$record['public_file']['column']] = (string)FileStorage::storePublic($path, basename($path), (string)$record['public_file']['category'])->path;
+                    unset($record['public_file']);
                 }
                 if (in_array($type, ['issues', 'contact_requests'], true) && !isset($record['token_hash'])) {
                     $record['token_hash'] = hash('sha256', random_bytes(32));

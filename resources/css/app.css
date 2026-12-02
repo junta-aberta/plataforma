@@ -350,6 +350,23 @@
     background-color: var(--color-danger-50);
   }
 
+  /* A highlight of the home page: the whole card is the link; the title is
+     underlined on hover and the card gets the focus ring. */
+  .highlight-card a {
+    display: block;
+    color: var(--color-neutral-900);
+    border-radius: var(--radius-8);
+  }
+
+  .highlight-card a:hover span:first-of-type {
+    text-decoration: underline;
+  }
+
+  .highlight-card a:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+
   .flash {
     padding: var(--spacing-16) var(--spacing-24);
     border-left: 8px solid var(--color-success-700);
