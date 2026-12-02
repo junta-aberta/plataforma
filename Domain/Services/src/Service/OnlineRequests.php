@@ -177,7 +177,8 @@ class OnlineRequests {
 
 /**
  * Why a request cannot get a status yet (the inbox's guard), or null: it is
- * done only after the checks its service asks for.
+ * done only after the checks its service asks for and, for a service that
+ * issues a document, by issuing it (DocumentIssuer).
  *
  * @param \Nata\ORM\Entity $item Request of the inbox.
  * @param string $status New status.
@@ -192,6 +193,22 @@ class OnlineRequests {
         if ($service === null) {
             return null;
         }
+        if ($service->issuesDocument()) {
+            return 'Este pedido conclui-se ao emitir o documento (botão «Emitir o documento»).';
+        }
+
+        return self::missingCheck($request, $service);
+    }
+
+/**
+ * The first check at the counter its service asks for that is still missing,
+ * or null.
+ *
+ * @param \Nata\ORM\Entity $request Request.
+ * @param \Nata\ORM\Entity $service Its service.
+ * @return string|null Message (pt-PT).
+ */
+    public static function missingCheck(Entity $request, Entity $service): ?string {
         if ($service->checksIdentityInPerson() && $request->identity_checked_at === null) {
             return 'Antes de concluir, registe que confirmou a identidade do freguês ao balcão.';
         }
@@ -203,7 +220,8 @@ class OnlineRequests {
     }
 
 /**
- * Deletes a request with its documents (records and files).
+ * Deletes a request with its attachments and its issued document (records and
+ * files).
  *
  * @param \Nata\ORM\Entity $request Request.
  * @return void
@@ -211,9 +229,16 @@ class OnlineRequests {
     public function delete(Entity $request): void {
         $fileTable = TableRegistry::get('Services.ServiceRequestFiles');
         $files = $fileTable->filesOf((int)$request->id);
+        $documents = TableRegistry::get('Services.ServiceDocuments');
+        $document = $documents->ofRequest((int)$request->id);
+        $documentFiles = $document === null || !$document->file_id ? [] : TableRegistry::get('Files.Files')->find()->where(['Files.id' => (int)$document->file_id])->toArray();
+        $documents->deleteAll(['service_request_id' => (int)$request->id]);
         $fileTable->deleteAll(['service_request_id' => (int)$request->id]);
         TableRegistry::get('Services.ServiceRequests')->deleteAll(['id' => (int)$request->id]);
         Inbox::remove(ServiceRequests::INBOX_TYPE, (int)$request->id);
+        foreach ($documentFiles as $file) {
+            FileStorage::delete($file);
+        }
         foreach ($files as $file) {
             FileStorage::delete($file);
         }

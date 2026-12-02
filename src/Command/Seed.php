@@ -38,11 +38,12 @@ use Throwable;
  * Besides the tenant: `users` (accounts without a password, with roles and
  * module permissions "module/permission"; the command prints the link to set
  * each password), `feature_config` (feature => config, e.g. the signatory of
- * the atestados) and `content` (type => records; a record's `user_email` becomes
+ * the documents of the services) and `content` (type => records; a record's `user_email` becomes
  * the `user_id` of that account; a record's `file` {path, category}, relative to
  * the seed's folder, is stored as a private file and becomes its `file_id`; a `public_file`
  * {path, category, column} is stored as a public file, its path in `column`; an issue or a contact message without `token_hash` gets a random one; an office term's `members`
- * are the members of its orgaos; a record's `inbox` {type, reference, title,
+ * are the members of its orgaos; a service's `fields` are the questions of its
+ * form; a service request's `service_slug` becomes its `service_id`; a record's `inbox` {type, reference, title,
  * name, email, status, response, ...} puts it in the inbox, without emails).
  */
 class Seed extends App {
@@ -65,7 +66,8 @@ class Seed extends App {
         'events' => 'Events.Events',
         'pages' => 'Pages.Pages',
         'issues' => 'Issues.Issues',
-        'atestado_requests' => 'Atestados.AtestadoRequests',
+        'services' => 'Services.Services',
+        'service_requests' => 'Services.ServiceRequests',
         'documents' => 'Documents.Documents',
         'office_terms' => 'Orgaos.OfficeTerms',
         'contact_requests' => 'Requests.ContactRequests',
@@ -212,10 +214,22 @@ class Seed extends App {
                 if (in_array($type, ['issues', 'contact_requests'], true) && !isset($record['token_hash'])) {
                     $record['token_hash'] = hash('sha256', random_bytes(32));
                 }
+                if (isset($record['service_slug'])) {
+                    $service = TableRegistry::get('Services.Services')->find()->where(['Services.slug' => (string)$record['service_slug']])->first();
+                    if ($service === null) {
+                        throw new InvalidArgumentException(sprintf('Seed: no service %s for a %s record.', $record['service_slug'], $type));
+                    }
+                    $record['service_id'] = (int)$service->id;
+                    unset($record['service_slug']);
+                }
                 $members = (array)($record['members'] ?? []);
+                $fields = (array)($record['fields'] ?? []);
                 $inbox = isset($record['inbox']) ? (array)$record['inbox'] : null;
-                unset($record['members'], $record['inbox']);
+                unset($record['members'], $record['fields'], $record['inbox']);
                 $saved = $table->save($record);
+                foreach (array_values($fields) as $position => $field) {
+                    TableRegistry::get('Services.ServiceFields')->save(['service_id' => (int)$saved->id, 'position' => $position + 1] + (array)$field);
+                }
                 if ($inbox !== null) {
                     $this->_openInboxItem($inbox, (int)$saved->id);
                 }
@@ -234,7 +248,7 @@ class Seed extends App {
  * sample data).
  *
  * @param array $inbox type, reference, title, name, email and, optionally,
- *   user_email, follow_path, permission, status, response, internal_notes,
+ *   user_email, follow_path ({id}: the row's id), permission, status, response, internal_notes,
  *   external_reference, due_on, closed_at.
  * @param int $sourceId The module's row.
  * @return void
@@ -243,6 +257,9 @@ class Seed extends App {
         if (isset($inbox['user_email'])) {
             $user = TableRegistry::get('Auth.Users')->find()->where(['Users.email' => Email::normalize((string)$inbox['user_email'])])->first();
             $inbox['user_id'] = $user === null ? null : (int)$user->id;
+        }
+        if (isset($inbox['follow_path'])) {
+            $inbox['follow_path'] = str_replace('{id}', (string)$sourceId, (string)$inbox['follow_path']);
         }
         $item = Inbox::open((string)$inbox['type'], $sourceId, $inbox);
         $item->set(array_intersect_key($inbox, array_flip(['status', 'response', 'internal_notes', 'external_reference', 'due_on', 'closed_at'])));

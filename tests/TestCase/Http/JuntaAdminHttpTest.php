@@ -59,7 +59,7 @@ class JuntaAdminHttpTest extends HttpTestCase {
     protected function setUp(): void {
         parent::setUp();
         $this->_tenant = $this->createTenant('admin-junta');
-        $this->setFeatures($this->_tenant, ['atestados' => true]);
+        $this->setFeatures($this->_tenant, ['services' => true]);
         $this->withTenant($this->_tenant, function () {
             $actor = Actor::console(new ConsoleCommand());
             foreach (['admin@junta.example' => Roles::JUNTA_ADMIN, 'staff@junta.example' => Roles::STAFF, 'ana@exemplo.test' => Roles::FREGUES] as $email => $role) {
@@ -104,19 +104,19 @@ class JuntaAdminHttpTest extends HttpTestCase {
     public function testManagementAccounts(): void {
         $this->_login('admin@junta.example');
         $this->get(self::HOST, '/gestao/utilizadores/nova');
-        $this->assertStringContainsString('Tratar atestados', $this->body());
+        $this->assertStringContainsString('Tratar pedidos com dados sensíveis', $this->body());
         $this->post(self::HOST, '/gestao/utilizadores/nova', ['user__staff' => [
             'name' => 'Rui Balcão',
             'email' => 'rui@junta.example',
             'role' => Roles::STAFF,
-            'permissions' => ['atestados/manage'],
+            'permissions' => ['services/restricted'],
         ]]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $rui = $this->_user('rui@junta.example');
         $this->assertNull($rui->password_hash);
         $this->_inTenant(function () use ($rui) {
             $this->assertSame([Roles::STAFF], Roles::forUser((int)$rui->id));
-            $this->assertTrue(Permissions::has((int)$rui->id, 'atestados', 'manage'));
+            $this->assertTrue(Permissions::has((int)$rui->id, 'services', 'restricted'));
         });
         $this->assertSame('rui@junta.example', $this->sentEmails()[0]['to']);
         $this->linkInLastEmail('/definir-palavra-passe/');
@@ -140,7 +140,7 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->_inTenant(function () use ($rui) {
             $this->assertSame([Roles::EXECUTIVO], Roles::forUser((int)$rui->id));
-            $this->assertFalse(Permissions::has((int)$rui->id, 'atestados', 'manage'));
+            $this->assertFalse(Permissions::has((int)$rui->id, 'services', 'restricted'));
         });
         $this->assertSame(0, (int)$this->_user('rui@junta.example')->active);
 

@@ -140,13 +140,15 @@ class Inbox {
 
 /**
  * Changes only the status (e.g. a module's action that closes the request,
- * like issuing a document), with the same email to the person.
+ * like issuing a document), with the same email to the person. The guard of
+ * the type is not asked: the module's action is the check.
  *
  * @param \Nata\ORM\Entity $item Request.
  * @param string $status New status.
+ * @param array<int, string> $paragraphs More paragraphs for the email (pt-PT).
  * @return void
  */
-    public static function setStatus(Entity $item, string $status): void {
+    public static function setStatus(Entity $item, string $status, array $paragraphs = []): void {
         if ((string)$item->status === $status) {
             return;
         }
@@ -155,7 +157,7 @@ class Inbox {
             'closed_at' => in_array($status, InboxItems::CLOSED, true) ? ($item->closed_at ?? gmdate('Y-m-d H:i:s')) : null,
         ]);
         TableRegistry::get('Inbox.InboxItems')->save($item);
-        self::notify($item, false);
+        self::notify($item, false, $paragraphs);
     }
 
 /**
@@ -164,9 +166,10 @@ class Inbox {
  *
  * @param \Nata\ORM\Entity $item Request.
  * @param bool $withResponse Whether to include the answer.
+ * @param array<int, string> $extra More paragraphs (pt-PT).
  * @return void
  */
-    public static function notify(Entity $item, bool $withResponse): void {
+    public static function notify(Entity $item, bool $withResponse, array $extra = []): void {
         $paragraphs = [
             sprintf('Olá %s,', $item->name),
             sprintf('%s («%s») está agora: %s.', $item->reference, $item->title, $item->publicStatusLabel()),
@@ -177,6 +180,7 @@ class Inbox {
         if ($withResponse && trim((string)$item->response) !== '') {
             $paragraphs[] = 'Resposta da junta:' . "\n" . trim((string)$item->response);
         }
+        array_push($paragraphs, ...$extra);
         $button = null;
         if ($item->follow_path) {
             $button = ['label' => 'Ver o pedido', 'url' => TenantMail::url((string)$item->follow_path)];

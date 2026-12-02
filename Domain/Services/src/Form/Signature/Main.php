@@ -5,13 +5,14 @@
  * @license EUPL-1.2
  */
 
-namespace Domain\Atestados\Form\Settings;
+namespace Domain\Services\Form\Signature;
 
 use App\Form\App;
 
 /**
- * Signatory of the atestados (/gestao/atestados/configuracao): name, role and
- * the scanned signature (file input in the template; plain multipart POST).
+ * Signatory of the documents issued by the services (atestados, declarações;
+ * /gestao/servicos/assinatura): name, role and the scanned signature (file
+ * input in the template; plain multipart POST).
  */
 class Main extends App {
 

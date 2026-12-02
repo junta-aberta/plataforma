@@ -20,10 +20,11 @@ use RuntimeException;
 
 /**
  * Gives (or takes away, with --revoke) a module permission to an account of a
- * tenant, e.g. the one to handle the atestados. Audited by Permissions.
+ * tenant, e.g. the one to handle the requests with sensitive data (atestados).
+ * Audited by Permissions.
  *
  * Example:
- *   bin/nata user_permission --tenant=vale-exemplo --email=nome@exemplo.pt --module=atestados --permission=manage
+ *   bin/nata user_permission --tenant=vale-exemplo --email=nome@exemplo.pt --module=services --permission=restricted
  */
 class UserPermission extends App {
 
@@ -83,8 +84,8 @@ class UserPermission extends App {
         $optionParser->addOptions([
             'tenant' => ['help' => 'Slug da freguesia.'],
             'email' => ['help' => 'Email da conta.'],
-            'module' => ['help' => 'Módulo (por exemplo: atestados).'],
-            'permission' => ['help' => 'Permissão (por exemplo: manage).'],
+            'module' => ['help' => 'Módulo (por exemplo: services).'],
+            'permission' => ['help' => 'Permissão (por exemplo: restricted).'],
             'revoke' => ['help' => 'Retira a permissão em vez de a dar.', 'boolean' => true],
         ]);
 

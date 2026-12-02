@@ -19,7 +19,8 @@
                 "days": "Sábado",
                 "hours": "9h00–12h00 (primeiro sábado do mês)"
             }
-        ]
+        ],
+        "municipal_holiday": "easter+39"
     },
     "coat_of_arms": "coat-of-arms.svg",
     "features": "all",
@@ -156,26 +157,434 @@
                 }
             }
         ],
-        "atestado_requests": [
+        "services": [
             {
-                "user_email": "ana.fregues@exemplo.example",
-                "type": "residence",
-                "full_name": "Ana Fictícia Exemplo",
-                "tax_number": "123456789",
-                "address": "Rua Principal, 45, 0000-000 Vale Exemplo",
-                "resident_since": 2012,
-                "purpose": "apresentar no centro de saúde",
-                "status": "submitted"
+                "slug": "atestado-de-residencia",
+                "title": "Atestado de residência",
+                "summary": "Confirma que vive na freguesia, na morada indicada.",
+                "description": "Pedido frequente para a escola, o centro de saúde ou as Finanças.\n\nSe a junta não o conhecer, traga duas testemunhas recenseadas na freguesia.",
+                "required_documents": "Documento de identificação\nComprovativo de morada (por exemplo, uma fatura recente)",
+                "witnesses": 2,
+                "witness_fields": [
+                    "id_number"
+                ],
+                "witnesses_registered": 1,
+                "document_title": "Atestado de residência",
+                "document_text": "Para os devidos efeitos, atesta-se, com base na declaração do próprio e no conhecimento desta Junta de Freguesia, que {nome}, contribuinte fiscal n.º {nif}, reside em {morada}, na área desta freguesia.\n\nO presente atestado destina-se a {finalidade}.\n\nAtestado passado nos termos da alínea rr) do n.º 1 do artigo 16.º do Anexo I à Lei n.º 75/2013, de 12 de setembro.",
+                "fields": [
+                    {
+                        "field_key": "nif",
+                        "label": "NIF",
+                        "type": "tax_number",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "morada",
+                        "label": "Morada",
+                        "type": "address",
+                        "description": "Rua, número, andar e código postal.",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "reside_desde",
+                        "label": "Vive nesta morada desde (ano)",
+                        "type": "number",
+                        "description": "Opcional. Por exemplo: 2015.",
+                        "required": 0
+                    },
+                    {
+                        "field_key": "finalidade",
+                        "label": "Para que é",
+                        "type": "text",
+                        "description": "Por exemplo: apresentar no centro de saúde, na escola, nas Finanças.",
+                        "required": 1
+                    }
+                ],
+                "request_mode": "both",
+                "identity_check": "in_person",
+                "handled_in": "platform",
+                "issues_document": 1,
+                "restricted": 1,
+                "published": 1,
+                "response_days": 5,
+                "fee": "Gratuito"
             },
             {
+                "slug": "atestado-de-agregado-familiar",
+                "title": "Atestado de composição do agregado familiar",
+                "summary": "Confirma quem vive consigo na mesma casa.",
+                "document_title": "Atestado de composição do agregado familiar",
+                "document_text": "Para os devidos efeitos, atesta-se, com base na declaração do próprio e no conhecimento desta Junta de Freguesia, que {nome}, contribuinte fiscal n.º {nif}, residente em {morada}, na área desta freguesia, tem o seguinte agregado familiar:\n\n{agregado}\n\nO presente atestado destina-se a {finalidade}.\n\nAtestado passado nos termos da alínea rr) do n.º 1 do artigo 16.º do Anexo I à Lei n.º 75/2013, de 12 de setembro.",
+                "fields": [
+                    {
+                        "field_key": "nif",
+                        "label": "NIF",
+                        "type": "tax_number",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "morada",
+                        "label": "Morada",
+                        "type": "address",
+                        "description": "Rua, número, andar e código postal.",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "agregado",
+                        "label": "Agregado familiar",
+                        "type": "textarea",
+                        "description": "Uma pessoa por linha, com o nome, o parentesco e a data de nascimento.",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "finalidade",
+                        "label": "Para que é",
+                        "type": "text",
+                        "description": "Por exemplo: apresentar no centro de saúde, na escola, nas Finanças.",
+                        "required": 1
+                    }
+                ],
+                "request_mode": "both",
+                "identity_check": "in_person",
+                "witnesses": 0,
+                "witness_fields": [],
+                "handled_in": "platform",
+                "issues_document": 1,
+                "restricted": 1,
+                "published": 1,
+                "required_documents": "Documento de identificação",
+                "response_days": 5,
+                "fee": "Gratuito"
+            },
+            {
+                "slug": "atestado-de-situacao-economica",
+                "title": "Atestado de situação económica",
+                "summary": "Confirma a situação económica que declara, por exemplo para apoios sociais ou isenções.",
+                "document_title": "Atestado de situação económica",
+                "document_text": "Para os devidos efeitos, atesta-se, com base na declaração do próprio, prestada sob compromisso de honra, e no conhecimento desta Junta de Freguesia, que {nome}, contribuinte fiscal n.º {nif}, residente em {morada}, na área desta freguesia, tem a seguinte situação económica:\n\n{rendimentos}\n\nO presente atestado destina-se a {finalidade}.\n\nAtestado passado nos termos da alínea rr) do n.º 1 do artigo 16.º do Anexo I à Lei n.º 75/2013, de 12 de setembro.",
+                "fields": [
+                    {
+                        "field_key": "nif",
+                        "label": "NIF",
+                        "type": "tax_number",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "morada",
+                        "label": "Morada",
+                        "type": "address",
+                        "description": "Rua, número, andar e código postal.",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "rendimentos",
+                        "label": "Rendimentos do agregado",
+                        "type": "textarea",
+                        "description": "Os rendimentos mensais do agregado e a sua origem (salário, pensão, subsídio).",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "finalidade",
+                        "label": "Para que é",
+                        "type": "text",
+                        "description": "Por exemplo: apresentar no centro de saúde, na escola, nas Finanças.",
+                        "required": 1
+                    }
+                ],
+                "request_mode": "both",
+                "identity_check": "in_person",
+                "witnesses": 0,
+                "witness_fields": [],
+                "handled_in": "platform",
+                "issues_document": 1,
+                "restricted": 1,
+                "published": 1,
+                "required_documents": "Documento de identificação",
+                "response_days": 5,
+                "fee": "Gratuito"
+            },
+            {
+                "slug": "declaracao-para-transporte",
+                "title": "Declaração para efeitos de transporte",
+                "summary": "Confirma a morada na freguesia para pedir o passe ou o transporte escolar.",
+                "document_title": "Declaração para efeitos de transporte",
+                "document_text": "Para efeitos de transporte, declara-se, com base na declaração do próprio e no conhecimento desta Junta de Freguesia, que {nome}, contribuinte fiscal n.º {nif}, reside em {morada}, na área desta freguesia.\n\nA presente declaração destina-se a {finalidade}.",
+                "restricted": 0,
+                "fields": [
+                    {
+                        "field_key": "nif",
+                        "label": "NIF",
+                        "type": "tax_number",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "morada",
+                        "label": "Morada",
+                        "type": "address",
+                        "description": "Rua, número, andar e código postal.",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "finalidade",
+                        "label": "Para que é",
+                        "type": "text",
+                        "description": "Por exemplo: passe escolar, transporte para a escola.",
+                        "required": 1
+                    }
+                ],
+                "request_mode": "both",
+                "identity_check": "in_person",
+                "witnesses": 0,
+                "witness_fields": [],
+                "handled_in": "platform",
+                "issues_document": 1,
+                "published": 1,
+                "required_documents": "Documento de identificação",
+                "response_days": 5,
+                "fee": "Gratuito"
+            },
+            {
+                "slug": "prova-de-vida",
+                "title": "Prova de vida",
+                "summary": "Confirma que está vivo, para receber uma pensão (por exemplo, de outro país).",
+                "description": "A prova de vida exige que venha à junta: a funcionária confirma a sua identidade ao balcão antes de emitir o documento.",
+                "document_title": "Atestado de prova de vida",
+                "document_text": "Para os devidos efeitos, atesta-se que {nome}, contribuinte fiscal n.º {nif}, residente em {morada}, na área desta freguesia, compareceu nesta Junta de Freguesia, fazendo assim prova de vida nesta data.\n\nO presente atestado destina-se a {entidade}.",
+                "restricted": 0,
+                "fields": [
+                    {
+                        "field_key": "nif",
+                        "label": "NIF",
+                        "type": "tax_number",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "morada",
+                        "label": "Morada",
+                        "type": "address",
+                        "description": "Rua, número, andar e código postal.",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "entidade",
+                        "label": "Entidade que pede a prova de vida",
+                        "type": "text",
+                        "description": "Por exemplo: a instituição que paga a pensão.",
+                        "required": 1
+                    }
+                ],
+                "request_mode": "both",
+                "identity_check": "in_person",
+                "witnesses": 0,
+                "witness_fields": [],
+                "handled_in": "platform",
+                "issues_document": 1,
+                "published": 1,
+                "required_documents": "Documento de identificação",
+                "response_days": 5,
+                "fee": "Gratuito"
+            },
+            {
+                "slug": "recenseamento-eleitoral",
+                "title": "Recenseamento eleitoral",
+                "summary": "Inscrição ou mudança de morada no recenseamento eleitoral.",
+                "description": "Os cidadãos portugueses maiores de 17 anos são inscritos automaticamente. A junta trata dos casos que não são automáticos, como os cidadãos estrangeiros residentes.",
+                "required_documents": "Documento de identificação\nTítulo de residência (cidadãos estrangeiros)",
+                "request_mode": "in_person",
+                "identity_check": "in_person",
+                "witnesses": 0,
+                "witness_fields": [],
+                "handled_in": "external",
+                "external_system": "BDRE (Base de Dados do Recenseamento Eleitoral)",
+                "issues_document": 0,
+                "restricted": 0,
+                "published": 1,
+                "fee": "Gratuito",
+                "fields": []
+            },
+            {
+                "slug": "licenca-de-canideo",
+                "title": "Registo e licença de canídeo ou gatídeo",
+                "summary": "Licença anual do cão ou do gato, com o registo do animal.",
+                "required_documents": "Documento de identificação do detentor\nBoletim sanitário com a vacina antirrábica em dia (cães)\nComprovativo do microchip",
+                "attendance": "Ao balcão da junta, no horário de atendimento.",
+                "request_mode": "in_person",
+                "identity_check": "in_person",
+                "witnesses": 0,
+                "witness_fields": [],
+                "handled_in": "platform",
+                "issues_document": 0,
+                "restricted": 0,
+                "published": 1,
+                "fee": "Consulte a tabela de taxas da junta",
+                "fields": []
+            },
+            {
+                "slug": "recolha-de-monos",
+                "title": "Recolha de monos",
+                "summary": "Peça a recolha de móveis e objetos grandes à porta de casa.",
+                "description": "A recolha é no último sábado do mês. A junta confirma a data por email.",
+                "request_mode": "online",
+                "identity_check": "none",
+                "witnesses": 0,
+                "witness_fields": [],
+                "handled_in": "platform",
+                "issues_document": 0,
+                "restricted": 0,
+                "published": 1,
+                "response_days": 10,
+                "fee": "Gratuito",
+                "fields": [
+                    {
+                        "field_key": "morada",
+                        "label": "Morada da recolha",
+                        "type": "address",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "objetos",
+                        "label": "O que é para recolher",
+                        "type": "textarea",
+                        "description": "Por exemplo: um sofá e duas cadeiras.",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "acesso",
+                        "label": "Os objetos ficam na rua?",
+                        "type": "yes_no",
+                        "required": 1
+                    }
+                ]
+            }
+        ],
+        "service_requests": [
+            {
+                "number": 1,
+                "service_slug": "atestado-de-residencia",
                 "user_email": "ana.fregues@exemplo.example",
-                "type": "household",
-                "full_name": "Ana Fictícia Exemplo",
-                "tax_number": "123456789",
-                "address": "Rua Principal, 45, 0000-000 Vale Exemplo",
-                "purpose": "apresentar na escola",
-                "details": "Ana Fictícia Exemplo, a própria, 1985-03-10\nTomás Fictício Exemplo, filho, 2015-09-02",
-                "status": "submitted"
+                "name": "Ana Fictícia Exemplo",
+                "email": "ana.fregues@exemplo.example",
+                "answers": [
+                    {
+                        "key": "nif",
+                        "label": "NIF",
+                        "value": "123456789"
+                    },
+                    {
+                        "key": "morada",
+                        "label": "Morada",
+                        "value": "Rua Principal, 45, 0000-000 Vale Exemplo"
+                    },
+                    {
+                        "key": "reside_desde",
+                        "label": "Vive nesta morada desde (ano)",
+                        "value": "2012"
+                    },
+                    {
+                        "key": "finalidade",
+                        "label": "Para que é",
+                        "value": "apresentar no centro de saúde"
+                    }
+                ],
+                "witnesses": [
+                    {
+                        "name": "Rui Fictício",
+                        "id_number": "00000001"
+                    },
+                    {
+                        "name": "Carla Fictícia",
+                        "id_number": "00000002"
+                    }
+                ],
+                "confirmed_at": "2026-12-01 10:20:00",
+                "inbox": {
+                    "type": "services",
+                    "reference": "Pedido n.º 1",
+                    "title": "Atestado de residência",
+                    "name": "Ana Fictícia Exemplo",
+                    "email": "ana.fregues@exemplo.example",
+                    "user_email": "ana.fregues@exemplo.example",
+                    "follow_path": "/servicos/pedidos/{id}",
+                    "permission": "services/restricted",
+                    "status": "new",
+                    "due_on": "2026-12-09"
+                }
+            },
+            {
+                "number": 2,
+                "service_slug": "atestado-de-agregado-familiar",
+                "user_email": "ana.fregues@exemplo.example",
+                "name": "Ana Fictícia Exemplo",
+                "email": "ana.fregues@exemplo.example",
+                "answers": [
+                    {
+                        "key": "nif",
+                        "label": "NIF",
+                        "value": "123456789"
+                    },
+                    {
+                        "key": "morada",
+                        "label": "Morada",
+                        "value": "Rua Principal, 45, 0000-000 Vale Exemplo"
+                    },
+                    {
+                        "key": "agregado",
+                        "label": "Agregado familiar",
+                        "value": "Ana Fictícia Exemplo, a própria, 1985-03-10\nTomás Fictício Exemplo, filho, 2015-09-02"
+                    },
+                    {
+                        "key": "finalidade",
+                        "label": "Para que é",
+                        "value": "apresentar na escola"
+                    }
+                ],
+                "confirmed_at": "2026-12-01 10:30:00",
+                "inbox": {
+                    "type": "services",
+                    "reference": "Pedido n.º 2",
+                    "title": "Atestado de composição do agregado familiar",
+                    "name": "Ana Fictícia Exemplo",
+                    "email": "ana.fregues@exemplo.example",
+                    "user_email": "ana.fregues@exemplo.example",
+                    "follow_path": "/servicos/pedidos/{id}",
+                    "permission": "services/restricted",
+                    "status": "waiting",
+                    "response": "Traga a certidão de nascimento do Tomás quando vier à junta.",
+                    "due_on": "2026-12-09"
+                }
+            },
+            {
+                "number": 3,
+                "service_slug": "recolha-de-monos",
+                "name": "Luís Fictício",
+                "email": "luis@exemplo.example",
+                "answers": [
+                    {
+                        "key": "morada",
+                        "label": "Morada da recolha",
+                        "value": "Travessa do Moinho, 8"
+                    },
+                    {
+                        "key": "objetos",
+                        "label": "O que é para recolher",
+                        "value": "Um sofá de três lugares e um colchão."
+                    },
+                    {
+                        "key": "acesso",
+                        "label": "Os objetos ficam na rua?",
+                        "value": "Sim"
+                    }
+                ],
+                "confirmed_at": "2026-11-30 18:05:00",
+                "inbox": {
+                    "type": "services",
+                    "reference": "Pedido n.º 3",
+                    "title": "Recolha de monos",
+                    "name": "Luís Fictício",
+                    "email": "luis@exemplo.example",
+                    "status": "in_progress",
+                    "due_on": "2026-12-14"
+                }
             }
         ],
         "documents": [
@@ -377,9 +786,9 @@
                 }
             },
             {
-                "title": "Atestados pela internet",
+                "title": "Atestados e declarações pela internet",
                 "subtitle": "Peça e descarregue sem sair de casa.",
-                "link_url": "/atestados",
+                "link_url": "/servicos",
                 "position": 3,
                 "public_file": {
                     "path": "destaques/atestados.png",
@@ -434,7 +843,7 @@
                 "junta_admin"
             ],
             "permissions": [
-                "atestados/manage"
+                "services/restricted"
             ]
         },
         {
@@ -444,7 +853,7 @@
                 "staff"
             ],
             "permissions": [
-                "atestados/manage"
+                "services/restricted"
             ]
         },
         {
@@ -456,7 +865,7 @@
         }
     ],
     "feature_config": {
-        "atestados": {
+        "services": {
             "signatory_name": "Maria Exemplo",
             "signatory_role": "A Presidente da Junta de Freguesia"
         }

@@ -111,7 +111,7 @@ class Services extends TenantScopedTable {
  *
  * @var array<int, string>
  */
-    public const RESERVED_SLUGS = ['pedidos', 'enviado', 'acompanhar'];
+    public const RESERVED_SLUGS = ['pedidos', 'enviado', 'acompanhar', 'verificar'];
 
 /**
  * Published services, by title (the public catalog).

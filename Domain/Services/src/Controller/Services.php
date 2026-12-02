@@ -38,7 +38,7 @@ class Services extends App {
     public function beforeFilter() {
         $result = parent::beforeFilter();
         $this->loadComponent('Csrf');
-        $this->Auth->allow(['index', 'view', 'apply', 'sent', 'follow']);
+        $this->Auth->allow(['index', 'view', 'apply', 'sent', 'follow', 'verify']);
 
         return $result;
     }
@@ -225,6 +225,25 @@ class Services extends App {
     }
 
 /**
+ * Verification of a document issued by the junta, by its code (public):
+ * /servicos/verificar, ?codigo=… or /servicos/verificar/<code> (QR code of
+ * the PDF). Limited per IP.
+ *
+ * @param string|null $code Code from the path.
+ * @return void
+ */
+    public function verify($code = null): void {
+        $this->_title('Verificar um documento');
+        $this->response->header(['X-Robots-Tag' => 'noindex', 'Referrer-Policy' => 'no-referrer']);
+        $code = trim((string)($code ?? $this->request->query('codigo')));
+        $document = null;
+        if ($code !== '' && (new SubmissionLimit())->attempt('services.verify', $this->request->clientIp(), 60, 3600)) {
+            $document = TableRegistry::get('Services.ServiceDocuments')->byVerificationCode($code);
+        }
+        $this->set(['code' => $code, 'document' => $document]);
+    }
+
+/**
  * Variables of the page of a request (account or follow-up link).
  *
  * @param \Nata\ORM\Entity $request Request.
@@ -232,12 +251,15 @@ class Services extends App {
  */
     private function _showRequest(Entity $request): void {
         $this->_title(sprintf('Pedido n.º %d', $request->number));
+        $document = TableRegistry::get('Services.ServiceDocuments')->ofRequest((int)$request->id);
         $this->viewBuilder()->template('request');
         $this->set([
             'service_request' => $request,
             'service' => TableRegistry::get('Services.Services')->find()->where(['Services.id' => (int)$request->service_id])->first(),
             'attachments' => TableRegistry::get('Services.ServiceRequestFiles')->filesOf((int)$request->id),
             'inbox_item' => Inbox::forSource(ServiceRequests::INBOX_TYPE, (int)$request->id),
+            'document' => $document,
+            'document_file' => $document === null || !$document->file_id || !$request->user_id ? null : TableRegistry::get('Files.Files')->find()->where(['Files.id' => (int)$document->file_id])->first(),
             'flash' => $this->_takeFlash(),
         ]);
     }

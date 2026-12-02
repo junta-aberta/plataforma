@@ -138,6 +138,28 @@ class Main extends App {
             ],
             [
                 'type' => 'checkbox',
+                'name' => 'issues_document',
+                'label' => 'Documento',
+                'description' => 'O pedido conclui-se com um documento numerado (n.º/ano), assinado e com um código de verificação, que o freguês descarrega na página do pedido. Exige conta de freguês.',
+                'options' => [1 => 'Emite um documento (atestado, declaração)'],
+            ],
+            [
+                'type' => 'text',
+                'name' => 'document_title',
+                'label' => 'Título do documento',
+                'description' => 'Por exemplo: Atestado de residência. Em branco, o nome do serviço.',
+                'maxLength' => 150,
+            ],
+            [
+                'type' => 'textarea',
+                'name' => 'document_text',
+                'label' => 'Texto do documento',
+                'description' => 'Parágrafos separados por uma linha em branco. {nome} é o nome de quem pediu, {freguesia} e {concelho} os da freguesia, e cada pergunta do formulário entra com a sua chave, por exemplo {nif} (a chave aparece na página do serviço).',
+                'maxLength' => 10000,
+                'rows' => 10,
+            ],
+            [
+                'type' => 'checkbox',
                 'name' => 'restricted',
                 'label' => 'Dados sensíveis',
                 'description' => 'Os pedidos só são vistos por quem tem a permissão «Tratar pedidos com dados sensíveis».',

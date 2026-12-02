@@ -10,6 +10,7 @@ namespace Domain\Services\Controller\Admin;
 use App\Controller\Admin\App;
 use App\Controller\Admin\Traits\FollowsInboxItem;
 use Domain\Services\Model\Table\ServiceRequests as ServiceRequestsTable;
+use Domain\Services\Service\DocumentIssuer;
 use Domain\Services\Service\OnlineRequests;
 use MethodNotAllowedException;
 use Nata\ORM\Entity;
@@ -47,9 +48,14 @@ class ServiceRequests extends App {
         $path = '/gestao/servicos/pedidos/' . $request->id;
         $this->_title(sprintf('Pedido n.º %d', $request->number));
         $users = $this->_userNames([(int)$request->identity_checked_by, (int)$request->witnesses_checked_by]);
+        $service = TableRegistry::get('Services.Services')->find()->where(['Services.id' => (int)$request->service_id])->first();
+        $document = TableRegistry::get('Services.ServiceDocuments')->ofRequest((int)$request->id);
         $this->set([
             'service_request' => $request,
-            'service' => TableRegistry::get('Services.Services')->find()->where(['Services.id' => (int)$request->service_id])->first(),
+            'service' => $service,
+            'document' => $document,
+            'document_file' => $document === null || !$document->file_id ? null : TableRegistry::get('Files.Files')->find()->where(['Files.id' => (int)$document->file_id])->first(),
+            'document_problems' => $service !== null && $service->issuesDocument() && $document === null ? (new DocumentIssuer())->problems($request, $service) : [],
             'attachments' => TableRegistry::get('Services.ServiceRequestFiles')->filesOf((int)$request->id),
             'checked_by' => $users,
             'flash' => $this->_takeFlash(),
@@ -76,6 +82,34 @@ class ServiceRequests extends App {
         $isIdentity = $check === 'identidade';
         (new OnlineRequests())->recordCheck($request, $isIdentity ? 'identity' : 'witnesses', $this->getAuthUser());
         $this->_putFlash($isIdentity ? 'Identificação registada.' : 'Confirmação das testemunhas registada.');
+
+        return $this->_redirectTo('/gestao/servicos/pedidos/' . $request->id);
+    }
+
+/**
+ * Issues the document of a request of a service that issues one (POST with
+ * CSRF); the request is then done and the fregues told.
+ *
+ * @param string|null $id Id.
+ * @return \Nata\Http\Response
+ * @throws \MethodNotAllowedException Outside POST.
+ */
+    public function issue($id = null) {
+        if (!$this->request->is('post')) {
+            throw new MethodNotAllowedException('Use o botão «Emitir o documento».');
+        }
+        $request = $this->_serviceRequest((int)$id);
+        $this->_inboxItem(ServiceRequestsTable::INBOX_TYPE, (int)$request->id);
+        $service = TableRegistry::get('Services.Services')->find()->where(['Services.id' => (int)$request->service_id])->first();
+        $issuer = new DocumentIssuer();
+        $problems = $service === null ? ['Serviço não encontrado.'] : $issuer->problems($request, $service);
+        if ($problems !== []) {
+            $this->_putFlash(implode(' ', $problems));
+
+            return $this->_redirectTo('/gestao/servicos/pedidos/' . $request->id);
+        }
+        $document = $issuer->issue($request, $service, $this->getAuthUser());
+        $this->_putFlash(sprintf('%s n.º %s emitido. O freguês foi avisado por email.', $document->title, $document->reference()));
 
         return $this->_redirectTo('/gestao/servicos/pedidos/' . $request->id);
     }

@@ -5,14 +5,14 @@
  * @license EUPL-1.2
  */
 
-namespace Domain\Atestados\Service;
+namespace Domain\Services\Service;
 
 use App\Core\Features\Features;
 use App\Core\Files\FileStorage;
 use App\Core\Mail\TenantMail;
 use App\Core\Tenancy\TenantContext;
 use App\View\Helper\Content;
-use chillerlan\QRCode\Output\QROutputInterface;
+use chillerlan\QRCode\Output\QRGdImagePNG;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use Dompdf\Dompdf;
@@ -22,30 +22,31 @@ use Nata\ORM\TableRegistry;
 use Nata\View\ViewBuilder;
 
 /**
- * PDF of an issued atestado (A4): the tenant's coat of arms and name, the text
- * of the type (templates/pdf/atestado.tpl of the module), place and date, the
- * signatory with the scanned signature, and the number, the verification code
- * and a QR code of the verification page. The text is the same for every
- * junta; what changes is configuration (tenant, signatory).
+ * PDF of a document issued by a service (A4): the tenant's coat of arms and
+ * name, the title and the text of the service (with the request's data),
+ * place and date, the signatory with the scanned signature, and the number,
+ * the verification code and a QR code of the verification page. Everything
+ * that changes is configuration (tenant, service, signatory).
  *
  * Remote resources are disabled: every image goes in as a data URI.
  */
-class AtestadoPdf {
+class DocumentPdf {
 
 /**
  * PDF bytes.
  *
- * @param \Nata\ORM\Entity $request Issued request.
+ * @param \Nata\ORM\Entity $document Issued document.
+ * @param array<int, string> $paragraphs Text (Service::documentParagraphs()).
  * @return string PDF.
  */
-    public function render(Entity $request): string {
+    public function render(Entity $document, array $paragraphs): string {
         $options = new Options();
         $options->set('isRemoteEnabled', false);
         $options->set('defaultFont', 'DejaVu Sans');
         $options->set('tempDir', TMP);
         $options->set('fontCache', TMP);
         $dompdf = new Dompdf($options);
-        $dompdf->loadHtml($this->html($request), 'UTF-8');
+        $dompdf->loadHtml($this->html($document, $paragraphs), 'UTF-8');
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
 
@@ -55,46 +56,45 @@ class AtestadoPdf {
 /**
  * HTML of the PDF.
  *
- * @param \Nata\ORM\Entity $request Issued request.
+ * @param \Nata\ORM\Entity $document Issued document.
+ * @param array<int, string> $paragraphs Text.
  * @return string HTML.
  */
-    public function html(Entity $request): string {
-        $tenant = TenantContext::current();
+    public function html(Entity $document, array $paragraphs): string {
         $settings = self::settings();
-        $verifyUrl = TenantMail::url('/atestados/verificar/' . $request->verification_code);
+        $verifyUrl = TenantMail::url('/servicos/verificar/' . $document->verification_code);
 
         $view = ViewBuilder::build('Smarty');
         $view->channel('pdf');
-        $view->plugin('Atestados');
+        $view->plugin('Services');
         $view->set([
-            'request' => $request,
-            'tenant' => $tenant,
+            'document' => $document,
+            'paragraphs' => array_map(fn (string $paragraph) => explode("\n", $paragraph), $paragraphs),
+            'tenant' => TenantContext::current(),
             'coat_of_arms' => $this->_coatOfArms(),
             'signature' => $this->_signature($settings['signature_file_id']),
             'signatory_name' => $settings['signatory_name'],
             'signatory_role' => $settings['signatory_role'],
-            'issued_on' => Content::format($request->issued_at, 'date'),
-            'details_lines' => array_values(array_filter(array_map('trim', preg_split('/\R/', (string)$request->details) ?: []))),
-            'verify_url' => $verifyUrl,
-            'verify_page' => TenantMail::url('/atestados/verificar'),
+            'issued_on' => Content::format($document->issued_at, 'date'),
+            'verify_page' => TenantMail::url('/servicos/verificar'),
             'qr_code' => (string)(new QRCode(new QROptions([
-                'outputType' => QROutputInterface::GDIMAGE_PNG,
+                'outputInterface' => QRGdImagePNG::class,
                 'outputBase64' => true,
                 'scale' => 4,
             ])))->render($verifyUrl),
         ]);
 
-        return $view->render('/atestado', false);
+        return $view->render('/document', false);
     }
 
 /**
- * Signatory of the atestados of the current tenant (feature config of
- * 'atestados', set in /gestao/atestados/configuracao).
+ * Signatory of the documents of the current tenant (feature config of
+ * 'services', set in /gestao/servicos/assinatura).
  *
  * @return array{signatory_name: string, signatory_role: string, signature_file_id: int|null}
  */
     public static function settings(): array {
-        $config = Features::config('atestados');
+        $config = Features::config('services');
 
         return [
             'signatory_name' => (string)($config['signatory_name'] ?? ''),
@@ -113,9 +113,8 @@ class AtestadoPdf {
         if ($relativePath === '' || str_contains($relativePath, '..')) {
             return null;
         }
-        $path = FileStorage::publicDir() . str_replace('/', DS, $relativePath);
 
-        return self::_dataUri($path);
+        return self::_dataUri(FileStorage::publicDir() . str_replace('/', DS, $relativePath));
     }
 
 /**

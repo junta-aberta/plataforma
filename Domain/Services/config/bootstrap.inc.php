@@ -17,6 +17,7 @@ use App\Core\Files\FilePolicy;
 use App\Core\Inbox\InboxTypes;
 use App\Core\Retention\RetentionJobs;
 use App\Core\Search\SearchProviders;
+use Domain\Services\Model\Table\ServiceDocuments;
 use Domain\Services\Model\Table\ServiceRequestFiles;
 use Domain\Services\Model\Table\ServiceRequests;
 use Domain\Services\Service\OnlineRequests;
@@ -40,17 +41,18 @@ use Nata\ORM\TableRegistry;
     ]);
 
 /**
- * Who may download the documents attached to a request: the fregues of the
- * request (account) and the junta (a management role; for a service with
- * sensitive data, only with the 'services/restricted' permission).
+ * Who may download the documents attached to a request and the documents
+ * issued for it: the fregues of the request (account) and the junta (a
+ * management role; for a service with sensitive data, only with the
+ * 'services/restricted' permission).
  */
-    FilePolicy::register(ServiceRequestFiles::FILE_CATEGORY, function ($file, $request): bool {
+    $serviceFilePolicy = fn (string $table) => function ($file, $request) use ($table): bool {
         $userId = FilePolicy::userId($request);
         if ($userId === null) {
             return false;
         }
-        $attachment = TableRegistry::get('Services.ServiceRequestFiles')->find()->where(['ServiceRequestFiles.file_id' => (int)$file->id])->first();
-        $serviceRequest = $attachment === null ? null : TableRegistry::get('Services.ServiceRequests')->find()->where(['ServiceRequests.id' => (int)$attachment->service_request_id])->first();
+        $owner = TableRegistry::get('Services.' . $table)->find()->where([$table . '.file_id' => (int)$file->id])->first();
+        $serviceRequest = $owner === null ? null : TableRegistry::get('Services.ServiceRequests')->find()->where(['ServiceRequests.id' => (int)$owner->service_request_id])->first();
         if ($serviceRequest === null) {
             return false;
         }
@@ -63,7 +65,10 @@ use Nata\ORM\TableRegistry;
         $service = TableRegistry::get('Services.Services')->find()->where(['Services.id' => (int)$serviceRequest->service_id])->first();
 
         return $service !== null && (!$service->restricted || Permissions::has($userId, 'services', 'restricted'));
-    });
+    };
+    FilePolicy::register(ServiceRequestFiles::FILE_CATEGORY, $serviceFilePolicy('ServiceRequestFiles'));
+    FilePolicy::register(ServiceDocuments::FILE_CATEGORY, $serviceFilePolicy('ServiceDocuments'));
+    unset($serviceFilePolicy);
 
 /**
  * The requests are followed up in the inbox (/gestao/pedidos), each one on its

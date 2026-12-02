@@ -9,6 +9,11 @@
     </div>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">O catálogo do site. Cada serviço diz como se pede, que documentos são precisos e, se se pedir online, o que o formulário pergunta.</p>
     {include file='shared/_flash.tpl'}
+    {if $is_admin}
+    <p class="mt-16 text-m-regular"><a href="/gestao/servicos/assinatura">Assinatura dos documentos</a>{if !$has_signatory} <span class="text-neutral-800">(ainda não definida: os serviços que emitem documento não o podem emitir)</span>{/if}</p>
+    {elseif !$has_signatory}
+    <p class="mt-16 text-m-regular text-neutral-800">Ainda não está definido quem assina os documentos: peça-o ao administrador da junta.</p>
+    {/if}
     {if $rows}
     <div class="mt-32 overflow-x-auto">
         <table class="admin-table">

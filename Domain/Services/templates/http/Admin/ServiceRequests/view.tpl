@@ -48,6 +48,28 @@
                 {/if}
             </section>
 
+            {if $service && $service->issuesDocument()}
+            <section aria-labelledby="request-document">
+                <h2 id="request-document" class="text-l-bold">Documento</h2>
+                {if $document}
+                <p class="mt-16 text-m-regular">{$document->title|escape} n.º {$document->reference()|escape}, emitido em {Content->date value=$document->issued_at format='date'}. Código de verificação: <strong>{$document->formattedCode()|escape}</strong>.</p>
+                {if $document_file}<p class="mt-8"><a href="/ficheiros/{$document_file->uuid|escape}">Descarregar o PDF<span class="sr-only"> do {$document->title|escape} n.º {$document->reference()|escape}</span></a></p>{/if}
+                {else}
+                {if $document_problems}
+                <ul class="mt-16 flex flex-col gap-8 list-disc pl-24 text-m-regular">
+                    {foreach $document_problems as $problem}<li>{$problem|escape}</li>{/foreach}
+                </ul>
+                {else}
+                <p class="mt-16 text-m-regular text-neutral-800">Confira os dados do pedido. Ao emitir, o documento fica numerado, o pedido fica concluído e o freguês recebe um email.</p>
+                <form method="post" action="/gestao/servicos/pedidos/{$service_request->id}/emitir" class="mt-16">
+                    <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
+                    <button type="submit" class="button">Emitir o documento</button>
+                </form>
+                {/if}
+                {/if}
+            </section>
+            {/if}
+
             {if $service && ($service->checksIdentityInPerson() || $service->witnesses > 0)}
             <section aria-labelledby="request-checks">
                 <h2 id="request-checks" class="text-l-bold">Verificações ao balcão</h2>

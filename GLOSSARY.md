@@ -21,7 +21,7 @@ A tabela é lida pelo `GlossaryInflectorTest`: cada linha começa pelo singular 
 | `executivo` | `executivos` | `Executivo` | `executivos` | `executivo_id` | Papel `executivo` (`Roles::EXECUTIVO`); valor `executivo` de `orgao_members.orgao`. |
 | `orgao` | `orgaos` | `Orgao` | `orgaos` | `orgao_id` | Módulo `Domain/Orgaos`, feature `orgaos`; tabela `orgao_members` (coluna `orgao`). Um mandato é `office_term` (traduzido). |
 | `fregues` | `fregueses` | `Fregues` | `fregueses` | `fregues_id` | Papel `fregues` (`Roles::FREGUES`). |
-| `atestado` | `atestados` | `Atestado` | `atestados` | `atestado_id` | Módulo `Domain/Atestados`, feature `atestados`. |
+| `atestado` | `atestados` | `Atestado` | `atestados` | `atestado_id` | Serviços do catálogo que emitem documento (`Domain/Services`). |
 | `edital` | `editais` | `Edital` | `editais` | `edital_id` | Categoria `edital` do módulo `Documents` (`Documents.categories`). |
 | `concelho` | `concelhos` | `Concelho` | `concelhos` | `concelho_id` | Coluna `tenants.concelho`, opção `--concelho`. |
 | `distrito` | `distritos` | `Distrito` | `distritos` | `distrito_id` | Coluna `tenants.distrito`, opção `--distrito`. |
@@ -82,7 +82,7 @@ As formas compostas seguem as mesmas regras: `JuntaEdital` ⇒ tabela `junta_edi
 
 **Na prática:** o atestado de residência é o pedido mais frequente nas juntas. «Certificate» ou «attestation» não distinguem o atestado da junta de outras certidões e declarações.
 
-**No código:** o módulo `Domain/Atestados` e a feature `atestados` (URL `/atestados`); os PDFs dos atestados são ficheiros privados (`FileStorage::storePrivate()`).
+**No código:** os atestados não têm módulo próprio: são serviços do catálogo (`Domain/Services`, URL `/servicos`) que emitem um documento numerado (`service_documents`), configurados por cada freguesia (título, texto e perguntas). Os PDFs são ficheiros privados (`FileStorage::storePrivate()`) e os pedidos exigem a permissão `services/restricted`. O termo fica no glossário porque aparece nos dados, nos textos e nos endereços (`atestado-de-residencia`).
 
 ### edital
 

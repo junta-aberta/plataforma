@@ -20,6 +20,5 @@ return [
     'directory' => 'Diretório',
     'streets' => 'Ruas',
     'requests' => 'Contacto',
-    'atestados' => 'Atestados',
     'issues' => 'Ocorrências',
 ];

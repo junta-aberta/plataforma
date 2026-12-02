@@ -24,6 +24,8 @@
                 <dd>{if $service->witnesses > 0}{$service->witnesses}: {$witness_labels|escape}{if $service->witnesses_registered} (recenseadas na freguesia){/if}{else}Nenhuma{/if}</dd>
                 <dt class="font-semibold">Tratado</dt>
                 <dd>{if $service->isExternal()}Noutro sistema: {$service->external_system|escape}{else}Na plataforma{/if}</dd>
+                <dt class="font-semibold">Documento</dt>
+                <dd>{if $service->issuesDocument()}{$service->document_title|default:$service->title|escape}, numerado e com código de verificação{else}Não emite{/if}</dd>
                 <dt class="font-semibold">Prazo</dt>
                 <dd>{if $service->response_days}{$service->response_days} dias úteis{else}—{/if}</dd>
                 <dt class="font-semibold">Dados sensíveis</dt>
@@ -33,6 +35,14 @@
                 <dt class="font-semibold">Pedidos</dt>
                 <dd>{$request_count}</dd>
             </dl>
+            {if $service->issuesDocument()}
+            <h3 class="mt-32 text-m-bold">Texto do documento</h3>
+            {if $unknown_placeholders}
+            <p class="mt-8 form-alert">O texto usa {foreach $unknown_placeholders as $key}<code>{literal}{{/literal}{$key|escape}{literal}}{/literal}</code>{if !$key@last}, {/if}{/foreach}, que não {if count($unknown_placeholders) == 1}é uma pergunta{else}são perguntas{/if} deste serviço. Corrija o texto ou acrescente a pergunta antes de emitir documentos.</p>
+            {/if}
+            <div class="mt-8 panel text-s-regular">{Content->paragraphs text=$service->document_text}</div>
+            <p class="mt-8 text-s-regular text-neutral-800">Além das chaves das perguntas: {foreach $document_placeholders as $key => $meaning}<code>{literal}{{/literal}{$key|escape}{literal}}{/literal}</code> ({$meaning|escape}){if !$meaning@last}, {/if}{/foreach}.</p>
+            {/if}
             {if $request_count == 0}
             <p class="mt-24"><a href="/gestao/servicos/{$service->id}/apagar">Apagar este serviço</a></p>
             {/if}

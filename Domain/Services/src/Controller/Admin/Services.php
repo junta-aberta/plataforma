@@ -9,11 +9,18 @@ namespace Domain\Services\Controller\Admin;
 
 use App\Controller\Admin\App;
 use App\Controller\Admin\Traits\ManagesContent;
+use App\Core\Audit\AuditLogger;
+use App\Core\Auth\Actor;
 use App\Core\Content\Slugs;
+use App\Core\Features\Features;
+use App\Core\Files\Uploads;
+use App\Core\Tenancy\TenantContext;
 use Domain\Services\Model\Entity\Service;
+use Domain\Services\Model\Table\ServiceDocuments;
 use Domain\Services\Model\Table\ServiceFields;
 use Domain\Services\Model\Table\ServiceRequests;
 use Domain\Services\Model\Table\Services as ServicesTable;
+use Domain\Services\Service\DocumentPdf;
 use MethodNotAllowedException;
 use Nata\ORM\Entity;
 use Nata\ORM\Table;
@@ -30,12 +37,23 @@ class Services extends App {
     use ManagesContent;
 
 /**
+ * Types of the scanned signature.
+ *
+ * @var array<string, string>
+ */
+    public const SIGNATURE_TYPES = ['image/png' => 'png', 'image/jpeg' => 'jpg'];
+
+/**
  * List of the services.
  *
  * @return void
  */
     public function index(): void {
         $this->_contentIndex();
+        $this->set([
+            'is_admin' => $this->_isJuntaAdmin(),
+            'has_signatory' => DocumentPdf::settings()['signatory_name'] !== '',
+        ]);
     }
 
 /**
@@ -66,9 +84,12 @@ class Services extends App {
     public function view($id = null): void {
         $service = $this->_contentRow(TableRegistry::get('Services.Services'), (int)$id);
         $this->_title((string)$service->title);
+        $fields = TableRegistry::get('Services.ServiceFields')->ofService((int)$service->id);
         $this->set([
             'service' => $service,
-            'fields' => TableRegistry::get('Services.ServiceFields')->ofService((int)$service->id),
+            'fields' => $fields,
+            'unknown_placeholders' => $service->issuesDocument() ? $service->unknownPlaceholders(array_map(fn ($field) => (string)$field->field_key, $fields)) : [],
+            'document_placeholders' => Service::DOCUMENT_PLACEHOLDERS,
             'witness_labels' => implode(', ', array_map(fn (string $key) => ServiceRequests::WITNESS_FIELDS[$key], $service->witnessFieldKeys())),
             'request_count' => TableRegistry::get('Services.ServiceRequests')->find()->where(['ServiceRequests.service_id' => (int)$service->id])->count(),
             'flash' => $this->_takeFlash(),
@@ -158,6 +179,51 @@ class Services extends App {
     }
 
 /**
+ * Signatory of the documents (atestados, declarações): name, role and the
+ * scanned signature (junta admin; plain multipart POST).
+ *
+ * @return \Nata\Http\Response|null
+ */
+    public function signature() {
+        $admin = $this->_requireJuntaAdmin();
+        $this->_title('Assinatura dos documentos');
+        $current = DocumentPdf::settings();
+        $form = $this->Form->get('Services.Signature/Main', ['action' => '/gestao/servicos/assinatura', 'data' => [
+            'signatory_name' => $current['signatory_name'],
+            'signatory_role' => (string)(Features::config('services')['signatory_role'] ?? ''),
+        ]]);
+        $this->set([
+            'has_signature' => $current['signature_file_id'] !== null,
+            'signature_error' => null,
+            'signature_accept' => Uploads::acceptAttribute(self::SIGNATURE_TYPES),
+        ]);
+        if (!$form->isValid()) {
+            return null;
+        }
+
+        $signature = new Uploads('signature', self::SIGNATURE_TYPES, 1, 2 * 1024 * 1024);
+        if ($signature->error() !== null) {
+            $this->set('signature_error', $signature->error());
+            $form->formError('Veja o problema na assinatura.');
+
+            return null;
+        }
+        $config = Features::config('services');
+        $config['signatory_name'] = trim((string)$form->data('signatory_name'));
+        $config['signatory_role'] = trim((string)$form->data('signatory_role'));
+        if ($signature->count() > 0) {
+            $config['signature_file_id'] = (int)$signature->store(ServiceDocuments::SIGNATURE_CATEGORY)[0]->id;
+        }
+        Features::set('services', Features::enabled('services'), $config);
+        AuditLogger::event('services.signature_changed', Actor::user($admin), TenantContext::id(), 'Signatory of the documents changed', [
+            'signature_changed' => $signature->count() > 0,
+        ]);
+        $this->_putFlash('Assinatura dos documentos guardada.');
+
+        return $this->_redirectTo('/gestao/servicos');
+    }
+
+/**
  * Description of the content (ManagesContent).
  *
  * @return array
@@ -224,6 +290,14 @@ class Services extends App {
         if (!isset(ServicesTable::HANDLED_IN[(string)$entity->get('handled_in')])) {
             $errors['handled_in'] = 'Escolha onde é tratado.';
         }
+        if (self::checked($entity->get('issues_document'))) {
+            if ((string)$entity->get('identity_check') === ServicesTable::IDENTITY_NONE) {
+                $errors['issues_document'] = 'Um serviço que emite documento exige conta de freguês: escolha a identificação presencial.';
+            }
+            if (trim((string)$entity->get('document_text')) === '') {
+                $errors['document_text'] = 'Escreva o texto do documento.';
+            }
+        }
         $months = trim((string)$entity->get('retention_months'));
         if ($months !== '' && (!ctype_digit($months) || (int)$months < 1 || (int)$months > 600)) {
             $errors['retention_months'] = 'Escreva um número de meses entre 1 e 600, ou deixe em branco.';
@@ -251,7 +325,7 @@ class Services extends App {
             }
             $entity->set('slug', $slug);
         }
-        foreach (['description', 'required_documents', 'attendance', 'fee', 'external_system'] as $field) {
+        foreach (['description', 'required_documents', 'attendance', 'fee', 'external_system', 'document_title', 'document_text'] as $field) {
             $value = trim((string)$entity->get($field));
             $entity->set($field, $value === '' ? null : $value);
         }
@@ -267,6 +341,7 @@ class Services extends App {
         $entity->set('witness_fields', array_values(array_diff($witnessFields, ['name'])));
         $entity->set('witnesses_registered', (int)(bool)self::checked($entity->get('witnesses_registered')));
         $entity->set('restricted', (int)(bool)self::checked($entity->get('restricted')));
+        $entity->set('issues_document', (int)(bool)self::checked($entity->get('issues_document')));
         $entity->set('published', (int)(bool)self::checked($entity->get('published')));
     }
 

@@ -33,6 +33,14 @@
             {/foreach}
         </dl>
 
+        {if $document}
+        <div class="mt-32 panel">
+            <p class="text-m-semibold">{$document->title|escape} n.º {$document->reference()|escape}</p>
+            <p class="mt-8 text-m-regular">Emitido em {Content->date value=$document->issued_at format='date'}. Código de verificação: <strong>{$document->formattedCode()|escape}</strong>.</p>
+            {if $document_file}<p class="mt-16"><a href="/ficheiros/{$document_file->uuid|escape}" class="button">Descarregar o documento (PDF)</a></p>{/if}
+        </div>
+        {/if}
+
         {if $inbox_item && $inbox_item->response}
         <h2 class="mt-32 text-l-bold">Resposta da junta</h2>
         <div class="mt-8 text-m-regular">{Content->paragraphs text=$inbox_item->response}</div>

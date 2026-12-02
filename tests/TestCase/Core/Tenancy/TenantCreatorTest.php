@@ -44,7 +44,7 @@ class TenantCreatorTest extends DatabaseTestCase {
         $states = $this->withTenant($tenant, fn () => Features::map());
         $this->assertTrue($states['news']);
         $this->assertTrue($states['events']);
-        $this->assertFalse($states['atestados']);
+        $this->assertFalse($states['services']);
 
         $this->assertNotEmpty($created['warnings'], 'The secondary colour needs adjusting and must produce a warning.');
         $this->assertSame(1, (int)self::_connection()->fetchOne("SELECT COUNT(*) FROM audit_log WHERE action = 'tenancy.tenant_created' AND tenant_id = ?", [$tenant->id]));
