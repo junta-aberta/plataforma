@@ -9,9 +9,11 @@ namespace Domain\Issues\Service;
 
 use App\Core\Auth\Email;
 use App\Core\Content\Sequence;
+use App\Core\Files\FileStorage;
 use App\Core\Files\Uploads;
 use App\Core\Mail\TenantMail;
 use App\Core\Tenancy\TenantContext;
+use DateTimeInterface;
 use Domain\Issues\Model\Table\IssuePhotos;
 use Domain\Issues\Model\Table\Issues;
 use Nata\ORM\Entity;
@@ -134,6 +136,34 @@ class IssueReports {
         }
         $paragraphs[] = 'Pode acompanhar a ocorrência no link do primeiro email que recebeu.';
         TenantMail::send((string)$issue->reporter_email, sprintf('Ocorrência n.º %d: %s', $issue->number, $issue->statusLabel()), $paragraphs);
+    }
+
+/**
+ * Deletes the issues of the current tenant never confirmed by the reporter
+ * and created before $before, with their photos (records and files). They
+ * never reached the junta; the reporter's data is not kept.
+ *
+ * @param \DateTimeInterface $before Limit (UTC).
+ * @return int Issues deleted.
+ */
+    public function purgeUnconfirmed(DateTimeInterface $before): int {
+        $issues = TableRegistry::get('Issues.Issues');
+        $photos = TableRegistry::get('Issues.IssuePhotos');
+        $expired = $issues->find()->where([
+            'Issues.status' => Issues::UNCONFIRMED,
+            'Issues.created <' => $before->format('Y-m-d H:i:s'),
+        ])->toArray();
+
+        foreach ($expired as $issue) {
+            $files = $photos->filesOf((int)$issue->id);
+            $photos->deleteAll(['issue_id' => (int)$issue->id]);
+            $issues->deleteAll(['id' => (int)$issue->id, 'status' => Issues::UNCONFIRMED]);
+            foreach ($files as $file) {
+                FileStorage::delete($file);
+            }
+        }
+
+        return count($expired);
     }
 
 /**

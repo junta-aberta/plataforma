@@ -69,6 +69,21 @@ class FileStorage {
     }
 
 /**
+ * Deletes a stored file of the current tenant: the record, then the file on
+ * disk. Whoever refers to it (e.g. issue_photos) must be deleted first.
+ *
+ * @param \Nata\ORM\Entity $file Record in files.
+ * @return void
+ */
+    public static function delete(Entity $file): void {
+        $path = self::absolutePath($file);
+        TableRegistry::get('Files.Files')->deleteAll(['id' => (int)$file->id]);
+        if (is_file($path)) {
+            unlink($path);
+        }
+    }
+
+/**
  * Folder of the private files (outside public/).
  *
  * @return string With a trailing separator.
