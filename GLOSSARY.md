@@ -22,7 +22,7 @@ A tabela é lida pelo `GlossaryInflectorTest`: cada linha começa pelo singular 
 | `orgao` | `orgaos` | `Orgao` | `orgaos` | `orgao_id` | Módulo `Domain/Orgaos`, feature `orgaos`. |
 | `fregues` | `fregueses` | `Fregues` | `fregueses` | `fregues_id` | Papel `fregues` (`Roles::FREGUES`). |
 | `atestado` | `atestados` | `Atestado` | `atestados` | `atestado_id` | Módulo `Domain/Atestados`, feature `atestados`. |
-| `edital` | `editais` | `Edital` | `editais` | `edital_id` | Módulo `Editais` previsto (ainda não criado). |
+| `edital` | `editais` | `Edital` | `editais` | `edital_id` | Categoria `edital` do módulo `Documents` (`Documents.categories`). |
 | `concelho` | `concelhos` | `Concelho` | `concelhos` | `concelho_id` | Coluna `tenants.concelho`, opção `--concelho`. |
 | `distrito` | `distritos` | `Distrito` | `distritos` | `distrito_id` | Coluna `tenants.distrito`, opção `--distrito`. |
 | `acao_social` | `acao_social` | `AcaoSocial` | `acao_social` | `acao_social_id` | Módulo de permissões `acao_social` (`user_permissions.module`). |

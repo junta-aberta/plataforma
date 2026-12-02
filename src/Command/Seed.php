@@ -15,6 +15,7 @@ use App\Core\Auth\PasswordSetup;
 use App\Core\Auth\Permissions;
 use App\Core\Auth\Roles;
 use App\Core\Features\Features;
+use App\Core\Files\FileStorage;
 use App\Core\Tenancy\TenantContext;
 use App\Core\Tenancy\TenantCreator;
 use App\Core\Tenancy\TenantRunner;
@@ -37,7 +38,8 @@ use Throwable;
  * module permissions "module/permission"; the command prints the link to set
  * each password), `feature_config` (feature => config, e.g. the signatory of
  * the atestados) and `content` (type => records; a record's `user_email` becomes
- * the `user_id` of that account; an issue without `token_hash` gets a random one).
+ * the `user_id` of that account; a record's `file` {path, category}, relative to
+ * the seed's folder, is stored as a private file and becomes its `file_id`; an issue without `token_hash` gets a random one).
  */
 class Seed extends App {
 
@@ -60,6 +62,7 @@ class Seed extends App {
         'pages' => 'Pages.Pages',
         'issues' => 'Issues.Issues',
         'atestado_requests' => 'Atestados.AtestadoRequests',
+        'documents' => 'Documents.Documents',
     ];
 
 /**
@@ -96,13 +99,13 @@ class Seed extends App {
             if (!empty($seed['coat_of_arms'])) {
                 TenantCreator::setCoatOfArms($tenant, dirname($file) . DS . basename((string)$seed['coat_of_arms']));
             }
-            [$links, $counts] = TenantRunner::run($tenant, function () use ($seed) {
+            [$links, $counts] = TenantRunner::run($tenant, function () use ($seed, $file) {
                 $links = $this->_createUsers((array)($seed['users'] ?? []));
                 foreach ((array)($seed['feature_config'] ?? []) as $feature => $config) {
                     Features::set((string)$feature, Features::enabled((string)$feature), (array)$config);
                 }
 
-                return [$links, $this->_createContent((array)($seed['content'] ?? []))];
+                return [$links, $this->_createContent((array)($seed['content'] ?? []), dirname($file))];
             });
         } catch (InvalidArgumentException $exception) {
             $io->err($exception->getMessage());
@@ -159,10 +162,11 @@ class Seed extends App {
  * Creates the sample content in the current tenant.
  *
  * @param array $content Type => list of records.
+ * @param string $baseDir Folder of the seed (the records' files are relative to it).
  * @return array<string, int> Records created per type.
- * @throws \InvalidArgumentException Unknown content type.
+ * @throws \InvalidArgumentException Unknown content type or missing file.
  */
-    private function _createContent(array $content): array {
+    private function _createContent(array $content, string $baseDir): array {
         $counts = [];
         foreach ($content as $type => $records) {
             if (!isset(self::CONTENT_TABLES[$type])) {
@@ -179,6 +183,14 @@ class Seed extends App {
                     }
                     $record['user_id'] = (int)$user->id;
                     unset($record['user_email']);
+                }
+                if (isset($record['file'])) {
+                    $path = $baseDir . DS . str_replace(['..', '/'], ['', DS], (string)$record['file']['path']);
+                    if (!is_file($path)) {
+                        throw new InvalidArgumentException(sprintf('Seed: missing file %s.', $record['file']['path']));
+                    }
+                    $record['file_id'] = (int)FileStorage::storePrivate($path, basename($path), (string)$record['file']['category'])->id;
+                    unset($record['file']);
                 }
                 if ($type === 'issues' && !isset($record['token_hash'])) {
                     $record['token_hash'] = hash('sha256', random_bytes(32));

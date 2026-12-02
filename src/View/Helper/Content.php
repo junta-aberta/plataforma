@@ -65,6 +65,47 @@ class Content extends Helper {
     }
 
 /**
+ * Size of a file in pt-PT: "850 KB", "1,2 MB".
+ *
+ * Smarty: `{Content->fileSize bytes=$file->size}`.
+ *
+ * @param array $params `bytes`.
+ * @return string Text.
+ */
+    public function fileSize(array $params): string {
+        return self::formatBytes((int)($params['bytes'] ?? 0));
+    }
+
+/**
+ * Type and size of a file: "PDF, 1,2 MB" (the type from the extension of the name).
+ *
+ * Smarty: `{Content->fileInfo name=$file->original_name bytes=$file->size}`.
+ *
+ * @param array $params `name` and `bytes`.
+ * @return string Escaped text.
+ */
+    public function fileInfo(array $params): string {
+        $extension = strtoupper((string)pathinfo((string)($params['name'] ?? ''), PATHINFO_EXTENSION));
+        $size = self::formatBytes((int)($params['bytes'] ?? 0));
+
+        return htmlspecialchars($extension === '' ? $size : $extension . ', ' . $size, ENT_QUOTES, 'UTF-8');
+    }
+
+/**
+ * Size in bytes in pt-PT (decimal comma, KB below 1 MB, at least 1 KB).
+ *
+ * @param int $bytes Bytes.
+ * @return string
+ */
+    public static function formatBytes(int $bytes): string {
+        if ($bytes < 1000 * 1000) {
+            return max(1, (int)round($bytes / 1000)) . ' KB';
+        }
+
+        return number_format($bytes / (1000 * 1000), 1, ',', '') . ' MB';
+    }
+
+/**
  * A period in pt-PT: "13 de dezembro de 2026, das 10:00 às 19:00" on one day,
  * "de 13 de dezembro de 2026, às 10:00, a 14 de dezembro de 2026, às 19:00"
  * across days, or just the start without an end.

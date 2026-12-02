@@ -16,3 +16,10 @@ use Nata\Routing\Router;
         'action' => 'index',
         'feature' => 'documents',
     ]);
+
+    Router::scope('/gestao/documentos', ['prefix' => 'admin', 'plugin' => 'Documents', 'controller' => 'documents', 'feature' => 'documents'], function () {
+        Router::connect('/', ['action' => 'index']);
+        Router::connect('/novo', ['action' => 'add']);
+        Router::connect('/:id/editar', ['action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/:id/apagar', ['action' => 'delete'], ['pass' => ['id'], 'id' => '[0-9]+']);
+    });

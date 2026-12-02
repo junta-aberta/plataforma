@@ -59,21 +59,42 @@ trait ManagesContent {
     }
 
 /**
- * Paginated list (20 per page).
+ * Hook after a successful save (e.g. delete the file a new one replaced).
  *
+ * @param \Nata\ORM\Entity $entity Saved row.
  * @return void
  */
-    protected function _contentIndex(): void {
+    protected function _afterContentSave(Entity $entity): void {
+    }
+
+/**
+ * Hook after a delete (e.g. delete the row's file).
+ *
+ * @param \Nata\ORM\Entity $entity Deleted row.
+ * @return void
+ */
+    protected function _afterContentDelete(Entity $entity): void {
+    }
+
+/**
+ * Paginated list (20 per page).
+ *
+ * @return array<int, \Nata\ORM\Entity> Rows of the page (also in the view as `rows`).
+ */
+    protected function _contentIndex(): array {
         $config = $this->_contentConfig();
         $table = TableRegistry::get($config['table']);
         $this->_title($config['titles']['index']);
         $this->paginate = ['limit' => 20, 'maxLimit' => 20, 'whitelist' => ['page']];
+        $rows = $this->paginate($table->find()->order($config['order']))->toArray();
         $this->set([
-            'rows' => $this->paginate($table->find()->order($config['order']))->toArray(),
+            'rows' => $rows,
             'pagination' => $this->_pagination($table->alias()),
             'content_url' => $config['url'],
             'flash' => $this->_takeFlash(),
         ]);
+
+        return $rows;
     }
 
 /**
@@ -111,6 +132,7 @@ trait ManagesContent {
 
             return null;
         }
+        $this->_afterContentSave($entity);
         $this->_putFlash($config['messages']['saved']);
 
         return $this->_redirectTo($config['url']);
@@ -136,6 +158,7 @@ trait ManagesContent {
         }
 
         $table->delete($entity);
+        $this->_afterContentDelete($entity);
         $this->_putFlash($config['messages']['deleted']);
 
         return $this->_redirectTo($config['url']);
