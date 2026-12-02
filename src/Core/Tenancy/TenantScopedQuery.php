@@ -26,8 +26,9 @@ use Nata\ORM\Table;
  * ends up in sql(), so this is the only door to the database.
  *
  * The condition is idempotent: it is applied once per query, a clone (count(),
- * pagination) inherits it without duplicating it, and where(), which clears the
- * conditions, forces it to be applied again.
+ * pagination) inherits it without duplicating it, and clearWhere(), which removes
+ * every condition, forces it to be applied again. where() adds to the conditions
+ * (NataPHP >= 1.2.0), so it never removes the tenant condition.
  */
 class TenantScopedQuery extends Query {
 
@@ -81,10 +82,10 @@ class TenantScopedQuery extends Query {
 /**
  * SQL of the query, with the tenant condition.
  *
- * beforeFind runs before the condition is applied: a listener that calls where()
- * can no longer remove it. If something removes it while the query is being
- * built (eager loading), the condition is applied again and the SQL generated
- * once more.
+ * beforeFind runs before the condition is applied, so a listener that calls
+ * clearWhere() cannot remove it. If something removes it while the query is
+ * being built (clearWhere() or a new from() during eager loading), the condition
+ * is applied again and the SQL generated once more.
  *
  * @return string
  */
@@ -120,17 +121,15 @@ class TenantScopedQuery extends Query {
     }
 
 /**
- * Sets the WHERE conditions (replaces the previous ones, including the tenant
- * condition, which is applied again when the SQL is generated).
+ * Removes every WHERE condition, the tenant condition included: it is applied
+ * again when the SQL is generated, so the query never runs unscoped.
  *
- * @param array|string|null $conditions Conditions.
+ * where() needs no override: it only adds conditions.
+ *
  * @return mixed
  */
-    public function where($conditions = null) {
-        if (func_num_args() === 0) {
-            return parent::where();
-        }
-        $result = parent::where($conditions);
+    public function clearWhere() {
+        $result = parent::clearWhere();
         $this->_scopeApplied = false;
 
         return $result;

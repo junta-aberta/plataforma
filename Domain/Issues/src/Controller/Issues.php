@@ -89,7 +89,7 @@ class Issues extends App {
             return null;
         }
         $limits = (array)Configure::read('Issues.limitPerIp');
-        if (!(new SubmissionLimit())->attempt('issues.report', ClientIp::current(), (int)$limits['count'], (int)$limits['seconds'])) {
+        if (!(new SubmissionLimit())->attempt('issues.report', $this->request->clientIp(), (int)$limits['count'], (int)$limits['seconds'])) {
             $form->formError('Demasiadas ocorrências enviadas a partir desta ligação. Tente de novo mais tarde ou contacte a junta.');
 
             return null;

@@ -64,7 +64,7 @@ class Auth extends App {
             return null;
         }
 
-        $user = (new LoginService())->login((string)$form->data('email'), (string)$form->data('password'), ClientIp::current());
+        $user = (new LoginService())->login((string)$form->data('email'), (string)$form->data('password'), $this->request->clientIp());
         if ($user === null) {
             $form->formError(LoginService::FAILURE_MESSAGE);
 
@@ -87,7 +87,7 @@ class Auth extends App {
         if (!$form->isValid()) {
             return null;
         }
-        if (!(new Registration())->request((string)$form->data('name'), (string)$form->data('email'), ClientIp::current())) {
+        if (!(new Registration())->request((string)$form->data('name'), (string)$form->data('email'), $this->request->clientIp())) {
             $form->formError('Demasiados pedidos a partir desta ligação. Tente de novo daqui a uma hora.');
 
             return null;
@@ -119,7 +119,7 @@ class Auth extends App {
         if (!$this->Form->get('Auth/Logout', ['action' => '/sair'])->isValid()) {
             throw new BadRequestException('Use o botão "Sair".');
         }
-        (new LoginService())->logout($this->getAuthUser(), ClientIp::current());
+        (new LoginService())->logout($this->getAuthUser(), $this->request->clientIp());
         $this->_endSession();
 
         return $this->_redirectTo('/');
@@ -158,7 +158,7 @@ class Auth extends App {
 
             return null;
         }
-        $error = PasswordSetup::setPassword($token, $password, ClientIp::current());
+        $error = PasswordSetup::setPassword($token, $password, $this->request->clientIp());
         if ($error !== null) {
             $form->formError($error);
 

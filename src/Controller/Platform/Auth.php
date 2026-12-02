@@ -52,7 +52,7 @@ class Auth extends App {
             return null;
         }
 
-        $step = $this->_login->login((string)$form->data('email'), (string)$form->data('password'), ClientIp::current(), $this->request->getSession());
+        $step = $this->_login->login((string)$form->data('email'), (string)$form->data('password'), $this->request->clientIp(), $this->request->getSession());
         if ($step === null) {
             $form->formError(LoginService::FAILURE_MESSAGE);
 
@@ -79,7 +79,7 @@ class Auth extends App {
             return null;
         }
 
-        if ($this->_login->verifyCode((string)$form->data('code'), ClientIp::current(), $session)) {
+        if ($this->_login->verifyCode((string)$form->data('code'), $this->request->clientIp(), $session)) {
             $this->_startSession($platformAdmin);
 
             return $this->_redirectTo('/plataforma');
@@ -110,7 +110,7 @@ class Auth extends App {
         $form->ajax(false);
 
         if ($form->isValid()) {
-            $recoveryCodes = $this->_login->confirmSetup((string)$form->data('code'), ClientIp::current(), $session);
+            $recoveryCodes = $this->_login->confirmSetup((string)$form->data('code'), $this->request->clientIp(), $session);
             if ($recoveryCodes !== null) {
                 $this->_startSession($platformAdmin);
                 $this->set('recovery_codes', $recoveryCodes);
@@ -142,7 +142,7 @@ class Auth extends App {
         if (!$this->Form->get('Auth/Logout', ['action' => '/plataforma/sair'])->isValid()) {
             throw new BadRequestException('Use o botão "Sair".');
         }
-        $this->_login->logout($this->request->getSession(), ClientIp::current());
+        $this->_login->logout($this->request->getSession(), $this->request->clientIp());
         $this->Auth->logout();
 
         return $this->_redirectTo('/plataforma/entrar');

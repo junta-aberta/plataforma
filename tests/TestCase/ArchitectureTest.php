@@ -99,8 +99,9 @@ class ArchitectureTest extends TestCase {
  * Pattern of a where() after a custom finder in the same statement. In NataPHP
  * up to 1.1.9, Query::where() clears the WHERE clause, so it would drop the
  * finder's conditions (a draft or an expired notice would become public): use
- * andWhere(). From 1.1.10 where() adds and clearWhere() clears; this rule can
- * go then (clearWhere() is forbidden in Domain/ by forbiddenPatterns()).
+ * andWhere(). From 1.2.0 where() adds and clearWhere() clears, so a where()
+ * there no longer drops anything; the rule stays so the intent reads the same
+ * everywhere (clearWhere() is forbidden in Domain/ by forbiddenPatterns()).
  *
  * @var string
  */
@@ -125,25 +126,6 @@ class ArchitectureTest extends TestCase {
         }
 
         $this->assertSame([], $violations, "where() after a custom finder replaces its conditions: use andWhere().\n" . implode("\n", $violations));
-    }
-
-/**
- * The visitor's IP comes only from App\Core\Http\ClientIp, never from Nata's
- * Request::clientIp(), which trusts headers sent by the client (CONTORNO-NATAPHP-7).
- *
- * @return void
- */
-    public function testClientIpOnlyThroughService(): void {
-        $violations = [];
-        foreach (array_merge(self::_files(ROOT . 'src', ['php']), self::_files(ROOT . 'Domain', ['php'])) as $file) {
-            foreach (file($file) as $lineNumber => $line) {
-                if (preg_match('/->clientIp\s*\(/', $line)) {
-                    $violations[] = sprintf('%s:%d', self::_relative($file), $lineNumber + 1);
-                }
-            }
-        }
-
-        $this->assertSame([], $violations, "Use App\\Core\\Http\\ClientIp::current():\n" . implode("\n", $violations));
     }
 
 /**

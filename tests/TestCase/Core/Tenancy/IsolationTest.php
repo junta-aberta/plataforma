@@ -344,11 +344,11 @@ class IsolationTest extends DatabaseTestCase {
     }
 
 /**
- * where() after the SQL was generated applies the condition again.
+ * where() after the SQL was generated keeps the condition, once (where() adds).
  *
  * @return void
  */
-    public function testWhereAfterSqlReappliesTheCondition(): void {
+    public function testWhereAfterSqlKeepsTheConditionOnce(): void {
         $this->withTenant($this->_tenantA, function () {
             $query = $this->_newsItems()->find();
             $query->sql();
@@ -356,6 +356,25 @@ class IsolationTest extends DatabaseTestCase {
 
             $this->assertSame(1, substr_count($query->sql(), 'tenant_id'));
             $this->assertSame(3, $query->count());
+        });
+    }
+
+/**
+ * clearWhere() on a query already scoped (e.g. a clone after count()) removes the
+ * condition, and it is applied again: the query never runs across tenants.
+ *
+ * @return void
+ */
+    public function testClearWhereAfterSqlReappliesTheCondition(): void {
+        $this->withTenant($this->_tenantA, function () {
+            $query = $this->_newsItems()->find()->where(['NewsItems.id <' => 0]);
+            $this->assertSame(0, $query->count());
+
+            $clone = clone $query;
+            $clone->clearWhere();
+
+            $this->assertSame(1, substr_count($clone->sql(), 'tenant_id'));
+            $this->assertSame(3, $clone->count());
         });
     }
 

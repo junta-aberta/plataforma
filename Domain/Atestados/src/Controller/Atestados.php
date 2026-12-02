@@ -126,7 +126,7 @@ class Atestados extends App {
         $this->response->header(['X-Robots-Tag' => 'noindex', 'Referrer-Policy' => 'no-referrer']);
         $code = trim((string)($code ?? $this->request->query('codigo')));
         $atestado = null;
-        if ($code !== '' && (new SubmissionLimit())->attempt('atestados.verify', ClientIp::current(), 60, 3600)) {
+        if ($code !== '' && (new SubmissionLimit())->attempt('atestados.verify', $this->request->clientIp(), 60, 3600)) {
             $atestado = TableRegistry::get('Atestados.AtestadoRequests')->byVerificationCode($code);
         }
         $this->set(['code' => $code, 'atestado' => $atestado]);
