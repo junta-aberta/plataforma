@@ -7,6 +7,7 @@
 
 namespace Domain\Atestados\Form\AtestadoRequest;
 
+use App\Core\Streets\StreetList;
 use App\Form\App;
 use Nata\Core\Configure;
 
@@ -69,7 +70,7 @@ class Main extends App {
                 'description' => 'Rua, número, andar e código postal.',
                 'maxLength' => 255,
                 'required' => true,
-                'attrs' => ['autocomplete' => 'street-address'],
+                'attrs' => ['autocomplete' => 'street-address'] + StreetList::inputAttributes(),
             ],
             [
                 'type' => 'text',

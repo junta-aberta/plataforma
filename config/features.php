@@ -18,6 +18,7 @@ return [
     'orgaos' => 'Órgãos',
     'services' => 'Serviços',
     'directory' => 'Diretório',
+    'streets' => 'Ruas',
     'requests' => 'Contacto',
     'atestados' => 'Atestados',
     'issues' => 'Ocorrências',

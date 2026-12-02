@@ -345,6 +345,43 @@
                     "column": "image_path"
                 }
             }
+        ],
+        "streets": [
+            {
+                "name": "Avenida Central",
+                "postal_code": "0000-010",
+                "locality": "Centro"
+            },
+            {
+                "name": "Largo da Feira",
+                "postal_code": "0000-011",
+                "locality": "Centro"
+            },
+            {
+                "name": "Largo da Junta",
+                "postal_code": "0000-000",
+                "locality": "Centro"
+            },
+            {
+                "name": "Rua da Escola",
+                "postal_code": "0000-012",
+                "locality": "Centro"
+            },
+            {
+                "name": "Rua Principal",
+                "postal_code": "0000-013",
+                "locality": "Centro"
+            },
+            {
+                "name": "Travessa do Moinho",
+                "postal_code": "0000-020",
+                "locality": "Moinho"
+            },
+            {
+                "name": "Rua do Outeiro",
+                "postal_code": "0000-021",
+                "locality": "Outeiro"
+            }
         ]
     },
     "users": [

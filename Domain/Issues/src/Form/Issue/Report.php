@@ -7,6 +7,7 @@
 
 namespace Domain\Issues\Form\Issue;
 
+use App\Core\Streets\StreetList;
 use App\Form\App;
 use Nata\Core\Configure;
 
@@ -55,7 +56,7 @@ class Report extends App {
                 'description' => 'Rua e número mais próximo, ou o nome do sítio.',
                 'maxLength' => 255,
                 'required' => true,
-                'attrs' => ['autocomplete' => 'street-address'],
+                'attrs' => ['autocomplete' => 'street-address'] + StreetList::inputAttributes(),
             ],
             [
                 'type' => 'text',

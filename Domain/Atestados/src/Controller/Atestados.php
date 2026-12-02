@@ -11,6 +11,7 @@ use App\Controller\App;
 use App\Core\Files\Uploads;
 use App\Core\Http\ClientIp;
 use App\Core\Http\SubmissionLimit;
+use App\Core\Streets\StreetList;
 use Domain\Atestados\Service\AtestadoService;
 use Nata\Core\Configure;
 use Nata\Form\Form;
@@ -85,6 +86,7 @@ class Atestados extends App {
             'attachment_accept' => Uploads::acceptAttribute(Uploads::DOCUMENTS),
             'attachment_types' => Uploads::typeList(Uploads::DOCUMENTS),
             'attachment_error' => null,
+            'street_suggestions' => StreetList::suggestions(),
         ]);
         if (!$form->isValid()) {
             return null;

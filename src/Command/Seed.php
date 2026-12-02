@@ -69,6 +69,7 @@ class Seed extends App {
         'contact_requests' => 'Requests.ContactRequests',
         'directory_entries' => 'Directory.DirectoryEntries',
         'highlights' => 'Highlights.Highlights',
+        'streets' => 'Streets.Streets',
     ];
 
 /**

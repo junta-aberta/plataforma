@@ -43,6 +43,18 @@ use Nata\Routing\Router;
     });
 
 /**
+ * Streets of the freguesia (core, feature 'streets').
+ */
+    Router::connect('/ruas', ['controller' => 'streets', 'action' => 'index', 'feature' => 'streets']);
+    Router::scope('/gestao/ruas', ['prefix' => 'admin', 'controller' => 'streets', 'feature' => 'streets'], function () {
+        Router::connect('/', ['action' => 'index']);
+        Router::connect('/nova', ['action' => 'add']);
+        Router::connect('/importar', ['action' => 'import']);
+        Router::connect('/:id/editar', ['action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/:id/apagar', ['action' => 'delete'], ['pass' => ['id'], 'id' => '[0-9]+']);
+    });
+
+/**
  * Platform administration (PT url /plataforma → EN prefix 'platform'): only on
  * the platform host (CheckArea recognises these routes by the prefix).
  */

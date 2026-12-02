@@ -28,6 +28,7 @@
                 </div>
             </div>
         {Form->close}
+        {include file='shared/_streets_datalist.tpl'}
     </div>
 </div>
 {/block}

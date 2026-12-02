@@ -11,6 +11,7 @@ use App\Controller\App;
 use App\Core\Files\Uploads;
 use App\Core\Http\ClientIp;
 use App\Core\Http\SubmissionLimit;
+use App\Core\Streets\StreetList;
 use Domain\Issues\Model\Table\Issues as IssuesTable;
 use Domain\Issues\Service\IssueReports;
 use MethodNotAllowedException;
@@ -70,6 +71,7 @@ class Issues extends App {
             'photo_accept' => Uploads::acceptAttribute(Uploads::IMAGES),
             'photo_types' => Uploads::typeList(Uploads::IMAGES),
             'photo_error' => null,
+            'street_suggestions' => StreetList::suggestions(),
         ]);
         if (!$form->isValid()) {
             return null;

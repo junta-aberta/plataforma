@@ -125,6 +125,9 @@ use Nata\I18n\I18n;
  * the path of its menu entry in Features.urls.<key> (its config/bootstrap.inc.php).
  */
     Configure::write('Features.available', require __DIR__ . DS . 'features.php');
+    // The streets are core (other modules suggest them in their addresses).
+    Configure::write('Features.urls.streets', '/ruas');
+    Configure::write('Features.adminUrls.streets', '/gestao/ruas');
 
 /**
  * Files: private ones outside public/, public ones in public/tenants/.
