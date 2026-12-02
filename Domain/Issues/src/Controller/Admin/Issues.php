@@ -8,89 +8,46 @@
 namespace Domain\Issues\Controller\Admin;
 
 use App\Controller\Admin\App;
+use App\Controller\Admin\Traits\FollowsInboxItem;
 use Domain\Issues\Model\Table\Issues as IssuesTable;
-use Domain\Issues\Service\IssueReports;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
 use NotFoundException;
 
 /**
- * Issues: management (/gestao/ocorrencias). Only confirmed issues; any
- * management role.
+ * Issues: management (/gestao/ocorrencias). The list is the inbox (type
+ * 'issues'); each confirmed issue has its page here, with the inbox's
+ * follow-up form. Any management role.
  */
 class Issues extends App {
 
-/**
- * Filters of the list: key of the query string => [label, statuses].
- *
- * @var array<string, array{0: string, 1: array<int, string>}>
- */
-    public const FILTERS = [
-        'por-resolver' => ['Por resolver', [IssuesTable::OPEN, IssuesTable::IN_PROGRESS]],
-        'resolvidas' => ['Resolvidas', [IssuesTable::RESOLVED]],
-        'nao-aceites' => ['Não aceites', [IssuesTable::REJECTED]],
-        'todas' => ['Todas', IssuesTable::MANAGED_STATUSES],
-    ];
+    use FollowsInboxItem;
 
 /**
- * List of the confirmed issues, by filter (default: to solve).
+ * The issues of the inbox.
  *
- * @return void
+ * @return \Nata\Http\Response
  */
-    public function index(): void {
-        $this->_title('Ocorrências');
-        $filter = (string)$this->request->query('estado');
-        if (!isset(self::FILTERS[$filter])) {
-            $filter = 'por-resolver';
-        }
-        $query = TableRegistry::get('Issues.Issues')->find('confirmed', ['status' => self::FILTERS[$filter][1]]);
-        $this->paginate = ['limit' => 20, 'maxLimit' => 20, 'whitelist' => ['page']];
-        $rows = $this->paginate($query)->toArray();
-        $pagination = $this->_pagination('Issues');
-        $pagination['query'] = 'estado=' . $filter;
-
-        $this->set([
-            'rows' => $rows,
-            'pagination' => $pagination,
-            'filters' => self::FILTERS,
-            'filter' => $filter,
-            'flash' => $this->_takeFlash(),
-        ]);
+    public function index() {
+        return $this->_redirectTo('/gestao/pedidos?tipo=ocorrencias');
     }
 
 /**
- * An issue: details, photos and the follow-up form.
+ * An issue: details, photos and the follow-up.
  *
  * @param string|null $id Id.
  * @return \Nata\Http\Response|null
  */
     public function view($id = null) {
         $issue = $this->_issue((int)$id);
-        $this->_title(sprintf('Ocorrência n.º %d', $issue->number));
-        $form = $this->Form->get('Issues.Issue/Update', ['data' => [
-            'status' => (string)$issue->status,
-            'response' => (string)$issue->response,
-            'internal_notes' => (string)$issue->internal_notes,
-        ]]);
+        $this->_title($issue->reference());
         $this->set([
             'issue' => $issue,
             'photos' => TableRegistry::get('Issues.IssuePhotos')->filesOf((int)$issue->id),
             'flash' => $this->_takeFlash(),
         ]);
-        if (!$form->isValid()) {
-            return null;
-        }
 
-        $status = (string)$form->data('status');
-        if (!in_array($status, IssuesTable::MANAGED_STATUSES, true)) {
-            $form->fieldError('status', 'Escolha um estado.');
-
-            return null;
-        }
-        (new IssueReports())->update($issue, $status, (string)$form->data('response'), (string)$form->data('internal_notes'));
-        $this->_putFlash('Ocorrência guardada.');
-
-        return $this->_redirectTo('/gestao/ocorrencias/' . $issue->id);
+        return $this->_followInboxItem(IssuesTable::INBOX_TYPE, (int)$issue->id, '/gestao/ocorrencias/' . $issue->id);
     }
 
 /**

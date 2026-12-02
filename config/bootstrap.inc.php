@@ -173,6 +173,8 @@ use Nata\I18n\I18n;
     Cache::config('hourly', ['duration' => '60 minutes'] + $cacheConfig);
     // Login attempt limits (NataPHP's RateLimiter).
     Cache::config('rate_limit', ['duration' => '60 minutes', 'prefix' => 'junta_aberta_throttle_'] + $cacheConfig);
+    // Holidays of each tenant's concelho (App\Core\Calendar\HolidayCalendar keeps its own expiry inside).
+    Cache::config('holidays', ['duration' => '40 days'] + $cacheConfig);
     unset($cacheConfig);
 
 /**
@@ -203,6 +205,23 @@ use Nata\I18n\I18n;
         ];
         unset($smtpHost, $smtpVerifyPeer);
     }
+/**
+ * Calendas (api.calendas.pt): the holidays of each concelho (national, regional
+ * and municipal) for the business days of the deadlines. Optional: without a
+ * key, or when it fails or is slow, the national holidays are computed here and
+ * the municipal one comes from the tenant's settings (App\Core\Calendar).
+ */
+    Configure::write('Calendas', [
+        'apiKey' => (string)env('CALENDAS_API_KEY', ''),
+        'baseUrl' => rtrim((string)env('CALENDAS_BASE_URL', 'https://api.calendas.pt'), '/'),
+        // Seconds: a slow answer never holds a request for longer.
+        'timeout' => 2,
+        // Seconds before trying again after a failure.
+        'retryAfter' => 900,
+        // Seconds the holidays of a year are kept.
+        'cacheSeconds' => 7 * 86400,
+    ]);
+
     Configure::write('Mail.fromAddress', (string)env('MAIL_FROM_ADDRESS', 'nao-responder@junta-aberta.pt'));
     Configure::write('Email', [
         'Mailer' => [

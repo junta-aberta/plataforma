@@ -16,7 +16,7 @@ use Nata\Routing\Router;
         Router::connect('/acompanhar/:token', ['action' => 'follow'], ['pass' => ['token'], 'token' => '[A-Za-z0-9_-]{43}']);
     });
 
-    Router::scope('/gestao/pedidos', ['prefix' => 'admin', 'plugin' => 'Requests', 'controller' => 'requests', 'feature' => 'requests'], function () {
+    Router::scope('/gestao/contacto', ['prefix' => 'admin', 'plugin' => 'Requests', 'controller' => 'requests', 'feature' => 'requests'], function () {
         Router::connect('/', ['action' => 'index']);
         Router::connect('/:id', ['action' => 'view'], ['pass' => ['id'], 'id' => '[0-9]+']);
     });

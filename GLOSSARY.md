@@ -137,7 +137,11 @@ Termos do domínio que, no código, estão em inglês. Na interface e nos URLs c
 | página | `page` / `pages` | Módulo `Domain/Pages`, feature `pages`, URL `/paginas`. |
 | documento | `document` / `documents` | Módulo `Domain/Documents`, feature `documents`, URL `/documentos`. |
 | serviço | `service` / `services` | Módulo `Domain/Services`, feature `services`, URL `/servicos`. |
-| pedido | `request` / `requests` | Módulo `Domain/Requests`, feature `requests`, URL `/pedidos`. |
+| contacto (mensagem) | `contact request` / `contact_requests` | Módulo `Domain/Requests`, feature `requests`, URL `/contacto`. |
+| pedido (de um serviço) | `service request` / `service_requests` | Módulo `Domain/Services`, URL `/servicos/pedidos`. |
+| caixa de pedidos | `inbox` / `inbox_items` | Núcleo `src/Core/Inbox`, URL `/gestao/pedidos`: todos os pedidos que chegaram à junta, com os estados comuns. |
+| prazo (em dias úteis) | `due date` (`due_on`), `business days` | `App\Core\Calendar\BusinessDays`; feriados do Calendas ou calculados (`Holidays`). |
+| feriado municipal | `municipal holiday` | `tenants.municipal_holiday`. |
 | ocorrência | `issue` / `issues` | Módulo `Domain/Issues`, feature `issues`, URL `/ocorrencias`. |
 | utilizador, conta | `user` / `users` | `Auth.Users`, `user_id`, `UserSession`, `user_create`. |
 | papel | `role` / `roles` | `user_roles.role`, `Roles`. |

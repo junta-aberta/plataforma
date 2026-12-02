@@ -10,6 +10,7 @@ namespace TestCase\Http;
 use App\Command\App as ConsoleCommand;
 use App\Core\Auth\Actor;
 use App\Core\Auth\Roles;
+use App\Core\Inbox\Inbox;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
@@ -95,7 +96,7 @@ class IssuesHttpTest extends HttpTestCase {
         $this->assertStringEndsWith('/ocorrencias/enviada', (string)$this->location());
 
         $issue = $this->_issue();
-        $this->assertSame('unconfirmed', $issue->status);
+        $this->assertNull($issue->confirmed_at);
         $this->assertSame(1, (int)$issue->number);
         $this->assertSame('ana@exemplo.test', $issue->reporter_email);
         $this->assertSame('41.444400', (string)$issue->latitude);
@@ -108,8 +109,8 @@ class IssuesHttpTest extends HttpTestCase {
         $this->assertSame('ana@exemplo.test', $this->sentEmails()[0]['to']);
         $followPath = $this->linkInLastEmail('/ocorrencias/acompanhar/');
         $this->_login();
-        $this->get(self::HOST, '/gestao/ocorrencias');
-        $this->assertStringNotContainsString('Buraco grande', $this->body());
+        $this->get(self::HOST, '/gestao/pedidos');
+        $this->assertStringNotContainsString('Ocorrência n.º 1', $this->body());
         $this->get(self::HOST, '/gestao/ocorrencias/' . $issue->id);
         $this->assertSame(404, $this->statusCode());
 
@@ -117,17 +118,21 @@ class IssuesHttpTest extends HttpTestCase {
         $this->get(self::HOST, $followPath);
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('Confirmar a ocorrência', $this->body());
-        $this->assertSame('unconfirmed', $this->_issue()->status);
+        $this->assertNull($this->_issue()->confirmed_at);
         $this->post(self::HOST, $followPath, ['confirm' => '1']);
         $this->assertSame(303, $this->statusCode());
-        $this->assertSame('open', $this->_issue()->status);
+        $this->assertNotNull($this->_issue()->confirmed_at);
+        $this->assertSame('new', $this->_inboxItem()->status);
         $emails = $this->sentEmails();
         $this->assertSame('geral@ocorrencias.example', end($emails)['to']);
         $this->assertStringContainsString('Nova ocorrência n.º 1', end($emails)['subject']);
 
         // The junta sees it, with the photo (only for the management roles).
-        $this->get(self::HOST, '/gestao/ocorrencias');
+        $this->get(self::HOST, '/gestao/pedidos');
         $this->assertStringContainsString('Avenida Central', $this->body());
+        $this->assertStringContainsString('href="/gestao/ocorrencias/' . $issue->id . '"', $this->body());
+        $this->get(self::HOST, '/gestao/ocorrencias');
+        $this->assertStringEndsWith('/gestao/pedidos?tipo=ocorrencias', (string)$this->location());
         $this->get(self::HOST, '/gestao/ocorrencias/' . $issue->id);
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('/ficheiros/' . $photos[0]->uuid, $this->body());
@@ -135,14 +140,17 @@ class IssuesHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/ficheiros/' . $photos[0]->uuid);
         $this->assertSame(200, $this->statusCode());
 
-        $this->post(self::HOST, '/gestao/ocorrencias/' . $issue->id, ['issue__update' => [
-            'status' => 'resolved',
+        $this->post(self::HOST, '/gestao/ocorrencias/' . $issue->id, ['inbox__update' => [
+            'status' => 'done',
+            'assignee_id' => '',
+            'due_on' => '',
+            'external_reference' => '',
             'response' => 'O buraco foi tapado.',
             'internal_notes' => 'Equipa da manhã.',
         ]]);
         $this->assertSame(303, $this->statusCode(), $this->body());
-        $this->assertSame('resolved', $this->_issue()->status);
-        $this->assertNotNull($this->_issue()->resolved_at);
+        $this->assertSame('done', $this->_inboxItem()->status);
+        $this->assertNotNull($this->_inboxItem()->closed_at);
         $emails = $this->sentEmails();
         $this->assertSame('ana@exemplo.test', end($emails)['to']);
         $this->assertStringContainsString('O buraco foi tapado.', end($emails)['body']);
@@ -150,7 +158,7 @@ class IssuesHttpTest extends HttpTestCase {
         // The reporter sees the answer, never the internal notes; nobody else gets the photo.
         $this->post(self::HOST, '/sair', ['auth__logout' => ['logout' => '1']]);
         $this->get(self::HOST, $followPath);
-        $this->assertStringContainsString('Resolvida', $this->body());
+        $this->assertStringContainsString('Concluído', $this->body());
         $this->assertStringContainsString('O buraco foi tapado.', $this->body());
         $this->assertStringNotContainsString('Equipa da manhã.', $this->body());
         $this->get(self::HOST, '/ficheiros/' . $photos[0]->uuid);
@@ -169,7 +177,8 @@ class IssuesHttpTest extends HttpTestCase {
         $this->postMultipart(self::HOST, '/ocorrencias/nova', [self::FORM => ['reporter_email' => 'staff@ocorrencias.example'] + $this->_report()]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->assertStringContainsString('/ocorrencias/acompanhar/', (string)$this->location());
-        $this->assertSame('open', $this->_issue()->status);
+        $this->assertNotNull($this->_issue()->confirmed_at);
+        $this->assertSame('new', $this->_inboxItem()->status);
     }
 
 /**
@@ -245,6 +254,19 @@ class IssuesHttpTest extends HttpTestCase {
         $this->assertNotNull($issue);
 
         return $issue;
+    }
+
+/**
+ * The inbox's row of the (only) issue.
+ *
+ * @return \Nata\ORM\Entity
+ */
+    private function _inboxItem(): Entity {
+        $issueId = (int)$this->_issue()->id;
+        $item = $this->withTenant($this->_tenant, fn () => Inbox::forSource('issues', $issueId));
+        $this->assertNotNull($item);
+
+        return $item;
     }
 
 }

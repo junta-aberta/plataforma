@@ -60,7 +60,8 @@ class Highlights extends TenantScopedTable {
  * @return int
  */
     public function nextPosition(): int {
-        $row = $this->find()->select(['highest' => 'MAX(Highlights.position)'])->hydrate(false)->first();
+        $query = $this->find();
+        $row = $query->select(['highest' => $query->func()->max('Highlights.position')])->hydrate(false)->first();
 
         return (int)($row['highest'] ?? 0) + 1;
     }

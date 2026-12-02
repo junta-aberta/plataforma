@@ -144,6 +144,13 @@ class Main extends App {
                 'options' => [1 => 'Os pedidos deste serviço têm dados sensíveis (NIF, rendimentos, agregado familiar, saúde)'],
             ],
             [
+                'type' => 'text',
+                'name' => 'retention_months',
+                'label' => 'Conservação dos pedidos (meses)',
+                'description' => 'Opcional. Os pedidos concluídos ou recusados há mais tempo do que isto são apagados, com os documentos. Em branco, nunca são apagados.',
+                'attrs' => ['inputmode' => 'numeric', 'maxlength' => '3'],
+            ],
+            [
                 'type' => 'checkbox',
                 'name' => 'published',
                 'label' => 'Publicação',

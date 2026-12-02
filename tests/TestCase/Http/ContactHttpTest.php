@@ -10,6 +10,7 @@ namespace TestCase\Http;
 use App\Command\App as ConsoleCommand;
 use App\Core\Auth\Actor;
 use App\Core\Auth\Roles;
+use App\Core\Inbox\Inbox;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
@@ -84,41 +85,35 @@ class ContactHttpTest extends HttpTestCase {
         $this->post(self::HOST, '/contacto', [self::FORM => $this->_message()]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->assertStringEndsWith('/contacto/enviado', (string)$this->location());
-        $this->assertSame('unconfirmed', $this->_contactRequest()->status);
+        $this->assertNull($this->_contactRequest()->confirmed_at);
         $followPath = $this->linkInLastEmail('/contacto/acompanhar/');
 
         $this->_login();
-        $this->get(self::HOST, '/gestao/pedidos');
+        $this->get(self::HOST, '/gestao/pedidos?tipo=contacto');
         $this->assertStringNotContainsString('Horário do cemitério', $this->body());
 
         $this->post(self::HOST, $followPath, ['confirm' => '1']);
         $this->assertSame(303, $this->statusCode());
-        $this->assertSame('open', $this->_contactRequest()->status);
+        $this->assertSame('new', $this->_inboxItem()->status);
         $emails = $this->sentEmails();
         $this->assertSame('geral@contacto.example', end($emails)['to']);
 
         $request = $this->_contactRequest();
-        $this->get(self::HOST, '/gestao/pedidos');
+        $this->get(self::HOST, '/gestao/pedidos?tipo=contacto');
         $this->assertStringContainsString('Horário do cemitério', $this->body());
-        $this->get(self::HOST, '/gestao/pedidos/' . $request->id);
-        $this->post(self::HOST, '/gestao/pedidos/' . $request->id, ['contact_request__update' => [
-            'status' => 'open',
-            'response' => 'O cemitério abre às 8h00.',
-            'internal_notes' => 'Ligar também.',
-        ]]);
+        $this->get(self::HOST, '/gestao/contacto/' . $request->id);
+        $this->assertSame(200, $this->statusCode());
+        $this->post(self::HOST, '/gestao/contacto/' . $request->id, ['inbox__update' => $this->_followUp('done', 'O cemitério abre às 8h00.', 'Ligar também.')]);
         $this->assertSame(303, $this->statusCode(), $this->body());
-        $this->assertSame('answered', $this->_contactRequest()->status);
+        $this->assertSame('done', $this->_inboxItem()->status);
         $emails = $this->sentEmails();
         $this->assertSame('ana@exemplo.test', end($emails)['to']);
         $this->assertStringContainsString('O cemitério abre às 8h00.', end($emails)['body']);
 
         // Saving again without changing the answer sends nothing.
         $count = count($this->sentEmails());
-        $this->post(self::HOST, '/gestao/pedidos/' . $request->id, ['contact_request__update' => [
-            'status' => 'answered',
-            'response' => 'O cemitério abre às 8h00.',
-            'internal_notes' => 'Ligar também. Feito.',
-        ]]);
+        $this->post(self::HOST, '/gestao/contacto/' . $request->id, ['inbox__update' => $this->_followUp('done', 'O cemitério abre às 8h00.', 'Ligar também. Feito.')]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
         $this->assertCount($count, $this->sentEmails());
 
         $this->post(self::HOST, '/sair', ['auth__logout' => ['logout' => '1']]);
@@ -179,6 +174,38 @@ class ContactHttpTest extends HttpTestCase {
         $this->assertNotNull($request);
 
         return $request;
+    }
+
+/**
+ * The inbox's row of the last message.
+ *
+ * @return \Nata\ORM\Entity
+ */
+    private function _inboxItem(): Entity {
+        $requestId = (int)$this->_contactRequest()->id;
+        $item = $this->withTenant($this->_tenant, fn () => Inbox::forSource('requests', $requestId));
+        $this->assertNotNull($item);
+
+        return $item;
+    }
+
+/**
+ * Fields of the inbox's follow-up form.
+ *
+ * @param string $status Status.
+ * @param string $response Answer.
+ * @param string $notes Internal notes.
+ * @return array<string, string>
+ */
+    private function _followUp(string $status, string $response, string $notes): array {
+        return [
+            'status' => $status,
+            'assignee_id' => '',
+            'due_on' => '',
+            'external_reference' => '',
+            'response' => $response,
+            'internal_notes' => $notes,
+        ];
     }
 
 }

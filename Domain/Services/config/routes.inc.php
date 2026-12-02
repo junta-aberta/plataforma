@@ -36,4 +36,5 @@ use Nata\Routing\Router;
     Router::scope('/gestao/servicos/pedidos', ['prefix' => 'admin', 'plugin' => 'Services', 'controller' => 'service_requests', 'feature' => 'services'], function () {
         Router::connect('/', ['action' => 'index']);
         Router::connect('/:id', ['action' => 'view'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/:id/:check', ['action' => 'check'], ['pass' => ['id', 'check'], 'id' => '[0-9]+', 'check' => 'identidade|testemunhas']);
     });

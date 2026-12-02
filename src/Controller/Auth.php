@@ -14,7 +14,6 @@ use App\Core\Auth\PasswordSetup;
 use App\Core\Auth\Registration;
 use App\Core\Auth\Roles;
 use App\Core\Auth\UserSession;
-use App\Core\Http\ClientIp;
 use BadRequestException;
 use MethodNotAllowedException;
 use Nata\ORM\Entity;

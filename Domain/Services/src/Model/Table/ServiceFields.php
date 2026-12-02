@@ -84,8 +84,9 @@ class ServiceFields extends TenantScopedTable {
  * @return int
  */
     public function nextPosition(int $serviceId): int {
-        $row = $this->find()
-            ->select(['highest' => 'MAX(ServiceFields.position)'])
+        $query = $this->find();
+        $row = $query
+            ->select(['highest' => $query->func()->max('ServiceFields.position')])
             ->where(['ServiceFields.service_id' => $serviceId])
             ->hydrate(false)
             ->first();

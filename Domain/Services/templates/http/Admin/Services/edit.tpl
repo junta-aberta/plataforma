@@ -22,6 +22,7 @@
                 {Form->render field='handled_in'}
                 {Form->render field='external_system'}
                 {Form->render field='restricted'}
+                {Form->render field='retention_months'}
                 {Form->render field='published'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>

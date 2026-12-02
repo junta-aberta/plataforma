@@ -7,7 +7,6 @@
 
 namespace Domain\Issues\Model\Entity;
 
-use Domain\Issues\Model\Table\Issues;
 use Nata\Core\Configure;
 use Nata\ORM\Entity;
 
@@ -15,15 +14,6 @@ use Nata\ORM\Entity;
  * An issue reported by someone.
  */
 class Issue extends Entity {
-
-/**
- * Status label (pt-PT).
- *
- * @return string
- */
-    public function statusLabel(): string {
-        return Issues::STATUS_LABELS[(string)$this->status] ?? (string)$this->status;
-    }
 
 /**
  * Category label (pt-PT), from Issues.categories.
@@ -60,12 +50,12 @@ class Issue extends Entity {
     }
 
 /**
- * Whether the issue is closed (resolved or not accepted).
+ * Number as shown to people ("Ocorrência n.º 12").
  *
- * @return bool
+ * @return string
  */
-    public function isClosed(): bool {
-        return in_array($this->status, [Issues::RESOLVED, Issues::REJECTED], true);
+    public function reference(): string {
+        return sprintf('Ocorrência n.º %d', (int)$this->number);
     }
 
 }

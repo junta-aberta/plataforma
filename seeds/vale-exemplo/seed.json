@@ -88,8 +88,15 @@
                 "landmark": "Em frente à padaria",
                 "reporter_name": "Rui Fictício",
                 "reporter_email": "rui@exemplo.example",
-                "status": "open",
-                "confirmed_at": "2026-11-28 09:15:00"
+                "confirmed_at": "2026-11-28 09:15:00",
+                "inbox": {
+                    "type": "issues",
+                    "reference": "Ocorrência n.º 1",
+                    "title": "Pavimento, passeios e buracos, Rua Principal, 120",
+                    "name": "Rui Fictício",
+                    "email": "rui@exemplo.example",
+                    "status": "new"
+                }
             },
             {
                 "number": 2,
@@ -98,12 +105,19 @@
                 "address": "Travessa do Moinho",
                 "reporter_name": "Carla Fictícia",
                 "reporter_email": "carla@exemplo.example",
-                "status": "in_progress",
                 "confirmed_at": "2026-11-25 20:40:00",
-                "response": "Pedido de reparação enviado à empresa de iluminação pública.",
                 "latitude": "41.450000",
                 "longitude": "-8.300000",
-                "location_accuracy": 15
+                "location_accuracy": 15,
+                "inbox": {
+                    "type": "issues",
+                    "reference": "Ocorrência n.º 2",
+                    "title": "Iluminação pública, Travessa do Moinho",
+                    "name": "Carla Fictícia",
+                    "email": "carla@exemplo.example",
+                    "status": "in_progress",
+                    "response": "Pedido de reparação enviado à empresa de iluminação pública."
+                }
             },
             {
                 "number": 3,
@@ -112,10 +126,17 @@
                 "address": "Largo da Feira",
                 "reporter_name": "Rui Fictício",
                 "reporter_email": "rui@exemplo.example",
-                "status": "resolved",
                 "confirmed_at": "2026-11-20 11:00:00",
-                "resolved_at": "2026-11-21 16:00:00",
-                "response": "Os monos foram recolhidos. Obrigado pelo aviso."
+                "inbox": {
+                    "type": "issues",
+                    "reference": "Ocorrência n.º 3",
+                    "title": "Limpeza e recolha de lixo, Largo da Feira",
+                    "name": "Rui Fictício",
+                    "email": "rui@exemplo.example",
+                    "status": "done",
+                    "response": "Os monos foram recolhidos. Obrigado pelo aviso.",
+                    "closed_at": "2026-11-21 16:00:00"
+                }
             },
             {
                 "number": 4,
@@ -124,8 +145,15 @@
                 "address": "Jardim da Praça",
                 "reporter_name": "Luís Fictício",
                 "reporter_email": "luis@exemplo.example",
-                "status": "open",
-                "confirmed_at": "2026-12-01 08:30:00"
+                "confirmed_at": "2026-12-01 08:30:00",
+                "inbox": {
+                    "type": "issues",
+                    "reference": "Ocorrência n.º 4",
+                    "title": "Jardins e espaços verdes, Jardim da Praça",
+                    "name": "Luís Fictício",
+                    "email": "luis@exemplo.example",
+                    "status": "new"
+                }
             }
         ],
         "atestado_requests": [
@@ -248,8 +276,15 @@
                 "message": "Bom dia, como me posso inscrever na recolha de monos do último sábado do mês?",
                 "name": "Rui Fictício",
                 "email": "rui@exemplo.example",
-                "status": "open",
-                "confirmed_at": "2026-11-29 10:12:00"
+                "confirmed_at": "2026-11-29 10:12:00",
+                "inbox": {
+                    "type": "requests",
+                    "reference": "Pedido n.º 1",
+                    "title": "Pedido de informação: Inscrição na recolha de monos",
+                    "name": "Rui Fictício",
+                    "email": "rui@exemplo.example",
+                    "status": "new"
+                }
             },
             {
                 "number": 2,
@@ -258,10 +293,17 @@
                 "message": "Sugiro mais dois bancos à sombra no jardim da praça, para os mais velhos.",
                 "name": "Carla Fictícia",
                 "email": "carla@exemplo.example",
-                "status": "answered",
                 "confirmed_at": "2026-11-22 18:30:00",
-                "answered_at": "2026-11-24 09:00:00",
-                "response": "Obrigado pela sugestão. Vai ser incluída no arranjo do jardim, já em curso."
+                "inbox": {
+                    "type": "requests",
+                    "reference": "Pedido n.º 2",
+                    "title": "Sugestão: Bancos no jardim da praça",
+                    "name": "Carla Fictícia",
+                    "email": "carla@exemplo.example",
+                    "status": "done",
+                    "response": "Obrigado pela sugestão. Vai ser incluída no arranjo do jardim, já em curso.",
+                    "closed_at": "2026-11-24 09:00:00"
+                }
             }
         ],
         "directory_entries": [

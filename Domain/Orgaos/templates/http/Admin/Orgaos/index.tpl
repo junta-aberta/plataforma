@@ -25,7 +25,7 @@
                     <td>{Content->date value=$term->startDate()}</td>
                     <td>{if $term->endDate()}{Content->date value=$term->endDate()}{else}—{/if}</td>
                     <td>{$counts[$term->id]|default:0}</td>
-                    <td>{if $term->id == $current_id}<span class="status-badge status-issued">Atual</span>{/if}</td>
+                    <td>{if $term->id == $current_id}<span class="status-badge status-done">Atual</span>{/if}</td>
                 </tr>
                 {/foreach}
             </tbody>

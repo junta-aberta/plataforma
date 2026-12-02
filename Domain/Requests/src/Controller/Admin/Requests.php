@@ -8,85 +8,46 @@
 namespace Domain\Requests\Controller\Admin;
 
 use App\Controller\Admin\App;
+use App\Controller\Admin\Traits\FollowsInboxItem;
 use Domain\Requests\Model\Table\ContactRequests;
-use Domain\Requests\Service\ContactMessages;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
 use NotFoundException;
 
 /**
- * Contact messages: management (/gestao/pedidos). Only confirmed messages; any
+ * Contact messages: management (/gestao/contacto). The list is the inbox
+ * (type 'requests'); each confirmed message has its page here, with the
+ * inbox's follow-up form (the answer is emailed to the sender). Any
  * management role.
  */
 class Requests extends App {
 
-/**
- * Filters of the list: key of the query string => [label, statuses].
- *
- * @var array<string, array{0: string, 1: array<int, string>}>
- */
-    public const FILTERS = [
-        'por-responder' => ['Por responder', [ContactRequests::OPEN]],
-        'respondidos' => ['Respondidos', [ContactRequests::ANSWERED]],
-        'fechados' => ['Fechados', [ContactRequests::CLOSED]],
-        'todos' => ['Todos', ContactRequests::MANAGED_STATUSES],
-    ];
+    use FollowsInboxItem;
 
 /**
- * List of the confirmed messages, by filter (default: to answer).
+ * The messages of the inbox.
  *
- * @return void
+ * @return \Nata\Http\Response
  */
-    public function index(): void {
-        $this->_title('Pedidos e mensagens');
-        $filter = (string)$this->request->query('estado');
-        if (!isset(self::FILTERS[$filter])) {
-            $filter = 'por-responder';
-        }
-        $query = TableRegistry::get('Requests.ContactRequests')->find('confirmed', ['status' => self::FILTERS[$filter][1]]);
-        $this->paginate = ['limit' => 20, 'maxLimit' => 20, 'whitelist' => ['page']];
-        $rows = $this->paginate($query)->toArray();
-        $pagination = $this->_pagination('ContactRequests');
-        $pagination['query'] = 'estado=' . $filter;
-
-        $this->set([
-            'rows' => $rows,
-            'pagination' => $pagination,
-            'filters' => self::FILTERS,
-            'filter' => $filter,
-            'flash' => $this->_takeFlash(),
-        ]);
+    public function index() {
+        return $this->_redirectTo('/gestao/pedidos?tipo=contacto');
     }
 
 /**
- * A message and the answer form.
+ * A message and its follow-up.
  *
  * @param string|null $id Id.
  * @return \Nata\Http\Response|null
  */
     public function view($id = null) {
-        $request = $this->_request((int)$id);
+        $request = $this->_message((int)$id);
         $this->_title(sprintf('Pedido n.º %d', $request->number));
-        $form = $this->Form->get('Requests.ContactRequest/Update', ['data' => [
-            'status' => (string)$request->status,
-            'response' => (string)$request->response,
-            'internal_notes' => (string)$request->internal_notes,
-        ]]);
-        $this->set(['contact_request' => $request, 'flash' => $this->_takeFlash()]);
-        if (!$form->isValid()) {
-            return null;
-        }
+        $this->set([
+            'contact_request' => $request,
+            'flash' => $this->_takeFlash(),
+        ]);
 
-        $status = (string)$form->data('status');
-        if (!in_array($status, ContactRequests::MANAGED_STATUSES, true)) {
-            $form->fieldError('status', 'Escolha um estado.');
-
-            return null;
-        }
-        (new ContactMessages())->update($request, $status, (string)$form->data('response'), (string)$form->data('internal_notes'));
-        $this->_putFlash('Pedido guardado.');
-
-        return $this->_redirectTo('/gestao/pedidos/' . $request->id);
+        return $this->_followInboxItem(ContactRequests::INBOX_TYPE, (int)$request->id, '/gestao/contacto/' . $request->id);
     }
 
 /**
@@ -96,7 +57,7 @@ class Requests extends App {
  * @return \Nata\ORM\Entity
  * @throws \NotFoundException Missing, of another tenant or not confirmed.
  */
-    private function _request(int $id): Entity {
+    private function _message(int $id): Entity {
         $request = TableRegistry::get('Requests.ContactRequests')->find('confirmed')->andWhere(['ContactRequests.id' => $id])->first();
         if ($request === null) {
             throw new NotFoundException('Pedido não encontrado.');

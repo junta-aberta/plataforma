@@ -43,6 +43,12 @@ use Nata\Routing\Router;
     });
 
 /**
+ * Inbox (caixa de pedidos): every request that reached the junta, of the
+ * modules that register a type (App\Core\Inbox\InboxTypes).
+ */
+    Router::connect('/gestao/pedidos', ['prefix' => 'admin', 'controller' => 'inbox', 'action' => 'index']);
+
+/**
  * Streets of the freguesia (core, feature 'streets').
  */
     Router::connect('/ruas', ['controller' => 'streets', 'action' => 'index', 'feature' => 'streets']);

@@ -10,6 +10,7 @@ namespace App\Controller\Admin;
 use App\Controller\App as BaseApp;
 use App\Core\Auth\Roles;
 use App\Core\Features\Features;
+use App\Core\Inbox\InboxTypes;
 use ForbiddenException;
 use Nata\Core\Configure;
 use Nata\ORM\Entity;
@@ -65,7 +66,8 @@ class App extends BaseApp {
     }
 
 /**
- * Management menu: the home of the area and one entry per enabled feature whose
+ * Management menu: the home of the area, the inbox (when a module with
+ * requests is on) and one entry per enabled feature whose
  * module registered a management path (Features.adminUrls.<feature>, in the
  * module's bootstrap). `current` marks the entry of the current path (the
  * home only on itself; a module also on its sub-pages). A junta admin also
@@ -77,6 +79,9 @@ class App extends BaseApp {
  */
     public static function menu(string $currentPath = '', bool $isJuntaAdmin = false): array {
         $entries = [['name' => 'Painel', 'url' => '/gestao']];
+        if (InboxTypes::enabled() !== []) {
+            $entries[] = ['name' => 'Pedidos', 'url' => '/gestao/pedidos'];
+        }
         $names = Features::available();
         foreach ((array)Configure::read('Features.adminUrls') as $feature => $url) {
             if (isset($names[$feature]) && Features::enabled($feature)) {

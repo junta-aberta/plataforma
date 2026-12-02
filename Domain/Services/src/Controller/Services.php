@@ -10,8 +10,10 @@ namespace Domain\Services\Controller;
 use App\Controller\App;
 use App\Core\Files\Uploads;
 use App\Core\Http\SubmissionLimit;
+use App\Core\Inbox\Inbox;
 use App\Core\Streets\StreetList;
 use Domain\Services\Form\ServiceRequest\Main as RequestForm;
+use Domain\Services\Model\Table\ServiceRequests;
 use Domain\Services\Service\OnlineRequests;
 use MethodNotAllowedException;
 use Nata\Core\Configure;
@@ -158,8 +160,14 @@ class Services extends App {
         $this->response->header(['Cache-Control' => 'private, no-store']);
         $user = $this->getAuthUser();
         $requests = TableRegistry::get('Services.ServiceRequests')->find('ofUser', ['user_id' => (int)$user->id])->toArray();
+        $statuses = [];
+        foreach ($requests as $request) {
+            $item = Inbox::forSource(ServiceRequests::INBOX_TYPE, (int)$request->id);
+            $statuses[(int)$request->id] = $item === null ? null : ['status' => (string)$item->status, 'label' => $item->publicStatusLabel()];
+        }
         $this->set([
             'requests' => $requests,
+            'statuses' => $statuses,
             'service_titles' => $this->_serviceTitles($requests),
             'flash' => $this->_takeFlash(),
         ]);
@@ -229,6 +237,7 @@ class Services extends App {
             'service_request' => $request,
             'service' => TableRegistry::get('Services.Services')->find()->where(['Services.id' => (int)$request->service_id])->first(),
             'attachments' => TableRegistry::get('Services.ServiceRequestFiles')->filesOf((int)$request->id),
+            'inbox_item' => Inbox::forSource(ServiceRequests::INBOX_TYPE, (int)$request->id),
             'flash' => $this->_takeFlash(),
         ]);
     }

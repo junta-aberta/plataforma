@@ -13,71 +13,29 @@ use Nata\ORM\Query;
 
 /**
  * Messages of the contact form: table contact_requests (domain table, scoped
- * by tenant). A message starts 'unconfirmed' and reaches the junta when the
- * sender confirms the email ('open').
+ * by tenant). A message reaches the junta when the sender confirms the email
+ * (confirmed_at); then it is followed up in the inbox (App\Core\Inbox, type
+ * 'requests').
  */
 class ContactRequests extends TenantScopedTable {
 
 /**
- * Not confirmed by the sender yet (invisible to the junta).
+ * Type of the messages in the inbox.
  *
  * @var string
  */
-    public const UNCONFIRMED = 'unconfirmed';
-
-/**
- * Waiting for an answer.
- *
- * @var string
- */
-    public const OPEN = 'open';
-
-/**
- * Answered.
- *
- * @var string
- */
-    public const ANSWERED = 'answered';
-
-/**
- * Closed without an answer (spam, duplicate, nothing to answer).
- *
- * @var string
- */
-    public const CLOSED = 'closed';
-
-/**
- * Status => label (pt-PT).
- *
- * @var array<string, string>
- */
-    public const STATUS_LABELS = [
-        self::UNCONFIRMED => 'Por confirmar',
-        self::OPEN => 'Por responder',
-        self::ANSWERED => 'Respondido',
-        self::CLOSED => 'Fechado',
-    ];
-
-/**
- * Statuses the junta can set.
- *
- * @var array<int, string>
- */
-    public const MANAGED_STATUSES = [self::OPEN, self::ANSWERED, self::CLOSED];
+    public const INBOX_TYPE = 'requests';
 
 /**
  * Confirmed messages (what the junta sees), newest first.
  *
  * @param \Nata\ORM\Query $query Query.
- * @param array $options Options (`status`: one status or a list).
+ * @param array $options Options.
  * @return \Nata\ORM\Query
  */
     public function findConfirmed(Query $query, array $options): Query {
-        $statuses = isset($options['status']) ? (array)$options['status'] : self::MANAGED_STATUSES;
-        $statuses = array_values(array_intersect($statuses, self::MANAGED_STATUSES)) ?: self::MANAGED_STATUSES;
-
         return $query
-            ->where(['ContactRequests.status IN' => $statuses])
+            ->where(['ContactRequests.confirmed_at IS NOT' => null])
             ->order(['ContactRequests.number' => 'DESC']);
     }
 

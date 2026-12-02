@@ -19,6 +19,10 @@
         {/if}
 
         <dl class="mt-32 grid grid-cols-[auto_1fr] gap-x-24 gap-y-16 text-m-regular">
+            {if $inbox_item}
+            <dt class="font-semibold">Estado</dt>
+            <dd><span class="status-badge status-{$inbox_item->status|escape}">{$inbox_item->publicStatusLabel()|escape}</span>{if $inbox_item->status == 'forwarded' && $inbox_item->external_reference}<br>{$inbox_item->external_reference|escape}{/if}</dd>
+            {/if}
             <dt class="font-semibold">Pedido em</dt>
             <dd>{Content->date value=$service_request->created format='datetime'}</dd>
             <dt class="font-semibold">Nome</dt>
@@ -28,6 +32,11 @@
             <dd>{Content->paragraphs text=$answer.value}</dd>
             {/foreach}
         </dl>
+
+        {if $inbox_item && $inbox_item->response}
+        <h2 class="mt-32 text-l-bold">Resposta da junta</h2>
+        <div class="mt-8 text-m-regular">{Content->paragraphs text=$inbox_item->response}</div>
+        {/if}
 
         {foreach $service_request->witnessList() as $witness}
         <h2 class="mt-32 text-l-bold">Testemunha {$witness@iteration}</h2>

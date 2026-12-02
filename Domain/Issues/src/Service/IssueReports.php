@@ -11,18 +11,20 @@ use App\Core\Auth\Email;
 use App\Core\Content\Sequence;
 use App\Core\Files\FileStorage;
 use App\Core\Files\Uploads;
+use App\Core\Inbox\Inbox;
 use App\Core\Mail\TenantMail;
 use App\Core\Tenancy\TenantContext;
 use DateTimeInterface;
 use Domain\Issues\Model\Table\IssuePhotos;
 use Domain\Issues\Model\Table\Issues;
+use Nata\Core\Configure;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
 
 /**
  * The life of an issue: reported (with photos), confirmed by the reporter
- * through the emailed link, then followed by the junta. Each step sends its
- * email.
+ * through the emailed link, then followed up by the junta in the inbox (which
+ * emails the reporter when the status changes).
  */
 class IssueReports {
 
@@ -34,14 +36,13 @@ class IssueReports {
  * @param array $data Fields of the form (category, description, address, landmark, latitude, longitude, location_accuracy, reporter_name, reporter_email).
  * @param \App\Core\Files\Uploads $photos Accepted photos.
  * @param string|null $accountEmail Email of the logged-in user, or null.
- * @return array{issue: \Nata\ORM\Entity, token: string} The issue and the token of its link.
+ * @return array{issue: \Nata\ORM\Entity, token: string, confirmed: bool} The issue, the token of its link and whether it reached the junta.
  */
     public function report(array $data, Uploads $photos, ?string $accountEmail): array {
         $issues = TableRegistry::get('Issues.Issues');
         $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
         $email = Email::normalize((string)$data['reporter_email']);
         $confirmed = $accountEmail !== null && Email::normalize($accountEmail) === $email;
-        $now = gmdate('Y-m-d H:i:s');
 
         $values = [
             'category' => (string)$data['category'],
@@ -50,8 +51,7 @@ class IssueReports {
             'landmark' => trim((string)($data['landmark'] ?? '')) ?: null,
             'reporter_name' => trim((string)$data['reporter_name']),
             'reporter_email' => $email,
-            'status' => $confirmed ? Issues::OPEN : Issues::UNCONFIRMED,
-            'confirmed_at' => $confirmed ? $now : null,
+            'confirmed_at' => $confirmed ? gmdate('Y-m-d H:i:s') : null,
             'token_hash' => hash('sha256', $token),
         ] + self::location($data);
 
@@ -65,8 +65,11 @@ class IssueReports {
         }
 
         if ($confirmed) {
-            $this->_mailReceived($issue, $token);
-            $this->_mailJunta($issue);
+            $this->_reachJunta($issue);
+            TenantMail::send($email, sprintf('Ocorrência n.º %d recebida', $issue->number), [
+                sprintf('Olá %s,', $issue->reporter_name),
+                sprintf('A ocorrência n.º %d (%s, %s) chegou à junta. Vai receber um email quando o estado mudar.', $issue->number, $issue->categoryLabel(), $issue->address),
+            ], ['label' => 'Acompanhar a ocorrência', 'url' => self::followUrl($token)]);
         } else {
             TenantMail::send($email, sprintf('Confirme a ocorrência n.º %d', $issue->number), [
                 sprintf('Olá %s,', $issue->reporter_name),
@@ -75,7 +78,7 @@ class IssueReports {
             ], ['label' => 'Confirmar a ocorrência', 'url' => self::followUrl($token)]);
         }
 
-        return ['issue' => $issue, 'token' => $token];
+        return ['issue' => $issue, 'token' => $token, 'confirmed' => $confirmed];
     }
 
 /**
@@ -86,56 +89,18 @@ class IssueReports {
  * @return bool True if it was confirmed now.
  */
     public function confirm(Entity $issue): bool {
-        if ($issue->status !== Issues::UNCONFIRMED) {
+        if ($issue->confirmed_at !== null) {
             return false;
         }
+        $now = gmdate('Y-m-d H:i:s');
         TableRegistry::get('Issues.Issues')->updateAll(
-            ['status' => Issues::OPEN, 'confirmed_at' => gmdate('Y-m-d H:i:s')],
-            ['id' => (int)$issue->id, 'status' => Issues::UNCONFIRMED]
+            ['confirmed_at' => $now],
+            ['id' => (int)$issue->id, 'confirmed_at IS' => null]
         );
-        $issue->status = Issues::OPEN;
-        $this->_mailJunta($issue);
+        $issue->confirmed_at = $now;
+        $this->_reachJunta($issue);
 
         return true;
-    }
-
-/**
- * Saves the junta's follow-up (status, answer, notes) and tells the reporter
- * when the status or the answer changed.
- *
- * @param \Nata\ORM\Entity $issue Issue (confirmed).
- * @param string $status New status (one of Issues::MANAGED_STATUSES).
- * @param string $response Answer to the reporter.
- * @param string $internalNotes Notes for the staff.
- * @return void
- */
-    public function update(Entity $issue, string $status, string $response, string $internalNotes): void {
-        $previousStatus = (string)$issue->status;
-        $previousResponse = trim((string)$issue->response);
-        $response = trim($response);
-        $isClosing = in_array($status, [Issues::RESOLVED, Issues::REJECTED], true);
-
-        TableRegistry::get('Issues.Issues')->save([
-            'id' => (int)$issue->id,
-            'status' => $status,
-            'response' => $response === '' ? null : $response,
-            'internal_notes' => trim($internalNotes) === '' ? null : trim($internalNotes),
-            'resolved_at' => $isClosing ? ($issue->resolved_at ?? gmdate('Y-m-d H:i:s')) : null,
-        ]);
-
-        if ($status === $previousStatus && $response === $previousResponse) {
-            return;
-        }
-        $issue->status = $status;
-        $paragraphs = [
-            sprintf('Olá %s,', $issue->reporter_name),
-            sprintf('A ocorrência n.º %d (%s, %s) está agora: %s.', $issue->number, $issue->categoryLabel(), $issue->address, $issue->statusLabel()),
-        ];
-        if ($response !== '') {
-            $paragraphs[] = 'Resposta da junta:' . "\n" . $response;
-        }
-        $paragraphs[] = 'Pode acompanhar a ocorrência no link do primeiro email que recebeu.';
-        TenantMail::send((string)$issue->reporter_email, sprintf('Ocorrência n.º %d: %s', $issue->number, $issue->statusLabel()), $paragraphs);
     }
 
 /**
@@ -150,14 +115,14 @@ class IssueReports {
         $issues = TableRegistry::get('Issues.Issues');
         $photos = TableRegistry::get('Issues.IssuePhotos');
         $expired = $issues->find()->where([
-            'Issues.status' => Issues::UNCONFIRMED,
+            'Issues.confirmed_at IS' => null,
             'Issues.created <' => $before->format('Y-m-d H:i:s'),
         ])->toArray();
 
         foreach ($expired as $issue) {
             $files = $photos->filesOf((int)$issue->id);
             $photos->deleteAll(['issue_id' => (int)$issue->id]);
-            $issues->deleteAll(['id' => (int)$issue->id, 'status' => Issues::UNCONFIRMED]);
+            $issues->deleteAll(['id' => (int)$issue->id, 'confirmed_at IS' => null]);
             foreach ($files as $file) {
                 FileStorage::delete($file);
             }
@@ -198,26 +163,20 @@ class IssueReports {
     }
 
 /**
- * Email to the reporter of an issue confirmed at once (logged in).
- *
- * @param \Nata\ORM\Entity $issue Issue.
- * @param string $token Token of the follow-up link.
- * @return void
- */
-    private function _mailReceived(Entity $issue, string $token): void {
-        TenantMail::send((string)$issue->reporter_email, sprintf('Ocorrência n.º %d recebida', $issue->number), [
-            sprintf('Olá %s,', $issue->reporter_name),
-            sprintf('A ocorrência n.º %d (%s, %s) chegou à junta. Vai receber um email quando o estado mudar.', $issue->number, $issue->categoryLabel(), $issue->address),
-        ], ['label' => 'Acompanhar a ocorrência', 'url' => self::followUrl($token)]);
-    }
-
-/**
- * Email to the junta (the tenant's address) about a confirmed issue.
+ * A confirmed issue reaches the junta: its request in the inbox and an email
+ * to the tenant's address.
  *
  * @param \Nata\ORM\Entity $issue Issue.
  * @return void
  */
-    private function _mailJunta(Entity $issue): void {
+    private function _reachJunta(Entity $issue): void {
+        Inbox::open(Issues::INBOX_TYPE, (int)$issue->id, [
+            'reference' => $issue->reference(),
+            'title' => $issue->categoryLabel() . ', ' . $issue->address,
+            'name' => (string)$issue->reporter_name,
+            'email' => (string)$issue->reporter_email,
+            'response_days' => (int)Configure::read('Issues.responseDays'),
+        ]);
         $juntaEmail = (string)TenantContext::current()->email;
         if ($juntaEmail === '') {
             return;

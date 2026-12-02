@@ -315,8 +315,8 @@
     background-color: var(--color-white);
   }
 
-  /* Status of an issue or a request: the text says it, the colour only helps
-     (dark text on a light tint, AA). */
+  /* Status of a request of the inbox (App\Core\Inbox): the text says it, the
+     colour only helps (dark text on a light tint, AA). */
   .status-badge {
     display: inline-block;
     padding: 0 var(--spacing-8);
@@ -328,19 +328,19 @@
     white-space: nowrap;
   }
 
-  .status-open,
-  .status-submitted {
+  .status-new,
+  .status-forwarded {
     border-color: var(--color-informative-300);
     background-color: var(--color-informative-50);
   }
 
-  .status-in_progress {
+  .status-in_progress,
+  .status-waiting {
     border-color: var(--color-warning-300);
     background-color: var(--color-warning-50);
   }
 
-  .status-resolved,
-  .status-issued {
+  .status-done {
     border-color: var(--color-success-300);
     background-color: var(--color-success-50);
   }

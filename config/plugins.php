@@ -13,7 +13,7 @@
 
 use Nata\Core\Plugin;
 
-    foreach (['Tenancy', 'Features', 'Audit', 'Files', 'Auth', 'Streets'] as $corePlugin) {
+    foreach (['Tenancy', 'Features', 'Audit', 'Files', 'Auth', 'Streets', 'Inbox'] as $corePlugin) {
         Plugin::load($corePlugin, [
             'path' => APP . 'Core' . DS . $corePlugin . DS,
             'namespace' => 'App\\Core\\' . $corePlugin,

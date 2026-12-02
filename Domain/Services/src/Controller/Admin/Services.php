@@ -224,6 +224,10 @@ class Services extends App {
         if (!isset(ServicesTable::HANDLED_IN[(string)$entity->get('handled_in')])) {
             $errors['handled_in'] = 'Escolha onde é tratado.';
         }
+        $months = trim((string)$entity->get('retention_months'));
+        if ($months !== '' && (!ctype_digit($months) || (int)$months < 1 || (int)$months > 600)) {
+            $errors['retention_months'] = 'Escreva um número de meses entre 1 e 600, ou deixe em branco.';
+        }
         if ($entity->get('handled_in') === ServicesTable::HANDLED_EXTERNAL && trim((string)$entity->get('external_system')) === '') {
             $errors['external_system'] = 'Indique o sistema onde o serviço é tratado.';
         }
@@ -256,6 +260,8 @@ class Services extends App {
         }
         $days = trim((string)$entity->get('response_days'));
         $entity->set('response_days', $days === '' ? null : (int)$days);
+        $months = trim((string)$entity->get('retention_months'));
+        $entity->set('retention_months', $months === '' ? null : (int)$months);
         $entity->set('witnesses', (int)$entity->get('witnesses'));
         $witnessFields = array_values(array_intersect(array_keys(ServiceRequests::WITNESS_FIELDS), array_map('strval', (array)$entity->get('witness_fields'))));
         $entity->set('witness_fields', array_values(array_diff($witnessFields, ['name'])));

@@ -9,6 +9,7 @@ namespace TestCase\Command;
 
 use App\Command\RetentionPurge;
 use App\Core\Files\FileStorage;
+use App\Core\Inbox\Inbox;
 use Nata\Console\Arguments;
 use Nata\Console\Io;
 use Nata\Console\Output;
@@ -33,9 +34,9 @@ class RetentionPurgeTest extends DatabaseTestCase {
         $old = gmdate('Y-m-d H:i:s', time() - 8 * 86400);
 
         $photoPath = $this->withTenant($tenant, function () use ($old) {
-            $this->_issue(1, 'unconfirmed', $old);
-            $this->_issue(2, 'unconfirmed', gmdate('Y-m-d H:i:s', time() - 86400));
-            $this->_issue(3, 'open', $old);
+            $this->_issue(1, false, $old);
+            $this->_issue(2, false, gmdate('Y-m-d H:i:s', time() - 86400));
+            $this->_issue(3, true, $old);
             $source = tempnam(sys_get_temp_dir(), 'foto');
             file_put_contents($source, 'foto');
             $file = FileStorage::storePrivate($source, 'foto.jpg', 'issues', 'image/jpeg');
@@ -45,7 +46,7 @@ class RetentionPurgeTest extends DatabaseTestCase {
 
             return FileStorage::absolutePath($file);
         });
-        $this->withTenant($other, fn () => $this->_issue(1, 'unconfirmed', $old));
+        $this->withTenant($other, fn () => $this->_issue(1, false, $old));
         $this->assertFileExists($photoPath);
 
         $io = new Io(new Output('php://memory'), new Output('php://memory'));
@@ -62,14 +63,82 @@ class RetentionPurgeTest extends DatabaseTestCase {
     }
 
 /**
+ * A service with a retention loses its requests closed longer ago than it,
+ * with the inbox's rows; the open ones, the recent ones and those of a
+ * service without a retention stay.
+ *
+ * @return void
+ */
+    public function testDeletesServiceRequestsAfterTheirRetention(): void {
+        $tenant = $this->createTenant('conservacao');
+        $this->withTenant($tenant, function () {
+            $kept = $this->_service('Mantido', null);
+            $expiring = $this->_service('Com prazo', 12);
+            $this->_serviceRequest($expiring, 1, 'done', gmdate('Y-m-d H:i:s', strtotime('-13 months')));
+            $this->_serviceRequest($expiring, 2, 'done', gmdate('Y-m-d H:i:s', strtotime('-1 month')));
+            $this->_serviceRequest($expiring, 3, 'in_progress', null);
+            $this->_serviceRequest($kept, 4, 'rejected', gmdate('Y-m-d H:i:s', strtotime('-10 years')));
+        });
+
+        $io = new Io(new Output('php://memory'), new Output('php://memory'));
+        $this->assertSame(0, (new RetentionPurge())->execute(new Arguments([], [], []), $io));
+
+        $this->withTenant($tenant, function () {
+            $numbers = array_map(fn ($request) => (int)$request->number, TableRegistry::get('Services.ServiceRequests')->find()->order(['ServiceRequests.number' => 'ASC'])->toArray());
+            $this->assertSame([2, 3, 4], $numbers);
+            $this->assertSame(3, TableRegistry::get('Inbox.InboxItems')->find()->count());
+        });
+    }
+
+/**
+ * Creates a service in the current tenant.
+ *
+ * @param string $title Title.
+ * @param int|null $retentionMonths Retention.
+ * @return int Id.
+ */
+    private function _service(string $title, ?int $retentionMonths): int {
+        return (int)TableRegistry::get('Services.Services')->save([
+            'slug' => strtolower(str_replace(' ', '-', $title)),
+            'title' => $title,
+            'summary' => 'Teste.',
+            'retention_months' => $retentionMonths,
+        ])->id;
+    }
+
+/**
+ * Creates a confirmed service request in the current tenant, with its row in
+ * the inbox.
+ *
+ * @param int $serviceId Service.
+ * @param int $number Number.
+ * @param string $status Status in the inbox.
+ * @param string|null $closedAt When it was closed (UTC).
+ * @return void
+ */
+    private function _serviceRequest(int $serviceId, int $number, string $status, ?string $closedAt): void {
+        $request = TableRegistry::get('Services.ServiceRequests')->save([
+            'number' => $number,
+            'service_id' => $serviceId,
+            'name' => 'Teste',
+            'email' => 'teste@exemplo.test',
+            'answers' => [],
+            'confirmed_at' => gmdate('Y-m-d H:i:s'),
+        ]);
+        $item = Inbox::open('services', (int)$request->id, ['reference' => 'Pedido n.º ' . $number, 'title' => 'Teste', 'name' => 'Teste', 'email' => 'teste@exemplo.test']);
+        $item->set(['status' => $status, 'closed_at' => $closedAt]);
+        TableRegistry::get('Inbox.InboxItems')->save($item);
+    }
+
+/**
  * Creates an issue in the current tenant, with its creation date.
  *
  * @param int $number Number.
- * @param string $status Status.
+ * @param bool $confirmed Whether the reporter confirmed it.
  * @param string $created Creation date (UTC).
  * @return void
  */
-    private function _issue(int $number, string $status, string $created): void {
+    private function _issue(int $number, bool $confirmed, string $created): void {
         $table = TableRegistry::get('Issues.Issues');
         $issue = $table->save([
             'number' => $number,
@@ -78,7 +147,7 @@ class RetentionPurgeTest extends DatabaseTestCase {
             'address' => 'Rua de Teste',
             'reporter_name' => 'Teste',
             'reporter_email' => 'teste@exemplo.test',
-            'status' => $status,
+            'confirmed_at' => $confirmed ? $created : null,
             'token_hash' => hash('sha256', random_bytes(16)),
         ]);
         $table->updateAll(['created' => $created], ['id' => (int)$issue->id]);

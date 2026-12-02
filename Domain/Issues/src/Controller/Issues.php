@@ -9,9 +9,10 @@ namespace Domain\Issues\Controller;
 
 use App\Controller\App;
 use App\Core\Files\Uploads;
-use App\Core\Http\ClientIp;
 use App\Core\Http\SubmissionLimit;
 use App\Core\Streets\StreetList;
+use App\Core\Inbox\Inbox;
+use App\Core\Inbox\Model\Table\InboxItems;
 use Domain\Issues\Model\Table\Issues as IssuesTable;
 use Domain\Issues\Service\IssueReports;
 use MethodNotAllowedException;
@@ -46,11 +47,10 @@ class Issues extends App {
  */
     public function index(): void {
         $this->_title('Ocorrências');
-        $table = TableRegistry::get('Issues.Issues');
         $since = gmdate('Y-m-d H:i:s', time() - 90 * 86400);
         $this->set('counts', [
-            'open' => $table->find('confirmed', ['status' => [IssuesTable::OPEN, IssuesTable::IN_PROGRESS]])->count(),
-            'resolved' => $table->find('confirmed', ['status' => IssuesTable::RESOLVED])->andWhere(['Issues.resolved_at >=' => $since])->count(),
+            'open' => Inbox::count(IssuesTable::INBOX_TYPE, InboxItems::OPEN),
+            'resolved' => Inbox::count(IssuesTable::INBOX_TYPE, [InboxItems::DONE], $since),
         ]);
     }
 
@@ -98,7 +98,7 @@ class Issues extends App {
         }
 
         $result = (new IssueReports())->report($data, $photos, $user?->email);
-        if ($result['issue']->status === IssuesTable::OPEN) {
+        if ($result['confirmed']) {
             $this->_putFlash(sprintf('Ocorrência n.º %d enviada à junta. Enviámos-lhe um email com este link.', $result['issue']->number));
 
             return $this->_redirectTo('/ocorrencias/acompanhar/' . $result['token']);
@@ -146,6 +146,7 @@ class Issues extends App {
         $this->_title(sprintf('Ocorrência n.º %d', $issue->number));
         $this->set([
             'issue' => $issue,
+            'inbox_item' => Inbox::forSource(IssuesTable::INBOX_TYPE, (int)$issue->id),
             'token' => $token,
             'photo_count' => TableRegistry::get('Issues.IssuePhotos')->find()->where(['IssuePhotos.issue_id' => (int)$issue->id])->count(),
             'flash' => $this->_takeFlash(),

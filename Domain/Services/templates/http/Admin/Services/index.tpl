@@ -3,7 +3,7 @@
     <div class="flex flex-wrap items-center justify-between gap-16">
         <h1 class="text-2xl-bold">Serviços</h1>
         <div class="flex flex-wrap gap-16">
-            <a href="/gestao/servicos/pedidos" class="button button-secondary">Pedidos</a>
+            <a href="/gestao/pedidos?tipo=servicos" class="button button-secondary">Pedidos</a>
             <a href="{$content_url}/novo" class="button">Novo serviço</a>
         </div>
     </div>

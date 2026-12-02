@@ -9,6 +9,7 @@ namespace Domain\Requests\Controller;
 
 use App\Controller\App;
 use App\Core\Http\SubmissionLimit;
+use App\Core\Inbox\Inbox;
 use Domain\Requests\Model\Table\ContactRequests;
 use Domain\Requests\Service\ContactMessages;
 use MethodNotAllowedException;
@@ -69,7 +70,7 @@ class Requests extends App {
         }
 
         $result = (new ContactMessages())->send($data, $user?->email);
-        if ($result['request']->status === ContactRequests::OPEN) {
+        if ($result['confirmed']) {
             $this->_putFlash(sprintf('Mensagem enviada à junta (pedido n.º %d). Enviámos-lhe um email com este link.', $result['request']->number));
 
             return $this->_redirectTo('/contacto/acompanhar/' . $result['token']);
@@ -115,7 +116,11 @@ class Requests extends App {
         }
 
         $this->_title(sprintf('Pedido n.º %d', $request->number));
-        $this->set(['contact_request' => $request, 'flash' => $this->_takeFlash()]);
+        $this->set([
+            'contact_request' => $request,
+            'inbox_item' => Inbox::forSource(ContactRequests::INBOX_TYPE, (int)$request->id),
+            'flash' => $this->_takeFlash(),
+        ]);
 
         return null;
     }

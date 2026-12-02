@@ -20,6 +20,8 @@
                 {Form->render field='phone'}
                 {Form->render field='address'}
                 {Form->render field='opening_hours'}
+                {Form->render field='municipal_holiday_rule'}
+                {Form->render field='municipal_holiday_date'}
 
                 <fieldset class="flex flex-col gap-24">
                     <legend class="text-l-bold">Identidade</legend>

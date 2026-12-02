@@ -14,9 +14,17 @@ use Nata\ORM\Query;
 /**
  * Online requests of the services: table service_requests (domain table,
  * scoped by tenant). A request without an account reaches the junta only when
- * the email is confirmed (confirmed_at).
+ * the email is confirmed (confirmed_at); then it is followed up in the inbox
+ * (App\Core\Inbox, type 'services').
  */
 class ServiceRequests extends TenantScopedTable {
+
+/**
+ * Type of the requests in the inbox.
+ *
+ * @var string
+ */
+    public const INBOX_TYPE = 'services';
 
 /**
  * Data that can be asked of a witness: key => label (pt-PT). The name is

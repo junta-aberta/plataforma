@@ -3,9 +3,10 @@
  * Services module: bootstrap.
  *
  * The search in the catalog, the limits of the online requests, the
- * permission of the services with sensitive data, the access policy of the
- * attached documents, the retention of the requests never confirmed and the
- * paths of the module's entries in the public and management menus.
+ * permission of the services with sensitive data, the type of the inbox (with
+ * the checks needed before a request is done), the access policy of the
+ * attached documents, the retention of the requests and the paths of the
+ * module's entries in the public and management menus.
  *
  * @license EUPL-1.2
  */
@@ -13,9 +14,11 @@
 use App\Core\Auth\Permissions;
 use App\Core\Auth\Roles;
 use App\Core\Files\FilePolicy;
+use App\Core\Inbox\InboxTypes;
 use App\Core\Retention\RetentionJobs;
 use App\Core\Search\SearchProviders;
 use Domain\Services\Model\Table\ServiceRequestFiles;
+use Domain\Services\Model\Table\ServiceRequests;
 use Domain\Services\Service\OnlineRequests;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
@@ -63,14 +66,23 @@ use Nata\ORM\TableRegistry;
     });
 
 /**
+ * The requests are followed up in the inbox (/gestao/pedidos), each one on its
+ * page of the management area; a request is done only after the checks of its
+ * service (identity in person, witnesses).
+ */
+    InboxTypes::register(ServiceRequests::INBOX_TYPE, 'Serviços', 'servicos', 'services', fn (int $id): string => '/gestao/servicos/pedidos/' . $id, fn ($item, string $status): ?string => OnlineRequests::refusal($item, $status));
+
+/**
  * Requests never confirmed are deleted after Services.unconfirmedDays, with
- * their documents.
+ * their documents; the closed requests of a service with a retention
+ * (services.retention_months) after it. Without one, nothing is deleted.
  */
     RetentionJobs::register('services.unconfirmed', function (): int {
         $before = new DateTimeImmutable(sprintf('-%d days', (int)Configure::read('Services.unconfirmedDays')), new DateTimeZone('UTC'));
 
         return (new OnlineRequests())->purgeUnconfirmed($before);
     });
+    RetentionJobs::register('services.retention', fn (): int => (new OnlineRequests())->purgeExpired());
 
 /**
  * The search (/pesquisa) finds the published services.

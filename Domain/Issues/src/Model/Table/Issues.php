@@ -14,79 +14,29 @@ use Nata\ORM\Query;
 /**
  * Issues: table issues (domain table, scoped by tenant).
  *
- * An issue starts 'unconfirmed' and only reaches the junta when the reporter
- * confirms the email (status 'open').
+ * An issue only reaches the junta when the reporter confirms the email
+ * (confirmed_at); then it is followed up in the inbox (App\Core\Inbox, type
+ * 'issues'), with the common statuses.
  */
 class Issues extends TenantScopedTable {
 
 /**
- * Not confirmed by the reporter yet (invisible to the junta).
+ * Type of the issues in the inbox.
  *
  * @var string
  */
-    public const UNCONFIRMED = 'unconfirmed';
-
-/**
- * Confirmed, waiting for the junta.
- *
- * @var string
- */
-    public const OPEN = 'open';
-
-/**
- * Being solved.
- *
- * @var string
- */
-    public const IN_PROGRESS = 'in_progress';
-
-/**
- * Solved.
- *
- * @var string
- */
-    public const RESOLVED = 'resolved';
-
-/**
- * Not accepted (not the junta's, duplicate, not a problem).
- *
- * @var string
- */
-    public const REJECTED = 'rejected';
-
-/**
- * Status => label (pt-PT).
- *
- * @var array<string, string>
- */
-    public const STATUS_LABELS = [
-        self::UNCONFIRMED => 'Por confirmar',
-        self::OPEN => 'Recebida',
-        self::IN_PROGRESS => 'Em resolução',
-        self::RESOLVED => 'Resolvida',
-        self::REJECTED => 'Não aceite',
-    ];
-
-/**
- * Statuses the junta can set.
- *
- * @var array<int, string>
- */
-    public const MANAGED_STATUSES = [self::OPEN, self::IN_PROGRESS, self::RESOLVED, self::REJECTED];
+    public const INBOX_TYPE = 'issues';
 
 /**
  * Confirmed issues (what the junta sees), newest first.
  *
  * @param \Nata\ORM\Query $query Query.
- * @param array $options Options (`status`: one status or a list).
+ * @param array $options Options.
  * @return \Nata\ORM\Query
  */
     public function findConfirmed(Query $query, array $options): Query {
-        $statuses = isset($options['status']) ? (array)$options['status'] : self::MANAGED_STATUSES;
-        $statuses = array_values(array_intersect($statuses, self::MANAGED_STATUSES)) ?: self::MANAGED_STATUSES;
-
         return $query
-            ->where(['Issues.status IN' => $statuses])
+            ->where(['Issues.confirmed_at IS NOT' => null])
             ->order(['Issues.number' => 'DESC']);
     }
 

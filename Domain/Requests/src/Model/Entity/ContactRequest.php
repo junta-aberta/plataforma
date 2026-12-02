@@ -7,7 +7,6 @@
 
 namespace Domain\Requests\Model\Entity;
 
-use Domain\Requests\Model\Table\ContactRequests;
 use Nata\Core\Configure;
 use Nata\ORM\Entity;
 
@@ -15,15 +14,6 @@ use Nata\ORM\Entity;
  * A message of the contact form (question, suggestion or complaint).
  */
 class ContactRequest extends Entity {
-
-/**
- * Status label (pt-PT).
- *
- * @return string
- */
-    public function statusLabel(): string {
-        return ContactRequests::STATUS_LABELS[(string)$this->status] ?? (string)$this->status;
-    }
 
 /**
  * Type label (pt-PT), from Requests.types.

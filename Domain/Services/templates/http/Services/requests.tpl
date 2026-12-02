@@ -9,7 +9,7 @@
             {foreach $requests as $request}
             <li class="panel">
                 <p class="text-m-semibold"><a href="/servicos/pedidos/{$request->id}">{$service_titles[$request->service_id]|default:'Serviço'|escape}</a></p>
-                <p class="mt-8 text-s-regular text-neutral-800">{$request->reference()|escape} · {Content->date value=$request->created format='date'}</p>
+                <p class="mt-8 text-s-regular text-neutral-800">{$request->reference()|escape} · {Content->date value=$request->created format='date'}{if $statuses[$request->id]} · <span class="status-badge status-{$statuses[$request->id].status|escape}">{$statuses[$request->id].label|escape}</span>{/if}</p>
             </li>
             {/foreach}
         </ul>

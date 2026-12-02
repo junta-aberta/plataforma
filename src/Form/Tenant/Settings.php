@@ -7,6 +7,7 @@
 
 namespace App\Form\Tenant;
 
+use App\Core\Calendar\Holidays;
 use App\Form\App;
 
 /**
@@ -63,6 +64,21 @@ class Settings extends App {
                 'description' => 'Uma linha por período, com os dias e as horas separados por dois pontos. Por exemplo: Segunda a sexta: 9h00–12h30 e 14h00–17h30',
                 'maxLength' => 1000,
                 'rows' => 4,
+            ],
+            [
+                'type' => 'select',
+                'name' => 'municipal_holiday_rule',
+                'label' => 'Feriado municipal',
+                'description' => 'Conta para os prazos em dias úteis da caixa de pedidos quando a instalação não usa o Calendas.',
+                'options' => ['' => 'Não definido', 'fixed' => 'Numa data fixa'] + Holidays::MOVABLE_MUNICIPAL,
+            ],
+            [
+                'type' => 'text',
+                'name' => 'municipal_holiday_date',
+                'label' => 'Data do feriado municipal',
+                'description' => 'Para «Numa data fixa»: dia e mês, por exemplo 24/06.',
+                'maxLength' => 5,
+                'attrs' => ['inputmode' => 'numeric'],
             ],
             [
                 'type' => 'color',

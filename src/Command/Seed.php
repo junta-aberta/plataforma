@@ -16,6 +16,7 @@ use App\Core\Auth\Permissions;
 use App\Core\Auth\Roles;
 use App\Core\Features\Features;
 use App\Core\Files\FileStorage;
+use App\Core\Inbox\Inbox;
 use App\Core\Tenancy\TenantContext;
 use App\Core\Tenancy\TenantCreator;
 use App\Core\Tenancy\TenantRunner;
@@ -41,7 +42,8 @@ use Throwable;
  * the `user_id` of that account; a record's `file` {path, category}, relative to
  * the seed's folder, is stored as a private file and becomes its `file_id`; a `public_file`
  * {path, category, column} is stored as a public file, its path in `column`; an issue or a contact message without `token_hash` gets a random one; an office term's `members`
- * are the members of its orgaos).
+ * are the members of its orgaos; a record's `inbox` {type, reference, title,
+ * name, email, status, response, ...} puts it in the inbox, without emails).
  */
 class Seed extends App {
 
@@ -211,8 +213,12 @@ class Seed extends App {
                     $record['token_hash'] = hash('sha256', random_bytes(32));
                 }
                 $members = (array)($record['members'] ?? []);
-                unset($record['members']);
+                $inbox = isset($record['inbox']) ? (array)$record['inbox'] : null;
+                unset($record['members'], $record['inbox']);
                 $saved = $table->save($record);
+                if ($inbox !== null) {
+                    $this->_openInboxItem($inbox, (int)$saved->id);
+                }
                 foreach ($members as $member) {
                     TableRegistry::get('Orgaos.OrgaoMembers')->save(['office_term_id' => (int)$saved->id] + (array)$member);
                 }
@@ -221,6 +227,26 @@ class Seed extends App {
         }
 
         return $counts;
+    }
+
+/**
+ * Puts a seed record in the inbox with its status and answer (no email: it is
+ * sample data).
+ *
+ * @param array $inbox type, reference, title, name, email and, optionally,
+ *   user_email, follow_path, permission, status, response, internal_notes,
+ *   external_reference, due_on, closed_at.
+ * @param int $sourceId The module's row.
+ * @return void
+ */
+    private function _openInboxItem(array $inbox, int $sourceId): void {
+        if (isset($inbox['user_email'])) {
+            $user = TableRegistry::get('Auth.Users')->find()->where(['Users.email' => Email::normalize((string)$inbox['user_email'])])->first();
+            $inbox['user_id'] = $user === null ? null : (int)$user->id;
+        }
+        $item = Inbox::open((string)$inbox['type'], $sourceId, $inbox);
+        $item->set(array_intersect_key($inbox, array_flip(['status', 'response', 'internal_notes', 'external_reference', 'due_on', 'closed_at'])));
+        TableRegistry::get('Inbox.InboxItems')->save($item);
     }
 
 /**

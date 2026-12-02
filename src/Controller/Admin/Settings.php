@@ -9,6 +9,7 @@ namespace App\Controller\Admin;
 
 use App\Core\Audit\AuditLogger;
 use App\Core\Auth\Actor;
+use App\Core\Calendar\Holidays;
 use App\Core\Files\FileStorage;
 use App\Core\Files\Uploads;
 use App\Core\Tenancy\TenantContext;
@@ -64,6 +65,8 @@ class Settings extends App {
             'phone' => (string)$tenant->phone,
             'address' => (string)$tenant->address,
             'opening_hours' => implode("\n", $lines),
+            'municipal_holiday_rule' => self::holidayRule((string)$tenant->municipal_holiday),
+            'municipal_holiday_date' => self::holidayDate((string)$tenant->municipal_holiday),
             'primary_color' => (string)$tenant->primary_color,
             'secondary_color' => (string)$tenant->secondary_color,
         ]]);
@@ -85,6 +88,12 @@ class Settings extends App {
                 return null;
             }
         }
+        $municipalHoliday = self::municipalHoliday((string)($data['municipal_holiday_rule'] ?? ''), (string)($data['municipal_holiday_date'] ?? ''));
+        if ($municipalHoliday === false) {
+            $form->fieldError('municipal_holiday_date', 'Escreva o dia e o mês, por exemplo 24/06.');
+
+            return null;
+        }
         $coatOfArms = new Uploads('coat_of_arms', self::COAT_OF_ARMS_TYPES, 1, 2 * 1024 * 1024);
         if ($coatOfArms->error() !== null) {
             $this->set('coat_of_arms_error', $coatOfArms->error());
@@ -99,6 +108,7 @@ class Settings extends App {
             'phone' => trim((string)$data['phone']) ?: null,
             'address' => trim((string)$data['address']) ?: null,
             'opening_hours' => json_encode(self::parseOpeningHours((string)$data['opening_hours']), JSON_UNESCAPED_UNICODE),
+            'municipal_holiday' => $municipalHoliday,
             'primary_color' => Contrast::normalize((string)$data['primary_color']),
             'secondary_color' => Contrast::normalize((string)$data['secondary_color']),
         ];
@@ -134,6 +144,54 @@ class Settings extends App {
         }
 
         return $lines;
+    }
+
+/**
+ * Rule of the municipal holiday from the form: null (none), "MM-DD" (a fixed
+ * date typed as dd/mm) or a key of Holidays::MOVABLE_MUNICIPAL; false for a
+ * fixed date that is not a valid day and month.
+ *
+ * @param string $rule Choice of the form ('', 'fixed' or a movable rule).
+ * @param string $date Day and month (dd/mm) for 'fixed'.
+ * @return string|false|null
+ */
+    public static function municipalHoliday(string $rule, string $date): string|false|null {
+        if ($rule === '') {
+            return null;
+        }
+        if (isset(Holidays::MOVABLE_MUNICIPAL[$rule])) {
+            return $rule;
+        }
+        if ($rule !== 'fixed' || !preg_match('/^\s*(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*$/', $date, $match)) {
+            return false;
+        }
+        $stored = sprintf('%02d-%02d', (int)$match[2], (int)$match[1]);
+
+        return Holidays::isValidRule($stored) ? $stored : false;
+    }
+
+/**
+ * Choice of the form for a stored rule.
+ *
+ * @param string $stored tenants.municipal_holiday.
+ * @return string
+ */
+    public static function holidayRule(string $stored): string {
+        if ($stored === '') {
+            return '';
+        }
+
+        return isset(Holidays::MOVABLE_MUNICIPAL[$stored]) ? $stored : 'fixed';
+    }
+
+/**
+ * Day and month (dd/mm) of a stored fixed rule, else ''.
+ *
+ * @param string $stored tenants.municipal_holiday.
+ * @return string
+ */
+    public static function holidayDate(string $stored): string {
+        return preg_match('/^(\d{2})-(\d{2})$/', $stored, $match) ? $match[2] . '/' . $match[1] : '';
     }
 
 }

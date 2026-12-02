@@ -8,6 +8,7 @@
 namespace App\Core\Tenancy;
 
 use App\Core\Audit\AuditLogger;
+use App\Core\Calendar\Holidays;
 use App\Core\Auth\GlobalAuthorization;
 use App\Core\Features\Features;
 use App\Core\Files\FileStorage;
@@ -26,7 +27,7 @@ class TenantCreator {
  * Creates the freguesia and enables the given features.
  *
  * @param array $data slug, name, domain and, optionally, concelho, distrito,
- *   primary_color, secondary_color, email, phone, address, opening_hours (array).
+ *   concelho_code (INE code, 4 digits), municipal_holiday, primary_color, secondary_color, email, phone, address, opening_hours (array).
  * @param array<int, string> $features Features to enable.
  * @param \App\Core\Auth\GlobalAuthorization $authorization Who creates it.
  * @return array{tenant: \App\Core\Tenancy\Model\Entity\Tenant, warnings: array<int, string>}
@@ -93,8 +94,23 @@ class TenantCreator {
             }
         }
 
+        if (isset($data['concelho_code']) && $data['concelho_code'] !== '' && $data['concelho_code'] !== null) {
+            if (!preg_match('/^\d{4}$/', (string)$data['concelho_code'])) {
+                throw new InvalidArgumentException(sprintf('Código do concelho inválido: %s (são os 4 algarismos do código INE, por exemplo 0308).', $data['concelho_code']));
+            }
+        } else {
+            unset($data['concelho_code']);
+        }
+        if (isset($data['municipal_holiday']) && $data['municipal_holiday'] !== '' && $data['municipal_holiday'] !== null) {
+            if (!Holidays::isValidRule((string)$data['municipal_holiday'])) {
+                throw new InvalidArgumentException(sprintf('Feriado municipal inválido: %s (MM-DD, %s).', $data['municipal_holiday'], implode(', ', array_keys(Holidays::MOVABLE_MUNICIPAL))));
+            }
+        } else {
+            unset($data['municipal_holiday']);
+        }
+
         return array_intersect_key($data, array_flip([
-            'slug', 'name', 'domain', 'concelho', 'distrito', 'primary_color', 'secondary_color',
+            'slug', 'name', 'domain', 'concelho', 'distrito', 'concelho_code', 'municipal_holiday', 'primary_color', 'secondary_color',
             'email', 'phone', 'address', 'opening_hours', 'active',
         ]));
     }

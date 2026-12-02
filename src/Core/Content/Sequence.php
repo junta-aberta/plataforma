@@ -30,7 +30,9 @@ class Sequence {
  */
     public static function next(Table $table, string $column, array $conditions = []): int {
         $alias = $table->alias();
-        $query = $table->find()->select(['highest' => 'MAX(' . $alias . '.' . $column . ')'])->hydrate(false);
+        $query = $table->find();
+        // A plain 'MAX(...)' string would be selected as a literal: func() makes the SQL function.
+        $query->select(['highest' => $query->func()->max($alias . '.' . $column)])->hydrate(false);
         if ($conditions !== []) {
             $query->andWhere($conditions);
         }

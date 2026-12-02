@@ -11,11 +11,16 @@ use App\Core\Auth\Email;
 use App\Core\Content\Sequence;
 use App\Core\Files\FileStorage;
 use App\Core\Files\Uploads;
+use App\Core\Inbox\Inbox;
+use App\Core\Inbox\Model\Table\InboxItems;
 use App\Core\Mail\TenantMail;
 use App\Core\Tenancy\TenantContext;
+use DateTimeImmutable;
 use DateTimeInterface;
+use DateTimeZone;
 use Domain\Services\Form\ServiceRequest\Main as RequestForm;
 use Domain\Services\Model\Table\ServiceRequestFiles;
+use Domain\Services\Model\Table\ServiceRequests;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
 
@@ -23,7 +28,9 @@ use Nata\ORM\TableRegistry;
  * The online request of a service: saved with its answers, witnesses and
  * documents; from an account it reaches the junta at once, without one only
  * when the email is confirmed through the emailed link (like the contact form).
- * Each step sends its email.
+ * Then it is followed up in the inbox, which tells the fregues when the status
+ * changes; the checks made at the counter (identity, witnesses) are recorded
+ * here and are needed before the request is done.
  */
 class OnlineRequests {
 
@@ -90,7 +97,9 @@ class OnlineRequests {
         );
         $request->confirmed_at = $now;
         $service = TableRegistry::get('Services.Services')->find()->where(['Services.id' => (int)$request->service_id])->first();
-        $this->_mailJunta($service, $request);
+        if ($service !== null) {
+            $this->_reachJunta($service, $request);
+        }
 
         return true;
     }
@@ -116,6 +125,84 @@ class OnlineRequests {
     }
 
 /**
+ * Applies the retention of each service with one (services.retention_months):
+ * deletes the requests closed (done or refused) longer ago than that, with
+ * their documents. Without a retention, a request is never deleted.
+ *
+ * @param \DateTimeImmutable|null $now Now (UTC; null: the current time).
+ * @return int Requests deleted.
+ */
+    public function purgeExpired(?DateTimeImmutable $now = null): int {
+        $now = $now ?? new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $requests = TableRegistry::get('Services.ServiceRequests');
+        $deleted = 0;
+        foreach (TableRegistry::get('Services.Services')->find()->where(['Services.retention_months IS NOT' => null])->toArray() as $service) {
+            $limit = $now->modify(sprintf('-%d months', (int)$service->retention_months))->format('Y-m-d H:i:s');
+            $requestIds = array_map(fn ($request) => (int)$request->id, $requests->find()->select(['ServiceRequests.id'])->where(['ServiceRequests.service_id' => (int)$service->id])->toArray());
+            if ($requestIds === []) {
+                continue;
+            }
+            $closed = TableRegistry::get('Inbox.InboxItems')->find()->where([
+                'InboxItems.type' => ServiceRequests::INBOX_TYPE,
+                'InboxItems.source_id IN' => $requestIds,
+                'InboxItems.status IN' => InboxItems::CLOSED,
+                'InboxItems.closed_at <' => $limit,
+            ])->toArray();
+            foreach ($closed as $item) {
+                $request = $requests->find()->where(['ServiceRequests.id' => (int)$item->source_id])->first();
+                if ($request !== null) {
+                    $this->delete($request);
+                    $deleted++;
+                }
+            }
+        }
+
+        return $deleted;
+    }
+
+/**
+ * Records a check made at the counter: the identity of the fregues or the
+ * witnesses (by whom and when).
+ *
+ * @param \Nata\ORM\Entity $request Request.
+ * @param string $check 'identity' or 'witnesses'.
+ * @param \Nata\ORM\Entity $staff Who checked.
+ * @return void
+ */
+    public function recordCheck(Entity $request, string $check, Entity $staff): void {
+        $values = [$check . '_checked_at' => gmdate('Y-m-d H:i:s'), $check . '_checked_by' => (int)$staff->id];
+        TableRegistry::get('Services.ServiceRequests')->updateAll($values, ['id' => (int)$request->id]);
+        $request->set($values);
+    }
+
+/**
+ * Why a request cannot get a status yet (the inbox's guard), or null: it is
+ * done only after the checks its service asks for.
+ *
+ * @param \Nata\ORM\Entity $item Request of the inbox.
+ * @param string $status New status.
+ * @return string|null Message (pt-PT).
+ */
+    public static function refusal(Entity $item, string $status): ?string {
+        if ($status !== InboxItems::DONE) {
+            return null;
+        }
+        $request = TableRegistry::get('Services.ServiceRequests')->find()->where(['ServiceRequests.id' => (int)$item->source_id])->first();
+        $service = $request === null ? null : TableRegistry::get('Services.Services')->find()->where(['Services.id' => (int)$request->service_id])->first();
+        if ($service === null) {
+            return null;
+        }
+        if ($service->checksIdentityInPerson() && $request->identity_checked_at === null) {
+            return 'Antes de concluir, registe que confirmou a identidade do freguês ao balcão.';
+        }
+        if ((int)$service->witnesses > 0 && $request->witnesses_checked_at === null) {
+            return 'Antes de concluir, registe que confirmou as testemunhas presencialmente.';
+        }
+
+        return null;
+    }
+
+/**
  * Deletes a request with its documents (records and files).
  *
  * @param \Nata\ORM\Entity $request Request.
@@ -126,6 +213,7 @@ class OnlineRequests {
         $files = $fileTable->filesOf((int)$request->id);
         $fileTable->deleteAll(['service_request_id' => (int)$request->id]);
         TableRegistry::get('Services.ServiceRequests')->deleteAll(['id' => (int)$request->id]);
+        Inbox::remove(ServiceRequests::INBOX_TYPE, (int)$request->id);
         foreach ($files as $file) {
             FileStorage::delete($file);
         }
@@ -216,22 +304,33 @@ class OnlineRequests {
         TenantMail::send((string)$request->email, sprintf('Pedido n.º %d recebido', $request->number), [
             sprintf('Olá %s,', $request->name),
             sprintf('O seu pedido de «%s» chegou à junta. Vai receber um email quando o estado mudar.', $service->title),
-        ], ['label' => 'Ver os meus pedidos', 'url' => TenantMail::url('/servicos/pedidos/' . $request->id)]);
-        $this->_mailJunta($service, $request);
+        ], ['label' => 'Ver o pedido', 'url' => TenantMail::url('/servicos/pedidos/' . $request->id)]);
+        $this->_reachJunta($service, $request);
     }
 
 /**
- * Email to the junta (the tenant's address) about a request that reached it;
- * a reply goes to the fregues. Only the name and the service: the answers
- * stay in the management area.
+ * A request reaches the junta: its row in the inbox (deadline from the
+ * service; the permission of a service with sensitive data) and an email to
+ * the tenant's address, a reply going to the fregues. The email has only the
+ * name and the service: the answers stay in the management area.
  *
- * @param \Nata\ORM\Entity|null $service Service.
+ * @param \Nata\ORM\Entity $service Service.
  * @param \Nata\ORM\Entity $request Request.
  * @return void
  */
-    private function _mailJunta(?Entity $service, Entity $request): void {
+    private function _reachJunta(Entity $service, Entity $request): void {
+        Inbox::open(ServiceRequests::INBOX_TYPE, (int)$request->id, [
+            'reference' => $request->reference(),
+            'title' => (string)$service->title,
+            'name' => (string)$request->name,
+            'email' => (string)$request->email,
+            'user_id' => $request->user_id ? (int)$request->user_id : null,
+            'follow_path' => $request->user_id ? '/servicos/pedidos/' . $request->id : null,
+            'permission' => $service->restricted ? 'services/restricted' : null,
+            'response_days' => (int)$service->response_days,
+        ]);
         $juntaEmail = (string)TenantContext::current()->email;
-        if ($juntaEmail === '' || $service === null) {
+        if ($juntaEmail === '') {
             return;
         }
         TenantMail::send($juntaEmail, sprintf('Novo pedido n.º %d: %s', $request->number, $service->title), [

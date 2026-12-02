@@ -28,6 +28,8 @@
                 <dd>{if $service->response_days}{$service->response_days} dias úteis{else}—{/if}</dd>
                 <dt class="font-semibold">Dados sensíveis</dt>
                 <dd>{if $service->restricted}Sim: só quem tem a permissão{else}Não{/if}</dd>
+                <dt class="font-semibold">Conservação</dt>
+                <dd>{if $service->retention_months}{$service->retention_months} meses depois de fechado{else}Os pedidos nunca são apagados{/if}</dd>
                 <dt class="font-semibold">Pedidos</dt>
                 <dd>{$request_count}</dd>
             </dl>

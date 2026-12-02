@@ -182,8 +182,8 @@ class ServicesHttpTest extends HttpTestCase {
 
         // The junta sees it (no sensitive data: any management role).
         $this->_login('staff@servicos.example');
-        $this->get(self::HOST, '/gestao/servicos/pedidos');
-        $this->assertStringContainsString('N.º ' . $request->number, $this->body());
+        $this->get(self::HOST, '/gestao/pedidos?tipo=servicos');
+        $this->assertStringContainsString('href="/gestao/servicos/pedidos/' . $request->id . '"', $this->body());
         $this->get(self::HOST, '/gestao/servicos/pedidos/' . $request->id);
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('Rui Testemunha', $this->body());
@@ -265,8 +265,8 @@ class ServicesHttpTest extends HttpTestCase {
         $this->_logout();
 
         $this->_login('staff@servicos.example');
-        $this->get(self::HOST, '/gestao/servicos/pedidos');
-        $this->assertStringNotContainsString('N.º ' . $request->number, $this->body());
+        $this->get(self::HOST, '/gestao/pedidos');
+        $this->assertStringNotContainsString('/gestao/servicos/pedidos/' . $request->id, $this->body());
         $this->get(self::HOST, '/gestao/servicos/pedidos/' . $request->id);
         $this->assertSame(403, $this->statusCode());
         $this->get(self::HOST, '/ficheiros/' . $attachment->uuid);
