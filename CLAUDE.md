@@ -128,6 +128,6 @@ Nenhum nome, brasão, contacto ou dado real de freguesias, pessoas ou entidades 
 - `php bin/nata.php user_permission --tenant=… --email=… --module=… --permission=… [--revoke]`: dá ou retira uma permissão de um módulo.
 - `php bin/nata.php platform_admin_create --email=… --name=…`: cria um administrador da plataforma.
 - `php bin/nata.php audit_purge`: aplica os prazos de conservação do `audit_log` (cron diário).
-- `php bin/nata.php retention_purge`: aplica os prazos de conservação dos módulos em todas as freguesias (cron diário). Cada módulo regista o seu no bootstrap com `RetentionJobs::register(nome, fn (): int)`, que só trabalha na freguesia atual (o comando define-a; o módulo nunca). Hoje: `issues.unconfirmed`, as ocorrências por confirmar há mais de `Issues.unconfirmedDays` (7) dias, com as fotografias.
+- `php bin/nata.php retention_purge`: aplica os prazos de conservação dos módulos em todas as freguesias (cron diário). Cada módulo regista o seu no bootstrap com `RetentionJobs::register(nome, fn (): int)`, que só trabalha na freguesia atual (o comando define-a; o módulo nunca). Hoje: `issues.unconfirmed` (ocorrências por confirmar há mais de `Issues.unconfirmedDays`, 7 dias, com as fotografias) e `requests.unconfirmed` (mensagens de contacto por confirmar há mais de `Requests.unconfirmedDays`, 7 dias).
 - `php bin/nata.php generate_i18n_js --locale pt --force`: gera `public/i18n/pt.js` a partir de `resources/locales/por/default.po`.
 - `vendor/bin/phpunit`: testes (base `DB_TEST_NAME`, reconstruída em cada execução).

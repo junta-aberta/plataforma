@@ -239,6 +239,30 @@
                     }
                 ]
             }
+        ],
+        "contact_requests": [
+            {
+                "number": 1,
+                "type": "question",
+                "subject": "Inscrição na recolha de monos",
+                "message": "Bom dia, como me posso inscrever na recolha de monos do último sábado do mês?",
+                "name": "Rui Fictício",
+                "email": "rui@exemplo.example",
+                "status": "open",
+                "confirmed_at": "2026-11-29 10:12:00"
+            },
+            {
+                "number": 2,
+                "type": "suggestion",
+                "subject": "Bancos no jardim da praça",
+                "message": "Sugiro mais dois bancos à sombra no jardim da praça, para os mais velhos.",
+                "name": "Carla Fictícia",
+                "email": "carla@exemplo.example",
+                "status": "answered",
+                "confirmed_at": "2026-11-22 18:30:00",
+                "answered_at": "2026-11-24 09:00:00",
+                "response": "Obrigado pela sugestão. Vai ser incluída no arranjo do jardim, já em curso."
+            }
         ]
     },
     "users": [

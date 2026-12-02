@@ -39,7 +39,7 @@ use Throwable;
  * each password), `feature_config` (feature => config, e.g. the signatory of
  * the atestados) and `content` (type => records; a record's `user_email` becomes
  * the `user_id` of that account; a record's `file` {path, category}, relative to
- * the seed's folder, is stored as a private file and becomes its `file_id`; an issue without `token_hash` gets a random one; an office term's `members`
+ * the seed's folder, is stored as a private file and becomes its `file_id`; an issue or a contact message without `token_hash` gets a random one; an office term's `members`
  * are the members of its orgaos).
  */
 class Seed extends App {
@@ -65,6 +65,7 @@ class Seed extends App {
         'atestado_requests' => 'Atestados.AtestadoRequests',
         'documents' => 'Documents.Documents',
         'office_terms' => 'Orgaos.OfficeTerms',
+        'contact_requests' => 'Requests.ContactRequests',
     ];
 
 /**
@@ -194,7 +195,7 @@ class Seed extends App {
                     $record['file_id'] = (int)FileStorage::storePrivate($path, basename($path), (string)$record['file']['category'])->id;
                     unset($record['file']);
                 }
-                if ($type === 'issues' && !isset($record['token_hash'])) {
+                if (in_array($type, ['issues', 'contact_requests'], true) && !isset($record['token_hash'])) {
                     $record['token_hash'] = hash('sha256', random_bytes(32));
                 }
                 $members = (array)($record['members'] ?? []);

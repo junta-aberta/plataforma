@@ -40,6 +40,7 @@ class SeedTest extends DatabaseTestCase {
             $this->assertSame(2, TableRegistry::get('Atestados.AtestadoRequests')->find()->count());
             $this->assertSame(3, TableRegistry::get('Documents.Documents')->find('published')->count());
             $this->assertSame(7, TableRegistry::get('Orgaos.OrgaoMembers')->find()->count());
+            $this->assertSame(2, TableRegistry::get('Requests.ContactRequests')->find()->count());
             $this->assertSame('Maria Exemplo', Features::config('atestados')['signatory_name']);
 
             $president = TableRegistry::get('Auth.Users')->find()->where(['Users.email' => 'presidente@vale-exemplo.example'])->first();

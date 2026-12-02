@@ -1,6 +1,6 @@
 <?php
 /**
- * Requests module: routes.
+ * Requests module (contact, suggestions and complaints): routes.
  *
  * Every route names the feature 'requests': with the feature disabled for the
  * tenant, they return 404 (CheckFeature middleware).
@@ -10,9 +10,13 @@
 
 use Nata\Routing\Router;
 
-    Router::connect('/pedidos', [
-        'plugin' => 'Requests',
-        'controller' => 'requests',
-        'action' => 'index',
-        'feature' => 'requests',
-    ]);
+    Router::scope('/contacto', ['plugin' => 'Requests', 'controller' => 'requests', 'feature' => 'requests'], function () {
+        Router::connect('/', ['action' => 'index']);
+        Router::connect('/enviado', ['action' => 'sent']);
+        Router::connect('/acompanhar/:token', ['action' => 'follow'], ['pass' => ['token'], 'token' => '[A-Za-z0-9_-]{43}']);
+    });
+
+    Router::scope('/gestao/pedidos', ['prefix' => 'admin', 'plugin' => 'Requests', 'controller' => 'requests', 'feature' => 'requests'], function () {
+        Router::connect('/', ['action' => 'index']);
+        Router::connect('/:id', ['action' => 'view'], ['pass' => ['id'], 'id' => '[0-9]+']);
+    });

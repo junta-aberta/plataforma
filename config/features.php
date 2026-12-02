@@ -16,7 +16,7 @@ return [
     'pages' => 'Páginas',
     'orgaos' => 'Órgãos',
     'services' => 'Serviços',
-    'requests' => 'Pedidos',
+    'requests' => 'Contacto',
     'atestados' => 'Atestados',
     'issues' => 'Ocorrências',
 ];
