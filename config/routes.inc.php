@@ -17,6 +17,7 @@ use Nata\Routing\Router;
  * Home page of the tenant.
  */
     Router::connect('/', ['controller' => 'home', 'action' => 'index']);
+    Router::connect('/pesquisa', ['controller' => 'search', 'action' => 'index']);
 
 /**
  * Accounts of the tenants.

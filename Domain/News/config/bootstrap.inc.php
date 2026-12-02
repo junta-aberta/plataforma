@@ -11,6 +11,7 @@
  */
 
 use App\Core\Home\HomeSections;
+use App\Core\Search\SearchProviders;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
@@ -21,4 +22,19 @@ use Nata\ORM\TableRegistry;
         return [
             'items' => TableRegistry::get('News.NewsItems')->find('published')->limit(3)->toArray(),
         ];
+    });
+
+/**
+ * Search: the published news (title, summary and text).
+ */
+    SearchProviders::register('noticias', 'Notícias', 'news', function (array $words, int $limit): array {
+        $results = [];
+        $items = TableRegistry::get('News.NewsItems')->find('published')
+            ->andWhere(SearchProviders::conditions($words, ['NewsItems.title', 'NewsItems.summary', 'NewsItems.body']))
+            ->limit($limit)->toArray();
+        foreach ($items as $item) {
+            $results[] = ['title' => (string)$item->title, 'url' => '/noticias/' . $item->slug, 'excerpt' => SearchProviders::excerpt($item->summary ?: $item->body), 'date' => $item->published_at];
+        }
+
+        return $results;
     });

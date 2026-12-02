@@ -11,6 +11,7 @@
  */
 
 use App\Core\Home\HomeSections;
+use App\Core\Search\SearchProviders;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
@@ -21,4 +22,20 @@ use Nata\ORM\TableRegistry;
         return [
             'items' => TableRegistry::get('Events.Events')->find('upcoming')->limit(3)->toArray(),
         ];
+    });
+
+/**
+ * Search: the events, future and past (title, place and description), newest first.
+ */
+    SearchProviders::register('agenda', 'Agenda', 'events', function (array $words, int $limit): array {
+        $results = [];
+        $items = TableRegistry::get('Events.Events')->find()
+            ->andWhere(SearchProviders::conditions($words, ['Events.title', 'Events.location', 'Events.description']))
+            ->order(['Events.starts_at' => 'DESC', 'Events.id' => 'DESC'])
+            ->limit($limit)->toArray();
+        foreach ($items as $item) {
+            $results[] = ['title' => (string)$item->title, 'url' => '/agenda/' . $item->id, 'excerpt' => SearchProviders::excerpt($item->description), 'date' => $item->starts_at];
+        }
+
+        return $results;
     });

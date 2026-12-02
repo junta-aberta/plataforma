@@ -11,6 +11,7 @@ use App\Controller\Traits\AuthUser;
 use App\Controller\Traits\FormRendering;
 use App\Core\Auth\UserSession;
 use App\Core\Features\Features;
+use App\Core\Search\SearchProviders;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use App\Core\Tenancy\TenantContext;
 use App\Core\Theme\TenantColors;
@@ -151,6 +152,7 @@ class App extends Controller {
 
         return [
             'tenant' => $tenant,
+            'search_enabled' => SearchProviders::types() !== [],
             'tenant_css' => TenantColors::css($colors['variables']),
             'features' => $features,
             'menu' => $menu,

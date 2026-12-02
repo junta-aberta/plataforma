@@ -60,6 +60,7 @@
                 {foreach $menu as $item}
                 <li><a href="{$item.url|escape}" class="text-m-semibold">{$item.name|escape}</a></li>
                 {/foreach}
+                {if $search_enabled}<li class="ml-auto"><a href="/pesquisa" class="text-m-semibold">Pesquisar</a></li>{/if}
             </ul>
         </nav>
         {/if}

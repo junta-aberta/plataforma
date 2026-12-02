@@ -11,6 +11,7 @@
  */
 
 use App\Core\Home\HomeSections;
+use App\Core\Search\SearchProviders;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
@@ -24,4 +25,19 @@ use Nata\ORM\TableRegistry;
             ->toArray();
 
         return $urgent === [] ? null : ['items' => $urgent];
+    });
+
+/**
+ * Search: the notices in force (title and text).
+ */
+    SearchProviders::register('avisos', 'Avisos', 'notices', function (array $words, int $limit): array {
+        $results = [];
+        $items = TableRegistry::get('Notices.Notices')->find('current')
+            ->andWhere(SearchProviders::conditions($words, ['Notices.title', 'Notices.body']))
+            ->limit($limit)->toArray();
+        foreach ($items as $item) {
+            $results[] = ['title' => (string)$item->title, 'url' => '/avisos/' . $item->id, 'excerpt' => SearchProviders::excerpt($item->body), 'date' => $item->starts_at];
+        }
+
+        return $results;
     });

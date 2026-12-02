@@ -12,6 +12,7 @@
 use App\Core\Auth\Roles;
 use App\Core\Files\FilePolicy;
 use App\Core\Home\HomeSections;
+use App\Core\Search\SearchProviders;
 use Domain\Documents\Model\Table\Documents;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
@@ -55,4 +56,27 @@ use Nata\ORM\TableRegistry;
         }
 
         return ['items' => $items, 'files' => $table->filesOf($items)];
+    });
+
+/**
+ * Search: the published documents (title and description); the result is the file.
+ */
+    SearchProviders::register('documentos', 'Documentos', 'documents', function (array $words, int $limit): array {
+        $table = TableRegistry::get('Documents.Documents');
+        $items = $table->find('published')
+            ->andWhere(SearchProviders::conditions($words, ['Documents.title', 'Documents.description']))
+            ->limit($limit)->toArray();
+        $files = $table->filesOf($items);
+        $results = [];
+        foreach ($items as $item) {
+            $file = $files[(int)$item->file_id] ?? null;
+            $results[] = [
+                'title' => (string)$item->title,
+                'url' => $file === null ? '/documentos' : '/ficheiros/' . $file->uuid,
+                'excerpt' => $item->categoryLabel() . ($item->description ? ': ' . SearchProviders::excerpt($item->description, 160) : ''),
+                'date' => $item->published_at,
+            ];
+        }
+
+        return $results;
     });
