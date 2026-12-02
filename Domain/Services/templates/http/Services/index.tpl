@@ -1,6 +1,25 @@
 {block name='content'}
 <div class="content py-48">
-    <h1 class="text-2xl-bold text-neutral-900">Serviços</h1>
-    <p class="mt-16 text-m-regular text-neutral-800">Esta secção ainda está em construção.</p>
+    <div class="max-w-prose">
+        <h1 class="text-2xl-bold text-neutral-900">Serviços</h1>
+        <p class="mt-16 text-m-regular text-neutral-800">O que a junta trata, os documentos de que precisa e como pedir. Alguns serviços pedem-se pelo site.</p>
+        {if $auth_user_requests}
+        <p class="mt-16 text-m-regular"><a href="/servicos/pedidos">Os meus pedidos</a></p>
+        {/if}
+    </div>
+
+    {if $services}
+    <ul class="mt-32 grid gap-24 md:grid-cols-2 list-none">
+        {foreach $services as $service}
+        <li class="panel">
+            <h2 class="text-l-bold"><a href="/servicos/{$service->slug|escape}">{$service->title|escape}</a></h2>
+            <p class="mt-8 text-m-regular text-neutral-800">{$service->summary|escape}</p>
+            <p class="mt-8 text-s-regular text-neutral-800">{$service->requestModeLabel()|escape}{if $service->fee} · {$service->fee|escape}{/if}</p>
+        </li>
+        {/foreach}
+    </ul>
+    {else}
+    <p class="mt-24 text-m-regular text-neutral-800">Ainda não há serviços publicados.</p>
+    {/if}
 </div>
 {/block}

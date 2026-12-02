@@ -1,0 +1,183 @@
+<?php
+/**
+ * Junta Aberta
+ *
+ * @license EUPL-1.2
+ */
+
+namespace Domain\Services\Form\ServiceRequest;
+
+use App\Core\Streets\StreetList;
+use App\Form\App;
+use Domain\Services\Model\Table\ServiceRequests;
+use Nata\ORM\Entity;
+
+/**
+ * Online request of a service (/servicos/<slug>/pedir), built from the
+ * service's configuration: the contact (name; email and phone when there is no
+ * account), one element per field of the service (field_<key>), the data of
+ * each witness (witness<n>_<key>). The controller passes the service
+ * (`service`), its fields (`fields`) and whether a contact is asked
+ * (`askContact`) as options of the form.
+ *
+ * A plain multipart POST (it carries documents): the file input is in the
+ * template and is read by App\Core\Files\Uploads.
+ */
+class Main extends App {
+
+/**
+ * Loads the elements.
+ *
+ * @return void
+ */
+    public function initialize() {
+        parent::initialize();
+        $this->ajax(false);
+        $this->allowFiles(true);
+
+        $service = $this->config('service');
+        $elements = [
+            $this->fieldFormError(),
+            [
+                'type' => 'text',
+                'name' => 'name',
+                'label' => 'Nome completo',
+                'description' => 'Tal como no documento de identificação.',
+                'maxLength' => 150,
+                'required' => true,
+                'attrs' => ['autocomplete' => 'name'],
+            ],
+        ];
+        if ($this->config('askContact')) {
+            $elements[] = [
+                'type' => 'email',
+                'name' => 'email',
+                'label' => 'Email',
+                'description' => 'Recebe um link para confirmar o pedido e acompanhá-lo.',
+                'maxLength' => 254,
+                'required' => true,
+                'attrs' => ['autocomplete' => 'email', 'spellcheck' => 'false'],
+            ];
+        }
+        $elements[] = [
+            'type' => 'text',
+            'name' => 'phone',
+            'label' => 'Telefone',
+            'description' => 'Opcional, se preferir que a junta lhe ligue.',
+            'maxLength' => 30,
+            'attrs' => ['autocomplete' => 'tel', 'inputmode' => 'tel'],
+        ];
+        foreach ((array)$this->config('fields') as $field) {
+            $elements[] = self::fieldElement($field);
+        }
+        if ($service instanceof Entity) {
+            for ($number = 1; $number <= (int)$service->witnesses; $number++) {
+                foreach ($service->witnessFieldKeys() as $key) {
+                    $elements[] = self::witnessElement($number, $key);
+                }
+            }
+        }
+
+        $this->elements()->loadAll($elements);
+    }
+
+/**
+ * Name of the element of a field of the service.
+ *
+ * @param string $key Key of the field.
+ * @return string
+ */
+    public static function fieldName(string $key): string {
+        return 'field_' . $key;
+    }
+
+/**
+ * Name of the element of a datum of a witness.
+ *
+ * @param int $number Witness (1, 2, ...).
+ * @param string $key Key of ServiceRequests::WITNESS_FIELDS.
+ * @return string
+ */
+    public static function witnessName(int $number, string $key): string {
+        return sprintf('witness%d_%s', $number, $key);
+    }
+
+/**
+ * Element of a field of the service, by its type.
+ *
+ * @param \Nata\ORM\Entity $field Field.
+ * @return array Element config.
+ */
+    public static function fieldElement(Entity $field): array {
+        $element = [
+            'name' => self::fieldName((string)$field->field_key),
+            'label' => (string)$field->label,
+            'required' => (bool)$field->required,
+        ];
+        if ((string)$field->description !== '') {
+            $element['description'] = (string)$field->description;
+        }
+
+        switch ((string)$field->type) {
+            case 'textarea':
+                return $element + ['type' => 'textarea', 'maxLength' => 3000, 'rows' => 5];
+            case 'number':
+                return $element + ['type' => 'text', 'maxLength' => 20, 'attrs' => ['inputmode' => 'decimal']];
+            case 'date':
+                return $element + ['type' => 'date', 'prepend' => false];
+            case 'choice':
+                $choices = $field->choices();
+
+                return $element + ['type' => 'select', 'options' => ['' => 'Escolha…'] + array_combine($choices, $choices)];
+            case 'yes_no':
+                return $element + ['type' => 'select', 'options' => ['' => 'Escolha…', 'Sim' => 'Sim', 'Não' => 'Não']];
+            case 'address':
+                return $element + [
+                    'type' => 'text',
+                    'maxLength' => 255,
+                    'attrs' => ['autocomplete' => 'street-address'] + StreetList::inputAttributes(),
+                ];
+            case 'tax_number':
+                return $element + [
+                    'type' => 'fiscalId',
+                    'country' => 'pt',
+                    'template' => 'text',
+                    'attrs' => ['inputmode' => 'numeric', 'autocomplete' => 'off', 'maxlength' => '11'],
+                ];
+            default:
+                return $element + ['type' => 'text', 'maxLength' => 255];
+        }
+    }
+
+/**
+ * Element of a datum of a witness.
+ *
+ * @param int $number Witness (1, 2, ...).
+ * @param string $key Key of ServiceRequests::WITNESS_FIELDS.
+ * @return array Element config.
+ */
+    public static function witnessElement(int $number, string $key): array {
+        $element = [
+            'name' => self::witnessName($number, $key),
+            'label' => ServiceRequests::WITNESS_FIELDS[$key],
+            'required' => true,
+        ];
+        if ($key === 'tax_number') {
+            return $element + [
+                'type' => 'fiscalId',
+                'country' => 'pt',
+                'template' => 'text',
+                'attrs' => ['inputmode' => 'numeric', 'autocomplete' => 'off', 'maxlength' => '11'],
+            ];
+        }
+        if ($key === 'address') {
+            return $element + ['type' => 'text', 'maxLength' => 255, 'attrs' => StreetList::inputAttributes()];
+        }
+        if ($key === 'phone') {
+            return $element + ['type' => 'text', 'maxLength' => 30, 'attrs' => ['inputmode' => 'tel']];
+        }
+
+        return $element + ['type' => 'text', 'maxLength' => $key === 'name' ? 150 : 40];
+    }
+
+}

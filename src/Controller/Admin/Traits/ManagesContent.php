@@ -40,6 +40,25 @@ trait ManagesContent {
     abstract protected function _contentConfig(): array;
 
 /**
+ * Called before the form gets the row (e.g. to decode a JSON column into the
+ * values of a multiple checkbox). Does nothing by default.
+ *
+ * @param \Nata\ORM\Entity $entity Row (new or loaded).
+ * @return void
+ */
+    protected function _beforeContentForm(Entity $entity): void {}
+
+/**
+ * Where a successful save goes: the list by default.
+ *
+ * @param \Nata\ORM\Entity $entity Saved row.
+ * @return string Path.
+ */
+    protected function _afterContentSaveUrl(Entity $entity): string {
+        return $this->_contentConfig()['url'];
+    }
+
+/**
  * Called before saving a row (e.g. to set its slug). Does nothing by default.
  *
  * @param \Nata\ORM\Entity $entity Row with the form's data.
@@ -115,6 +134,7 @@ trait ManagesContent {
         $this->set(['entity' => $entity, 'content_url' => $config['url']]);
         $this->viewBuilder()->template('edit');
 
+        $this->_beforeContentForm($entity);
         $form = $this->Form->get($config['form'], ['data' => $entity]);
         if (!$form->isValid()) {
             return null;
@@ -136,7 +156,7 @@ trait ManagesContent {
         $this->_afterContentSave($entity);
         $this->_putFlash($config['messages']['saved']);
 
-        return $this->_redirectTo($config['url']);
+        return $this->_redirectTo($this->_afterContentSaveUrl($entity));
     }
 
 /**

@@ -1,0 +1,81 @@
+{block name='content'}
+<div class="content py-48">
+    <p class="text-s-regular"><a href="/gestao/servicos">← Serviços</a></p>
+    <div class="mt-16 flex flex-wrap items-center justify-between gap-16">
+        <h1 class="text-2xl-bold">{$service->title|escape}</h1>
+        <div class="flex flex-wrap gap-16">
+            {if $service->published}<a href="/servicos/{$service->slug|escape}" class="button button-secondary">Ver no site</a>{/if}
+            <a href="/gestao/servicos/{$service->id}/editar" class="button">Editar</a>
+        </div>
+    </div>
+    {include file='shared/_flash.tpl'}
+
+    <div class="mt-32 grid gap-48 lg:grid-cols-2">
+        <section aria-labelledby="service-settings">
+            <h2 id="service-settings" class="text-l-bold">Configuração</h2>
+            <dl class="mt-16 grid grid-cols-[auto_1fr] gap-x-24 gap-y-16 text-m-regular">
+                <dt class="font-semibold">Site</dt>
+                <dd>{if $service->published}Visível{else}Escondido{/if}</dd>
+                <dt class="font-semibold">Como se pede</dt>
+                <dd>{$service->requestModeLabel()|escape}</dd>
+                <dt class="font-semibold">Identidade</dt>
+                <dd>{if $service->requiresAccount()}Conta de freguês e identificação presencial{else}Email confirmado, sem conta{/if}</dd>
+                <dt class="font-semibold">Testemunhas</dt>
+                <dd>{if $service->witnesses > 0}{$service->witnesses}: {$witness_labels|escape}{if $service->witnesses_registered} (recenseadas na freguesia){/if}{else}Nenhuma{/if}</dd>
+                <dt class="font-semibold">Tratado</dt>
+                <dd>{if $service->isExternal()}Noutro sistema: {$service->external_system|escape}{else}Na plataforma{/if}</dd>
+                <dt class="font-semibold">Prazo</dt>
+                <dd>{if $service->response_days}{$service->response_days} dias úteis{else}—{/if}</dd>
+                <dt class="font-semibold">Dados sensíveis</dt>
+                <dd>{if $service->restricted}Sim: só quem tem a permissão{else}Não{/if}</dd>
+                <dt class="font-semibold">Pedidos</dt>
+                <dd>{$request_count}</dd>
+            </dl>
+            {if $request_count == 0}
+            <p class="mt-24"><a href="/gestao/servicos/{$service->id}/apagar">Apagar este serviço</a></p>
+            {/if}
+        </section>
+
+        <section aria-labelledby="service-fields">
+            <div class="flex flex-wrap items-center justify-between gap-16">
+                <h2 id="service-fields" class="text-l-bold">Formulário online</h2>
+                {if $service->allowsOnline()}<a href="/gestao/servicos/{$service->id}/campos/novo" class="button button-secondary">Nova pergunta</a>{/if}
+            </div>
+            {if !$service->allowsOnline()}
+            <p class="mt-16 text-m-regular text-neutral-800">Este serviço só se pede presencialmente. Para ter formulário online, edite-o e mude «Como se pede».</p>
+            {else}
+            <p class="mt-8 text-s-regular text-neutral-800">O nome{if !$service->requiresAccount()}, o email{/if} e o telefone são sempre pedidos{if $service->witnesses > 0}, tal como os dados das testemunhas{/if}, e o freguês pode juntar documentos.</p>
+            {if $fields}
+            <ol class="mt-16 flex flex-col gap-16 list-none">
+                {foreach $fields as $field}
+                <li class="panel flex flex-wrap items-center gap-16">
+                    <div class="flex-1">
+                        <a href="/gestao/servicos/campos/{$field->id}/editar" class="text-m-semibold">{$field->label|escape}</a>{if $field->required} *{/if}
+                        <p class="mt-8 text-s-regular text-neutral-800">{$field->typeLabel()|escape} · <code>{literal}{{/literal}{$field->field_key|escape}{literal}}{/literal}</code></p>
+                    </div>
+                    <div class="flex flex-wrap gap-8">
+                        {if !$field@first}
+                        <form method="post" action="/gestao/servicos/campos/{$field->id}/subir">
+                            <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
+                            <button type="submit" class="button button-secondary">Subir<span class="sr-only"> «{$field->label|escape}»</span></button>
+                        </form>
+                        {/if}
+                        {if !$field@last}
+                        <form method="post" action="/gestao/servicos/campos/{$field->id}/descer">
+                            <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
+                            <button type="submit" class="button button-secondary">Descer<span class="sr-only"> «{$field->label|escape}»</span></button>
+                        </form>
+                        {/if}
+                        <a href="/gestao/servicos/campos/{$field->id}/apagar" class="button button-secondary">Apagar<span class="sr-only"> «{$field->label|escape}»</span></a>
+                    </div>
+                </li>
+                {/foreach}
+            </ol>
+            {else}
+            <p class="mt-16 text-m-regular text-neutral-800">Ainda sem perguntas próprias.</p>
+            {/if}
+            {/if}
+        </section>
+    </div>
+</div>
+{/block}
