@@ -18,11 +18,17 @@ use Nata\ORM\TableRegistry;
 
     PublicMenu::add('news', 'events', 30, 'Agenda', '/agenda');
     Configure::write('Features.adminUrls.events', '/gestao/agenda');
+    // Kinds of an entry of the agenda: stored value => label, the same for every
+    // junta; each is also a kind of UpcomingDays.
+    Configure::write('Events.kinds', [
+        'event' => 'Evento',
+        'service' => 'Serviço com data',
+    ]);
 
     UpcomingDays::register('events', 'events', function (int $limit): array {
         $items = [];
         foreach (TableRegistry::get('Events.Events')->find('upcoming')->limit($limit)->toArray() as $event) {
-            $items[] = ['starts_at' => $event->starts_at, 'ends_at' => $event->ends_at, 'title' => (string)$event->title, 'url' => '/agenda/' . $event->id, 'place' => $event->location, 'kind' => 'event'];
+            $items[] = ['starts_at' => $event->starts_at, 'ends_at' => $event->ends_at, 'title' => (string)$event->title, 'url' => '/agenda/' . $event->id, 'place' => $event->location, 'kind' => $event->kind === 'service' ? 'service' : 'event'];
         }
 
         return $items;

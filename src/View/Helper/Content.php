@@ -205,6 +205,21 @@ class Content extends Helper {
     }
 
 /**
+ * Opening hours as text that never breaks inside an interval: each "9h00–12h30"
+ * (or "9:00-12:30") is kept on one line; the text between them breaks normally.
+ *
+ * Smarty: `{Content->hours text=$line.hours}`.
+ *
+ * @param array $params `text`.
+ * @return string HTML (escaped).
+ */
+    public function hours(array $params): string {
+        $text = htmlspecialchars((string)($params['text'] ?? ''), ENT_QUOTES, 'UTF-8');
+
+        return (string)preg_replace('/\d{1,2}(?:h|:)\d{2}\s*[–-]\s*\d{1,2}(?:h|:)\d{2}/u', '<span class="whitespace-nowrap">$0</span>', $text);
+    }
+
+/**
  * What a call to a Portuguese number costs, as the law asks to show next to
  * it: "(rede fixa nacional)", "(rede móvel nacional)", "(chamada gratuita)".
  *

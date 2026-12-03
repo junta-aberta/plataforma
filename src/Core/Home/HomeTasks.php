@@ -31,7 +31,7 @@ class HomeTasks {
 /**
  * Registered tasks: name => definition.
  *
- * @var array<string, array{feature: string, position: int, label: string, description: string, url: string, icon: string, visible: \Closure|null}>
+ * @var array<string, array{feature: string, position: int, label: string, description: string|\Closure, url: string, icon: string, visible: \Closure|null}>
  */
     private static array $_tasks = [];
 
@@ -42,14 +42,14 @@ class HomeTasks {
  * @param string $feature Feature that enables it.
  * @param int $position Order on the page (lower first).
  * @param string $label What the resident does, as a verb (pt-PT: "Pedir um atestado").
- * @param string $description One short sentence (pt-PT).
+ * @param string|\Closure $description One short sentence (pt-PT), or fn (): string to write it from the data of the tenant (e.g. the services of its catalog).
  * @param string $url Local path.
  * @param string $icon Icon of templates/http/shared/_icon.tpl (ICONS).
  * @param \Closure|null $visible fn (): bool, whether the current tenant has what the task needs (e.g. a service that issues documents); null: always.
  * @return void
  * @throws \LogicException Unknown icon.
  */
-    public static function register(string $name, string $feature, int $position, string $label, string $description, string $url, string $icon = 'arrow', ?Closure $visible = null): void {
+    public static function register(string $name, string $feature, int $position, string $label, string|Closure $description, string $url, string $icon = 'arrow', ?Closure $visible = null): void {
         if (!in_array($icon, self::ICONS, true)) {
             throw new LogicException(sprintf('Unknown task icon: %s', $icon));
         }
@@ -76,7 +76,7 @@ class HomeTasks {
         $visible = [];
         foreach ($tasks as $name => $task) {
             if (Features::enabled($task['feature']) && ($task['visible'] === null || ($task['visible'])())) {
-                $visible[] = ['name' => $name, 'label' => $task['label'], 'description' => $task['description'], 'url' => $task['url'], 'icon' => $task['icon']];
+                $visible[] = ['name' => $name, 'label' => $task['label'], 'description' => $task['description'] instanceof Closure ? (string)($task['description'])() : $task['description'], 'url' => $task['url'], 'icon' => $task['icon']];
             }
         }
 

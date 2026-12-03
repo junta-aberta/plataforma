@@ -1,0 +1,19 @@
+# Imagens dos seeds: origem e licença
+
+As imagens da demonstração (freguesia fictícia Vale Exemplo) ficam nesta pasta e os seeds referem-nas como `assets/<ficheiro>`. Cada imagem tem aqui a sua origem e licença. Uma imagem nova só entra com a sua linha nesta tabela.
+
+Regras:
+
+- Só fotografias próprias ou com licença livre que permita a redistribuição (CC0, CC BY, CC BY-SA), com o autor e a ligação para a origem quando a licença o exige.
+- Nenhuma fotografia de pessoas identificáveis nem de locais reais reconhecíveis apresentados como se fossem da freguesia fictícia.
+- Para substituir uma ilustração por uma fotografia, guarda-a com o mesmo nome (ou muda o nome no `seed.json`) e atualiza a linha.
+
+| Ficheiro | Onde aparece | Origem | Autor | Licença |
+|---|---|---|---|---|
+| `obras-rua.png` (1500 × 1000) | Destaque em grande «Rua da Igreja ganha passeios…» | Ilustração gerada por `gerar-ilustracoes.php` (desenho geométrico, sem pessoas nem locais reais) | Junta Aberta | CC0 1.0 |
+| `feira-natal.png` (1200 × 675) | Destaque «Feira de Natal» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `jardim.png` (1200 × 675) | Notícia «Jardim do Largo da Igreja reabre…» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `parque-infantil.png` (1200 × 675) | Notícia «Parque infantil novo…» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `caminho-florestal.png` (1200 × 675) | Notícia «Limpeza dos caminhos florestais…» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+
+Para voltar a gerar as ilustrações: `php seeds/assets/gerar-ilustracoes.php`.

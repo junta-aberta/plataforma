@@ -21,6 +21,9 @@ use App\Core\Inbox\Inbox;
 use App\Core\Tenancy\TenantContext;
 use App\Core\Tenancy\TenantCreator;
 use App\Core\Tenancy\TenantRunner;
+use DateTimeImmutable;
+use DateTimeZone;
+use Exception;
 use InvalidArgumentException;
 use Nata\Console\Arguments;
 use Nata\Console\Command;
@@ -193,6 +196,56 @@ class Seed extends App {
     }
 
 /**
+ * Dates relative to the moment of the seed, so that a demonstration never goes
+ * stale: a value "@+3 days 09:00" (any expression of DateTimeImmutable, in
+ * Lisbon time) of a date column (a key ending in _at, _from, _until or _on)
+ * becomes that moment in UTC, as the columns store it. Reseeding
+ * (or a nightly reseed of the demonstration) moves every date along.
+ *
+ * @param array $record Record of the seed.
+ * @return array The record with its dates resolved.
+ * @throws \InvalidArgumentException An expression that is not a date.
+ */
+    public static function resolveDates(array $record): array {
+        foreach ($record as $key => $value) {
+            // Only the date columns (published_at, occurs_from, ...): a title may start with "@".
+            if (!is_string($value) || !str_starts_with($value, '@') || preg_match('/_(at|from|until|on)$/', (string)$key) !== 1) {
+                continue;
+            }
+            try {
+                $date = new DateTimeImmutable(substr($value, 1), new DateTimeZone('Europe/Lisbon'));
+            } catch (Exception $exception) {
+                throw new InvalidArgumentException(sprintf('Seed: invalid relative date %s in %s.', $value, $key));
+            }
+            $record[$key] = $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        }
+
+        return $record;
+    }
+
+/**
+ * A file named by a seed: in the folder of the seed, or "assets/…" in the
+ * shared images of the seeds (seeds/assets/, with their origin and licence in
+ * seeds/assets/ORIGEM.md). Never outside those folders.
+ *
+ * @param string $baseDir Folder of the seed.
+ * @param string $name Name in the seed.
+ * @return string Absolute path.
+ * @throws \InvalidArgumentException Missing file, or a name outside the folders.
+ */
+    public static function seedFile(string $baseDir, string $name): string {
+        $relative = str_replace(['..', '/'], ['', DS], $name);
+        $path = str_starts_with($name, 'assets/')
+            ? dirname($baseDir) . DS . $relative
+            : $baseDir . DS . $relative;
+        if (!is_file($path)) {
+            throw new InvalidArgumentException(sprintf('Seed: missing file %s.', $name));
+        }
+
+        return $path;
+    }
+
+/**
  * Creates the sample content in the current tenant.
  *
  * @param array $content Type => list of records.
@@ -209,7 +262,7 @@ class Seed extends App {
             $table = TableRegistry::get(self::CONTENT_TABLES[$type]);
             $counts[$type] = 0;
             foreach ((array)$records as $record) {
-                $record = (array)$record;
+                $record = self::resolveDates((array)$record);
                 if (isset($record['user_email'])) {
                     $user = TableRegistry::get('Auth.Users')->find()->where(['Users.email' => Email::normalize((string)$record['user_email'])])->first();
                     if ($user === null) {
@@ -227,10 +280,7 @@ class Seed extends App {
                     unset($record['file']);
                 }
                 if (isset($record['public_file'])) {
-                    $path = $baseDir . DS . str_replace(['..', '/'], ['', DS], (string)$record['public_file']['path']);
-                    if (!is_file($path)) {
-                        throw new InvalidArgumentException(sprintf('Seed: missing file %s.', $record['public_file']['path']));
-                    }
+                    $path = self::seedFile($baseDir, (string)$record['public_file']['path']);
                     $column = (string)$record['public_file']['column'];
                     $record[$column] = (string)FileStorage::storePublic($path, basename($path), (string)$record['public_file']['category'])->path;
                     if ($column === 'image_path') {

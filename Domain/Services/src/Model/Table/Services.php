@@ -126,4 +126,36 @@ class Services extends TenantScopedTable {
             ->order(['Services.title' => 'ASC']);
     }
 
+/**
+ * One sentence that names the documents of the catalog, for the task "Pedir um
+ * atestado" of the home page: "Composição do agregado familiar, residência,
+ * situação económica e mais 2." (the word "Atestado de" is left out; at most
+ * three are named).
+ *
+ * @param array<int, string> $titles Titles of the published services that issue documents.
+ * @return string pt-PT ('' without services).
+ */
+    public static function documentsSummary(array $titles): string {
+        $names = [];
+        foreach ($titles as $title) {
+            $names[] = (string)preg_replace('/^Atestados? (de|da|do|dos|das) /iu', '', trim($title));
+        }
+        if ($names === []) {
+            return '';
+        }
+        $shown = array_slice($names, 0, 3);
+        $rest = count($names) - count($shown);
+        $first = array_shift($shown);
+        $sentence = mb_strtoupper(mb_substr($first, 0, 1)) . mb_substr($first, 1);
+        foreach ($shown as $index => $name) {
+            $isLast = $rest === 0 && $index === count($shown) - 1;
+            $sentence .= ($isLast ? ' e ' : ', ') . mb_strtolower(mb_substr($name, 0, 1)) . mb_substr($name, 1);
+        }
+        if ($rest > 0) {
+            $sentence .= ' e mais ' . $rest;
+        }
+
+        return $sentence . '.';
+    }
+
 }

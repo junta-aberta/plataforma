@@ -9,6 +9,7 @@ namespace Domain\Events\Controller\Admin;
 
 use App\Controller\Admin\App;
 use App\Controller\Admin\Traits\ManagesContent;
+use Nata\Core\Configure;
 use Nata\ORM\Entity;
 
 /**
@@ -78,19 +79,27 @@ class Events extends App {
                 'deleted' => 'Evento apagado.',
                 'notFound' => 'Evento não encontrado.',
             ],
+            'defaults' => ['kind' => 'event'],
         ];
     }
 
 /**
- * The end, when given, is after the start.
+ * The end, when given, is after the start; the kind is one of Events.kinds.
  *
  * @param \Nata\ORM\Entity $entity Event.
  * @return array<string, string>
  */
     protected function _contentErrors(Entity $entity): array {
+        $errors = [];
+        if (!isset(((array)Configure::read('Events.kinds'))[(string)$entity->get('kind')])) {
+            $errors['kind'] = 'Escolha o tipo.';
+        }
         $error = $this->_endBeforeStartError($entity->get('starts_at'), $entity->get('ends_at'));
+        if ($error !== null) {
+            $errors['ends_at'] = $error;
+        }
 
-        return $error === null ? [] : ['ends_at' => $error];
+        return $errors;
     }
 
 }

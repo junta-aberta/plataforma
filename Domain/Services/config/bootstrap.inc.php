@@ -25,6 +25,7 @@ use App\Core\Search\SearchProviders;
 use Domain\Services\Model\Table\ServiceDocuments;
 use Domain\Services\Model\Table\ServiceRequestFiles;
 use Domain\Services\Model\Table\ServiceRequests;
+use Domain\Services\Model\Table\Services;
 use Domain\Services\Service\OnlineRequests;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
@@ -33,7 +34,13 @@ use Nata\ORM\TableRegistry;
     AccountLinks::register('services.requests', 'services', 10, 'Os meus pedidos', 'Os pedidos que fez à junta e o ponto em que estão.', '/servicos/pedidos');
     AccountLinks::register('services.documents', 'services', 20, 'Os meus documentos', 'Os atestados e as declarações que a junta emitiu para si, para descarregar.', '/balcao/documentos');
     // "Pedir um atestado": only when the junta has published services that issue documents.
-    HomeTasks::register('services.documents', 'services', 10, 'Pedir um atestado', 'Residência, agregado familiar e outros atestados e declarações.', '/servicos?tipo=documentos', 'document', function (): bool {
+    // Its text names the documents of the catalog ("Residência, composição do
+    // agregado familiar, situação económica e mais 2."), never a fixed list.
+    HomeTasks::register('services.documents', 'services', 10, 'Pedir um atestado', function (): string {
+        $titles = array_map(fn ($service) => (string)$service->title, TableRegistry::get('Services.Services')->find('published')->andWhere(['Services.issues_document' => 1])->toArray());
+
+        return Services::documentsSummary($titles);
+    }, '/servicos?tipo=documentos', 'document', function (): bool {
         return TableRegistry::get('Services.Services')->find('published')->andWhere(['Services.issues_document' => 1])->count() > 0;
     });
     HomeTasks::register('services.catalog', 'services', 30, 'Serviços da junta', 'Todos os pedidos que a junta trata, com prazos e documentos.', '/servicos', 'grid');

@@ -8,6 +8,7 @@
 namespace Domain\Events\Form\Event;
 
 use App\Form\App;
+use Nata\Core\Configure;
 
 /**
  * Create and edit an event of the agenda (management area). The dates are
@@ -30,6 +31,14 @@ class Main extends App {
                 'name' => 'title',
                 'label' => 'Título',
                 'maxLength' => 200,
+                'required' => true,
+            ],
+            [
+                'type' => 'select',
+                'name' => 'kind',
+                'label' => 'Tipo',
+                'description' => 'Um serviço com data é um serviço da junta num dia marcado, por exemplo a recolha de monos.',
+                'options' => (array)Configure::read('Events.kinds'),
                 'required' => true,
             ],
             [

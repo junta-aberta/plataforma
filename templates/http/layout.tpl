@@ -133,7 +133,7 @@
                     <dl class="site-footer-hours">
                         {foreach $opening_hours as $line}
                         <dt>{$line.days|escape}</dt>
-                        <dd>{$line.hours|escape}</dd>
+                        <dd>{Content->hours text=$line.hours}</dd>
                         {/foreach}
                     </dl>
                 </section>

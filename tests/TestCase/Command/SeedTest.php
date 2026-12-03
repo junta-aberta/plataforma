@@ -11,7 +11,12 @@ use App\Command\Seed;
 use App\Core\Auth\Permissions;
 use App\Core\Auth\Roles;
 use App\Core\Features\Features;
+use App\Core\Home\HomeTasks;
+use App\Core\Home\UpcomingDays;
 use App\Core\Inbox\Inbox;
+use DateTimeImmutable;
+use DateTimeZone;
+use Domain\Highlights\Model\Table\Highlights;
 use Nata\Console\Arguments;
 use Nata\Console\Io;
 use Nata\Console\Output;
@@ -48,7 +53,22 @@ class SeedTest extends DatabaseTestCase {
             $this->assertSame(2, TableRegistry::get('Requests.ContactRequests')->find()->count());
             $this->assertSame(3, TableRegistry::get('Highlights.Highlights')->find('published')->count());
             $this->assertSame(7, TableRegistry::get('Streets.Streets')->find()->count());
-            $this->assertSame(3, TableRegistry::get('Directory.DirectoryEntries')->find('published')->andWhere(['DirectoryEntries.on_home' => 1])->count());
+            $this->assertSame(6, TableRegistry::get('Directory.DirectoryEntries')->find('published')->andWhere(['DirectoryEntries.on_home' => 1])->count());
+
+            // The demonstration shows every part of the home page, whenever it is seeded.
+            $news = TableRegistry::get('News.NewsItems')->find('published')->toArray();
+            $this->assertGreaterThanOrEqual(6, count($news));
+            $this->assertSame(3, count(array_filter($news, fn ($item) => (string)$item->image_path !== '' && (string)$item->image_alt !== '')));
+            $large = Highlights::forHomePage(TableRegistry::get('Highlights.Highlights')->find('published')->toArray())['large'];
+            $this->assertNotNull($large);
+            $this->assertTrue($large->hasLargeImage(), 'The large highlight has a photo good for it.');
+            $upcoming = UpcomingDays::forCurrentTenant(5);
+            $this->assertCount(5, $upcoming);
+            $this->assertEqualsCanonicalizing(['event', 'notice', 'service'], array_values(array_unique(array_column($upcoming, 'kind'))));
+            $urgent = TableRegistry::get('Notices.Notices')->find('current')->andWhere(['Notices.urgent' => 1])->first();
+            $this->assertNotNull($urgent, 'An urgent notice in force.');
+            $this->assertGreaterThan(gmdate('Y-m-d H:i:s'), (string)$urgent->occurs_from, 'It happens in the coming days.');
+            $this->assertSame('Composição do agregado familiar, residência, situação económica e mais 2.', HomeTasks::forCurrentTenant()[0]['description']);
             $this->assertSame('Maria Exemplo', Features::config('services')['signatory_name']);
             $residence = TableRegistry::get('Services.Services')->find()->where(['Services.slug' => 'atestado-de-residencia'])->first();
             $this->assertSame(['nif', 'morada', 'reside_desde', 'finalidade'], array_map(fn ($field) => $field->field_key, TableRegistry::get('Services.ServiceFields')->ofService((int)$residence->id)));
@@ -69,6 +89,33 @@ class SeedTest extends DatabaseTestCase {
             $this->assertSame('/servicos/pedidos/' . $request->id, $item->follow_path);
             $this->assertSame((int)$fregues->id, (int)$item->user_id);
         });
+    }
+
+/**
+ * Every image of the seeds has its origin and licence in seeds/assets/ORIGEM.md.
+ *
+ * @return void
+ */
+    public function testImagesHaveTheirOrigin(): void {
+        $origin = (string)file_get_contents(ROOT . 'seeds' . DS . 'assets' . DS . 'ORIGEM.md');
+        $images = glob(ROOT . 'seeds' . DS . 'assets' . DS . '*.{png,jpg,jpeg,webp}', GLOB_BRACE);
+        $this->assertNotEmpty($images);
+        foreach ($images as $image) {
+            $this->assertStringContainsString('`' . basename($image) . '`', $origin, basename($image) . ' without its origin.');
+        }
+    }
+
+/**
+ * Relative dates of a seed become moments in UTC, from Lisbon time.
+ *
+ * @return void
+ */
+    public function testRelativeDates(): void {
+        $record = Seed::resolveDates(['title' => '@junta no evento', 'starts_at' => '@tomorrow 09:00', 'ends_at' => '2026-01-01 10:00:00']);
+        $expected = (new DateTimeImmutable('tomorrow 09:00', new DateTimeZone('Europe/Lisbon')))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        $this->assertSame($expected, $record['starts_at']);
+        $this->assertSame('@junta no evento', $record['title'], 'Only the date columns.');
+        $this->assertSame('2026-01-01 10:00:00', $record['ends_at']);
     }
 
 }

@@ -154,12 +154,13 @@ class ContentAdminHttpTest extends HttpTestCase {
  * @return void
  */
     public function testEvents(): void {
-        $this->post(self::HOST, '/gestao/agenda/novo', ['event__main' => ['title' => 'Feira', 'location' => '', 'starts_at' => '', 'ends_at' => '', 'description' => '']]);
+        $this->post(self::HOST, '/gestao/agenda/novo', ['event__main' => ['title' => 'Feira', 'kind' => 'event', 'location' => '', 'starts_at' => '', 'ends_at' => '', 'description' => '']]);
         $this->assertSame(200, $this->statusCode());
         $this->assertSame(0, $this->_count('Events.Events'));
 
         $this->post(self::HOST, '/gestao/agenda/novo', ['event__main' => [
             'title' => 'Feira de verão',
+            'kind' => 'service',
             'location' => 'Largo',
             'starts_at' => '2099-07-15T10:00',
             'ends_at' => '2099-07-15T19:00',
@@ -167,8 +168,11 @@ class ContentAdminHttpTest extends HttpTestCase {
         ]]);
         $this->assertSame(303, $this->statusCode());
 
+        $this->assertSame('service', (string)$this->_first('Events.Events')->kind);
+
         $this->get(self::HOST, '/agenda');
         $this->assertStringContainsString('15 de julho de 2099, das 10:00 às 19:00', $this->body());
+        $this->assertStringContainsString('<p class="kicker">Serviço da junta</p>', $this->body());
     }
 
 /**

@@ -194,7 +194,8 @@ class JuntaAdminHttpTest extends HttpTestCase {
 
         $this->get(self::HOST, '/');
         $this->assertStringContainsString('Freguesia de Teste Nova', $this->body());
-        $this->assertStringContainsString('9h00–12h30 e 14h00–17h30', $this->body());
+        // Each interval of the hours on one line (never broken in the middle).
+        $this->assertStringContainsString('<span class="whitespace-nowrap">9h00–12h30</span> e <span class="whitespace-nowrap">14h00–17h30</span>', $this->body());
     }
 
 /**

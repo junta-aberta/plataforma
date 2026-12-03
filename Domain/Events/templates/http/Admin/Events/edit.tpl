@@ -7,6 +7,7 @@
             <div class="flex flex-col gap-24">
                 {Form->render field='form_error'}
                 {Form->render field='title'}
+                {Form->render field='kind'}
                 {Form->render field='location'}
                 {Form->render field='starts_at'}
                 {Form->render field='ends_at'}

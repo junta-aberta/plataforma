@@ -14,7 +14,7 @@
                 {if $notice->occurs_from}
                 <p class="urgent-when">{include file='shared/_icon.tpl' name='calendar' size=20}<time datetime="{Content->isoDate value=$notice->occurs_from}">{Content->period start=$notice->occurs_from end=$notice->occurs_until}</time></p>
                 {/if}
-                {if $notice->body}<p class="urgent-body">{$notice->body|strip|truncate:180:'…'|escape}</p>{/if}
+                {if $notice->body}<p class="urgent-body">{$notice->body|regex_replace:'/\R\s*\R.*/su':''|strip|truncate:240:'…'|escape}</p>{/if}
             </div>
             <a href="/avisos/{$notice->id}" class="urgent-link">Ver aviso completo<span class="sr-only">: {$notice->title|escape}</span></a>
         </li>

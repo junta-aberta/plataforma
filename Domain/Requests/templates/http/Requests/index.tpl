@@ -34,7 +34,7 @@
             <dl class="mt-8 text-m-regular grid grid-cols-[auto_1fr] gap-x-16 gap-y-8">
                 {foreach $opening_hours as $line}
                 <dt class="font-semibold">{$line.days|escape}</dt>
-                <dd>{$line.hours|escape}</dd>
+                <dd>{Content->hours text=$line.hours}</dd>
                 {/foreach}
             </dl>
             {/if}

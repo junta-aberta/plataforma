@@ -25,8 +25,21 @@
         "accessibility_status": "partial",
         "accessibility_evaluated_on": "2026-11-30",
         "accessibility_evaluations": {
-            "automatic": {"date": "2026-11-28", "report_url": "/documentos", "report_title": "Relatório da avaliação automática (exemplo)", "tool": "AccessMonitor", "pages": "12", "summary": "Sem erros de nível A; dois avisos de contraste em documentos PDF."},
-            "manual": {"date": "2026-11-30", "report_url": "/documentos", "report_title": "Relatório da avaliação manual (exemplo)", "pages": "8", "summary": "Navegação por teclado e leitor de ecrã sem bloqueios nas páginas principais."}
+            "automatic": {
+                "date": "2026-11-28",
+                "report_url": "/documentos",
+                "report_title": "Relatório da avaliação automática (exemplo)",
+                "tool": "AccessMonitor",
+                "pages": "12",
+                "summary": "Sem erros de nível A; dois avisos de contraste em documentos PDF."
+            },
+            "manual": {
+                "date": "2026-11-30",
+                "report_url": "/documentos",
+                "report_title": "Relatório da avaliação manual (exemplo)",
+                "pages": "8",
+                "summary": "Navegação por teclado e leitor de ecrã sem bloqueios nas páginas principais."
+            }
         },
         "accessibility_evidence": "As páginas principais foram testadas com o leitor de ecrã NVDA e com a ampliação do browser a 200%.",
         "accessibility_issues": "Alguns documentos em PDF publicados antes de 2026 são digitalizações sem texto. A junta envia uma versão acessível a pedido.",
@@ -38,62 +51,137 @@
     "content": {
         "news_items": [
             {
-                "title": "Arranjo do jardim da praça principal",
-                "slug": "arranjo-jardim-praca",
-                "summary": "Começaram os trabalhos de requalificação do jardim.",
-                "body": "Texto de exemplo.",
-                "image_alt": "Desenho de um jardim com quatro árvores sobre a relva.",
-                "published_at": "2026-11-20 10:00:00",
-                "public_file": {"path": "noticias/jardim.png", "category": "news", "column": "image_path"}
+                "title": "Parque infantil novo no Largo da Feira abre no sábado",
+                "slug": "parque-infantil-largo-da-feira",
+                "summary": "O equipamento tem piso amortecedor, um baloiço adaptado e bancos à sombra para quem acompanha as crianças.",
+                "body": "O novo parque infantil do Largo da Feira abre ao público no sábado de manhã, depois de três meses de obra. Substitui os equipamentos antigos, que já não cumpriam as regras de segurança.\n\nO espaço tem um escorrega, baloiços, um deles adaptado a crianças com mobilidade reduzida, e piso amortecedor em toda a área de jogo. Foram plantadas quatro árvores e instalados bancos e um bebedouro.\n\nA obra foi paga pelo orçamento da junta, com o apoio da câmara municipal. Pedimos a todos que ajudem a manter o parque limpo e que comuniquem qualquer avaria em Ocorrências.",
+                "published_at": "@-1 day 10:00",
+                "image_alt": "Ilustração de um parque infantil com escorrega, baloiço e piso vermelho.",
+                "public_file": {
+                    "path": "assets/parque-infantil.png",
+                    "category": "news",
+                    "column": "image_path"
+                }
             },
             {
-                "title": "Nova data da assembleia de freguesia",
-                "slug": "nova-data-assembleia",
-                "summary": "A sessão ordinária passa para a última semana do mês.",
-                "body": "Texto de exemplo.",
-                "published_at": "2026-11-25 09:00:00"
+                "title": "Recolha de monos passa a ser feita por marcação",
+                "slug": "recolha-de-monos-por-marcacao",
+                "summary": "Marque até à quinta-feira anterior e deixe os objetos à porta na manhã da recolha.",
+                "body": "A partir deste mês, a recolha de monos (móveis, colchões e eletrodomésticos velhos) passa a ser feita por marcação, uma vez por mês, ao sábado de manhã.\n\nPara marcar, ligue para a junta ou peça no balcão de atendimento até à quinta-feira anterior. Indique a morada e o que vai deixar. Na manhã da recolha, coloque os objetos junto à porta até às 8h00.\n\nOs resíduos de obras, os pneus e os restos de jardim não são recolhidos neste serviço: leve-os ao ecocentro municipal.",
+                "published_at": "@-3 days 15:00"
             },
             {
-                "title": "Recolha de monos no último sábado do mês",
-                "slug": "recolha-monos",
-                "summary": "Inscrições abertas no atendimento da junta.",
-                "body": "Texto de exemplo.",
-                "published_at": "2026-11-28 15:00:00"
+                "title": "Limpeza dos caminhos florestais do Outeiro concluída antes do inverno",
+                "slug": "limpeza-caminhos-florestais-outeiro",
+                "summary": "Foram limpos sete quilómetros de caminhos e faixas de gestão de combustível junto às casas.",
+                "body": "A equipa da junta concluiu a limpeza dos caminhos florestais do lugar do Outeiro, num total de sete quilómetros. Os trabalhos incluíram o corte de mato, a desobstrução das valetas e a reparação dos troços mais degradados.\n\nFoi também limpa a faixa de gestão de combustível à volta das casas mais próximas da mancha florestal, como manda a lei.\n\nLembramos os proprietários de terrenos que a limpeza dos terrenos junto às habitações é da sua responsabilidade. Em caso de dúvida, contacte a junta.",
+                "published_at": "@-6 days 11:00",
+                "image_alt": "Ilustração de um caminho de terra entre pinheiros e colinas.",
+                "public_file": {
+                    "path": "assets/caminho-florestal.png",
+                    "category": "news",
+                    "column": "image_path"
+                }
+            },
+            {
+                "title": "Assembleia de Freguesia reúne para aprovar o orçamento de 2027",
+                "slug": "assembleia-orcamento-2027",
+                "summary": "A sessão ordinária é pública e os fregueses podem intervir no período reservado ao público.",
+                "body": "A Assembleia de Freguesia reúne em sessão ordinária no salão nobre da junta. Na ordem de trabalhos estão o plano de atividades e o orçamento para 2027 e o mapa de pessoal.\n\nA sessão é pública. Quem quiser intervir no período reservado ao público deve inscrever-se no início da sessão.\n\nOs documentos em discussão estão disponíveis em Documentos e no balcão de atendimento.",
+                "published_at": "@-9 days 09:30"
+            },
+            {
+                "title": "Jardim do Largo da Junta reabre com árvores novas e rega gota a gota",
+                "slug": "jardim-largo-da-junta-reabre",
+                "summary": "A requalificação trouxe sombra, menos relva e um sistema de rega que gasta menos água.",
+                "body": "O jardim do Largo da Junta já está aberto, depois da requalificação feita durante o outono. Foram plantadas doze árvores de espécies autóctones, como o carvalho-alvarinho e o medronheiro.\n\nParte da relva deu lugar a canteiros com plantas que precisam de pouca água, regadas por um sistema gota a gota.\n\nOs bancos foram restaurados e há um novo bebedouro junto à entrada.",
+                "published_at": "@-14 days 10:00",
+                "image_alt": "Ilustração de um jardim com quatro árvores sobre a relva.",
+                "public_file": {
+                    "path": "assets/jardim.png",
+                    "category": "news",
+                    "column": "image_path"
+                }
+            },
+            {
+                "title": "Inscrições abertas para as tasquinhas das Festas de São Bento",
+                "slug": "tasquinhas-festas-sao-bento",
+                "summary": "As associações da freguesia podem inscrever-se até ao fim do mês.",
+                "body": "Estão abertas as inscrições para as tasquinhas das Festas de São Bento, que se realizam no Largo da Feira no início do verão.\n\nPodem inscrever-se as associações culturais, desportivas e sociais da freguesia. Cada associação pode ocupar uma tasquinha durante os três dias da festa.\n\nO regulamento e a ficha de inscrição estão no balcão de atendimento da junta.",
+                "published_at": "@-20 days 16:00"
             }
         ],
         "notices": [
             {
-                "title": "Corte de água na rua principal",
-                "body": "Texto de exemplo de um aviso urgente.",
+                "title": "Corte de água na Rua Principal e na Travessa do Moinho",
+                "body": "Para ligar a nova conduta à rede de abastecimento, a água vai estar cortada na Rua Principal (números 1 a 120) e em toda a Travessa do Moinho.\n\nGuarde água para as necessidades básicas. Quando a água voltar, pode sair turva durante alguns minutos: deixe-a correr até ficar limpa.\n\nPara mais informações, contacte a junta ou os serviços municipalizados.",
                 "urgent": 1,
-                "occurs_from": "2026-12-04 09:00:00",
-                "occurs_until": "2026-12-04 13:00:00",
-                "starts_at": "2026-12-01 08:00:00",
-                "ends_at": "2026-12-04 13:00:00"
+                "occurs_from": "@+2 days 09:00",
+                "occurs_until": "@+2 days 13:00",
+                "starts_at": "@-1 day 08:00",
+                "ends_at": "@+2 days 13:00"
             },
             {
-                "title": "Atendimento encerrado na véspera de Natal",
-                "body": "Texto de exemplo de um aviso.",
+                "title": "Atendimento da junta encerrado para formação",
+                "body": "O balcão de atendimento da junta está encerrado durante um dia, para formação dos trabalhadores no novo balcão digital.\n\nNesse dia pode fazer pedidos pela internet, no Balcão digital. Em caso de urgência, ligue para o telefone da junta.",
                 "urgent": 0,
-                "occurs_from": "2026-12-24 09:00:00",
-                "occurs_until": "2026-12-24 17:30:00",
-                "starts_at": "2026-12-01 08:00:00",
-                "ends_at": "2026-12-24 23:59:00"
+                "occurs_from": "@+9 days 09:00",
+                "occurs_until": "@+9 days 17:30",
+                "starts_at": "@-2 days 09:00",
+                "ends_at": "@+9 days 17:30"
+            },
+            {
+                "title": "Avenida Central com trânsito num só sentido durante as obras",
+                "body": "Enquanto durarem as obras de requalificação da Avenida Central, o trânsito faz-se num só sentido, do Largo da Feira para a Rua da Escola.\n\nO estacionamento está proibido no troço em obra. O acesso às garagens dos moradores está garantido.",
+                "urgent": 0,
+                "starts_at": "@-10 days 08:00"
             }
         ],
         "events": [
             {
-                "title": "Feira de Natal",
-                "location": "Largo da Junta",
-                "description": "Evento de exemplo.",
-                "starts_at": "2026-12-13 10:00:00",
-                "ends_at": "2026-12-13 19:00:00"
+                "title": "Recolha de monos",
+                "kind": "service",
+                "location": "Toda a freguesia, com marcação",
+                "starts_at": "@+4 days 08:00",
+                "ends_at": "@+4 days 12:00",
+                "description": "Marque até à quinta-feira anterior, pelo telefone ou no balcão de atendimento. Deixe os objetos à porta até às 8h00."
             },
             {
-                "title": "Concerto de Ano Novo",
-                "location": "Salão da Junta",
-                "description": "Evento de exemplo.",
-                "starts_at": "2027-01-04 21:00:00"
+                "title": "Feira de Natal com presépio ao vivo",
+                "kind": "event",
+                "location": "Largo da Feira",
+                "starts_at": "@+5 days 10:00",
+                "ends_at": "@+5 days 19:00",
+                "description": "Artesanato, doces da época e o presépio ao vivo do grupo de teatro da freguesia. Às 16h00, atuação do rancho folclórico."
+            },
+            {
+                "title": "Assembleia de Freguesia, sessão ordinária",
+                "kind": "event",
+                "location": "Salão nobre da junta",
+                "starts_at": "@+7 days 21:00",
+                "description": "Plano de atividades e orçamento para 2027. A sessão é pública."
+            },
+            {
+                "title": "Concerto de Natal da Banda de Vale Exemplo",
+                "kind": "event",
+                "location": "Igreja matriz",
+                "starts_at": "@+11 days 21:30",
+                "description": "Entrada livre."
+            },
+            {
+                "title": "Vacinação antirrábica e identificação eletrónica de cães",
+                "kind": "service",
+                "location": "Largo da Junta",
+                "starts_at": "@+16 days 09:00",
+                "ends_at": "@+16 days 12:00",
+                "description": "Traga o boletim sanitário do animal. Os cães devem vir com trela e, se necessário, com açaime."
+            },
+            {
+                "title": "Cantar das Janeiras pelos lugares da freguesia",
+                "kind": "event",
+                "location": "Partida do Largo da Junta",
+                "starts_at": "@+30 days 18:00",
+                "description": "Com o rancho folclórico e a escola de música."
             }
         ],
         "pages": [
@@ -741,75 +829,103 @@
         ],
         "directory_entries": [
             {
-                "category": "emergency",
-                "name": "Número Europeu de Emergência",
-                "phone": "112",
-                "on_home": 1,
-                "position": 1
-            },
-            {
-                "category": "health",
-                "name": "SNS 24",
-                "description": "Aconselhamento de saúde por telefone, a qualquer hora.",
-                "phone": "808 24 24 24",
-                "on_home": 1,
-                "position": 1
-            },
-            {
                 "category": "pharmacy",
-                "name": "Farmácia Exemplo",
-                "address": "Rua Principal, 30, 0000-000 Vale Exemplo",
-                "phone": "200 000 010",
+                "name": "Farmácia Central de Vale Exemplo",
+                "phone": "200 000 210",
+                "address": "Avenida Central, 15",
                 "opening_hours": "Dias úteis, 9h00–19h30; sábado, 9h00–13h00",
                 "on_home": 1,
                 "position": 1
             },
             {
-                "category": "useful",
-                "name": "Posto de recolha de resíduos (fictício)",
-                "phone": "200 000 020",
-                "position": 1
+                "category": "emergency",
+                "name": "Bombeiros Voluntários de Vale Exemplo",
+                "phone": "200 000 220",
+                "address": "Rua da Escola, 40",
+                "on_home": 1,
+                "position": 2
+            },
+            {
+                "category": "emergency",
+                "name": "GNR, Posto Territorial",
+                "phone": "200 000 230",
+                "address": "Largo da Feira, 3",
+                "on_home": 1,
+                "position": 3
+            },
+            {
+                "category": "health",
+                "name": "Centro de Saúde (USF Vale Exemplo)",
+                "phone": "200 000 240",
+                "address": "Rua do Outeiro, 2",
+                "opening_hours": "Dias úteis, 8h00–20h00",
+                "on_home": 1,
+                "position": 4
+            },
+            {
+                "category": "health",
+                "name": "SNS 24",
+                "phone": "808 24 24 24",
+                "description": "Linha de saúde do Serviço Nacional de Saúde, 24 horas.",
+                "on_home": 1,
+                "position": 5
+            },
+            {
+                "category": "emergency",
+                "name": "Emergência",
+                "phone": "112",
+                "description": "Número Europeu de Emergência.",
+                "on_home": 1,
+                "position": 6
             },
             {
                 "category": "school",
                 "name": "Escola Básica de Vale Exemplo",
-                "address": "Rua da Escola, 1",
                 "phone": "200 000 030",
-                "email": "escola@vale-exemplo.example",
-                "position": 1
+                "address": "Rua da Escola, 1",
+                "on_home": 0,
+                "position": 7
             },
             {
                 "category": "association",
-                "name": "Associação Cultural de Vale Exemplo",
-                "description": "Rancho folclórico e teatro amador.",
-                "email": "associacao@vale-exemplo.example",
-                "position": 1
+                "name": "Associação Cultural e Recreativa de Vale Exemplo",
+                "address": "Largo da Junta, 5",
+                "on_home": 0,
+                "position": 8
+            },
+            {
+                "category": "useful",
+                "name": "Ecocentro municipal",
+                "phone": "200 000 250",
+                "opening_hours": "Terça a sábado, 9h00–17h00",
+                "on_home": 0,
+                "position": 9
             }
         ],
         "highlights": [
             {
-                "title": "Rua da Igreja ganha passeios, iluminação LED e drenagem nova",
+                "title": "Avenida Central ganha passeios, iluminação LED e drenagem nova",
                 "label": "Obras · até março de 2027",
-                "subtitle": "A obra avança por troços. Enquanto durar, o trânsito faz-se num só sentido.",
-                "link_url": "/noticias",
+                "subtitle": "A obra avança por troços. Enquanto durar, o trânsito faz-se num só sentido, do Largo da Feira para a Rua da Escola.",
+                "link_url": "/avisos",
                 "position": 1,
                 "featured": 1,
-                "image_alt": "Desenho de uma rua com passeio novo, candeeiros e um cone de obras.",
+                "image_alt": "Ilustração de uma rua em obras, com passeio novo, candeeiros e um cone.",
                 "public_file": {
-                    "path": "destaques/obras.png",
+                    "path": "assets/obras-rua.png",
                     "category": "highlights",
                     "column": "image_path"
                 }
             },
             {
-                "title": "Feira de Natal no Largo da Junta",
+                "title": "Feira de Natal com presépio ao vivo no Largo da Feira",
                 "label": "Festas",
-                "subtitle": "Sábado, 13 de dezembro, das 10:00 às 19:00.",
+                "subtitle": "Artesanato, doces da época e o rancho folclórico.",
                 "link_url": "/agenda",
                 "position": 2,
-                "image_alt": "Desenho de círculos verdes claros sobre fundo verde escuro, como luzes de Natal.",
+                "image_alt": "Ilustração de bancas de feira com toldos às riscas e luzes de Natal.",
                 "public_file": {
-                    "path": "destaques/feira-de-natal.png",
+                    "path": "assets/feira-natal.png",
                     "category": "highlights",
                     "column": "image_path"
                 }
@@ -817,8 +933,8 @@
             {
                 "title": "Atestados e declarações pela internet",
                 "label": "Serviços",
-                "subtitle": "Peça e descarregue sem sair de casa.",
-                "link_url": "/servicos",
+                "subtitle": "Peça no Balcão digital e descarregue o documento sem sair de casa.",
+                "link_url": "/servicos?tipo=documentos",
                 "position": 3
             }
         ],
