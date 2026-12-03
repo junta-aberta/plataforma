@@ -11,8 +11,21 @@
                     <legend class="text-l-bold">Declaração de acessibilidade</legend>
                     {Form->render field='accessibility_status'}
                     {Form->render field='accessibility_evaluated_on'}
-                    {Form->render field='accessibility_method'}
                     {Form->render field='accessibility_issues'}
+                    <p class="field-description">O Observatório Português da Acessibilidade Web considera a declaração completa com, pelo menos, uma avaliação automática e uma avaliação manual, cada uma com a ligação para o seu relatório.</p>
+                    {foreach $evaluation_kinds as $kind => $definition}
+                    <fieldset class="flex flex-col gap-24 panel">
+                        <legend class="text-m-bold">{$definition.title|escape}{if !$definition.required} (recomendado){/if}</legend>
+                        {Form->render field="`$kind`_date"}
+                        {Form->render field="`$kind`_report_url"}
+                        {Form->render field="`$kind`_report_title"}
+                        {foreach $definition.fields as $field => $name}
+                        {Form->render field="`$kind`_`$field`"}
+                        {/foreach}
+                    </fieldset>
+                    {/foreach}
+                    {Form->render field='accessibility_seal'}
+                    {Form->render field='accessibility_evidence'}
                 </fieldset>
                 <fieldset class="flex flex-col gap-24">
                     <legend class="text-l-bold">Política de privacidade</legend>

@@ -5,8 +5,8 @@
         "name": "Freguesia de Vale Exemplo",
         "domain": "vale-exemplo.localhost",
         "concelho": "Vale Exemplo",
-        "primary_color": "#1d5c4a",
-        "secondary_color": "#b4632a",
+        "primary_color": "#1f4e8c",
+        "secondary_color": "#a14d1d",
         "email": "geral@vale-exemplo.example",
         "phone": "200 000 000",
         "address": "Largo da Junta, 1, 0000-000 Vale Exemplo",
@@ -24,7 +24,11 @@
         "complaints_book_url": "https://livro-de-reclamacoes.example/vale-exemplo",
         "accessibility_status": "partial",
         "accessibility_evaluated_on": "2026-11-30",
-        "accessibility_method": "Avaliação automática das páginas principais e avaliação manual com teclado e leitor de ecrã, em novembro de 2026.",
+        "accessibility_evaluations": {
+            "automatic": {"date": "2026-11-28", "report_url": "/documentos", "report_title": "Relatório da avaliação automática (exemplo)", "tool": "AccessMonitor", "pages": "12", "summary": "Sem erros de nível A; dois avisos de contraste em documentos PDF."},
+            "manual": {"date": "2026-11-30", "report_url": "/documentos", "report_title": "Relatório da avaliação manual (exemplo)", "pages": "8", "summary": "Navegação por teclado e leitor de ecrã sem bloqueios nas páginas principais."}
+        },
+        "accessibility_evidence": "As páginas principais foram testadas com o leitor de ecrã NVDA e com a ampliação do browser a 200%.",
         "accessibility_issues": "Alguns documentos em PDF publicados antes de 2026 são digitalizações sem texto. A junta envia uma versão acessível a pedido.",
         "privacy_dpo_name": "Encarregado de proteção de dados da Freguesia de Vale Exemplo",
         "privacy_dpo_email": "epd@vale-exemplo.example"

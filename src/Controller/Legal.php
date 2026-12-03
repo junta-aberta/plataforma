@@ -10,6 +10,7 @@ namespace App\Controller;
 use App\Core\Privacy\PrivacyNotices;
 use App\Core\Tenancy\LegalInformation;
 use App\Core\Tenancy\TenantContext;
+use App\View\Helper\Content;
 
 /**
  * Legal pages of the public site, linked from the footer ("Informação"),
@@ -43,10 +44,14 @@ class Legal extends App {
         $tenant = TenantContext::current();
         $status = (string)($tenant->accessibility_status ?: 'partial');
         $this->_title('Declaração de acessibilidade');
+        $evaluatedOn = Content::toDisplayTimezone($tenant->accessibility_evaluated_on ?: $tenant->updated);
         $this->set([
             'status' => $status,
             'status_label' => mb_strtolower(LegalInformation::ACCESSIBILITY_STATUSES[$status] ?? LegalInformation::ACCESSIBILITY_STATUSES['partial']),
-            'evaluated_on' => $tenant->accessibility_evaluated_on ?: $tenant->updated,
+            'evaluated_on' => $evaluatedOn === null ? gmdate('Y-m-d') : $evaluatedOn->format('Y-m-d'),
+            'evaluations' => LegalInformation::evaluations($tenant->accessibility_evaluations),
+            'evaluation_kinds' => LegalInformation::EVALUATIONS,
+            'seal' => isset(LegalInformation::SEALS[(string)$tenant->accessibility_seal]) ? (string)$tenant->accessibility_seal : null,
         ]);
     }
 

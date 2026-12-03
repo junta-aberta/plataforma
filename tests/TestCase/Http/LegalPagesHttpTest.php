@@ -70,12 +70,19 @@ class LegalPagesHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/acessibilidade');
         $this->assertSame(200, $this->statusCode());
         $body = $this->body();
-        $this->assertStringContainsString('A Freguesia de Legal Teste compromete-se a tornar o seu sítio web <strong>legal.localhost</strong> acessível', $body);
-        $this->assertStringContainsString('<strong>parcialmente conforme</strong>', $body);
-        foreach (['I. Estado de conformidade', 'II. Elaboração da presente declaração', 'III. Contacto e solicitação de informação relativa ao sítio web', 'IV. Denúncia de situações de discriminação'] as $heading) {
-            $this->assertStringContainsString('<h2>' . $heading . '</h2>', $body);
+        // The markup the Observatório Português da Acessibilidade Web needs to recognise it.
+        foreach (['class="mr mr-t-type"', 'class="mr mr-date"', 'class="mr mr-manual-summary"', 'class="mr mr-conformance-status"'] as $marker) {
+            $this->assertStringContainsString($marker, $body, $marker);
         }
-        $this->assertStringContainsString('href="mailto:geral@legal.example"', $body);
+        $this->assertStringContainsString('<span class="mr mr-e-name"><span>Freguesia de Legal Teste</span></span>', $body);
+        $this->assertStringContainsString('<span class="mr mr-t-desc"><span class="target-name">legal.localhost</span></span>', $body);
+        $this->assertStringContainsString('<span class="conformance-output">parcialmente conforme</span>', $body);
+        $this->assertMatchesRegularExpression('#<span class="mr mr-date"><span>\d{4}-\d{2}-\d{2}</span></span>#', $body);
+        foreach (['I. Estado de conformidade', 'II. Elaboração da presente declaração de acessibilidade e usabilidade', 'III. Contacto e solicitação de informação relativa ao sítio Web', 'IV. Outras evidências', 'V. Denúncia de situações de discriminação'] as $number => $heading) {
+            $this->assertStringContainsString('<h2 id="n' . ($number + 1) . '">' . $heading . '</h2>', $body);
+        }
+        $this->assertStringContainsString('<div class="mr mr-contacts"><dl><dt>Correio eletrónico:</dt><dd><a href="mailto:geral@legal.example">', $body);
+        $this->assertStringNotContainsString('<ol>', $body, 'No evaluations yet.');
 
         $this->get(self::HOST, '/privacidade');
         $this->assertSame(200, $this->statusCode());
@@ -108,8 +115,20 @@ class LegalPagesHttpTest extends HttpTestCase {
         $fields = [
             'accessibility_status' => 'full',
             'accessibility_evaluated_on' => '2026-11-30',
-            'accessibility_method' => 'Avaliação manual.',
             'accessibility_issues' => '',
+            'accessibility_seal' => 'prata',
+            'accessibility_evidence' => 'Testes com o NVDA.',
+            'automatic_date' => '2026-11-28',
+            'automatic_report_url' => 'https://relatorios.example/automatico',
+            'automatic_report_title' => '',
+            'automatic_tool' => 'AccessMonitor',
+            'automatic_pages' => '12',
+            'automatic_summary' => 'Sem erros de nível A.',
+            'manual_date' => '2026-11-30',
+            'manual_report_url' => '',
+            'manual_report_title' => '',
+            'manual_pages' => '8',
+            'manual_summary' => 'Sem bloqueios.',
             'privacy_dpo_name' => 'EPD da freguesia',
             'privacy_dpo_email' => 'epd@legal.example',
             'privacy_notes' => 'O edifício tem videovigilância.',
@@ -119,15 +138,25 @@ class LegalPagesHttpTest extends HttpTestCase {
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('começado por https://', $this->body());
 
+        // An evaluation without the link to its report is refused (the Observatório ignores it).
         $this->post(self::HOST, '/gestao/informacao', [self::FORM => ['complaints_book_url' => 'https://reclamacoes.example/legal'] + $fields]);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Indique a ligação para o relatório', $this->body());
+
+        $this->post(self::HOST, '/gestao/informacao', [self::FORM => ['complaints_book_url' => 'https://reclamacoes.example/legal', 'manual_report_url' => '/documentos'] + $fields]);
         $this->assertSame(303, $this->statusCode(), $this->body());
 
         $this->get(self::HOST, '/');
         $this->assertStringContainsString('<a href="https://reclamacoes.example/legal" rel="noopener noreferrer">Livro de reclamações</a>', $this->body());
         $this->get(self::HOST, '/acessibilidade');
-        $this->assertStringContainsString('<strong>plenamente conforme</strong>', $this->body());
-        $this->assertStringContainsString('30 de novembro de 2026', $this->body());
-        $this->assertStringNotContainsString('Conteúdo não acessível', $this->body());
+        $body = $this->body();
+        $this->assertStringContainsString('<span class="conformance-output">plenamente conforme</span>', $body);
+        $this->assertStringContainsString('<span class="mr mr-date"><span>2026-11-30</span></span>', $body);
+        $this->assertStringContainsString('<div class="mr mr-automatic-summary"><ol><li>(2026-11-28). Relatório: <a href="https://relatorios.example/automatico">Relatório da avaliação automática</a><ul><li>Ferramenta utilizada: AccessMonitor</li><li>Amostra: 12 páginas.</li><li>Principais resultados (sumário): Sem erros de nível A.</li></ul></li></ol></div>', $body);
+        $this->assertStringContainsString('<div class="mr mr-manual-summary"><ol><li>(2026-11-30). Relatório: <a href="/documentos">', $body);
+        $this->assertStringContainsString('<span class="mr mr-seal">prata</span>', $body);
+        $this->assertStringContainsString('<span id="accstmnt_additional_evidence_summary">Testes com o NVDA.</span>', $body);
+        $this->assertStringNotContainsString('Conteúdo não acessível', $body);
         $this->get(self::HOST, '/privacidade');
         $this->assertStringContainsString('href="mailto:epd@legal.example"', $this->body());
         $this->assertStringContainsString('O edifício tem videovigilância.', $this->body());

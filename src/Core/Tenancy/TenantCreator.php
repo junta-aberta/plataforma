@@ -120,7 +120,7 @@ class TenantCreator {
         return array_intersect_key($data, array_flip([
             'slug', 'name', 'domain', 'concelho', 'distrito', 'concelho_code', 'municipal_holiday', 'primary_color', 'secondary_color',
             'email', 'phone', 'address', 'opening_hours', 'active',
-            'complaints_book_url', 'accessibility_status', 'accessibility_evaluated_on', 'accessibility_method', 'accessibility_issues',
+            'complaints_book_url', 'accessibility_status', 'accessibility_evaluated_on', 'accessibility_evaluations', 'accessibility_seal', 'accessibility_evidence', 'accessibility_issues',
             'privacy_dpo_name', 'privacy_dpo_email', 'privacy_notes',
         ]));
     }

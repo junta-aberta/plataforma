@@ -92,6 +92,7 @@ Nenhum nome, brasão, contacto ou dado real de freguesias, pessoas ou entidades 
 
 ## Tema e acessibilidade
 
+- **Identidade da plataforma** (Junta Aberta: petróleo `#0c302d`, verde-água `#1a8273`): os ficheiros estão em `public/platform/` (símbolo, símbolo em negativo, favicon de traço grosso, logótipo), separados dos das freguesias (`public/tenants/`). Usam-na a gestão (cabeçalho `platform-header`), o host da plataforma, as páginas de erro sem freguesia e o README. Nos sites das freguesias só aparece pequena no rodapé («Site feito com Junta Aberta») e como favicon de uma freguesia sem brasão. Nenhuma freguesia (nem a de exemplo) usa estas cores.
 - Os tokens são do Ágora Design System (`tokens/agora.css`, MIT, AMA), sem as paletas primary/secondary do gov.pt nem a marca Ágora. O site nunca pode parecer um serviço da administração central: a identidade da freguesia (brasão e cores) está sempre visível.
 - As cores da freguesia entram como CSS custom properties `--tenant-*`, calculadas por `TenantColors` com contraste AA garantido: texto sobre a cor ≥ 4,5:1; a cor como texto sobre branco ≥ 4,5:1 (`--tenant-*-text`); contornos e ícones ≥ 3:1 (`--tenant-*-ui`). Os tons de hover, ativo e subtil saem de `color-mix()`, nunca de valores fixos.
 - Layouts: `lang="pt-PT"`, skip link, landmarks (header/nav/main/footer), viewport sem `maximum-scale` nem `user-scalable=no`, foco sempre visível (`--color-focus`), contraste AA.

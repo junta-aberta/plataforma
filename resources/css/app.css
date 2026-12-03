@@ -350,6 +350,44 @@
     background-color: var(--color-danger-50);
   }
 
+  /* ----- Platform identity (Junta Aberta): the management, the platform
+     host, the README. Petroleum #0c302d (white text: 13:1) and aqua green
+     #1a8273; never used for the identity of a freguesia. */
+  .platform-header {
+    background-color: #0c302d;
+    color: var(--color-white);
+  }
+
+  .platform-header a {
+    color: var(--color-white);
+  }
+
+  .platform-header a:hover {
+    color: var(--color-white);
+    text-decoration-thickness: 2px;
+  }
+
+  .platform-header :focus-visible {
+    outline-color: var(--color-white);
+    box-shadow: 0 0 0 6px var(--color-focus);
+  }
+
+  .platform-header .button-on-primary {
+    color: #0c302d;
+  }
+
+  .platform-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-16);
+    text-decoration: none;
+  }
+
+  .platform-brand:hover .text-m-bold,
+  .platform-brand:hover .text-l-bold {
+    text-decoration: underline;
+  }
+
   /* ----- Public site (templates/http/layout.tpl, Home/index.tpl) ----------
      Body text of the public pages is 18px (the management keeps the base
      16px). Tenant colours: primary (menu band, tasks, buttons), secondary
@@ -847,7 +885,7 @@
   }
 
   /* Legal pages (accessibility statement, privacy policy): readable text. */
-  .legal-page {
+  .legal-page > * {
     max-width: 75ch;
   }
 
@@ -868,6 +906,34 @@
     margin-top: var(--spacing-24);
     font-size: 1.125rem;
     font-weight: 700;
+  }
+
+  .accessibility-statement ol {
+    margin-top: var(--spacing-8);
+    padding-left: var(--spacing-24);
+    list-style: decimal;
+  }
+
+  .accessibility-statement ol ul {
+    margin-top: 4px;
+    padding-left: var(--spacing-24);
+    list-style: disc;
+  }
+
+  .accessibility-statement .mr-contacts dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px var(--spacing-16);
+    margin-top: var(--spacing-8);
+  }
+
+  .accessibility-statement .mr-contacts dt {
+    font-weight: 700;
+  }
+
+  .accessibility-statement .mr-seal-other {
+    display: block;
+    margin-top: var(--spacing-16);
   }
 
   .legal-list {
@@ -904,6 +970,19 @@
 
   .site-footer-bottom {
     border-top: 1px solid var(--color-neutral-800);
+  }
+
+  /* "Site feito com Junta Aberta": the small symbol of the platform, in white
+     like the text, never competing with the identity of the freguesia. */
+  .site-footer-credit {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  .site-footer-credit img {
+    flex-shrink: 0;
+    opacity: 0.85;
   }
 
   .site-footer-bottom p {

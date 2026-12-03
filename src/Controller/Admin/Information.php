@@ -45,16 +45,24 @@ class Information extends App {
         $this->_title('Informação legal');
         $tenant = TenantContext::current();
         $evaluatedOn = $tenant->accessibility_evaluated_on;
-        $form = $this->Form->get('Tenant/Information', ['action' => '/gestao/informacao', 'data' => [
+        $values = [
             'accessibility_status' => (string)($tenant->accessibility_status ?: 'partial'),
             'accessibility_evaluated_on' => $evaluatedOn instanceof DateTimeInterface ? $evaluatedOn->format('Y-m-d') : (string)$evaluatedOn,
-            'accessibility_method' => (string)$tenant->accessibility_method,
             'accessibility_issues' => (string)$tenant->accessibility_issues,
+            'accessibility_seal' => (string)$tenant->accessibility_seal,
+            'accessibility_evidence' => (string)$tenant->accessibility_evidence,
             'privacy_dpo_name' => (string)$tenant->privacy_dpo_name,
             'privacy_dpo_email' => (string)$tenant->privacy_dpo_email,
             'privacy_notes' => (string)$tenant->privacy_notes,
             'complaints_book_url' => (string)$tenant->complaints_book_url,
-        ]]);
+        ];
+        foreach (LegalInformation::evaluations($tenant->accessibility_evaluations) as $kind => $evaluation) {
+            foreach ($evaluation as $field => $value) {
+                $values[$kind . '_' . $field] = $value;
+            }
+        }
+        $form = $this->Form->get('Tenant/Information', ['action' => '/gestao/informacao', 'data' => $values]);
+        $this->set('evaluation_kinds', LegalInformation::EVALUATIONS);
         $this->set('flash', $this->_takeFlash());
         if (!$form->isValid()) {
             return null;
@@ -73,11 +81,26 @@ class Information extends App {
 
             return null;
         }
+        $seal = (string)($data['accessibility_seal'] ?? '');
+        if ($seal !== '' && !isset(LegalInformation::SEALS[$seal])) {
+            $form->fieldError('accessibility_seal', 'Escolha o selo.');
+
+            return null;
+        }
+        [$evaluations, $errors] = LegalInformation::evaluationsFromForm($data);
+        foreach ($errors as $field => $message) {
+            $form->fieldError($field, $message);
+        }
+        if ($errors !== []) {
+            return null;
+        }
 
         $values = [
             'accessibility_status' => $status,
             'accessibility_evaluated_on' => trim((string)$data['accessibility_evaluated_on']) ?: gmdate('Y-m-d'),
-            'accessibility_method' => trim((string)$data['accessibility_method']) ?: null,
+            'accessibility_evaluations' => $evaluations === [] ? null : json_encode($evaluations, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'accessibility_seal' => $seal ?: null,
+            'accessibility_evidence' => trim((string)$data['accessibility_evidence']) ?: null,
             'accessibility_issues' => trim((string)$data['accessibility_issues']) ?: null,
             'privacy_dpo_name' => trim((string)$data['privacy_dpo_name']) ?: null,
             'privacy_dpo_email' => trim((string)$data['privacy_dpo_email']) ?: null,

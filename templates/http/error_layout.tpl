@@ -7,6 +7,7 @@
         <title>{$title|escape}</title>
         <meta name="robots" content="noindex">
         <link rel="stylesheet" href="/css/app.css?v={$css_version}">
+        <link rel="icon" type="image/svg+xml" href="/platform/junta-aberta-favicon.svg">
     </head>
     <body class="min-h-screen flex flex-col bg-white text-neutral-900 antialiased">
         <a href="#content" class="skip-link">Saltar para o conteúdo</a>

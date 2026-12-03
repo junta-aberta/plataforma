@@ -25,7 +25,7 @@ class Information extends App {
     public function initialize() {
         parent::initialize();
 
-        $this->elements()->loadAll([
+        $this->elements()->loadAll(array_merge([
             $this->fieldFormError(),
             [
                 'type' => 'select',
@@ -44,17 +44,24 @@ class Information extends App {
             ],
             [
                 'type' => 'textarea',
-                'name' => 'accessibility_method',
-                'label' => 'Como foi avaliado',
-                'description' => 'As avaliações automáticas, manuais e os testes com pessoas com deficiência, com as datas e os resultados. Separe os parágrafos com uma linha em branco.',
-                'rows' => 5,
-            ],
-            [
-                'type' => 'textarea',
                 'name' => 'accessibility_issues',
                 'label' => 'Conteúdo não acessível',
                 'description' => 'O que se sabe que não cumpre e porquê (por exemplo, documentos digitalizados antigos). Vazio: nada a declarar.',
                 'rows' => 5,
+            ],
+            [
+                'type' => 'select',
+                'name' => 'accessibility_seal',
+                'label' => 'Selo de usabilidade e acessibilidade',
+                'options' => ['' => 'Sem selo'] + LegalInformation::SEALS,
+                'required' => false,
+            ],
+            [
+                'type' => 'textarea',
+                'name' => 'accessibility_evidence',
+                'label' => 'Outras evidências',
+                'description' => 'Opcional: outros esforços para tornar o site acessível (por exemplo, testes com leitores de ecrã).',
+                'rows' => 4,
             ],
             [
                 'type' => 'text',
@@ -85,7 +92,43 @@ class Information extends App {
                 'maxLength' => 500,
                 'attrs' => ['inputmode' => 'url', 'spellcheck' => 'false'],
             ],
-        ]);
+        ], $this->_evaluationFields()));
+    }
+
+/**
+ * Fields of the evaluations of the accessibility statement, one group per kind
+ * of LegalInformation::EVALUATIONS: `<kind>_date`, `<kind>_report_url`,
+ * `<kind>_report_title` and its own fields.
+ *
+ * @return array<int, array> Element configs.
+ */
+    protected function _evaluationFields(): array {
+        $labels = [
+            'tool' => ['text', 'Ferramenta utilizada', 'Por exemplo, AccessMonitor.'],
+            'pages' => ['text', 'Amostra (número de páginas)', null],
+            'summary' => ['textarea', 'Principais resultados', 'Uma ou duas frases.'],
+            'participants' => ['text', 'Participantes', 'Por exemplo, 6 pessoas, 2 delas utilizadoras de tecnologias de apoio.'],
+            'tasks' => ['text', 'Tarefas avaliadas', 'Sem dois pontos (:), que o Observatório usa para separar os campos.'],
+        ];
+        $fields = [];
+        foreach (LegalInformation::EVALUATIONS as $kind => $definition) {
+            $fields[] = ['type' => 'date', 'name' => $kind . '_date', 'label' => 'Data', 'prepend' => false];
+            $fields[] = [
+                'type' => 'text',
+                'name' => $kind . '_report_url',
+                'label' => 'Ligação para o relatório',
+                'description' => 'Uma página ou documento do site (começado por /) ou um endereço começado por https://.',
+                'maxLength' => 500,
+                'attrs' => ['inputmode' => 'url', 'spellcheck' => 'false'],
+            ];
+            $fields[] = ['type' => 'text', 'name' => $kind . '_report_title', 'label' => 'Título do relatório', 'description' => 'Vazio: «' . $definition['report'] . '».', 'maxLength' => 200];
+            foreach (array_keys($definition['fields']) as $field) {
+                [$type, $label, $description] = $labels[$field];
+                $fields[] = array_filter(['type' => $type, 'name' => $kind . '_' . $field, 'label' => $label, 'description' => $description, 'maxLength' => $type === 'text' ? 200 : 500, 'rows' => $type === 'textarea' ? 2 : null], fn ($value) => $value !== null);
+            }
+        }
+
+        return $fields;
     }
 
 }

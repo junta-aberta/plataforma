@@ -32,8 +32,14 @@
         <link rel="preload" href="/fonts/noto-sans/noto-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
         <link rel="stylesheet" href="/css/app.css?v={$css_version}">
         <style>{$tenant_css nofilter}</style>
+        {* The icon of the freguesia (its coat of arms); the symbol of the
+           platform only when the freguesia has none. *}
         {if $tenant->coat_of_arms_path}
         <link rel="icon" href="/{$tenant->coat_of_arms_path|escape}">
+        <link rel="apple-touch-icon" href="/{$tenant->coat_of_arms_path|escape}">
+        {else}
+        <link rel="icon" type="image/svg+xml" href="/platform/junta-aberta-favicon.svg">
+        <link rel="apple-touch-icon" href="/platform/junta-aberta-favicon.svg">
         {/if}
         <script src="/js/htmx.min.js" defer></script>
     </head>
@@ -151,7 +157,7 @@
                 </section>
             </div>
             <div class="site-footer-bottom">
-                <p class="content">Site feito com Junta Aberta, software livre (EUPL-1.2).</p>
+                <p class="content site-footer-credit"><img src="/platform/junta-aberta-simbolo-negativo.svg" alt="" width="14" height="16">Site feito com Junta Aberta, software livre (EUPL-1.2).</p>
             </div>
         </footer>
         {include file='shared/_scripts.tpl'}

@@ -1,3 +1,5 @@
+<p><img src="public/platform/junta-aberta-logotipo.svg" alt="Junta Aberta" width="300" height="64"></p>
+
 # Junta Aberta
 
 Plataforma open source para juntas de freguesia: site público, back-office e, mais tarde, uma API pública. Uma só instalação serve uma ou muitas freguesias. Cada freguesia tem o seu domínio, o seu brasão, as suas cores e os módulos que quiser ativar (notícias, avisos, agenda, documentos, atestados, ocorrências…).
