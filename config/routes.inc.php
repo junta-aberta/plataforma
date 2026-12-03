@@ -75,6 +75,14 @@ use Nata\Routing\Router;
         Router::connect('/verificar', ['controller' => 'auth', 'action' => 'verify']);
         Router::connect('/configurar-2fa', ['controller' => 'auth', 'action' => 'setup2fa']);
         Router::connect('/sair', ['controller' => 'auth', 'action' => 'logout']);
+        Router::connect('/freguesias', ['controller' => 'tenants', 'action' => 'index']);
+        Router::connect('/freguesias/nova', ['controller' => 'tenants', 'action' => 'add']);
+        Router::connect('/freguesias/:id', ['controller' => 'tenants', 'action' => 'view'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/freguesias/:id/editar', ['controller' => 'tenants', 'action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/freguesias/:id/modulos', ['controller' => 'tenants', 'action' => 'features'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/freguesias/:id/contas/nova', ['controller' => 'tenants', 'action' => 'invite'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/freguesias/:id/estado', ['controller' => 'tenants', 'action' => 'state'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/auditoria', ['controller' => 'audit', 'action' => 'index']);
     });
 
 /**

@@ -4,7 +4,7 @@
     <p class="mt-8 text-m-regular text-neutral-800">{$user->name|escape}{foreach $roles as $role} · {$role|escape}{/foreach}</p>
 
     {if count($admin_menu) > 1}
-    <ul class="mt-32 grid gap-16 sm:grid-cols-2 lg:grid-cols-3 list-none">
+    <ul class="mt-32 grid gap-16 md:grid-cols-2 xl:grid-cols-3 list-none">
         {foreach $admin_menu as $item}
         {if $item.url != '/gestao'}
         <li><a href="{$item.url|escape}" class="admin-card">{$item.name|escape}</a></li>

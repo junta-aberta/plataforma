@@ -350,6 +350,119 @@
     background-color: var(--color-danger-50);
   }
 
+  /* ----- Platform administration (/plataforma): same components as the
+     management of a freguesia (panels, tables, badges), plus the tiles of the
+     dashboard, the data lists and the colour swatches. */
+
+  /* Tile of the dashboard: a number and what it counts; the whole tile is the
+     link. "Attention" (something to do) adds a warning bar; the text says it. */
+  .stat-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    height: 100%;
+    padding: var(--spacing-24);
+    border: 2px solid var(--color-neutral-200);
+    border-radius: var(--radius-8);
+    background-color: var(--color-white);
+    color: var(--color-neutral-900);
+    text-decoration: none;
+  }
+
+  .stat-tile:hover {
+    border-color: var(--color-primary-ui);
+    color: var(--color-neutral-900);
+  }
+
+  .stat-tile:hover .stat-label {
+    text-decoration: underline;
+  }
+
+  .stat-tile-attention {
+    border-left: 8px solid var(--color-warning-500);
+    background-color: var(--color-warning-50);
+  }
+
+  .stat-value {
+    font-size: 2.5rem;
+    line-height: 1;
+    font-weight: 700;
+    color: var(--color-primary-text);
+  }
+
+  .stat-label {
+    font-weight: 600;
+  }
+
+  /* Heading of a panel with its action on the right. */
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-8) var(--spacing-16);
+    margin-bottom: var(--spacing-16);
+  }
+
+  /* Data of a record: label above the value on a phone, side by side from md. */
+  .data-list {
+    display: grid;
+    gap: var(--spacing-8) var(--spacing-24);
+  }
+
+  .data-list dt {
+    font-weight: 600;
+  }
+
+  .data-list dd {
+    margin: 0 0 var(--spacing-8);
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 768px) {
+    .data-list {
+      grid-template-columns: minmax(10rem, max-content) 1fr;
+    }
+
+    .data-list dd {
+      margin: 0;
+    }
+  }
+
+  /* Colour sample next to its code (the code says it: the sample only helps). */
+  .color-swatch {
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-right: var(--spacing-8);
+    border: 1px solid var(--color-neutral-400);
+    border-radius: var(--radius-4);
+    vertical-align: -0.25rem;
+  }
+
+  /* Short labels in a row (enabled modules). */
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+    list-style: none;
+    padding: 0;
+  }
+
+  .tag-list li {
+    padding: 0 var(--spacing-8);
+    border-radius: var(--radius-8);
+    background-color: var(--color-primary-subtle);
+    font-weight: 600;
+  }
+
+  /* Warning box (something missing, a consequence before confirming). */
+  .notice-box {
+    padding: var(--spacing-16) var(--spacing-24);
+    border-left: 8px solid var(--color-warning-500);
+    background-color: var(--color-warning-50);
+  }
+
   /* ----- Platform identity (Junta Aberta): the management, the platform
      host, the README. Petroleum #0c302d (white text: 13:1) and aqua green
      #1a8273; never used for the identity of a freguesia. */
