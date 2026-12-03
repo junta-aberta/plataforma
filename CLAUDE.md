@@ -47,7 +47,7 @@ Plataforma para juntas de freguesia: uma instalação, uma ou muitas freguesias 
 
 ## Bugs do NataPHP
 
-Os bugs NATAPHP-1 a 7 encontrados aqui estão corrigidos no `nataphp/core` (1 a 6 no 1.1.9, 7 no 1.2.0) (documentação em `nataphp-bugs.md`, no repositório do core). Se um bug novo do core obrigar a um contorno: documentá-lo com reprodução no `nataphp-bugs.md` do core (`C:\wamp\www\nataphp\core\nataphp-bugs.md`; só esse ficheiro, o código do core nunca), marcar o código com `CONTORNO-NATAPHP-<n>` e acrescentar um teste-sentinela que falhe quando o core for corrigido, para o contorno ser retirado. Nunca alterar o core a partir daqui.
+Os bugs NATAPHP-1 a 9 encontrados aqui estão corrigidos no `nataphp/core` (1 a 6 no 1.1.9, 7 no 1.2.0, 8 e 9 no 1.2.1) (documentação em `nataphp-bugs.md`, no repositório do core). Se um bug novo do core obrigar a um contorno: documentá-lo com reprodução no `nataphp-bugs.md` do core (`C:\wamp\www\nataphp\core\nataphp-bugs.md`; só esse ficheiro, o código do core nunca), marcar o código com `CONTORNO-NATAPHP-<n>` e acrescentar um teste-sentinela que falhe quando o core for corrigido, para o contorno ser retirado. Nunca alterar o core a partir daqui.
 
 Contornos em vigor: nenhum.
 

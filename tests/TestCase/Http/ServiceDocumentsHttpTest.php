@@ -15,6 +15,7 @@ use App\Core\Files\FileStorage;
 use App\Core\Inbox\Inbox;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use App\Core\Tenancy\TenantContext;
+use Domain\Services\Service\DocumentPdf;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
 use TestCase\HttpTestCase;
@@ -158,16 +159,20 @@ class ServiceDocumentsHttpTest extends HttpTestCase {
         $this->assertMatchesRegularExpression('/^[A-HJ-NP-Z2-9]{12}$/', (string)$document->verification_code);
         $pdfFile = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Files.Files')->find()->where(['Files.id' => (int)$document->file_id])->first());
         $this->assertStringStartsWith('%PDF', (string)file_get_contents(FileStorage::absolutePath($pdfFile)));
-        $paragraphs = $this->withTenant($this->_tenant, function () use ($requestId) {
+        [$paragraphs, $html] = $this->withTenant($this->_tenant, function () use ($document, $requestId) {
             $request = TableRegistry::get('Services.ServiceRequests')->find()->where(['ServiceRequests.id' => $requestId])->first();
             $service = TableRegistry::get('Services.Services')->find()->where(['Services.id' => (int)$request->service_id])->first();
+            $paragraphs = $service->documentParagraphs($request, TenantContext::current());
 
-            return $service->documentParagraphs($request, TenantContext::current());
+            return [$paragraphs, (new DocumentPdf())->html($document, $paragraphs)];
         });
         $this->assertSame([
             'Atesta-se que Ana Exemplo, contribuinte fiscal n.º 123456789, reside em Rua de Exemplo, 1, na freguesia de ' . $this->_tenant->name . '.',
             'Atestado passado nos termos da lei.',
         ], $paragraphs);
+        $this->assertStringContainsString('<p>Atestado passado nos termos da lei.</p>', $html);
+        $this->assertStringContainsString('Maria Exemplo', $html);
+        $this->assertStringContainsString($document->formattedCode(), $html);
         $item = $this->withTenant($this->_tenant, fn () => Inbox::forSource('services', $requestId));
         $this->assertSame('done', $item->status);
         $emails = $this->sentEmails();

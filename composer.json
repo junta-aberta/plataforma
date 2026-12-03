@@ -16,7 +16,7 @@
         "ext-sodium": "*",
         "chillerlan/php-qrcode": "^5",
         "dompdf/dompdf": "^3.1",
-        "nataphp/core": "^1.2.0",
+        "nataphp/core": "^1.2.1",
         "spomky-labs/otphp": "^11"
     },
     "require-dev": {
