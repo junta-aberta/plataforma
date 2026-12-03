@@ -62,6 +62,49 @@ class TenantCreator {
     }
 
 /**
+ * Rewrites the data and the features of an existing demonstration freguesia,
+ * after DemoReset::wipe() (same id, so the slug and the links stay).
+ *
+ * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Demonstration freguesia.
+ * @param array $data Same data as create() (the slug must be the same).
+ * @param array<int, string> $features Features to enable.
+ * @param \App\Core\Auth\GlobalAuthorization $authorization Who asks.
+ * @return array{tenant: \App\Core\Tenancy\Model\Entity\Tenant, warnings: array<int, string>}
+ * @throws \InvalidArgumentException Invalid data, not a demonstration, another slug, or a domain in use by another freguesia.
+ */
+    public static function replaceDemo(Tenant $tenant, array $data, array $features, GlobalAuthorization $authorization): array {
+        if (!$tenant->demo) {
+            throw new InvalidArgumentException(sprintf('A freguesia "%s" não é de demonstração: não pode ser reposta.', $tenant->slug));
+        }
+        $data = self::validate($data);
+        if ($data['slug'] !== $tenant->slug) {
+            throw new InvalidArgumentException('O slug do seed não é o da freguesia a repor.');
+        }
+        $tenants = TableRegistry::get('Tenancy.Tenants');
+        if ($tenants->exists(['Tenants.domain' => $data['domain'], 'Tenants.id !=' => $tenant->id])) {
+            throw new InvalidArgumentException(sprintf('O domínio "%s" já é de outra freguesia.', $data['domain']));
+        }
+        if (isset($data['opening_hours']) && is_array($data['opening_hours'])) {
+            $data['opening_hours'] = array_values($data['opening_hours']);
+        }
+        $tenants->save(['id' => $tenant->id, 'coat_of_arms_path' => null] + $data + ['active' => 1, 'demo' => 1]);
+        $tenant = $tenants->get($tenant->id);
+
+        $auditId = AuditLogger::record('tenancy.demo_replaced', $authorization, 'Demonstration recreated: ' . $data['slug'], (int)$tenant->id);
+        AuditLogger::finish($auditId, ['update tenants']);
+
+        TenantRunner::run($tenant, function () use ($features) {
+            foreach ($features as $feature) {
+                Features::set($feature, true);
+            }
+        });
+
+        $colors = TenantColors::calculate($tenant->primary_color, $tenant->secondary_color);
+
+        return ['tenant' => $tenant, 'warnings' => $colors['warnings']];
+    }
+
+/**
  * Validates and normalizes the data of a freguesia.
  *
  * @param array $data Data.
@@ -119,7 +162,7 @@ class TenantCreator {
 
         return array_intersect_key($data, array_flip([
             'slug', 'name', 'domain', 'concelho', 'distrito', 'concelho_code', 'municipal_holiday', 'primary_color', 'secondary_color',
-            'email', 'phone', 'address', 'opening_hours', 'active',
+            'email', 'phone', 'address', 'opening_hours', 'active', 'demo',
             'complaints_book_url', 'accessibility_status', 'accessibility_evaluated_on', 'accessibility_evaluations', 'accessibility_seal', 'accessibility_evidence', 'accessibility_issues',
             'privacy_dpo_name', 'privacy_dpo_email', 'privacy_notes',
         ]));

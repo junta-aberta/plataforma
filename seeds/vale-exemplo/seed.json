@@ -4,6 +4,7 @@
         "slug": "vale-exemplo",
         "name": "Freguesia de Vale Exemplo",
         "domain": "vale-exemplo.localhost",
+        "demo": true,
         "concelho": "Vale Exemplo",
         "primary_color": "#1f4e8c",
         "secondary_color": "#a14d1d",

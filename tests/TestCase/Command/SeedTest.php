@@ -92,6 +92,45 @@ class SeedTest extends DatabaseTestCase {
     }
 
 /**
+ * --replace recreates the demonstration (same id, new domain, the passwords
+ * already set kept, no duplicated content) and refuses a real freguesia.
+ *
+ * @return void
+ */
+    public function testReplaceDemonstration(): void {
+        $io = new Io(new Output('php://memory'), new Output('php://memory'));
+        $this->assertSame(0, (new Seed())->execute(new Arguments([], [], ['file']), $io));
+        $tenants = TableRegistry::get('Tenancy.Tenants');
+        $tenant = $tenants->activeBySlug('vale-exemplo');
+        $this->assertTrue((bool)$tenant->demo);
+        $hash = password_hash('palavra-passe-de-teste', PASSWORD_DEFAULT);
+        $this->withTenant($tenant, function () use ($hash) {
+            TableRegistry::get('Auth.Users')->updateAll(['password_hash' => $hash], ['email' => 'presidente@vale-exemplo.example']);
+        });
+
+        $replace = new Arguments([], ['replace' => true, 'domain' => 'demo.junta-aberta.test'], ['file']);
+        $this->assertSame(0, (new Seed())->execute($replace, $io));
+
+        $replaced = $tenants->activeBySlug('vale-exemplo');
+        $this->assertSame((int)$tenant->id, (int)$replaced->id);
+        $this->assertSame('demo.junta-aberta.test', $replaced->domain);
+        $this->assertNotEmpty($replaced->coat_of_arms_path);
+        $this->withTenant($replaced, function () use ($hash) {
+            $this->assertSame(4, TableRegistry::get('Issues.Issues')->find()->count());
+            $this->assertSame(9, TableRegistry::get('Inbox.InboxItems')->find()->count());
+            $president = TableRegistry::get('Auth.Users')->find()->where(['Users.email' => 'presidente@vale-exemplo.example'])->first();
+            $this->assertSame($hash, $president->password_hash);
+            $this->assertSame([Roles::JUNTA_ADMIN], Roles::forUser((int)$president->id));
+        });
+
+        $tenants->updateAll(['demo' => 0], ['id' => $tenant->id]);
+        $this->assertSame(1, (new Seed())->execute($replace, $io));
+        $this->withTenant($tenants->activeBySlug('vale-exemplo'), function () {
+            $this->assertSame(4, TableRegistry::get('Issues.Issues')->find()->count(), 'A real freguesia is never wiped.');
+        });
+    }
+
+/**
  * Every image of the seeds has its origin and licence in seeds/assets/ORIGEM.md.
  *
  * @return void

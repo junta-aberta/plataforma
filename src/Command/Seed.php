@@ -18,6 +18,7 @@ use App\Core\Features\Features;
 use App\Core\Files\FileStorage;
 use App\Core\Files\ResponsiveImages;
 use App\Core\Inbox\Inbox;
+use App\Core\Tenancy\DemoReset;
 use App\Core\Tenancy\TenantContext;
 use App\Core\Tenancy\TenantCreator;
 use App\Core\Tenancy\TenantRunner;
@@ -101,21 +102,46 @@ class Seed extends App {
             return Command::CODE_ERROR;
         }
 
-        if (TableRegistry::get('Tenancy.Tenants')->exists(['Tenants.slug' => $seed['tenant']['slug']])) {
-            $io->out(sprintf('A freguesia "%s" já existe: nada a fazer.', $seed['tenant']['slug']));
+        if ($args->getOption('domain')) {
+            $seed['tenant']['domain'] = (string)$args->getOption('domain');
+        }
+        $existing = TableRegistry::get('Tenancy.Tenants')->find()->where(['Tenants.slug' => $seed['tenant']['slug']])->first();
+        if ($existing !== null && !$args->getOption('replace')) {
+            $io->out(sprintf('A freguesia "%s" já existe: nada a fazer (--replace repõe uma freguesia de demonstração).', $seed['tenant']['slug']));
 
             return Command::CODE_SUCCESS;
         }
+        if ($existing !== null && !$existing->demo) {
+            $io->err(sprintf('A freguesia "%s" não é de demonstração: o --replace só repõe freguesias de demonstração.', $seed['tenant']['slug']));
+
+            return Command::CODE_ERROR;
+        }
 
         $features = ($seed['features'] ?? 'all') === 'all' ? array_keys(Features::available()) : (array)$seed['features'];
+        $authorization = GlobalAuthorization::forConsole($this);
         try {
-            $created = TenantCreator::create($seed['tenant'], $features, GlobalAuthorization::forConsole($this));
+            $keptPasswords = [];
+            if ($existing !== null) {
+                // The passwords already set survive the reset (the presenter keeps logging in).
+                $keptPasswords = TenantRunner::run($existing, function () {
+                    $passwords = [];
+                    foreach (TableRegistry::get('Auth.Users')->find()->select(['Users.email', 'Users.password_hash'])->where(['Users.password_hash IS NOT' => null]) as $user) {
+                        $passwords[(string)$user->email] = (string)$user->password_hash;
+                    }
+
+                    return $passwords;
+                });
+                DemoReset::wipe($existing, $authorization);
+                $created = TenantCreator::replaceDemo($existing, $seed['tenant'], $features, $authorization);
+            } else {
+                $created = TenantCreator::create($seed['tenant'], $features, $authorization);
+            }
             $tenant = $created['tenant'];
             if (!empty($seed['coat_of_arms'])) {
                 TenantCreator::setCoatOfArms($tenant, dirname($file) . DS . basename((string)$seed['coat_of_arms']));
             }
-            [$links, $counts] = TenantRunner::run($tenant, function () use ($seed, $file) {
-                $links = $this->_createUsers((array)($seed['users'] ?? []));
+            [$links, $counts] = TenantRunner::run($tenant, function () use ($seed, $file, $keptPasswords) {
+                $links = $this->_createUsers((array)($seed['users'] ?? []), $keptPasswords);
                 foreach ((array)($seed['feature_config'] ?? []) as $feature => $config) {
                     Features::set((string)$feature, Features::enabled((string)$feature), (array)$config);
                 }
@@ -132,7 +158,7 @@ class Seed extends App {
             return Command::CODE_ERROR;
         }
 
-        $io->out(sprintf('Criada: %s (%s), id %d.', $tenant->name, $tenant->domain, $tenant->id));
+        $io->out(sprintf('%s: %s (%s), id %d.', $existing !== null ? 'Reposta' : 'Criada', $tenant->name, $tenant->domain, $tenant->id));
         foreach ($counts as $type => $count) {
             $io->out(sprintf('  %s: %d', $type, $count));
         }
@@ -151,16 +177,19 @@ class Seed extends App {
  * module permissions, in the current tenant.
  *
  * @param array $users List of {email, name, role, permissions}.
- * @return array<string, string> Email => token of the link to set the password.
+ * @param array<string, string> $keptPasswords Email => password hash kept from before a --replace.
+ * @return array<string, string> Email => token of the link to set the password (accounts still without one).
  */
-    private function _createUsers(array $users): array {
+    private function _createUsers(array $users, array $keptPasswords = []): array {
         $actor = Actor::console($this);
         $links = [];
         $developmentPassword = self::developmentPassword();
         foreach ($users as $definition) {
             $email = Email::normalize((string)($definition['email'] ?? ''));
             $account = ['email' => $email, 'name' => (string)$definition['name'], 'active' => 1];
-            if ($developmentPassword !== null) {
+            if (isset($keptPasswords[$email])) {
+                $account['password_hash'] = $keptPasswords[$email];
+            } elseif ($developmentPassword !== null) {
                 $account['password_hash'] = password_hash($developmentPassword, PASSWORD_DEFAULT);
             }
             $user = TableRegistry::get('Auth.Users')->save($account);
@@ -172,7 +201,9 @@ class Seed extends App {
                 [$module, $name] = explode('/', (string)$permission, 2) + [1 => ''];
                 Permissions::grant((int)$user->id, $module, $name, $actor);
             }
-            $links[$email] = PasswordSetup::createToken((int)$user->id, $actor);
+            if (!isset($keptPasswords[$email])) {
+                $links[$email] = PasswordSetup::createToken((int)$user->id, $actor);
+            }
         }
 
         return $links;
@@ -356,6 +387,14 @@ class Seed extends App {
         $optionParser->addArgument('file', [
             'help' => 'Caminho do seed.json (por omissão seeds/vale-exemplo/seed.json).',
             'required' => false,
+        ]);
+        $optionParser->addOptions([
+            'domain' => ['help' => 'Domínio da freguesia, em vez do que está no seed (ex.: demo.junta-aberta.pt).'],
+            'replace' => [
+                'help' => 'Se a freguesia já existir e for de demonstração, apaga o conteúdo e cria-o de novo (datas atualizadas). Recusa as outras freguesias.',
+                'boolean' => true,
+                'default' => false,
+            ],
         ]);
 
         return $optionParser;

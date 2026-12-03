@@ -27,7 +27,7 @@ class Legal extends App {
  */
     public function beforeFilter() {
         $result = parent::beforeFilter();
-        $this->Auth->allow(['accessibility', 'privacy']);
+        $this->Auth->allow(['accessibility', 'privacy', 'robots']);
 
         return $result;
     }
@@ -65,6 +65,30 @@ class Legal extends App {
     public function privacy(): void {
         $this->_title('Política de privacidade');
         $this->set('privacy_notices', PrivacyNotices::forCurrentTenant());
+    }
+
+/**
+ * robots.txt of the tenant's site: a demonstration freguesia (tenants.demo)
+ * stays out of the search engines; the others keep the management, the
+ * account pages and the private files out of the index.
+ *
+ * @return \Nata\Http\Response
+ */
+    public function robots() {
+        $this->autoRender = false;
+        $lines = ['User-agent: *'];
+        if (TenantContext::current()->demo) {
+            $lines[] = 'Disallow: /';
+        } else {
+            foreach (['/gestao', '/balcao', '/entrar', '/criar-conta', '/definir-palavra-passe', '/ficheiros', '/pesquisa'] as $path) {
+                $lines[] = 'Disallow: ' . $path;
+            }
+        }
+        $this->response->type('txt');
+        $this->response->header('Cache-Control', 'public, max-age=3600');
+        $this->response->body(implode("\n", $lines) . "\n");
+
+        return $this->response;
     }
 
 }

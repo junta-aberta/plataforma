@@ -25,7 +25,9 @@
         {if isset($description) && $description}
         <meta name="description" content="{$description|escape}">
         {/if}
-        {if isset($error_title)}
+        {if $tenant->demo}
+        <meta name="robots" content="noindex, nofollow">
+        {elseif isset($error_title)}
         <meta name="robots" content="noindex">
         {/if}
         <script>document.documentElement.classList.add('js');</script>
@@ -44,6 +46,10 @@
     </head>
     <body class="site min-h-screen flex flex-col bg-white text-neutral-900 antialiased">
         <a href="#content" class="skip-link">Saltar para o conteúdo</a>
+        {if $tenant->demo}
+        {* Demonstration freguesia (tenants.demo): said on every page, before the identity. *}
+        <p class="demo-banner"><strong>Site de demonstração — freguesia fictícia.</strong> <span>Os conteúdos são inventados e os pedidos feitos aqui não são tratados.</span></p>
+        {/if}
 
         <header class="site-header">
             <div class="content site-header-row">
@@ -156,7 +162,14 @@
                 </section>
             </div>
             <div class="site-footer-bottom">
-                <p class="content site-footer-credit"><img src="/platform/simbolo-negativo.svg" alt="" width="14" height="16">Site feito com Junta Aberta, software livre (EUPL-1.2).</p>
+                {* The attribution to Junta Aberta is always shown (MARCA.md); the
+                   installation may add who maintains the site (Installation.maintainer). *}
+                <div class="content site-footer-credit">
+                    <p><img src="/platform/simbolo-negativo.svg" alt="" width="14" height="16"><span>Site feito com <a href="https://junta-aberta.pt">Junta Aberta</a>, software livre (EUPL-1.2).</span></p>
+                    {if $maintainer}
+                    <p>Mantido por {if $maintainer.url}<a href="{$maintainer.url|escape}">{$maintainer.name|escape}</a>{else}{$maintainer.name|escape}{/if}.</p>
+                    {/if}
+                </div>
             </div>
         </footer>
         {include file='shared/_scripts.tpl'}

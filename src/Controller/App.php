@@ -17,6 +17,7 @@ use App\Core\Tenancy\Model\Entity\Tenant;
 use App\Core\Tenancy\TenantContext;
 use App\Core\Theme\TenantColors;
 use Nata\Controller\Controller;
+use Nata\Core\Configure;
 use Nata\ORM\Query;
 
 /**
@@ -60,6 +61,10 @@ class App extends Controller {
  */
     public function beforeFilter() {
         $this->response->header('Cache-Control', 'private, no-cache');
+        if (TenantContext::current()->demo) {
+            // Demonstration freguesia: never in the search engines.
+            $this->response->header('X-Robots-Tag', 'noindex, nofollow');
+        }
         $this->loadComponent('Auth', [
             'sessionKey' => UserSession::USER_KEY,
             'loginAction' => [
@@ -152,9 +157,28 @@ class App extends Controller {
             'is_home' => $currentPath === '/',
             'current_path' => $currentPath,
             'opening_hours' => $tenant->openingHoursLines(),
+            'maintainer' => self::maintainer(),
             'css_version' => self::assetVersion('css/app.css'),
             'asset_versions' => self::scriptVersions(),
         ];
+    }
+
+/**
+ * Who maintains the sites of this installation (Installation.maintainer), for
+ * the footer after the attribution to Junta Aberta; the link only when it is
+ * an http(s) address.
+ *
+ * @return array{name: string, url: string|null}|null Null when not configured.
+ */
+    public static function maintainer(): ?array {
+        $name = trim((string)Configure::read('Installation.maintainer.name'));
+        if ($name === '') {
+            return null;
+        }
+        $url = trim((string)Configure::read('Installation.maintainer.url'));
+        $isWebAddress = filter_var($url, FILTER_VALIDATE_URL) !== false && preg_match('#^https?://#i', $url) === 1;
+
+        return ['name' => $name, 'url' => $isWebAddress ? $url : null];
     }
 
 /**

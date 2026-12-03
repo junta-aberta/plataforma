@@ -20,6 +20,7 @@ use Nata\Routing\Router;
     Router::connect('/pesquisa', ['controller' => 'search', 'action' => 'index']);
     Router::connect('/acessibilidade', ['controller' => 'legal', 'action' => 'accessibility']);
     Router::connect('/privacidade', ['controller' => 'legal', 'action' => 'privacy']);
+    Router::connect('/robots.txt', ['controller' => 'legal', 'action' => 'robots']);
     Router::connect('/balcao', ['controller' => 'account', 'action' => 'index']);
     Router::connect('/balcao/documentos', ['controller' => 'account', 'action' => 'documents']);
 

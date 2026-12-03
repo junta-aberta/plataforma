@@ -7,11 +7,14 @@
 
 namespace App\Core\Mail;
 
+use App\Core\Auth\Email;
+use App\Core\Auth\Roles;
 use App\Core\Tenancy\TenantContext;
 use App\Core\Theme\TenantColors;
 use Nata\Core\Configure;
 use Nata\Email\Mailer;
 use Nata\Log\Log;
+use Nata\ORM\TableRegistry;
 use Throwable;
 
 /**
@@ -23,6 +26,10 @@ use Throwable;
  * inline styles, the tenant's name in its primary colour (with AA contrast,
  * TenantColors) and no images (many clients block them). Pattern of appontece's
  * Mail service.
+ *
+ * In a demonstration freguesia (tenants.demo) only the management accounts
+ * receive emails: whoever tries the public forms gets nothing (the band on the
+ * site says nothing is handled there), so the demonstration never mails strangers.
  */
 class TenantMail {
 
@@ -59,6 +66,11 @@ class TenantMail {
  */
     public static function send(string $to, string $subject, array $paragraphs, ?array $button = null, ?string $replyTo = null): bool {
         $tenant = TenantContext::current();
+        if ($tenant->demo && !self::isManagementAccount($to)) {
+            Log::write('info', 'Email not sent (demonstration freguesia): ' . self::_oneLine($subject));
+
+            return false;
+        }
         $text = implode("\n\n", $paragraphs);
         $html = '';
         foreach ($paragraphs as $paragraph) {
@@ -95,6 +107,22 @@ class TenantMail {
         }
 
         return true;
+    }
+
+/**
+ * Whether an email belongs to an active management account of the current
+ * tenant (the only recipients of the emails of a demonstration freguesia).
+ *
+ * @param string $email Recipient.
+ * @return bool
+ */
+    public static function isManagementAccount(string $email): bool {
+        $user = TableRegistry::get('Auth.Users')->find()
+            ->select(['Users.id'])
+            ->where(['Users.email' => Email::normalize($email), 'Users.active' => 1])
+            ->first();
+
+        return $user !== null && array_intersect(Roles::forUser((int)$user->id), Roles::MANAGEMENT) !== [];
     }
 
 /**

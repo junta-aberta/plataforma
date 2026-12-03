@@ -42,6 +42,18 @@ use Nata\I18n\I18n;
     ]);
 
 /**
+ * Installation: who maintains the freguesias' sites of this installation, shown
+ * in their footers ("Mantido por …", the link is optional) after the
+ * attribution to Junta Aberta, which is always shown (MARCA.md). Empty: not shown.
+ */
+    Configure::write('Installation', [
+        'maintainer' => [
+            'name' => (string)env('SITE_MAINTAINER_NAME', ''),
+            'url' => (string)env('SITE_MAINTAINER_URL', ''),
+        ],
+    ]);
+
+/**
  * Security keys (base64 of 32 bytes, generated per environment; see .env.example).
  * Without them, login and auditing refuse to work.
  */
