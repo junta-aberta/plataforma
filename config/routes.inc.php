@@ -18,6 +18,10 @@ use Nata\Routing\Router;
  */
     Router::connect('/', ['controller' => 'home', 'action' => 'index']);
     Router::connect('/pesquisa', ['controller' => 'search', 'action' => 'index']);
+    Router::connect('/acessibilidade', ['controller' => 'legal', 'action' => 'accessibility']);
+    Router::connect('/privacidade', ['controller' => 'legal', 'action' => 'privacy']);
+    Router::connect('/balcao', ['controller' => 'account', 'action' => 'index']);
+    Router::connect('/balcao/documentos', ['controller' => 'account', 'action' => 'documents']);
 
 /**
  * Accounts of the tenants.
@@ -37,6 +41,7 @@ use Nata\Routing\Router;
     Router::scope('/gestao', ['prefix' => 'admin'], function () {
         Router::connect('/', ['controller' => 'dashboard', 'action' => 'index']);
         Router::connect('/freguesia', ['controller' => 'settings', 'action' => 'index']);
+        Router::connect('/informacao', ['controller' => 'information', 'action' => 'index']);
         Router::connect('/utilizadores', ['controller' => 'users', 'action' => 'index']);
         Router::connect('/utilizadores/nova', ['controller' => 'users', 'action' => 'add']);
         Router::connect('/utilizadores/:id/editar', ['controller' => 'users', 'action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);

@@ -62,7 +62,7 @@ class SearchHttpTest extends HttpTestCase {
  */
     public function testSearch(): void {
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('href="/pesquisa"', $this->body());
+        $this->assertStringContainsString('action="/pesquisa" role="search"', $this->body());
 
         $this->get(self::HOST, '/pesquisa?q=feira');
         $this->assertSame(200, $this->statusCode());

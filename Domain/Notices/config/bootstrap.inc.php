@@ -11,20 +11,33 @@
  */
 
 use App\Core\Home\HomeSections;
+use App\Core\Home\UpcomingDays;
+use App\Core\Navigation\PublicMenu;
 use App\Core\Search\SearchProviders;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
-    Configure::write('Features.urls.notices', '/avisos');
+    PublicMenu::add('news', 'notices', 20, 'Avisos', '/avisos');
     Configure::write('Features.adminUrls.notices', '/gestao/avisos');
 
-    // Urgent notices in force, at the top of the home page (hidden when there are none).
+    // Urgent notices in force, at the top of the home page, above the main
+    // tasks (hidden when there are none).
     HomeSections::register('notices', 'notices', 10, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
         $urgent = TableRegistry::get('Notices.Notices')->find('current')
             ->andWhere(['Notices.urgent' => 1])
             ->toArray();
 
         return $urgent === [] ? null : ['items' => $urgent];
+    }, HomeSections::REGION_ALERT);
+
+    // Notices with a date, in "Próximos dias na freguesia" of the home page.
+    UpcomingDays::register('notices', 'notices', function (int $limit): array {
+        $items = [];
+        foreach (TableRegistry::get('Notices.Notices')->find('current')->find('happening')->limit($limit)->toArray() as $notice) {
+            $items[] = ['starts_at' => $notice->occurs_from, 'ends_at' => $notice->occurs_until, 'title' => (string)$notice->title, 'url' => '/avisos/' . $notice->id, 'kind' => 'notice'];
+        }
+
+        return $items;
     });
 
 /**

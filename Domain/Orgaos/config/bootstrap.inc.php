@@ -9,12 +9,23 @@
  * @license EUPL-1.2
  */
 
+use App\Core\Navigation\PublicMenu;
+use App\Core\Privacy\PrivacyNotices;
 use App\Core\Search\SearchProviders;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
-    Configure::write('Features.urls.orgaos', '/orgaos');
+    PublicMenu::add('freguesia', 'orgaos', 20, 'Órgãos da freguesia', '/orgaos');
     Configure::write('Features.adminUrls.orgaos', '/gestao/orgaos');
+
+    // Privacy policy: the members of the orgaos published on the site.
+    PrivacyNotices::register('orgaos', 'orgaos', 50, fn (): array => [
+        'title' => 'Membros dos órgãos da freguesia',
+        'data' => 'Nome, cargo, pelouros e, se a junta a publicar, a fotografia dos membros da junta e da assembleia de freguesia.',
+        'purpose' => 'Dar a conhecer quem exerce cada cargo e as suas responsabilidades.',
+        'basis' => 'Cumprimento de obrigações legais de transparência e exercício de funções de interesse público (artigo 6.º, n.º 1, alíneas c) e e), do RGPD).',
+        'retention' => 'Durante o mandato e, depois, como registo histórico da composição dos órgãos, até a junta o apagar.',
+    ]);
 
 /**
  * Search: the members of the orgaos in the current term (name, role, pelouros).

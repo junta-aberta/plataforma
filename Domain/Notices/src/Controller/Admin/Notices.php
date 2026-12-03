@@ -82,15 +82,27 @@ class Notices extends App {
     }
 
 /**
- * The end, when given, is after the start.
+ * Each end, when given, is after its start; the end of the occurrence needs
+ * its start.
  *
  * @param \Nata\ORM\Entity $entity Notice.
  * @return array<string, string>
  */
     protected function _contentErrors(Entity $entity): array {
+        $errors = [];
         $error = $this->_endBeforeStartError($entity->get('starts_at'), $entity->get('ends_at'));
+        if ($error !== null) {
+            $errors['ends_at'] = $error;
+        }
+        if (empty($entity->get('occurs_from')) && !empty($entity->get('occurs_until'))) {
+            $errors['occurs_from'] = 'Indique também o início.';
+        }
+        $error = $this->_endBeforeStartError($entity->get('occurs_from'), $entity->get('occurs_until'));
+        if ($error !== null) {
+            $errors['occurs_until'] = $error;
+        }
 
-        return $error === null ? [] : ['ends_at' => $error];
+        return $errors;
     }
 
 }

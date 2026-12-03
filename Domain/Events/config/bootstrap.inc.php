@@ -4,24 +4,28 @@
  *
  * Here the module registers what it needs in the core (e.g. the access
  * policies of its private files, FilePolicy::register()), the path of its
- * entry in the public menu (the same path as its index route) and its section
- * of the home page.
+ * entry in the public menu (the same path as its index route) and its next
+ * events in "Próximos dias na freguesia" of the home page (UpcomingDays).
  *
  * @license EUPL-1.2
  */
 
-use App\Core\Home\HomeSections;
+use App\Core\Home\UpcomingDays;
+use App\Core\Navigation\PublicMenu;
 use App\Core\Search\SearchProviders;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
-    Configure::write('Features.urls.events', '/agenda');
+    PublicMenu::add('news', 'events', 30, 'Agenda', '/agenda');
     Configure::write('Features.adminUrls.events', '/gestao/agenda');
 
-    HomeSections::register('events', 'events', 30, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
-        return [
-            'items' => TableRegistry::get('Events.Events')->find('upcoming')->limit(3)->toArray(),
-        ];
+    UpcomingDays::register('events', 'events', function (int $limit): array {
+        $items = [];
+        foreach (TableRegistry::get('Events.Events')->find('upcoming')->limit($limit)->toArray() as $event) {
+            $items[] = ['starts_at' => $event->starts_at, 'ends_at' => $event->ends_at, 'title' => (string)$event->title, 'url' => '/agenda/' . $event->id, 'place' => $event->location, 'kind' => 'event'];
+        }
+
+        return $items;
     });
 
 /**

@@ -1,54 +1,92 @@
-{* Public home page of the tenant: identity, opening hours, contacts and the
-   sections registered by the modules of the enabled features (HomeSections). *}
+{* Public home page of the tenant: what the resident comes to do.
+
+   From the top: urgent information ($home_regions.alert, full width), the main
+   tasks of the enabled modules ($home_tasks, HomeTasks) with the search, the
+   next days in the freguesia ($upcoming_days, UpcomingDays), the highlights
+   ($home_regions.wide), then news and documents ($home_regions.main) beside the
+   useful contacts ($home_regions.aside). The name, coat of arms, opening hours
+   and contacts are in the header and footer of the layout, never repeated here. *}
 {block name='content'}
-<div class="bg-primary-subtle">
-    <div class="content flex flex-col items-start gap-24 py-48 md:flex-row md:items-center">
-        {if $tenant->coat_of_arms_path}
-        <img src="/{$tenant->coat_of_arms_path|escape}" alt="Brasão da {$tenant->name|escape}" width="112" height="128" class="h-128 w-auto">
-        {/if}
-        <div>
-            <h1 class="text-2xl-bold md:text-3xl-bold text-neutral-900">{$tenant->name|escape}</h1>
-            {if $tenant->concelho || $tenant->distrito}
-            <p class="mt-8 text-l-regular text-neutral-800">
-                {if $tenant->concelho}Concelho de {$tenant->concelho|escape}{/if}{if $tenant->concelho && $tenant->distrito} · {/if}{if $tenant->distrito}Distrito de {$tenant->distrito|escape}{/if}
-            </p>
+{foreach $home_regions.alert as $section}
+{include file="file:`$section.template`" section=$section.vars}
+{/foreach}
+
+<section aria-labelledby="home-tasks" class="home-tasks">
+    <div class="content home-tasks-inner">
+        <div class="home-tasks-head">
+            <h1 id="home-tasks" class="home-title">{if $home_tasks}O que precisa de tratar?{else}{$tenant->name|escape}{/if}</h1>
+            {if $search_enabled}
+            <form method="get" action="/pesquisa" role="search" class="site-search home-search">
+                <label for="home-search" class="site-search-label">Pesquisar no site</label>
+                <span class="site-search-row">
+                    <input type="search" id="home-search" name="q" maxlength="200" class="site-search-input" placeholder="Ex.: atestado de residência">
+                    <button type="submit" class="site-search-button">{include file='shared/_icon.tpl' name='search' size=22}<span class="home-search-text">Pesquisar</span></button>
+                </span>
+            </form>
             {/if}
         </div>
+        {if $home_tasks}
+        <ul class="task-grid">
+            {foreach $home_tasks as $task}
+            <li>
+                <a href="{$task.url|escape}" class="task-card">
+                    <span class="task-card-icon">{include file='shared/_icon.tpl' name=$task.icon size=34}</span>
+                    <span class="task-card-text">
+                        <span class="task-card-title">{$task.label|escape}</span>
+                        <span class="task-card-description">{$task.description|escape}</span>
+                    </span>
+                </a>
+            </li>
+            {/foreach}
+        </ul>
+        {/if}
     </div>
-</div>
+</section>
 
-<div class="content grid gap-48 py-48 md:grid-cols-3">
-    <div class="flex flex-col gap-48 md:col-span-2">
-        {foreach $home_sections as $section}
+{if $upcoming_days}
+<section aria-labelledby="home-upcoming" class="home-upcoming">
+    <div class="content home-band-inner">
+        <div class="section-head">
+            <h2 id="home-upcoming" class="section-title">Próximos dias na freguesia</h2>
+            {if $features.events}<a href="/agenda" class="section-head-link">Ver a agenda completa</a>{/if}
+        </div>
+        <ol class="upcoming-list">
+            {foreach $upcoming_days as $item}
+            <li class="upcoming-item upcoming-{$item.kind}">
+                <time datetime="{Content->isoDate value=$item.starts_at}" class="upcoming-date">
+                    <span class="upcoming-day">{Content->date value=$item.starts_at format='day'}</span>
+                    <span class="upcoming-month">{Content->date value=$item.starts_at format='month'}</span>
+                </time>
+                <p class="upcoming-kind">{$item.kind_label|escape}</p>
+                <h3 class="upcoming-title"><a href="{$item.url|escape}">{$item.title|escape}</a></h3>
+                <p class="upcoming-details">{Content->dayTimes start=$item.starts_at end=$item.ends_at}{if $item.place} · {$item.place|escape}{/if}</p>
+            </li>
+            {/foreach}
+        </ol>
+    </div>
+</section>
+{/if}
+
+{foreach $home_regions.wide as $section}
+{include file="file:`$section.template`" section=$section.vars}
+{/foreach}
+
+{if $home_regions.main || $home_regions.aside}
+<div class="content home-columns{if $home_regions.aside} has-aside{/if}">
+    <div class="home-main">
+        {foreach $home_regions.main as $section}
         {include file="file:`$section.template`" section=$section.vars}
-        {foreachelse}
-        <p class="text-m-regular text-neutral-800">Bem-vindo ao site da {$tenant->name|escape}.</p>
         {/foreach}
     </div>
-
-    <aside aria-label="Atendimento" class="flex flex-col gap-32">
-        <section aria-labelledby="opening-hours" class="rounded-8 border-2 border-neutral-200 p-24">
-            <h2 id="opening-hours" class="text-l-bold text-neutral-900">Horário de atendimento</h2>
-            {if $opening_hours}
-            <dl class="mt-16 grid grid-cols-[auto_1fr] gap-x-16 gap-y-8 text-m-regular">
-                {foreach $opening_hours as $line}
-                <dt class="font-semibold">{$line.days|escape}</dt>
-                <dd>{$line.hours|escape}</dd>
-                {/foreach}
-            </dl>
-            {else}
-            <p class="mt-16 text-m-regular text-neutral-800">Horário ainda não indicado.</p>
-            {/if}
-        </section>
-
-        <section aria-labelledby="contacts" class="rounded-8 border-2 border-neutral-200 p-24">
-            <h2 id="contacts" class="text-l-bold text-neutral-900">Contactos</h2>
-            <address class="mt-16 flex flex-col gap-8 not-italic text-m-regular">
-                {if $tenant->address}<span>{$tenant->address|escape}</span>{/if}
-                {if $tenant->phone}<span>Telefone: <a href="tel:{$tenant->phone|replace:' ':''|escape}">{$tenant->phone|escape}</a></span>{/if}
-                {if $tenant->email}<span>Email: <a href="mailto:{$tenant->email|escape}">{$tenant->email|escape}</a></span>{/if}
-            </address>
-        </section>
-    </aside>
+    {if $home_regions.aside}
+    <div class="home-aside">
+        {foreach $home_regions.aside as $section}
+        {include file="file:`$section.template`" section=$section.vars}
+        {/foreach}
+    </div>
+    {/if}
 </div>
+{else}
+<div class="pb-48"></div>
+{/if}
 {/block}

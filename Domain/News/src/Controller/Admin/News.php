@@ -9,16 +9,21 @@ namespace Domain\News\Controller\Admin;
 
 use App\Controller\Admin\App;
 use App\Controller\Admin\Traits\ManagesContent;
+use App\Controller\Admin\Traits\ManagesImage;
 use App\Core\Content\Slugs;
 use Nata\ORM\Entity;
 use Nata\ORM\Table;
+use Nata\ORM\TableRegistry;
 
 /**
- * News: management (/gestao/noticias).
+ * News: management (/gestao/noticias). A news item may have an image
+ * (ManagesImage: optional, replaceable or removable, with its description or
+ * marked as decorative and its point of interest).
  */
 class News extends App {
 
     use ManagesContent;
+    use ManagesImage;
 
 /**
  * List of the news (drafts, scheduled and published).
@@ -35,6 +40,8 @@ class News extends App {
  * @return mixed
  */
     public function add() {
+        $this->_setImageVars(null, 'aparecer em grande na página da notícia');
+
         return $this->_contentEdit(null);
     }
 
@@ -45,11 +52,13 @@ class News extends App {
  * @return mixed
  */
     public function edit($id = null) {
+        $this->_setImageVars($this->_contentRow(TableRegistry::get('News.NewsItems'), (int)$id), 'aparecer em grande na página da notícia');
+
         return $this->_contentEdit((int)$id);
     }
 
 /**
- * Delete a news item (confirmation, then POST).
+ * Delete a news item and its image (confirmation, then POST).
  *
  * @param string|null $id Id.
  * @return mixed
@@ -84,8 +93,29 @@ class News extends App {
     }
 
 /**
+ * The point of interest of the image as the form's value.
+ *
+ * @param \Nata\ORM\Entity $entity News item.
+ * @return void
+ */
+    protected function _beforeContentForm(Entity $entity): void {
+        $this->_imageForm($entity);
+    }
+
+/**
+ * The image, when one is sent or kept, must be acceptable and described (or
+ * decorative).
+ *
+ * @param \Nata\ORM\Entity $entity News item.
+ * @return array<string, string>
+ */
+    protected function _contentErrors(Entity $entity): array {
+        return $this->_imageErrors($entity);
+    }
+
+/**
  * A new news item gets a slug from its title, unique in the tenant; an existing
- * one keeps its slug (its public address does not change).
+ * one keeps its slug (its public address does not change). Then the image.
  *
  * @param \Nata\ORM\Entity $entity News item.
  * @param \Nata\ORM\Table $table Table.
@@ -95,6 +125,27 @@ class News extends App {
         if (empty($entity->get('id')) || (string)$entity->get('slug') === '') {
             $entity->set('slug', Slugs::unique($table, (string)$entity->get('title'), $entity->get('id') ? (int)$entity->get('id') : null));
         }
+        $this->_imageBeforeSave($entity, 'news');
+    }
+
+/**
+ * Deletes the image a new one replaced (or that was removed).
+ *
+ * @param \Nata\ORM\Entity $entity News item.
+ * @return void
+ */
+    protected function _afterContentSave(Entity $entity): void {
+        $this->_imageAfterSave();
+    }
+
+/**
+ * Deletes the image of a deleted news item.
+ *
+ * @param \Nata\ORM\Entity $entity News item.
+ * @return void
+ */
+    protected function _afterContentDelete(Entity $entity): void {
+        $this->_imageAfterDelete($entity);
     }
 
 }

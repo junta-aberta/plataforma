@@ -31,6 +31,14 @@ class Error extends Controller {
     ];
 
 /**
+ * View helpers of the public layout (Content: the note of the phone number
+ * in the footer).
+ *
+ * @var array<int, string>
+ */
+    public $helpers = ['Content'];
+
+/**
  * 4xx errors.
  *
  * @param \Throwable $exception Exception.
@@ -84,7 +92,7 @@ class Error extends Controller {
             $tenant = TenantContext::current();
             $this->viewBuilder()->layout('layout');
             $this->title($title, (string)$tenant->name);
-            $this->set(App::tenantViewVars($tenant));
+            $this->set(App::tenantViewVars($tenant, (string)$this->request->here));
         } else {
             $this->viewBuilder()->layout('error_layout');
             $this->title($title);

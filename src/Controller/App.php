@@ -11,12 +11,12 @@ use App\Controller\Traits\AuthUser;
 use App\Controller\Traits\FormRendering;
 use App\Core\Auth\UserSession;
 use App\Core\Features\Features;
+use App\Core\Navigation\PublicMenu;
 use App\Core\Search\SearchProviders;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use App\Core\Tenancy\TenantContext;
 use App\Core\Theme\TenantColors;
 use Nata\Controller\Controller;
-use Nata\Core\Configure;
 use Nata\ORM\Query;
 
 /**
@@ -38,11 +38,12 @@ class App extends Controller {
     use FormRendering;
 
 /**
- * View helpers added to Nata's defaults (Content: dates and paragraphs).
+ * View helpers added to Nata's defaults (Content: dates and paragraphs;
+ * Images: public images in the size of each use).
  *
  * @var array<int, string>
  */
-    public $helpers = ['Content'];
+    public $helpers = ['Content', 'Images'];
 
 /**
  * Session key of the message shown once after an action (saved, sent, deleted).
@@ -94,7 +95,7 @@ class App extends Controller {
         if (empty($this->title)) {
             $this->title((string)$tenant->name);
         }
-        $this->set(self::tenantViewVars($tenant));
+        $this->set(self::tenantViewVars($tenant, (string)$this->request->here));
         $this->set('csrf_token', (string)($this->request->params['_csrfToken'] ?? ''));
         $user = $this->getAuthUser();
         $this->set('auth_user', $user);
@@ -132,30 +133,24 @@ class App extends Controller {
  * View variables with the tenant's identity, used by the public layout (also
  * by the error pages of a tenant).
  *
- * The menu has one entry per enabled feature whose module registered its path
- * (Features.urls.<feature>, in the module's bootstrap).
+ * The menu is grouped by subject (PublicMenu): the modules of the enabled
+ * features add their entries to the groups in their bootstraps.
  *
  * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Tenant of the request.
+ * @param string $currentPath Path of the request (marks the current menu entry).
  * @return array<string, mixed>
  */
-    public static function tenantViewVars(Tenant $tenant): array {
+    public static function tenantViewVars(Tenant $tenant, string $currentPath = ''): array {
         $colors = TenantColors::calculate($tenant->primary_color, $tenant->secondary_color);
-
-        $features = Features::map();
-        $featureUrls = (array)Configure::read('Features.urls');
-        $menu = [];
-        foreach (Features::available() as $feature => $label) {
-            if ($features[$feature] && isset($featureUrls[$feature])) {
-                $menu[] = ['url' => (string)$featureUrls[$feature], 'name' => $label];
-            }
-        }
 
         return [
             'tenant' => $tenant,
             'search_enabled' => SearchProviders::types() !== [],
             'tenant_css' => TenantColors::css($colors['variables']),
-            'features' => $features,
-            'menu' => $menu,
+            'features' => Features::map(),
+            'menu' => PublicMenu::forCurrentTenant($currentPath),
+            'is_home' => $currentPath === '/',
+            'current_path' => $currentPath,
             'opening_hours' => $tenant->openingHoursLines(),
             'css_version' => self::assetVersion('css/app.css'),
             'asset_versions' => self::scriptVersions(),

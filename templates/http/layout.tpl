@@ -1,8 +1,20 @@
 {* Public layout of a tenant.
 
    The tenant identity is always visible: coat of arms and name in the header,
-   in the tenant colours (--tenant-* variables, computed with AA contrast). All
-   assets are served by the installation: no third-party domains. *}
+   the menu on a band of the tenant colour (--tenant-* variables, computed with
+   AA contrast); the name, the coat of arms, the opening hours and the contacts
+   appear only here (header and footer), never repeated by the pages. All
+   assets are served by the installation: no third-party domains.
+
+   The account is always one tap away, on every screen: "Entrar", or "Balcão
+   digital" with a session, beside the "Menu" button on small screens.
+
+   Main menu ($menu, App\Core\Navigation\PublicMenu): "Início" and the groups
+   by subject with entries of enabled features. A group with one entry is a
+   link; a group with several is a <details> (keyboard and screen readers
+   without JavaScript); public/js/junta-aberta.js closes the others when one
+   opens, and on Escape or a click outside. Below md the menu is behind the
+   "Menu" button (only with JavaScript: without it the menu is always open). *}
 <!DOCTYPE html>
 <html lang="pt-PT">
     <head>
@@ -16,6 +28,7 @@
         {if isset($error_title)}
         <meta name="robots" content="noindex">
         {/if}
+        <script>document.documentElement.classList.add('js');</script>
         <link rel="preload" href="/fonts/noto-sans/noto-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
         <link rel="stylesheet" href="/css/app.css?v={$css_version}">
         <style>{$tenant_css nofilter}</style>
@@ -24,78 +37,121 @@
         {/if}
         <script src="/js/htmx.min.js" defer></script>
     </head>
-    <body class="min-h-screen flex flex-col bg-white text-neutral-900 antialiased">
+    <body class="site min-h-screen flex flex-col bg-white text-neutral-900 antialiased">
         <a href="#content" class="skip-link">Saltar para o conteúdo</a>
 
-        <header class="bg-primary text-primary-contrast">
-            <div class="content flex items-center gap-16 py-16">
-                <a href="/" class="flex items-center gap-16 no-underline text-primary-contrast hover:text-primary-contrast">
+        <header class="site-header">
+            <div class="content site-header-row">
+                <a href="/" class="site-brand"{if $is_home} aria-current="page"{/if}>
                     {if $tenant->coat_of_arms_path}
-                    <img src="/{$tenant->coat_of_arms_path|escape}" alt="" width="56" height="64" class="h-64 w-auto shrink-0">
+                    <img src="/{$tenant->coat_of_arms_path|escape}" alt="" width="48" height="56" class="site-brand-arms">
                     {/if}
-                    <span class="flex flex-col">
-                        <span class="text-l-bold md:text-xl-bold">{$tenant->name|escape}</span>
+                    <span class="site-brand-text">
+                        <span class="site-brand-name">{$tenant->name|escape}</span>
                         {if $tenant->concelho}
-                        <span class="text-s-regular">Concelho de {$tenant->concelho|escape}</span>
+                        <span class="site-brand-concelho">Concelho de {$tenant->concelho|escape}</span>
                         {/if}
                     </span>
                 </a>
-                <div class="ml-auto flex flex-wrap items-center gap-16">
+                <div class="site-header-actions">
+                    {if $search_enabled}
+                    <a href="/pesquisa" class="site-header-link hidden md:inline-flex">{include file='shared/_icon.tpl' name='search' size=20}Pesquisar</a>
+                    {/if}
                     {if $auth_user}
-                    <span class="text-s-regular">{$auth_user->name|escape}</span>
-                    {Form->open form='Auth/Logout'}
-                        <button type="submit" class="button button-on-primary">Sair</button>
-                    {Form->close}
+                    <a href="/balcao" class="header-account"{if $current_path === '/balcao'} aria-current="page"{/if}>{include file='shared/_icon.tpl' name='person' size=20}<span>Balcão digital</span></a>
                     {else}
-                    <a href="/entrar" class="text-s-semibold text-primary-contrast hover:text-primary-contrast">Entrar</a>
+                    <a href="/entrar" class="header-account">{include file='shared/_icon.tpl' name='person' size=20}<span>Entrar</span></a>
+                    {/if}
+                    {if $menu}
+                    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-menu">
+                        <span class="menu-toggle-open">{include file='shared/_icon.tpl' name='menu' size=22}Menu</span>
+                        <span class="menu-toggle-close">{include file='shared/_icon.tpl' name='close' size=22}Fechar</span>
+                    </button>
                     {/if}
                 </div>
             </div>
         </header>
 
         {if $menu}
-        <nav aria-label="Principal" class="border-b-4 border-secondary-ui bg-white">
-            <ul class="content flex flex-wrap gap-x-24 gap-y-8 py-16 list-none">
-                <li><a href="/" class="text-m-semibold">Início</a></li>
-                {foreach $menu as $item}
-                <li><a href="{$item.url|escape}" class="text-m-semibold">{$item.name|escape}</a></li>
-                {/foreach}
-                {if $search_enabled}<li class="ml-auto"><a href="/pesquisa" class="text-m-semibold">Pesquisar</a></li>{/if}
-            </ul>
+        <nav aria-label="Principal" id="main-menu" class="site-nav">
+            {if $search_enabled}
+            <form method="get" action="/pesquisa" role="search" class="site-search site-search-menu">
+                <label for="menu-search" class="site-search-label">Pesquisar no site</label>
+                <span class="site-search-row">
+                    <input type="search" id="menu-search" name="q" maxlength="200" class="site-search-input">
+                    <button type="submit" class="site-search-button">{include file='shared/_icon.tpl' name='search' size=22}<span class="sr-only">Pesquisar</span></button>
+                </span>
+            </form>
+            {/if}
+            <div class="content">
+                <ul class="site-menu">
+                    <li><a href="/" class="site-menu-link"{if $is_home} aria-current="page"{/if}>Início</a></li>
+                    {foreach $menu as $group}
+                    <li>
+                        {if $group.url}
+                        <a href="{$group.url|escape}" class="site-menu-link"{if $group.current} aria-current="page"{/if}>{$group.label|escape}</a>
+                        {else}
+                        <details class="site-menu-group" data-menu-group>
+                            <summary class="site-menu-link{if $group.current} is-current{/if}">{$group.label|escape}</summary>
+                            <ul class="site-submenu">
+                                {foreach $group.entries as $entry}
+                                <li><a href="{$entry.url|escape}"{if $entry.current} aria-current="page"{/if}>{$entry.label|escape}</a></li>
+                                {/foreach}
+                            </ul>
+                        </details>
+                        {/if}
+                    </li>
+                    {/foreach}
+                </ul>
+            </div>
+            {if $auth_user}
+            <div class="site-menu-account">
+                {Form->open form='Auth/Logout'}
+                    <button type="submit" class="site-menu-logout">Sair</button>
+                {Form->close}
+            </div>
+            {/if}
         </nav>
         {/if}
+        <div class="site-header-band" aria-hidden="true"></div>
 
         <main id="content" tabindex="-1" class="flex-1">
             {block name='content'}{/block}
         </main>
 
-        <footer class="bg-neutral-900 text-white">
-            <div class="content grid gap-32 py-48 md:grid-cols-2">
-                <section aria-labelledby="footer-contacts">
-                    <h2 id="footer-contacts" class="text-l-bold">{$tenant->name|escape}</h2>
-                    <address class="mt-16 not-italic text-m-regular flex flex-col gap-8">
-                        {if $tenant->address}<span>{$tenant->address|escape}</span>{/if}
-                        {if $tenant->phone}<span>Telefone: <a href="tel:{$tenant->phone|replace:' ':''|escape}" class="text-white hover:text-white">{$tenant->phone|escape}</a></span>{/if}
-                        {if $tenant->email}<span>Email: <a href="mailto:{$tenant->email|escape}" class="text-white hover:text-white">{$tenant->email|escape}</a></span>{/if}
-                    </address>
-                </section>
+        <footer class="site-footer">
+            <div class="content site-footer-columns">
                 {if $opening_hours}
                 <section aria-labelledby="footer-opening-hours">
-                    <h2 id="footer-opening-hours" class="text-l-bold">Horário de atendimento</h2>
-                    <dl class="mt-16 text-m-regular grid grid-cols-[auto_1fr] gap-x-16 gap-y-8">
+                    <h2 id="footer-opening-hours" class="site-footer-title">Atendimento na junta</h2>
+                    <dl class="site-footer-hours">
                         {foreach $opening_hours as $line}
-                        <dt class="font-semibold">{$line.days|escape}</dt>
+                        <dt>{$line.days|escape}</dt>
                         <dd>{$line.hours|escape}</dd>
                         {/foreach}
                     </dl>
                 </section>
                 {/if}
+                <section aria-labelledby="footer-contacts">
+                    <h2 id="footer-contacts" class="site-footer-title">Contactos</h2>
+                    <address class="site-footer-address">
+                        <span class="font-semibold">{$tenant->name|escape}</span>
+                        {if $tenant->address}<span>{$tenant->address|escape}</span>{/if}
+                        {if $tenant->phone}<span>Telefone: <a href="tel:{$tenant->phone|replace:' ':''|escape}">{$tenant->phone|escape}</a> <span class="text-s-regular">{Content->phoneNote number=$tenant->phone}</span></span>{/if}
+                        {if $tenant->email}<span>Email: <a href="mailto:{$tenant->email|escape}">{$tenant->email|escape}</a></span>{/if}
+                    </address>
+                </section>
+                <section aria-labelledby="footer-information">
+                    <h2 id="footer-information" class="site-footer-title">Informação</h2>
+                    <ul class="site-footer-links">
+                        <li><a href="/acessibilidade"{if $current_path === '/acessibilidade'} aria-current="page"{/if}>Declaração de acessibilidade</a></li>
+                        <li><a href="/privacidade"{if $current_path === '/privacidade'} aria-current="page"{/if}>Política de privacidade</a></li>
+                        {if $tenant->complaints_book_url}<li><a href="{$tenant->complaints_book_url|escape}" rel="noopener noreferrer">Livro de reclamações</a></li>{/if}
+                    </ul>
+                </section>
             </div>
-            <div class="border-t border-neutral-800">
-                <p class="content flex flex-wrap justify-between gap-16 py-16 text-s-regular">
-                    <span>Site feito com Junta Aberta, software livre (EUPL-1.2).</span>
-                    <a href="/entrar" class="text-white hover:text-white">Área reservada</a>
-                </p>
+            <div class="site-footer-bottom">
+                <p class="content">Site feito com Junta Aberta, software livre (EUPL-1.2).</p>
             </div>
         </footer>
         {include file='shared/_scripts.tpl'}

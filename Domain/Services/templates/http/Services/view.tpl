@@ -41,6 +41,12 @@
                 <dd>{if $service->response_days == 1}1 dia útil{else}{$service->response_days} dias úteis{/if}.</dd>
             </div>
             {/if}
+            {if $service->retention_months}
+            <div>
+                <dt class="font-semibold">Conservação dos dados</dt>
+                <dd>Os pedidos são apagados {if $service->retention_months == 1}1 mês{else}{$service->retention_months} meses{/if} depois de fechados (<a href="/privacidade">política de privacidade</a>).</dd>
+            </div>
+            {/if}
             {if $service->fee}
             <div>
                 <dt class="font-semibold">Taxa</dt>

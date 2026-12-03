@@ -54,6 +54,11 @@ Configure::write('Secrets', [
     'encryptionKey' => base64_encode(str_repeat('s', 32)),
 ]);
 
+// The password of the sample accounts in development (DEV_PASSWORD of the .env)
+// never reaches the tests: the seed gives the accounts only the setup link.
+unset($_SERVER['DEV_PASSWORD'], $_ENV['DEV_PASSWORD']);
+putenv('DEV_PASSWORD');
+
 // The test database is rebuilt on every run (ids repeat): nothing in the cache survives.
 foreach (['default', 'hourly', 'rate_limit'] as $cacheConfig) {
     Cache::clear(false, $cacheConfig);

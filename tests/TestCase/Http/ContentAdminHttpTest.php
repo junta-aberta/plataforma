@@ -120,6 +120,34 @@ class ContentAdminHttpTest extends HttpTestCase {
     }
 
 /**
+ * When a notice happens is separate from its publication: the end needs a
+ * start and comes after it; saved in Lisbon time.
+ *
+ * @return void
+ */
+    public function testNoticeOccurrence(): void {
+        $fields = ['title' => 'Corte de água', 'body' => 'Texto.', 'urgent' => '0', 'starts_at' => '', 'ends_at' => ''];
+
+        $this->post(self::HOST, '/gestao/avisos/novo', ['notice__main' => ['occurs_from' => '', 'occurs_until' => '2099-07-04T13:00'] + $fields]);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Indique também o início.', $this->body());
+        $this->post(self::HOST, '/gestao/avisos/novo', ['notice__main' => ['occurs_from' => '2099-07-04T13:00', 'occurs_until' => '2099-07-04T09:00'] + $fields]);
+        $this->assertStringContainsString('O fim tem de ser depois do início.', $this->body());
+        $this->assertSame(0, $this->_count('Notices.Notices'));
+
+        $this->post(self::HOST, '/gestao/avisos/novo', ['notice__main' => ['occurs_from' => '2099-07-04T09:00', 'occurs_until' => '2099-07-04T13:00'] + $fields]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $notice = $this->_first('Notices.Notices');
+        $this->assertSame('2099-07-04 08:00:00', (string)$notice->occurs_from,'Lisbon summer time stored in UTC.');
+        $this->assertNull($notice->ends_at, 'The publication is separate.');
+
+        $this->get(self::HOST, '/gestao/avisos');
+        $this->assertStringContainsString('4 de julho de 2099, das 09:00 às 13:00', $this->body());
+        $this->get(self::HOST, '/avisos');
+        $this->assertStringContainsString('4 de julho de 2099, das 09:00 às 13:00', $this->body());
+    }
+
+/**
  * An event needs a start; saved in Lisbon time, it shows in the public agenda
  * with the same time.
  *

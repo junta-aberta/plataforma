@@ -8,12 +8,14 @@
  * @license EUPL-1.2
  */
 
+use App\Core\Content\PhoneNumbers;
 use App\Core\Home\HomeSections;
+use App\Core\Navigation\PublicMenu;
 use App\Core\Search\SearchProviders;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
-    Configure::write('Features.urls.directory', '/diretorio');
+    PublicMenu::add('contact', 'directory', 20, 'Contactos úteis', '/diretorio');
     Configure::write('Features.adminUrls.directory', '/gestao/diretorio');
 
     // Stored value => label, in the order they are shown; the same for every junta.
@@ -27,11 +29,21 @@ use Nata\ORM\TableRegistry;
         'other' => 'Outros',
     ]);
 
+    // "Contactos úteis", in the side column of the home page.
     HomeSections::register('directory', 'directory', 50, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
         $items = TableRegistry::get('Directory.DirectoryEntries')->find('published')->andWhere(['DirectoryEntries.on_home' => 1])->limit(8)->toArray();
+        if ($items === []) {
+            return null;
+        }
+        $numbers = [];
+        foreach ($items as $entry) {
+            if ((string)$entry->phone !== '') {
+                $numbers[(string)$entry->name] = (string)$entry->phone;
+            }
+        }
 
-        return $items === [] ? null : ['items' => $items];
-    });
+        return ['items' => $items, 'call_note' => PhoneNumbers::listNote($numbers)];
+    }, HomeSections::REGION_ASIDE);
 
 /**
  * Search: the published entries of the directory (name, description, address).

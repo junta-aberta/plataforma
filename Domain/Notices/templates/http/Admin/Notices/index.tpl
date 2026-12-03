@@ -11,8 +11,9 @@
             <thead>
                 <tr>
                     <th scope="col">Título</th>
+                    <th scope="col">Quando acontece</th>
                     <th scope="col">Estado</th>
-                    <th scope="col">Até</th>
+                    <th scope="col">Publicado até</th>
                     <th scope="col"><span class="sr-only">Ações</span></th>
                 </tr>
             </thead>
@@ -20,6 +21,7 @@
                 {foreach $rows as $row}
                 <tr>
                     <td><a href="{$content_url}/{$row->id}/editar" class="text-m-semibold">{$row->title|escape}</a>{if $row->urgent} <span class="text-s-bold text-danger-700">Urgente</span>{/if}</td>
+                    <td>{if $row->occurs_from}{Content->period start=$row->occurs_from end=$row->occurs_until}{else}—{/if}</td>
                     <td>{$row->statusLabel()|escape}</td>
                     <td>{if $row->ends_at}{Content->date value=$row->ends_at format='datetime'}{else}—{/if}</td>
                     <td class="whitespace-nowrap"><a href="{$content_url}/{$row->id}/apagar">Apagar<span class="sr-only"> «{$row->title|escape}»</span></a></td>

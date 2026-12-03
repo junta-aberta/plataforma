@@ -19,7 +19,7 @@
             <tbody>
                 {foreach $rows as $row}
                 <tr>
-                    <td><a href="{$content_url}/{$row->id}/editar" class="text-m-semibold">{$row->title|escape}</a></td>
+                    <td><a href="{$content_url}/{$row->id}/editar" class="text-m-semibold">{$row->title|escape}</a>{if $row->lacksImageDescription()} <span class="status-badge missing-description">Descrição em falta</span>{/if}</td>
                     <td>{$row->statusLabel()|escape}</td>
                     <td>{if $row->published_at}{Content->date value=$row->published_at format='datetime'}{else}—{/if}</td>
                     <td class="whitespace-nowrap">

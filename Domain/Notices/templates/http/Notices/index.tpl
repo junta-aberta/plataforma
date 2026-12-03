@@ -5,11 +5,11 @@
     {if $notices}
     <ul class="mt-32 flex flex-col gap-24 list-none">
         {foreach $notices as $notice}
-        <li{if $notice->urgent} class="border-l-8 border-danger-700 bg-danger-50 p-16"{/if}>
+        <li class="{if $notice->urgent}notice-urgent{else}border-b-2 border-neutral-200 pb-24{/if}">
             <article>
                 {if $notice->urgent}<p class="text-s-bold text-danger-700">Urgente</p>{/if}
                 <h2 class="text-xl-bold"><a href="/avisos/{$notice->id}">{$notice->title|escape}</a></h2>
-                {if $notice->ends_at}<p class="mt-8 text-s-regular text-neutral-800">Em vigor até <time datetime="{Content->isoDate value=$notice->ends_at}">{Content->date value=$notice->ends_at format='datetime'}</time></p>{/if}
+                {include file="file:`$smarty.current_dir`/_when.tpl"}
             </article>
         </li>
         {/foreach}

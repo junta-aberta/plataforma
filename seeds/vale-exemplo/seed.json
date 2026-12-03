@@ -20,7 +20,14 @@
                 "hours": "9h00–12h00 (primeiro sábado do mês)"
             }
         ],
-        "municipal_holiday": "easter+39"
+        "municipal_holiday": "easter+39",
+        "complaints_book_url": "https://livro-de-reclamacoes.example/vale-exemplo",
+        "accessibility_status": "partial",
+        "accessibility_evaluated_on": "2026-11-30",
+        "accessibility_method": "Avaliação automática das páginas principais e avaliação manual com teclado e leitor de ecrã, em novembro de 2026.",
+        "accessibility_issues": "Alguns documentos em PDF publicados antes de 2026 são digitalizações sem texto. A junta envia uma versão acessível a pedido.",
+        "privacy_dpo_name": "Encarregado de proteção de dados da Freguesia de Vale Exemplo",
+        "privacy_dpo_email": "epd@vale-exemplo.example"
     },
     "coat_of_arms": "coat-of-arms.svg",
     "features": "all",
@@ -31,7 +38,9 @@
                 "slug": "arranjo-jardim-praca",
                 "summary": "Começaram os trabalhos de requalificação do jardim.",
                 "body": "Texto de exemplo.",
-                "published_at": "2026-11-20 10:00:00"
+                "image_alt": "Desenho de um jardim com quatro árvores sobre a relva.",
+                "published_at": "2026-11-20 10:00:00",
+                "public_file": {"path": "noticias/jardim.png", "category": "news", "column": "image_path"}
             },
             {
                 "title": "Nova data da assembleia de freguesia",
@@ -53,8 +62,19 @@
                 "title": "Corte de água na rua principal",
                 "body": "Texto de exemplo de um aviso urgente.",
                 "urgent": 1,
+                "occurs_from": "2026-12-04 09:00:00",
+                "occurs_until": "2026-12-04 13:00:00",
                 "starts_at": "2026-12-01 08:00:00",
-                "ends_at": "2026-12-31 23:59:00"
+                "ends_at": "2026-12-04 13:00:00"
+            },
+            {
+                "title": "Atendimento encerrado na véspera de Natal",
+                "body": "Texto de exemplo de um aviso.",
+                "urgent": 0,
+                "occurs_from": "2026-12-24 09:00:00",
+                "occurs_until": "2026-12-24 17:30:00",
+                "starts_at": "2026-12-01 08:00:00",
+                "ends_at": "2026-12-24 23:59:00"
             }
         ],
         "events": [
@@ -764,10 +784,26 @@
         ],
         "highlights": [
             {
-                "title": "Feira de Natal",
-                "subtitle": "Sábado, 13 de dezembro, no Largo da Junta.",
-                "link_url": "/agenda",
+                "title": "Rua da Igreja ganha passeios, iluminação LED e drenagem nova",
+                "label": "Obras · até março de 2027",
+                "subtitle": "A obra avança por troços. Enquanto durar, o trânsito faz-se num só sentido.",
+                "link_url": "/noticias",
                 "position": 1,
+                "featured": 1,
+                "image_alt": "Desenho de uma rua com passeio novo, candeeiros e um cone de obras.",
+                "public_file": {
+                    "path": "destaques/obras.png",
+                    "category": "highlights",
+                    "column": "image_path"
+                }
+            },
+            {
+                "title": "Feira de Natal no Largo da Junta",
+                "label": "Festas",
+                "subtitle": "Sábado, 13 de dezembro, das 10:00 às 19:00.",
+                "link_url": "/agenda",
+                "position": 2,
+                "image_alt": "Desenho de círculos verdes claros sobre fundo verde escuro, como luzes de Natal.",
                 "public_file": {
                     "path": "destaques/feira-de-natal.png",
                     "category": "highlights",
@@ -775,26 +811,11 @@
                 }
             },
             {
-                "title": "Viu um problema na rua?",
-                "subtitle": "Reporte uma ocorrência e acompanhe a resolução.",
-                "link_url": "/ocorrencias",
-                "position": 2,
-                "public_file": {
-                    "path": "destaques/ocorrencias.png",
-                    "category": "highlights",
-                    "column": "image_path"
-                }
-            },
-            {
                 "title": "Atestados e declarações pela internet",
+                "label": "Serviços",
                 "subtitle": "Peça e descarregue sem sair de casa.",
                 "link_url": "/servicos",
-                "position": 3,
-                "public_file": {
-                    "path": "destaques/atestados.png",
-                    "category": "highlights",
-                    "column": "image_path"
-                }
+                "position": 3
             }
         ],
         "streets": [

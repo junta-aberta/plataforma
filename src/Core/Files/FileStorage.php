@@ -84,6 +84,23 @@ class FileStorage {
     }
 
 /**
+ * Deletes a public file of the current tenant by its path (as stored in a
+ * column such as news_items.image_path), if it exists.
+ *
+ * @param string|null $path Path relative to public/ ('' or null: nothing).
+ * @return void
+ */
+    public static function deletePublic(?string $path): void {
+        if ((string)$path === '') {
+            return;
+        }
+        $file = TableRegistry::get('Files.Files')->find()->where(['Files.path' => (string)$path, 'Files.is_public' => 1])->first();
+        if ($file !== null) {
+            self::delete($file);
+        }
+    }
+
+/**
  * Folder of the private files (outside public/).
  *
  * @return string With a trailing separator.

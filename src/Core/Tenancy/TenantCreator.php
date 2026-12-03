@@ -109,9 +109,19 @@ class TenantCreator {
             unset($data['municipal_holiday']);
         }
 
+        // Legal information (also edited by the junta in /gestao/informacao).
+        if (isset($data['accessibility_status']) && !isset(LegalInformation::ACCESSIBILITY_STATUSES[$data['accessibility_status']])) {
+            throw new InvalidArgumentException(sprintf('Estado de acessibilidade inválido: %s', $data['accessibility_status']));
+        }
+        if (!empty($data['complaints_book_url']) && !LegalInformation::isValidComplaintsBookUrl((string)$data['complaints_book_url'])) {
+            throw new InvalidArgumentException(sprintf('Endereço do livro de reclamações inválido: %s', $data['complaints_book_url']));
+        }
+
         return array_intersect_key($data, array_flip([
             'slug', 'name', 'domain', 'concelho', 'distrito', 'concelho_code', 'municipal_holiday', 'primary_color', 'secondary_color',
             'email', 'phone', 'address', 'opening_hours', 'active',
+            'complaints_book_url', 'accessibility_status', 'accessibility_evaluated_on', 'accessibility_method', 'accessibility_issues',
+            'privacy_dpo_name', 'privacy_dpo_email', 'privacy_notes',
         ]));
     }
 

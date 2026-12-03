@@ -90,3 +90,165 @@
         init();
     }
 }());
+
+/*
+ * Main menu of the public site (templates/http/layout.tpl). The groups are
+ * <details> and work without JavaScript; here: only one group open at a time,
+ * Escape closes the open group (focus back on its summary) or the menu of the
+ * small screens (focus back on the "Menu" button), and a click or the focus
+ * outside closes the open group. Below md, the "Menu" button shows and hides
+ * the menu (aria-expanded); the layout adds the "js" class to <html>.
+ */
+(function () {
+    'use strict';
+
+    function init() {
+        var nav = document.getElementById('main-menu');
+        var toggle = document.querySelector('.menu-toggle[aria-controls="main-menu"]');
+        if (!nav) {
+            return;
+        }
+        var groups = Array.prototype.slice.call(nav.querySelectorAll('details[data-menu-group]'));
+
+        function closeGroups(except) {
+            groups.forEach(function (group) {
+                if (group !== except) {
+                    group.open = false;
+                }
+            });
+        }
+
+        function setMenuOpen(open) {
+            if (!toggle) {
+                return;
+            }
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            nav.classList.toggle('is-open', open);
+        }
+
+        groups.forEach(function (group) {
+            group.addEventListener('toggle', function () {
+                if (group.open) {
+                    closeGroups(group);
+                }
+            });
+            group.addEventListener('focusout', function (event) {
+                if (event.relatedTarget && !group.contains(event.relatedTarget) && window.matchMedia('(min-width: 768px)').matches) {
+                    group.open = false;
+                }
+            });
+        });
+
+        if (toggle) {
+            toggle.addEventListener('click', function () {
+                setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true');
+            });
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') {
+                return;
+            }
+            var openGroup = groups.filter(function (group) { return group.open; })[0];
+            if (openGroup) {
+                openGroup.open = false;
+                openGroup.querySelector('summary').focus();
+                return;
+            }
+            if (toggle && nav.classList.contains('is-open') && nav.contains(document.activeElement)) {
+                setMenuOpen(false);
+                toggle.focus();
+            }
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!nav.contains(event.target)) {
+                closeGroups(null);
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+}());
+
+/*
+ * Image of a content form (management, templates/http/Admin/shared/_image_field.tpl):
+ * as soon as a file is chosen, a warning when it is too small or too narrow for
+ * the large use (the same rule as App\Core\Files\ResponsiveImages); and the
+ * marker of the point of interest over the current image follows the choice.
+ * Without JavaScript, the server shows the same warning after saving.
+ */
+(function () {
+    'use strict';
+
+    function largeUseWarning(width, height, minWidth, minHeight) {
+        var ratio = width / height;
+        if (width < minWidth || height < minHeight) {
+            return 'A imagem tem ' + width + ' × ' + height + ' píxeis: para aparecer em grande são precisos pelo menos '
+                + minWidth + ' × ' + minHeight + '. Assim aparece só em tamanho pequeno.';
+        }
+        if (ratio < 1.3 || ratio > 2.1) {
+            return 'A imagem tem ' + width + ' × ' + height + ' píxeis: é demasiado ' + (ratio < 1.3 ? 'alta' : 'estreita')
+                + ' para aparecer em grande (use uma imagem na horizontal, entre 4:3 e 2:1). Assim aparece só em tamanho pequeno.';
+        }
+        return '';
+    }
+
+    function setUp(fieldset) {
+        var input = fieldset.querySelector('input[type="file"]');
+        var warning = fieldset.querySelector('[data-image-size-warning]');
+        var minWidth = parseInt(fieldset.getAttribute('data-large-min-width'), 10);
+        var minHeight = parseInt(fieldset.getAttribute('data-large-min-height'), 10);
+        if (input && warning && window.URL && URL.createObjectURL) {
+            input.addEventListener('change', function () {
+                warning.hidden = true;
+                warning.textContent = '';
+                var file = input.files && input.files[0];
+                if (!file) {
+                    return;
+                }
+                var url = URL.createObjectURL(file);
+                var image = new Image();
+                image.onload = function () {
+                    var text = largeUseWarning(image.naturalWidth, image.naturalHeight, minWidth, minHeight);
+                    warning.textContent = text;
+                    warning.hidden = text === '';
+                    URL.revokeObjectURL(url);
+                };
+                image.onerror = function () {
+                    URL.revokeObjectURL(url);
+                };
+                image.src = url;
+            });
+        }
+
+        var preview = fieldset.querySelector('[data-focus-preview]');
+        if (!preview) {
+            return;
+        }
+        function showFocus() {
+            var checked = fieldset.querySelector('.focus-picker input[type="radio"]:checked');
+            var parts = (checked ? checked.value : '50-50').split('-');
+            preview.style.setProperty('--focus-x', parts[0] + '%');
+            preview.style.setProperty('--focus-y', parts[1] + '%');
+        }
+        Array.prototype.forEach.call(fieldset.querySelectorAll('.focus-picker input[type="radio"]'), function (radio) {
+            radio.addEventListener('change', showFocus);
+        });
+        showFocus();
+    }
+
+    function init() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-image-field]'), setUp);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+}());

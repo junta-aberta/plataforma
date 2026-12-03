@@ -1,15 +1,17 @@
 {* Documents section of the home page: the 5 latest published documents
-   ($section.items, $section.files). *}
-<section aria-labelledby="home-documents">
-    <h2 id="home-documents" class="text-xl-bold text-neutral-900">Documentos recentes</h2>
-    <ul class="mt-16 flex flex-col gap-16 list-none">
+   ($section.items, $section.files), as rows like the news. *}
+<section aria-labelledby="home-documents" class="home-news">
+    <h2 id="home-documents" class="section-title">Documentos recentes</h2>
+    <ul class="news-rows">
         {foreach $section.items as $item}
         {$file = $section.files[$item->file_id]|default:null}
-        <li>
-            <p class="text-m-semibold">{if $file}<a href="/ficheiros/{$file->uuid|escape}">{$item->title|escape}</a>{else}{$item->title|escape}{/if}</p>
-            <p class="text-s-regular text-neutral-700">{$item->categoryLabel()|escape} · <time datetime="{Content->isoDate value=$item->published_at}">{Content->date value=$item->published_at}</time>{if $file} · {Content->fileInfo name=$file->original_name bytes=$file->size}{/if}</p>
+        <li class="news-row">
+            <div class="news-row-text">
+                <h3 class="news-row-title">{if $file}<a href="/ficheiros/{$file->uuid|escape}">{$item->title|escape}</a>{else}{$item->title|escape}{/if}</h3>
+                <p class="news-row-date">{$item->categoryLabel()|escape} · <time datetime="{Content->isoDate value=$item->published_at}">{Content->date value=$item->published_at}</time>{if $file} · {Content->fileInfo name=$file->original_name bytes=$file->size}{/if}</p>
+            </div>
         </li>
         {/foreach}
     </ul>
-    <p class="mt-16"><a href="/documentos" class="text-m-semibold">Ver todos os documentos</a></p>
+    <p><a href="/documentos" class="more-link">Todos os documentos{include file='shared/_icon.tpl' name='arrow' size=18}</a></p>
 </section>

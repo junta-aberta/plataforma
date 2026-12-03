@@ -1,13 +1,23 @@
-{* Urgent notices in force, at the top of the home page ($section.items). *}
-<section aria-labelledby="home-urgent-notices" class="border-l-8 border-danger-700 bg-danger-50 p-24">
-    <h2 id="home-urgent-notices" class="text-xl-bold text-neutral-900">Avisos urgentes</h2>
-    <ul class="mt-16 flex flex-col gap-16 list-none">
+{* Urgent notices in force, at the very top of the home page, full width, above
+   the main tasks ($section.items): when each one happens in evidence, the
+   start of its text and the link to the whole notice. The "Aviso urgente"
+   label says it; the red only helps. *}
+<section aria-labelledby="home-urgent-notices" class="urgent-band">
+    <h2 id="home-urgent-notices" class="sr-only">Avisos urgentes</h2>
+    <ul class="content urgent-list">
         {foreach $section.items as $notice}
-        <li>
-            <h3 class="text-l-bold"><a href="/avisos/{$notice->id}">{$notice->title|escape}</a></h3>
-            {if $notice->ends_at}<p class="mt-8 text-s-regular text-neutral-800">Até <time datetime="{Content->isoDate value=$notice->ends_at}">{Content->date value=$notice->ends_at format='datetime'}</time></p>{/if}
+        <li class="urgent-item">
+            <span class="urgent-icon">{include file='shared/_icon.tpl' name='warning' size=34}</span>
+            <div class="urgent-text">
+                <p class="urgent-kicker">Aviso urgente</p>
+                <h3 class="urgent-title">{$notice->title|escape}</h3>
+                {if $notice->occurs_from}
+                <p class="urgent-when">{include file='shared/_icon.tpl' name='calendar' size=20}<time datetime="{Content->isoDate value=$notice->occurs_from}">{Content->period start=$notice->occurs_from end=$notice->occurs_until}</time></p>
+                {/if}
+                {if $notice->body}<p class="urgent-body">{$notice->body|strip|truncate:180:'…'|escape}</p>{/if}
+            </div>
+            <a href="/avisos/{$notice->id}" class="urgent-link">Ver aviso completo<span class="sr-only">: {$notice->title|escape}</span></a>
         </li>
         {/foreach}
     </ul>
-    <p class="mt-16"><a href="/avisos" class="text-m-semibold">Ver todos os avisos</a></p>
 </section>

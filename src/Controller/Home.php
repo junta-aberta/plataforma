@@ -8,6 +8,8 @@
 namespace App\Controller;
 
 use App\Core\Home\HomeSections;
+use App\Core\Home\HomeTasks;
+use App\Core\Home\UpcomingDays;
 
 /**
  * Public home page of the tenant.
@@ -27,13 +29,22 @@ class Home extends App {
     }
 
 /**
- * Name, coat of arms, opening hours, contacts and the sections the modules of
- * the enabled features register (HomeSections): urgent notices, news, events...
+ * What the resident comes to do: urgent notices first, the main tasks of the
+ * enabled modules (HomeTasks) with the search, the next days in the freguesia
+ * (UpcomingDays: events, notices with a date), then the sections the modules
+ * register (HomeSections), by region: highlights, news and documents in the
+ * main column and the useful contacts at the side. The name, coat of arms,
+ * opening hours and contacts are in the layout (header and footer), never
+ * repeated here.
  *
  * @return void
  */
     public function index(): void {
-        $this->set('home_sections', HomeSections::forCurrentTenant());
+        $this->set([
+            'home_tasks' => HomeTasks::forCurrentTenant(),
+            'upcoming_days' => UpcomingDays::forCurrentTenant(5),
+            'home_regions' => HomeSections::byRegionForCurrentTenant(),
+        ]);
     }
 
 }

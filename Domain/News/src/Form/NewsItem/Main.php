@@ -8,14 +8,19 @@
 namespace Domain\News\Form\NewsItem;
 
 use App\Form\App;
+use App\Form\Traits\ImageFieldsTrait;
 
 /**
  * Create and edit a news item (management area).
  *
  * The publication date is typed in Lisbon time and stored in UTC; empty means a
- * draft, a future date schedules the publication.
+ * draft, a future date schedules the publication. The optional image is sent
+ * with the form (not AJAX; the input is written in the template and checked by
+ * the controller with App\Controller\Admin\Traits\ManagesImage).
  */
 class Main extends App {
+
+    use ImageFieldsTrait;
 
 /**
  * Loads the elements.
@@ -24,8 +29,10 @@ class Main extends App {
  */
     public function initialize() {
         parent::initialize();
+        $this->ajax(false);
+        $this->allowFiles(true);
 
-        $this->elements()->loadAll([
+        $this->elements()->loadAll(array_merge([
             $this->fieldFormError(),
             [
                 'type' => 'text',
@@ -58,7 +65,7 @@ class Main extends App {
                 'format' => 'Y-m-d\TH:i',
                 'prepend' => false,
             ],
-        ]);
+        ], $this->fieldsImage()));
     }
 
 }

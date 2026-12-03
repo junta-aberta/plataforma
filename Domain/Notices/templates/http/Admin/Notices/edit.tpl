@@ -9,8 +9,16 @@
                 {Form->render field='title'}
                 {Form->render field='body'}
                 {Form->render field='urgent'}
-                {Form->render field='starts_at'}
-                {Form->render field='ends_at'}
+                <fieldset class="flex flex-col gap-24">
+                    <legend class="text-l-bold">Data do acontecimento</legend>
+                    {Form->render field='occurs_from'}
+                    {Form->render field='occurs_until'}
+                </fieldset>
+                <fieldset class="flex flex-col gap-24">
+                    <legend class="text-l-bold">Publicação no site</legend>
+                    {Form->render field='starts_at'}
+                    {Form->render field='ends_at'}
+                </fieldset>
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="{$content_url}" class="button button-secondary">Cancelar</a>

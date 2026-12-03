@@ -135,7 +135,7 @@ class TenantErrorPagesTest extends HttpTestCase {
         $body = $this->body();
         $this->assertStringContainsString('<title>' . $title . ' · ' . $tenantName . '</title>', $body);
         $this->assertStringContainsString('<h1 class="text-2xl-bold">' . $title . '</h1>', $body);
-        $this->assertMatchesRegularExpression('#<header class="bg-primary[^"]*">.*' . preg_quote($tenantName, '#') . '#s', $body);
+        $this->assertMatchesRegularExpression('#<header class="site-header">.*' . preg_quote($tenantName, '#') . '#s', $body);
         $this->assertStringContainsString('--tenant-primary:#1f5f8b', $body);
         $this->assertStringContainsString('<meta name="robots" content="noindex">', $body);
     }

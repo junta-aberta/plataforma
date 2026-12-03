@@ -12,12 +12,13 @@
 use App\Core\Auth\Roles;
 use App\Core\Files\FilePolicy;
 use App\Core\Home\HomeSections;
+use App\Core\Navigation\PublicMenu;
 use App\Core\Search\SearchProviders;
 use Domain\Documents\Model\Table\Documents;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
-    Configure::write('Features.urls.documents', '/documentos');
+    PublicMenu::add('freguesia', 'documents', 30, 'Documentos', '/documentos');
     Configure::write('Features.adminUrls.documents', '/gestao/documentos');
 
     Configure::write('Documents', [

@@ -11,14 +11,18 @@
 
 use App\Core\Auth\Roles;
 use App\Core\Files\FilePolicy;
+use App\Core\Home\HomeTasks;
 use App\Core\Inbox\InboxTypes;
+use App\Core\Navigation\PublicMenu;
+use App\Core\Privacy\PrivacyNotices;
 use App\Core\Retention\RetentionJobs;
 use Domain\Issues\Model\Table\IssuePhotos;
 use Domain\Issues\Model\Table\Issues;
 use Domain\Issues\Service\IssueReports;
 use Nata\Core\Configure;
 
-    Configure::write('Features.urls.issues', '/ocorrencias');
+    PublicMenu::add('issues', 'issues', 10, 'Ocorrências', '/ocorrencias');
+    HomeTasks::register('issues.report', 'issues', 20, 'Reportar uma ocorrência', 'Buraco na estrada, iluminação avariada, lixo por recolher.', '/ocorrencias/nova', 'pin');
 
     Configure::write('Issues', [
         // Stored value => label. The same for every junta (no per-junta lists).
@@ -68,3 +72,14 @@ use Nata\Core\Configure;
 
         return (new IssueReports())->purgeUnconfirmed($before);
     });
+
+/**
+ * Privacy policy: what a reported issue collects.
+ */
+    PrivacyNotices::register('issues', 'issues', 40, fn (): array => [
+        'title' => 'Ocorrências reportadas',
+        'data' => 'Nome e email de quem reporta, a descrição, o local (morada e, se o autorizar, a localização do telemóvel) e as fotografias, que podem mostrar pessoas, carros ou casas.',
+        'purpose' => 'Resolver o problema reportado, informar quem o reportou e planear a manutenção do espaço público. As fotografias só são vistas pela junta.',
+        'basis' => 'Exercício de funções de interesse público da junta (artigo 6.º, n.º 1, alínea e), do RGPD).',
+        'retention' => sprintf('Uma ocorrência que não seja confirmada pelo link enviado por email é apagada ao fim de %d dias, com as fotografias. As confirmadas são guardadas enquanto forem precisas para o tratamento e pelo prazo de arquivo a que a junta está obrigada.', (int)Configure::read('Issues.unconfirmedDays')),
+    ]);

@@ -185,10 +185,16 @@ class ServiceDocumentsHttpTest extends HttpTestCase {
         $this->assertSame(1, $this->withTenant($this->_tenant, fn () => TableRegistry::get('Services.ServiceDocuments')->find()->count()));
         $this->_logout();
 
-        // The fregues downloads it; another fregues cannot.
+        // The fregues downloads it, also from "Os meus documentos" of the
+        // Balcão digital; another fregues cannot.
         $this->_login('ana@exemplo.test');
         $this->get(self::HOST, '/servicos/pedidos/' . $requestId);
         $this->assertStringContainsString('/ficheiros/' . $pdfFile->uuid, $this->body());
+        $this->get(self::HOST, '/balcao');
+        $this->assertStringContainsString('href="/balcao/documentos" class="task-card"', $this->body());
+        $this->get(self::HOST, '/balcao/documentos');
+        $this->assertStringContainsString('<a href="/ficheiros/' . $pdfFile->uuid . '">Atestado de residência</a>', $this->body());
+        $this->assertStringContainsString('N.º 1/' . gmdate('Y'), $this->body());
         $this->get(self::HOST, '/ficheiros/' . $pdfFile->uuid);
         $this->assertSame(200, $this->statusCode());
         $this->assertStringStartsWith('application/pdf', (string)$this->header('Content-Type'));
@@ -196,6 +202,8 @@ class ServiceDocumentsHttpTest extends HttpTestCase {
         $this->_login('rui@exemplo.test');
         $this->get(self::HOST, '/ficheiros/' . $pdfFile->uuid);
         $this->assertSame(404, $this->statusCode());
+        $this->get(self::HOST, '/balcao/documentos');
+        $this->assertStringContainsString('Ainda não há documentos emitidos para si.', $this->body());
         $this->get(self::HOST, '/servicos/pedidos/' . $requestId);
         $this->assertSame(404, $this->statusCode());
         $this->_logout();

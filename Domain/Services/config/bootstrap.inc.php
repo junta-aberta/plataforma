@@ -11,10 +11,15 @@
  * @license EUPL-1.2
  */
 
+use App\Core\Account\AccountDocuments;
+use App\Core\Account\AccountLinks;
 use App\Core\Auth\Permissions;
 use App\Core\Auth\Roles;
 use App\Core\Files\FilePolicy;
+use App\Core\Home\HomeTasks;
 use App\Core\Inbox\InboxTypes;
+use App\Core\Navigation\PublicMenu;
+use App\Core\Privacy\PrivacyNotices;
 use App\Core\Retention\RetentionJobs;
 use App\Core\Search\SearchProviders;
 use Domain\Services\Model\Table\ServiceDocuments;
@@ -24,7 +29,14 @@ use Domain\Services\Service\OnlineRequests;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
-    Configure::write('Features.urls.services', '/servicos');
+    PublicMenu::add('services', 'services', 10, 'Todos os serviços', '/servicos');
+    AccountLinks::register('services.requests', 'services', 10, 'Os meus pedidos', 'Os pedidos que fez à junta e o ponto em que estão.', '/servicos/pedidos');
+    AccountLinks::register('services.documents', 'services', 20, 'Os meus documentos', 'Os atestados e as declarações que a junta emitiu para si, para descarregar.', '/balcao/documentos');
+    // "Pedir um atestado": only when the junta has published services that issue documents.
+    HomeTasks::register('services.documents', 'services', 10, 'Pedir um atestado', 'Residência, agregado familiar e outros atestados e declarações.', '/servicos?tipo=documentos', 'document', function (): bool {
+        return TableRegistry::get('Services.Services')->find('published')->andWhere(['Services.issues_document' => 1])->count() > 0;
+    });
+    HomeTasks::register('services.catalog', 'services', 30, 'Serviços da junta', 'Todos os pedidos que a junta trata, com prazos e documentos.', '/servicos', 'grid');
     Configure::write('Features.adminUrls.services', '/gestao/servicos');
     Configure::write('Permissions.available.services/restricted', 'Tratar pedidos com dados sensíveis (atestados e outros serviços marcados como sensíveis)');
 
@@ -71,6 +83,36 @@ use Nata\ORM\TableRegistry;
     unset($serviceFilePolicy);
 
 /**
+ * "Os meus documentos" (Balcão digital): the documents issued for the requests
+ * of an account (atestados, declarações), with their PDF.
+ */
+    AccountDocuments::register('services', 'services', function (int $userId): array {
+        $requestIds = array_map('intval', array_column(TableRegistry::get('Services.ServiceRequests')->find()
+            ->select(['ServiceRequests.id'])->where(['ServiceRequests.user_id' => $userId])->hydrate(false)->toArray(), 'id'));
+        if ($requestIds === []) {
+            return [];
+        }
+        $issued = TableRegistry::get('Services.ServiceDocuments')->find()
+            ->where(['ServiceDocuments.service_request_id IN' => $requestIds, 'ServiceDocuments.file_id IS NOT' => null])
+            ->toArray();
+        if ($issued === []) {
+            return [];
+        }
+        $uuids = [];
+        foreach (TableRegistry::get('Files.Files')->find()->where(['Files.id IN' => array_map(fn ($document) => (int)$document->file_id, $issued)])->toArray() as $file) {
+            $uuids[(int)$file->id] = (string)$file->uuid;
+        }
+        $documents = [];
+        foreach ($issued as $document) {
+            if (isset($uuids[(int)$document->file_id])) {
+                $documents[] = ['title' => (string)$document->title, 'reference' => 'N.º ' . $document->reference(), 'issued_at' => $document->issued_at, 'url' => '/ficheiros/' . $uuids[(int)$document->file_id]];
+            }
+        }
+
+        return $documents;
+    });
+
+/**
  * The requests are followed up in the inbox (/gestao/pedidos), each one on its
  * page of the management area; a request is done only after the checks of its
  * service (identity in person, witnesses).
@@ -88,6 +130,17 @@ use Nata\ORM\TableRegistry;
         return (new OnlineRequests())->purgeUnconfirmed($before);
     });
     RetentionJobs::register('services.retention', fn (): int => (new OnlineRequests())->purgeExpired());
+
+/**
+ * Privacy policy: what the requests of the services collect.
+ */
+    PrivacyNotices::register('services', 'services', 20, fn (): array => [
+        'title' => 'Pedidos de serviços (atestados, declarações e outros)',
+        'data' => 'Os dados que cada serviço pede no formulário (por exemplo, nome, morada, número de identificação fiscal, agregado familiar ou testemunhas), os documentos anexados, os documentos emitidos pela junta e o estado do pedido.',
+        'purpose' => 'Tratar o pedido, emitir o documento pedido e permitir que quem o recebe confirme que é verdadeiro (código de verificação). Os pedidos com dados sensíveis só são vistos pelos trabalhadores com permissão para isso.',
+        'basis' => 'Exercício de funções de interesse público e cumprimento de obrigações legais da junta (artigo 6.º, n.º 1, alíneas c) e e), do RGPD).',
+        'retention' => sprintf('Um pedido sem conta que não seja confirmado pelo link enviado por email é apagado ao fim de %d dias, com os documentos. Os restantes são guardados pelo prazo de cada serviço, indicado na sua página, ou, sem prazo, pelo prazo de arquivo a que a junta está obrigada.', (int)Configure::read('Services.unconfirmedDays')),
+    ]);
 
 /**
  * The search (/pesquisa) finds the published services.

@@ -1,0 +1,281 @@
+<?php
+/**
+ * Junta Aberta: tests
+ *
+ * @license EUPL-1.2
+ */
+
+namespace TestCase\Http;
+
+use App\Core\Tenancy\Model\Entity\Tenant;
+use DateTimeImmutable;
+use DateTimeZone;
+use Nata\ORM\TableRegistry;
+use TestCase\HttpTestCase;
+
+/**
+ * The public site through real requests: the menu grouped by subject (only
+ * with the enabled modules), the main tasks and the regions of the home page,
+ * no repeated identity, the images of the news and when a notice happens.
+ */
+class PublicSiteHttpTest extends HttpTestCase {
+
+/**
+ * Host of the test tenant.
+ *
+ * @var string
+ */
+    private const HOST = 'site.localhost';
+
+/**
+ * Tenant of the test.
+ *
+ * @var \App\Core\Tenancy\Model\Entity\Tenant
+ */
+    private Tenant $_tenant;
+
+/**
+ * Tenant with a coat of arms, opening hours and contacts.
+ *
+ * @return void
+ */
+    protected function setUp(): void {
+        parent::setUp();
+        $this->_tenant = $this->createTenant('site', [
+            'name' => 'Freguesia do Site',
+            'phone' => '200 000 000',
+            'email' => 'geral@site.example',
+            'opening_hours' => [['days' => 'Segunda a sexta', 'hours' => '9h00–17h00']],
+        ]);
+    }
+
+/**
+ * The groups follow the enabled modules: a group with one entry is a link, one
+ * with several opens a list; the pages are entries of "A Freguesia", never a
+ * top entry; at most six top entries; the current page is marked.
+ *
+ * @return void
+ */
+    public function testMenuGroupedBySubject(): void {
+        $this->setFeatures($this->_tenant, ['news' => true, 'issues' => true, 'pages' => true, 'orgaos' => true]);
+        $this->_save('Pages.Pages', [['title' => 'História', 'slug' => 'historia', 'body' => 'Texto.', 'published' => 1]]);
+
+        $this->get(self::HOST, '/noticias');
+        $menu = $this->_menu();
+        $this->assertStringContainsString('<summary class="site-menu-link">A Freguesia</summary>', $menu);
+        $this->assertStringContainsString('href="/paginas/historia"', $menu);
+        $this->assertStringContainsString('href="/orgaos"', $menu);
+        $this->assertStringNotContainsString('href="/paginas"', $menu, '"Páginas" is not an entry.');
+        // One entry each: plain links with the group's name.
+        $this->assertStringContainsString('href="/noticias" class="site-menu-link" aria-current="page">Notícias e Agenda</a>', $menu);
+        $this->assertStringContainsString('href="/ocorrencias" class="site-menu-link">Ocorrências</a>', $menu);
+        // Disabled modules: no group.
+        $this->assertStringNotContainsString('Serviços', $menu);
+        $this->assertStringNotContainsString('Contacto', $menu);
+
+        $this->setFeatures($this->_tenant, ['notices' => true, 'events' => true, 'services' => true, 'requests' => true, 'directory' => true, 'documents' => true, 'streets' => true]);
+        $this->get(self::HOST, '/agenda');
+        $menu = $this->_menu();
+        $this->assertSame(6, substr_count($menu, 'class="site-menu-link'), 'Início and the five groups.');
+        $this->assertStringContainsString('<summary class="site-menu-link is-current">Notícias e Agenda</summary>', $menu);
+        $this->assertStringContainsString('<a href="/agenda" aria-current="page">Agenda</a>', $menu);
+        $this->assertStringContainsString('<a href="/servicos" class="site-menu-link">Serviços</a>', $menu, 'The atestados are services: one entry.');
+        $this->assertStringContainsString('<summary class="site-menu-link">Contacto</summary>', $menu);
+        $this->assertStringContainsString('href="/diretorio"', $menu);
+    }
+
+/**
+ * The home page starts with the tasks of the enabled modules; the name, the
+ * coat of arms, the opening hours and the contacts are only in the header and
+ * footer; the useful contacts of the directory are at the side.
+ *
+ * @return void
+ */
+    public function testHomePage(): void {
+        $this->setFeatures($this->_tenant, ['issues' => true, 'requests' => true, 'directory' => true]);
+        $this->_save('Directory.DirectoryEntries', [['category' => 'pharmacy', 'name' => 'Farmácia do Site', 'phone' => '200 000 010', 'on_home' => 1, 'published' => 1]]);
+
+        $this->get(self::HOST, '/');
+        $body = $this->body();
+        $this->assertStringContainsString('id="home-tasks"', $body);
+        $this->assertStringContainsString('href="/ocorrencias/nova" class="task-card"', $body);
+        $this->assertStringContainsString('href="/contacto" class="task-card"', $body);
+        $this->assertStringNotContainsString('Pedir um atestado', $body, 'Disabled module: no task.');
+        $this->assertLessThan(strpos($body, 'id="home-directory"'), strpos($body, 'id="home-tasks"'));
+        $this->assertStringContainsString('Farmácia do Site', $body);
+
+        $this->assertStringContainsString('Chamadas para a rede fixa nacional.', $body);
+
+        $this->assertSame(1, substr_count($body, 'Atendimento na junta'));
+        $this->assertSame(1, substr_count($body, 'href="mailto:geral@site.example"'));
+        $this->assertStringContainsString('(rede fixa nacional)', $body);
+        $this->assertSame(1, substr_count($body, '<h1'));
+        $this->assertStringContainsString('O que precisa de tratar?', $body);
+
+        $this->setFeatures($this->_tenant, ['issues' => false, 'requests' => false, 'directory' => false]);
+        $this->get(self::HOST, '/');
+        $this->assertStringNotContainsString('class="task-card"', $this->body());
+        $this->assertStringNotContainsString('O que precisa de tratar?', $this->body(), 'No tasks: the title is the name.');
+    }
+
+/**
+ * "Próximos dias na freguesia": events and notices with a date, by date, with
+ * their kind; hidden when nothing is coming.
+ *
+ * @return void
+ */
+    public function testUpcomingDays(): void {
+        $this->setFeatures($this->_tenant, ['events' => true, 'notices' => true]);
+        $this->get(self::HOST, '/');
+        $this->assertStringNotContainsString('id="home-upcoming"', $this->body());
+
+        $this->_save('Events.Events', [
+            ['title' => 'Feira anual', 'starts_at' => '2099-03-13 10:00:00', 'ends_at' => '2099-03-13 19:00:00', 'location' => 'Largo da Junta'],
+            ['title' => 'Festa passada', 'starts_at' => '2001-01-01 10:00:00'],
+        ]);
+        $this->_save('Notices.Notices', [
+            ['title' => 'Corte de água', 'occurs_from' => '2099-03-04 09:00:00', 'occurs_until' => '2099-03-04 13:00:00'],
+            ['title' => 'Aviso sem data'],
+            ['title' => 'Aviso futuro', 'occurs_from' => '2099-03-01 09:00:00', 'starts_at' => '2099-02-01 00:00:00'],
+        ]);
+
+        $this->get(self::HOST, '/');
+        $body = $this->body();
+        $this->assertStringContainsString('id="home-upcoming"', $body);
+        $this->assertLessThan(strpos($body, 'Feira anual'), strpos($body, 'Corte de água'), 'By date.');
+        $this->assertStringContainsString('<li class="upcoming-item upcoming-notice">', $body);
+        $this->assertStringContainsString('Sexta-feira, 10:00–19:00 · Largo da Junta', $body);
+        $this->assertStringNotContainsString('Festa passada', $body);
+        $this->assertStringNotContainsString('Aviso sem data', $body);
+        $this->assertStringNotContainsString('Aviso futuro', $body, 'A notice not published yet.');
+        $this->assertStringContainsString('href="/agenda" class="section-head-link"', $body);
+    }
+
+/**
+ * The account is in the header of every page: "Entrar" without a session,
+ * "Balcão digital" with one, whose page has the links of the modules.
+ *
+ * @return void
+ */
+    public function testAccountInTheHeader(): void {
+        $this->setFeatures($this->_tenant, ['services' => true, 'news' => true]);
+        $this->get(self::HOST, '/noticias');
+        $this->assertStringContainsString('<a href="/entrar" class="header-account">', $this->body());
+
+        $this->withTenant($this->_tenant, function () {
+            TableRegistry::get('Auth.Users')->save(['email' => 'ana@site.example', 'name' => 'Ana', 'password_hash' => password_hash('uma frase longa de teste', PASSWORD_DEFAULT), 'active' => 1]);
+        });
+        $this->get(self::HOST, '/balcao');
+        $this->assertSame(302, $this->statusCode(), 'Only with a session.');
+        $this->get(self::HOST, '/entrar');
+        $this->post(self::HOST, '/entrar', ['auth__login' => ['email' => 'ana@site.example', 'password' => 'uma frase longa de teste']]);
+
+        $this->get(self::HOST, '/noticias');
+        $this->assertStringContainsString('<a href="/balcao" class="header-account">', $this->body());
+        $this->assertStringNotContainsString('href="/entrar" class="header-account"', $this->body());
+        $this->get(self::HOST, '/balcao');
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('href="/servicos/pedidos" class="task-card"', $this->body());
+        $this->assertStringNotContainsString('href="/atestados" class="task-card"', $this->body(), 'Disabled module.');
+        $this->assertStringNotContainsString('href="/gestao"', $this->body(), 'Not a management account.');
+    }
+
+/**
+ * A news item with an image shows it in the list and on the home page
+ * and on its page, always with its description; one without has none.
+ *
+ * @return void
+ */
+    public function testNewsImages(): void {
+        $this->setFeatures($this->_tenant, ['news' => true]);
+        $this->_save('News.NewsItems', [
+            ['title' => 'Com imagem', 'slug' => 'com-imagem', 'image_path' => 'tenants/1/news/imagem.png', 'image_alt' => 'Uma praça', 'published_at' => $this->_utc('-2 days')],
+            ['title' => 'Sem imagem', 'slug' => 'sem-imagem', 'published_at' => $this->_utc('-1 day')],
+        ]);
+
+        foreach (['/' => 'news-row-image', '/noticias' => 'news-item-image'] as $path => $class) {
+            $this->get(self::HOST, $path);
+            $this->assertSame(1, substr_count($this->body(), 'class="' . $class . '"'), $path);
+            $this->assertStringContainsString('<img src="/tenants/1/news/imagem.png" alt="Uma praça" class="' . $class . '"', $this->body(), $path);
+        }
+        $this->assertStringContainsString('Sem imagem', $this->body());
+        $this->get(self::HOST, '/noticias/com-imagem');
+        $this->assertStringContainsString('<img src="/tenants/1/news/imagem.png" alt="Uma praça"', $this->body());
+        $this->get(self::HOST, '/noticias/sem-imagem');
+        $this->assertStringNotContainsString('tenants/1/news', $this->body());
+
+        // With its size known: the copies in srcset, the size of the use, the point of interest.
+        $this->withTenant($this->_tenant, function () {
+            $table = TableRegistry::get('News.NewsItems');
+            $item = $table->find()->where(['NewsItems.slug' => 'com-imagem'])->first();
+            $item->set(['image_width' => 1500, 'image_height' => 1000, 'image_focus_x' => 100, 'image_focus_y' => 0]);
+            $table->save($item);
+        });
+        $this->get(self::HOST, '/');
+        $this->assertStringContainsString('<img src="/tenants/1/news/imagem-640w.png" srcset="/tenants/1/news/imagem-320w.png 320w, /tenants/1/news/imagem-640w.png 640w, /tenants/1/news/imagem-960w.png 960w, /tenants/1/news/imagem-1280w.png 1280w, /tenants/1/news/imagem.png 1500w" sizes="(min-width: 768px) 160px, 88px" width="1500" height="1000" alt="Uma praça" class="news-row-image" style="object-position: 100% 0%" loading="lazy"', $this->body());
+    }
+
+/**
+ * When a notice happens is shown in evidence (list, page and home page),
+ * distinct from the period it is published.
+ *
+ * @return void
+ */
+    public function testNoticeOccurrence(): void {
+        $this->setFeatures($this->_tenant, ['notices' => true]);
+        $this->_save('Notices.Notices', [
+            ['title' => 'Corte de água', 'urgent' => 1, 'occurs_from' => '2099-03-04 09:00:00', 'occurs_until' => '2099-03-04 13:00:00', 'ends_at' => '2099-03-04 13:00:00'],
+            ['title' => 'Aviso sem data', 'urgent' => 0],
+        ]);
+
+        $this->get(self::HOST, '/avisos');
+        $this->assertStringContainsString('<span class="font-bold">Quando:</span> <time datetime="2099-03-04T09:00:00+00:00">4 de março de 2099, das 09:00 às 13:00</time>', $this->body());
+        $this->assertSame(1, substr_count($this->body(), 'class="notice-when"'));
+        $this->get(self::HOST, '/');
+        $this->assertStringContainsString('<time datetime="2099-03-04T09:00:00+00:00">4 de março de 2099, das 09:00 às 13:00</time>', $this->body());
+        $this->assertSame(1, substr_count($this->body(), 'class="urgent-when"'));
+        $this->assertLessThan(strpos($this->body(), 'id="home-tasks"') ?: PHP_INT_MAX, strpos($this->body(), 'id="home-urgent-notices"'));
+
+        $id = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Notices.Notices')->find()->where(['Notices.title' => 'Corte de água'])->first()->id);
+        $this->get(self::HOST, '/avisos/' . $id);
+        $this->assertStringContainsString('4 de março de 2099, das 09:00 às 13:00', $this->body());
+        $this->assertStringContainsString('disponível até', $this->body());
+    }
+
+/**
+ * The menu of the page shown.
+ *
+ * @return string HTML of the <nav>.
+ */
+    private function _menu(): string {
+        $this->assertSame(1, preg_match('#<nav aria-label="Principal".*?</nav>#s', $this->body(), $match));
+
+        return $match[0];
+    }
+
+/**
+ * Saves rows of a table in the test tenant.
+ *
+ * @param string $table Table (plugin.Table).
+ * @param array<int, array> $rows Rows.
+ * @return void
+ */
+    private function _save(string $table, array $rows): void {
+        $this->withTenant($this->_tenant, function () use ($table, $rows) {
+            foreach ($rows as $row) {
+                $this->assertNotFalse(TableRegistry::get($table)->save($row));
+            }
+        });
+    }
+
+/**
+ * A moment relative to now, in UTC, as stored.
+ *
+ * @param string $modifier Relative time ("-1 day").
+ * @return string
+ */
+    private function _utc(string $modifier): string {
+        return (new DateTimeImmutable($modifier, new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+    }
+
+}

@@ -16,6 +16,7 @@ use App\Core\Auth\Permissions;
 use App\Core\Auth\Roles;
 use App\Core\Features\Features;
 use App\Core\Files\FileStorage;
+use App\Core\Files\ResponsiveImages;
 use App\Core\Inbox\Inbox;
 use App\Core\Tenancy\TenantContext;
 use App\Core\Tenancy\TenantCreator;
@@ -152,9 +153,14 @@ class Seed extends App {
     private function _createUsers(array $users): array {
         $actor = Actor::console($this);
         $links = [];
+        $developmentPassword = self::developmentPassword();
         foreach ($users as $definition) {
             $email = Email::normalize((string)($definition['email'] ?? ''));
-            $user = TableRegistry::get('Auth.Users')->save(['email' => $email, 'name' => (string)$definition['name'], 'active' => 1]);
+            $account = ['email' => $email, 'name' => (string)$definition['name'], 'active' => 1];
+            if ($developmentPassword !== null) {
+                $account['password_hash'] = password_hash($developmentPassword, PASSWORD_DEFAULT);
+            }
+            $user = TableRegistry::get('Auth.Users')->save($account);
             AuditLogger::event('auth.account_created', $actor, TenantContext::id(), 'Account created by the seed', ['user_id' => (int)$user->id]);
             foreach ((array)($definition['role'] ?? Roles::FREGUES) as $role) {
                 Roles::assign((int)$user->id, (string)$role, $actor);
@@ -167,6 +173,23 @@ class Seed extends App {
         }
 
         return $links;
+    }
+
+/**
+ * Password of the sample accounts in development: DEV_PASSWORD of the .env,
+ * only when APP_ENV is local (so that a browser without a screen can log in,
+ * bin/dev-server.php). Anywhere else the accounts get only the link to set
+ * their password.
+ *
+ * @return string|null
+ */
+    public static function developmentPassword(): ?string {
+        $password = (string)env('DEV_PASSWORD', '');
+        if (env('APP_ENV') !== 'local' || strlen($password) < 12) {
+            return null;
+        }
+
+        return $password;
     }
 
 /**
@@ -208,7 +231,14 @@ class Seed extends App {
                     if (!is_file($path)) {
                         throw new InvalidArgumentException(sprintf('Seed: missing file %s.', $record['public_file']['path']));
                     }
-                    $record[(string)$record['public_file']['column']] = (string)FileStorage::storePublic($path, basename($path), (string)$record['public_file']['category'])->path;
+                    $column = (string)$record['public_file']['column'];
+                    $record[$column] = (string)FileStorage::storePublic($path, basename($path), (string)$record['public_file']['category'])->path;
+                    if ($column === 'image_path') {
+                        // An image of the content: its copies in several widths and its size.
+                        $size = ResponsiveImages::generate($record[$column]);
+                        $record['image_width'] = $size['width'] ?? null;
+                        $record['image_height'] = $size['height'] ?? null;
+                    }
                     unset($record['public_file']);
                 }
                 if (in_array($type, ['issues', 'contact_requests'], true) && !isset($record['token_hash'])) {

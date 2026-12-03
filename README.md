@@ -44,6 +44,8 @@ PHP 8.2+ com [NataPHP](https://github.com/nataphp/core), MySQL 8 ou MariaDB 10.1
 
    e abrir `http://vale-exemplo.localhost:8080` (os browsers resolvem `*.localhost` para a própria máquina).
 
+   Para ver as páginas com sessão iniciada num browser sem interface (capturas de ecrã): pôr no `.env` uma `DEV_PASSWORD` (pelo menos 12 caracteres) antes do `seed`, que a dá às contas de exemplo, e abrir `http://vale-exemplo.localhost:8080/__dev/entrar?email=ana.fregues@exemplo.example&next=/balcao` (ou `balcao@vale-exemplo.example` para um funcionário). Só funciona com `APP_ENV=local`, a partir da própria máquina e com este servidor.
+
 6. Testes (usam só a base `_test`, que é reconstruída em cada execução):
 
    ```sh

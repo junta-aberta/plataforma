@@ -92,12 +92,13 @@ class TenantByHostTest extends HttpTestCase {
 
         $this->get('com-noticias.localhost', '/');
         $this->assertStringContainsString('id="home-news"', $this->body());
-        $this->assertStringNotContainsString('id="home-events"', $this->body());
+        $this->assertStringNotContainsString('id="home-upcoming"', $this->body());
         $this->assertStringContainsString('href="/noticias"', $this->body());
 
         $this->get('sem-noticias.localhost', '/');
         $this->assertStringNotContainsString('id="home-news"', $this->body());
-        $this->assertStringContainsString('id="home-events"', $this->body());
+        $this->assertStringNotContainsString('id="home-upcoming"', $this->body(), 'No events coming: no section.');
+        $this->assertStringContainsString('href="/agenda"', $this->body());
         $this->assertStringNotContainsString('href="/noticias"', $this->body());
     }
 

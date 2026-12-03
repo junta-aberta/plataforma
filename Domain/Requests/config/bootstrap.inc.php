@@ -9,13 +9,17 @@
  * @license EUPL-1.2
  */
 
+use App\Core\Home\HomeTasks;
 use App\Core\Inbox\InboxTypes;
+use App\Core\Navigation\PublicMenu;
+use App\Core\Privacy\PrivacyNotices;
 use App\Core\Retention\RetentionJobs;
 use Domain\Requests\Model\Table\ContactRequests;
 use Domain\Requests\Service\ContactMessages;
 use Nata\Core\Configure;
 
-    Configure::write('Features.urls.requests', '/contacto');
+    PublicMenu::add('contact', 'requests', 10, 'Falar com a junta', '/contacto');
+    HomeTasks::register('requests.contact', 'requests', 40, 'Contactar a junta', 'Perguntas, sugestões e reclamações, com resposta por email.', '/contacto', 'phone');
 
     Configure::write('Requests', [
         // Stored value => label, the same for every junta.
@@ -47,3 +51,14 @@ use Nata\Core\Configure;
 
         return (new ContactMessages())->purgeUnconfirmed($before);
     });
+
+/**
+ * Privacy policy: what the contact form collects.
+ */
+    PrivacyNotices::register('requests', 'requests', 30, fn (): array => [
+        'title' => 'Mensagens de contacto',
+        'data' => 'Nome, email, telefone (opcional) e o texto da mensagem; a resposta da junta.',
+        'purpose' => 'Responder à pergunta, sugestão ou reclamação e acompanhar o seu tratamento.',
+        'basis' => 'Exercício de funções de interesse público da junta (artigo 6.º, n.º 1, alínea e), do RGPD).',
+        'retention' => sprintf('Uma mensagem que não seja confirmada pelo link enviado por email é apagada ao fim de %d dias. As confirmadas são guardadas enquanto forem precisas para o tratamento e pelo prazo de arquivo a que a junta está obrigada.', (int)Configure::read('Requests.unconfirmedDays')),
+    ]);

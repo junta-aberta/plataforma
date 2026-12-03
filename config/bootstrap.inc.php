@@ -8,6 +8,8 @@
  * @license EUPL-1.2
  */
 
+use App\Core\Navigation\PublicMenu;
+use App\Core\Privacy\PrivacyNotices;
 use Nata\Cache\Cache;
 use Nata\Core\Configure;
 use Nata\Form\OptionRegistry;
@@ -121,12 +123,32 @@ use Nata\I18n\I18n;
     ]);
 
 /**
- * Features (modules) a tenant can enable: key => name. Each module registers
- * the path of its menu entry in Features.urls.<key> (its config/bootstrap.inc.php).
+ * Privacy policy (/privacidade): the treatments of the core, always on. The
+ * modules register theirs in their bootstraps.
+ */
+    PrivacyNotices::register('accounts', PrivacyNotices::CORE, 10, fn (): array => [
+        'title' => 'Contas do balcão digital',
+        'data' => 'Nome, email, palavra-passe (guardada cifrada, nunca legível) e o papel da conta (freguês ou trabalhador da junta).',
+        'purpose' => 'Entrar no balcão digital para fazer pedidos e acompanhar os pedidos e os documentos emitidos.',
+        'basis' => 'Exercício de funções de interesse público da junta (artigo 6.º, n.º 1, alínea e), do RGPD).',
+        'retention' => 'Enquanto a conta estiver ativa. A conta pode ser desativada a pedido.',
+    ]);
+    PrivacyNotices::register('security', PrivacyNotices::CORE, 90, fn (): array => [
+        'title' => 'Registos de segurança',
+        'data' => 'Entradas e saídas das contas, tentativas de entrada falhadas (o email só cifrado) e o endereço IP de quem as fez.',
+        'purpose' => 'Proteger as contas contra acessos indevidos e saber quem fez cada alteração na gestão.',
+        'basis' => 'Obrigação de segurança do tratamento (artigo 32.º do RGPD).',
+        'retention' => sprintf('As tentativas falhadas são apagadas ao fim de %d dias; os restantes registos são guardados enquanto forem precisos para a segurança e a prestação de contas da junta.', (int)((array)Configure::read('Audit.retentionDays'))['auth.login_failed']),
+    ]);
+
+/**
+ * Features (modules) a tenant can enable: key => name. Each module adds its
+ * entries to the public menu (PublicMenu, grouped by subject) and the path of
+ * its management in Features.adminUrls.<key>, in its config/bootstrap.inc.php.
  */
     Configure::write('Features.available', require __DIR__ . DS . 'features.php');
     // The streets are core (other modules suggest them in their addresses).
-    Configure::write('Features.urls.streets', '/ruas');
+    PublicMenu::add('freguesia', 'streets', 40, 'Ruas', '/ruas');
     Configure::write('Features.adminUrls.streets', '/gestao/ruas');
 
 /**

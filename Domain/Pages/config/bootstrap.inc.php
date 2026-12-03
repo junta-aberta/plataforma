@@ -9,11 +9,20 @@
  * @license EUPL-1.2
  */
 
+use App\Core\Navigation\PublicMenu;
 use App\Core\Search\SearchProviders;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
-    Configure::write('Features.urls.pages', '/paginas');
+    // Each published page is an entry of "A Freguesia" (the institutional pages).
+    PublicMenu::addProvider('freguesia', 'pages', 10, function (): array {
+        $entries = [];
+        foreach (TableRegistry::get('Pages.Pages')->find('published')->limit(8)->toArray() as $page) {
+            $entries[] = ['label' => (string)$page->title, 'url' => '/paginas/' . $page->slug];
+        }
+
+        return $entries;
+    });
     Configure::write('Features.adminUrls.pages', '/gestao/paginas');
 
 /**

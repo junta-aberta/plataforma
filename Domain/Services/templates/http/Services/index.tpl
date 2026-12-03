@@ -1,8 +1,14 @@
 {block name='content'}
 <div class="content py-48">
     <div class="max-w-prose">
+        {if $documents_only}
+        <p class="text-s-regular"><a href="/servicos">← Todos os serviços</a></p>
+        <h1 class="mt-16 text-2xl-bold text-neutral-900">Atestados e declarações</h1>
+        <p class="mt-16 text-m-regular text-neutral-800">Os documentos que a junta emite, o que precisa e como pedir.</p>
+        {else}
         <h1 class="text-2xl-bold text-neutral-900">Serviços</h1>
         <p class="mt-16 text-m-regular text-neutral-800">O que a junta trata, os documentos de que precisa e como pedir. Alguns serviços pedem-se pelo site.</p>
+        {/if}
         {if $auth_user_requests}
         <p class="mt-16 text-m-regular"><a href="/servicos/pedidos">Os meus pedidos</a></p>
         {/if}

@@ -10,6 +10,7 @@ namespace TestCase\Http;
 use App\Command\App as ConsoleCommand;
 use App\Core\Auth\Actor;
 use App\Core\Auth\Roles;
+use App\Core\Files\FileStorage;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use DateTimeInterface;
 use Nata\ORM\Entity;
@@ -178,6 +179,55 @@ class NewsAdminHttpTest extends HttpTestCase {
     }
 
 /**
+ * The optional image: refused when it is not an image; stored, replaced (the
+ * old file deleted), removed, and deleted with the news item.
+ *
+ * @return void
+ */
+    public function testImage(): void {
+        $this->_login('funcionario@exemplo.pt');
+        $fields = ['title' => 'Com imagem', 'summary' => '', 'body' => 'Texto.', 'image_alt' => ' Uma praça ', 'published_at' => '2020-01-10T10:00'];
+
+        $this->get(self::HOST, '/gestao/noticias/nova');
+        $this->assertStringContainsString('enctype="multipart/form-data"', $this->body());
+        $this->postMultipart(self::HOST, '/gestao/noticias/nova', [self::FORM => $fields], ['image' => [['name' => 'imagem.png', 'type' => 'image/png', 'content' => 'não é uma imagem']]]);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Veja o problema na imagem.', $this->body());
+        $this->assertSame(0, $this->_count());
+
+        $this->postMultipart(self::HOST, '/gestao/noticias/nova', [self::FORM => $fields], $this->_image());
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $item = $this->_find('Com imagem');
+        $this->assertSame('Uma praça', $item->image_alt);
+        $firstImage = FileStorage::publicDir() . (string)$item->image_path;
+        $this->assertFileExists($firstImage);
+        $this->assertStringEndsWith('.png', $firstImage);
+
+        $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
+        $this->postMultipart(self::HOST, '/gestao/noticias/' . $item->id . '/editar', [self::FORM => $fields], $this->_image());
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $secondImage = FileStorage::publicDir() . (string)$this->_find('Com imagem')->image_path;
+        $this->assertFileDoesNotExist($firstImage, 'The replaced image is deleted.');
+        $this->assertFileExists($secondImage);
+
+        $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
+        $this->postMultipart(self::HOST, '/gestao/noticias/' . $item->id . '/editar', [self::FORM => ['remove_image' => '1'] + $fields]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $removed = $this->_find('Com imagem');
+        $this->assertNull($removed->image_path);
+        $this->assertNull($removed->image_alt);
+        $this->assertFileDoesNotExist($secondImage);
+
+        $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
+        $this->postMultipart(self::HOST, '/gestao/noticias/' . $item->id . '/editar', [self::FORM => $fields], $this->_image());
+        $thirdImage = FileStorage::publicDir() . (string)$this->_find('Com imagem')->image_path;
+        $this->assertFileExists($thirdImage);
+        $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/apagar');
+        $this->assertSame(303, $this->statusCode());
+        $this->assertFileDoesNotExist($thirdImage, 'Deleted with the news item.');
+    }
+
+/**
  * A news item of another tenant can be neither edited nor deleted.
  *
  * @return void
@@ -202,6 +252,17 @@ class NewsAdminHttpTest extends HttpTestCase {
  */
     private function _count(): int {
         return $this->withTenant($this->_tenant, fn () => TableRegistry::get('News.NewsItems')->find()->count());
+    }
+
+/**
+ * A PNG image to send (1x1).
+ *
+ * @return array<string, array<int, array{name: string, type: string, content: string}>>
+ */
+    private function _image(): array {
+        $png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+        return ['image' => [['name' => 'imagem.png', 'type' => 'image/png', 'content' => base64_decode($png)]]];
     }
 
 /**

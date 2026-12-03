@@ -167,7 +167,7 @@ class PublicContentHttpTest extends HttpTestCase {
         $this->assertSame(200, $this->statusCode(), 'A past event keeps its page.');
 
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('id="home-events"', $this->body());
+        $this->assertStringContainsString('id="home-upcoming"', $this->body());
         $this->assertStringContainsString('Exposição a decorrer', $this->body());
     }
 

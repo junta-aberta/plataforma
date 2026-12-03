@@ -7,6 +7,7 @@
 
 namespace App\View\Helper;
 
+use App\Core\Content\PhoneNumbers;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -32,6 +33,7 @@ class Content extends Helper {
         'datetime' => "d 'de' MMMM 'de' y', às' HH:mm",
         'time' => 'HH:mm',
         'weekday' => "EEEE, d 'de' MMMM",
+        'weekdayOnly' => 'EEEE',
         'day' => 'd',
         'month' => 'MMM',
     ];
@@ -175,6 +177,46 @@ class Content extends Helper {
         }
 
         return implode("\n", $paragraphs);
+    }
+
+/**
+ * The day of the week and the times of a period, for a line beside a date in
+ * evidence: "Domingo, 10:00–19:00", "Terça-feira, 09:00" (no end, or on
+ * another day: only the start).
+ *
+ * Smarty: `{Content->dayTimes start=$item.starts_at end=$item.ends_at}`.
+ *
+ * @param array $params `start` and `end` (optional).
+ * @return string Escaped text.
+ */
+    public function dayTimes(array $params): string {
+        $start = self::toDisplayTimezone($params['start'] ?? null);
+        if ($start === null) {
+            return '';
+        }
+        $end = self::toDisplayTimezone($params['end'] ?? null);
+        $weekday = self::format($start, 'weekdayOnly');
+        $text = mb_strtoupper(mb_substr($weekday, 0, 1)) . mb_substr($weekday, 1) . ', ' . self::format($start, 'time');
+        if ($end !== null && $end > $start && $end->format('Y-m-d') === $start->format('Y-m-d')) {
+            $text .= '–' . self::format($end, 'time');
+        }
+
+        return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    }
+
+/**
+ * What a call to a Portuguese number costs, as the law asks to show next to
+ * it: "(rede fixa nacional)", "(rede móvel nacional)", "(chamada gratuita)".
+ *
+ * Smarty: `{Content->phoneNote number=$tenant->phone}`.
+ *
+ * @param array $params `number`.
+ * @return string Escaped text ('' when the kind is not known).
+ */
+    public function phoneNote(array $params): string {
+        $note = PhoneNumbers::note((string)($params['number'] ?? ''));
+
+        return $note === null ? '' : htmlspecialchars('(' . $note . ')', ENT_QUOTES, 'UTF-8');
     }
 
 /**

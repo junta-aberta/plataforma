@@ -91,6 +91,7 @@ class App extends BaseApp {
         if ($isJuntaAdmin) {
             $entries[] = ['name' => 'Utilizadores', 'url' => '/gestao/utilizadores'];
             $entries[] = ['name' => 'Dados da freguesia', 'url' => '/gestao/freguesia'];
+            $entries[] = ['name' => 'Informação legal', 'url' => '/gestao/informacao'];
         }
 
         $menu = [];

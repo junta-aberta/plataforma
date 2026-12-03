@@ -49,9 +49,15 @@ class Services extends App {
  * @return void
  */
     public function index(): void {
-        $this->_title('Serviços');
+        $documentsOnly = $this->request->query('tipo') === 'documentos';
+        $query = TableRegistry::get('Services.Services')->find('published');
+        if ($documentsOnly) {
+            $query->andWhere(['Services.issues_document' => 1]);
+        }
+        $this->_title($documentsOnly ? 'Atestados e declarações' : 'Serviços');
         $this->set([
-            'services' => TableRegistry::get('Services.Services')->find('published')->toArray(),
+            'services' => $query->toArray(),
+            'documents_only' => $documentsOnly,
             'auth_user_requests' => $this->getAuthUser() !== null,
         ]);
     }

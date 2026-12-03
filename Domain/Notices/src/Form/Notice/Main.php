@@ -11,7 +11,9 @@ use App\Form\App;
 
 /**
  * Create and edit a notice (management area). The dates are typed in Lisbon
- * time and stored in UTC; both are optional.
+ * time and stored in UTC; all are optional. When what the notice announces
+ * happens (occurs_from, occurs_until) is distinct from when the notice is
+ * published (starts_at, ends_at).
  */
 class Main extends App {
 
@@ -49,9 +51,27 @@ class Main extends App {
             ],
             [
                 'type' => 'datetimelocal',
+                'name' => 'occurs_from',
+                'label' => 'Quando acontece: início',
+                'description' => 'O dia e a hora do que o aviso anuncia (por exemplo, do corte de água), em destaque no aviso. Vazio se o aviso não tem data.',
+                'timezone' => 'Europe/Lisbon',
+                'format' => 'Y-m-d\TH:i',
+                'prepend' => false,
+            ],
+            [
+                'type' => 'datetimelocal',
+                'name' => 'occurs_until',
+                'label' => 'Quando acontece: fim',
+                'description' => 'Vazio se é um só momento.',
+                'timezone' => 'Europe/Lisbon',
+                'format' => 'Y-m-d\TH:i',
+                'prepend' => false,
+            ],
+            [
+                'type' => 'datetimelocal',
                 'name' => 'starts_at',
-                'label' => 'Em vigor desde',
-                'description' => 'Vazio: desde já.',
+                'label' => 'Publicar desde',
+                'description' => 'Quando o aviso aparece no site. Vazio: desde já.',
                 'timezone' => 'Europe/Lisbon',
                 'format' => 'Y-m-d\TH:i',
                 'prepend' => false,
@@ -59,8 +79,8 @@ class Main extends App {
             [
                 'type' => 'datetimelocal',
                 'name' => 'ends_at',
-                'label' => 'Em vigor até',
-                'description' => 'Vazio: até ser apagado.',
+                'label' => 'Publicar até',
+                'description' => 'Quando o aviso deixa de aparecer no site. Vazio: até ser apagado.',
                 'timezone' => 'Europe/Lisbon',
                 'format' => 'Y-m-d\TH:i',
                 'prepend' => false,
