@@ -7,6 +7,7 @@
 
 namespace App\Controller\Admin;
 
+use App\Core\Auth\Actor;
 use App\Core\Auth\Roles;
 use App\Core\Auth\StaffAccounts;
 use InvalidArgumentException;
@@ -71,7 +72,7 @@ class Users extends App {
         }
 
         try {
-            $result = StaffAccounts::create((string)$form->data('name'), (string)$form->data('email'), (string)$form->data('role'), (array)$form->data('permissions'), $this->getAuthUser());
+            $result = StaffAccounts::create((string)$form->data('name'), (string)$form->data('email'), (string)$form->data('role'), (array)$form->data('permissions'), Actor::user($this->getAuthUser()));
         } catch (InvalidArgumentException $exception) {
             $form->formError($exception->getMessage());
 

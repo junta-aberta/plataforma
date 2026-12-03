@@ -97,11 +97,12 @@ class StaffAccounts {
  * @param string $email Email.
  * @param string $role Management role.
  * @param array<int, string> $permissions "module/permission" to grant.
- * @param \Nata\ORM\Entity $admin Junta admin who does it.
+ * @param \App\Core\Auth\Actor $actor Who does it: the junta admin, or a platform
+ *   administrator (who invites the first admin of a freguesia).
  * @return array{user: \Nata\ORM\Entity, existing: bool} The account and whether it existed.
  * @throws \InvalidArgumentException Not a management role, or the email already has one.
  */
-    public static function create(string $name, string $email, string $role, array $permissions, Entity $admin): array {
+    public static function create(string $name, string $email, string $role, array $permissions, Actor $actor): array {
         self::_validateRole($role);
         $email = Email::normalize($email);
         $users = TableRegistry::get('Auth.Users');
@@ -110,7 +111,6 @@ class StaffAccounts {
         if ($existing && self::managementRole((int)$user->id) !== null) {
             throw new InvalidArgumentException('Esse email já tem uma conta de gestão.');
         }
-        $actor = Actor::user($admin);
         if (!$existing) {
             $user = $users->save(['email' => $email, 'name' => trim($name), 'active' => 1]);
             AuditLogger::event('auth.account_created', $actor, TenantContext::id(), 'Management account created', ['user_id' => (int)$user->id]);

@@ -275,3 +275,15 @@ msgstr "%s tem %d caracteres. Pode ter no máximo %d caracteres."
 
 msgid "%s has %d characters. Must have at least %d characters."
 msgstr "%s tem %d caracteres. Tem de ter pelo menos %d caracteres."
+
+msgid "Length of %d characters"
+msgstr "%d caracteres."
+
+msgid "Minimum length of %d characters"
+msgstr "Pelo menos %d caracteres."
+
+msgid "Maximum length of %d characters"
+msgstr "No máximo %d caracteres."
+
+msgid "Minimum of %d and maximum of %d characters"
+msgstr "Entre %d e %d caracteres."

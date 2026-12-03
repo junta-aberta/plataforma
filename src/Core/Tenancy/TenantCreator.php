@@ -46,6 +46,8 @@ class TenantCreator {
             $data['opening_hours'] = array_values($data['opening_hours']);
         }
         $tenant = $tenants->save($data + ['active' => 1]);
+        // Read again: the saved entity lacks the default values of the database (the colours).
+        $tenant = $tenants->get($tenant->id);
 
         $auditId = AuditLogger::record('tenancy.tenant_created', $authorization, 'Tenant created: ' . $data['slug'], (int)$tenant->id);
         AuditLogger::finish($auditId, ['insert tenants']);
