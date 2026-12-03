@@ -110,6 +110,9 @@ class PublicSiteHttpTest extends HttpTestCase {
         $this->assertSame(1, substr_count($body, 'href="mailto:geral@site.example"'));
         $this->assertStringContainsString('(rede fixa nacional)', $body);
         $this->assertSame(1, substr_count($body, '<h1'));
+        // Without a coat of arms, the icons of the platform (also for the home screen of phones).
+        $this->assertStringContainsString('<link rel="apple-touch-icon" sizes="180x180" href="/platform/simbolo-favicon-180.png">', $body);
+        $this->assertStringContainsString('<link rel="icon" type="image/png" sizes="32x32" href="/platform/simbolo-favicon-32.png">', $body);
         $this->assertStringContainsString('O que precisa de tratar?', $body);
 
         $this->setFeatures($this->_tenant, ['issues' => false, 'requests' => false, 'directory' => false]);

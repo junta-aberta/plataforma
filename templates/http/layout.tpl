@@ -38,8 +38,7 @@
         <link rel="icon" href="/{$tenant->coat_of_arms_path|escape}">
         <link rel="apple-touch-icon" href="/{$tenant->coat_of_arms_path|escape}">
         {else}
-        <link rel="icon" type="image/svg+xml" href="/platform/simbolo-favicon.svg">
-        <link rel="apple-touch-icon" href="/platform/simbolo-favicon.svg">
+        {include file='shared/_platform_icons.tpl'}
         {/if}
         <script src="/js/htmx.min.js" defer></script>
     </head>

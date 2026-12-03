@@ -17,7 +17,7 @@
         <link rel="preload" href="/fonts/noto-sans/noto-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
         <link rel="stylesheet" href="/css/app.css?v={$css_version}">
         <style>{$tenant_css nofilter}</style>
-        <link rel="icon" type="image/svg+xml" href="/platform/simbolo-favicon.svg">
+        {include file='shared/_platform_icons.tpl'}
         <script src="/js/htmx.min.js" defer></script>
     </head>
     <body class="min-h-screen flex flex-col bg-neutral-50 text-neutral-900 antialiased">
