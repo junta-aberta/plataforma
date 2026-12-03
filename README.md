@@ -1,4 +1,4 @@
-<p><img src="public/platform/junta-aberta-logotipo.svg" alt="Junta Aberta" width="300" height="64"></p>
+<p><img src="resources/junta-aberta-logo/logotipo-horizontal.svg" alt="Junta Aberta" width="317" height="58"></p>
 
 # Junta Aberta
 

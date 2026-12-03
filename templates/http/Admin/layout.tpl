@@ -17,7 +17,7 @@
         <link rel="preload" href="/fonts/noto-sans/noto-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
         <link rel="stylesheet" href="/css/app.css?v={$css_version}">
         <style>{$tenant_css nofilter}</style>
-        <link rel="icon" type="image/svg+xml" href="/platform/junta-aberta-favicon.svg">
+        <link rel="icon" type="image/svg+xml" href="/platform/simbolo-favicon.svg">
         <script src="/js/htmx.min.js" defer></script>
     </head>
     <body class="min-h-screen flex flex-col bg-neutral-50 text-neutral-900 antialiased">
@@ -26,11 +26,8 @@
         <header class="platform-header">
             <div class="content flex flex-wrap items-center justify-between gap-16 py-16">
                 <a href="/gestao" class="platform-brand">
-                    <img src="/platform/junta-aberta-simbolo-negativo.svg" alt="" width="34" height="40">
-                    <span class="flex flex-col">
-                        <span class="text-m-bold">Junta Aberta</span>
-                        <span class="text-s-regular">Gestão da {$tenant->name|escape}</span>
-                    </span>
+                    <img src="/platform/logotipo-horizontal-negativo.svg" alt="Junta Aberta" width="176" height="32">
+                    <span class="platform-brand-context">Gestão da {$tenant->name|escape}</span>
                 </a>
                 {if isset($admin_user)}
                 <div class="flex flex-wrap items-center gap-16">
