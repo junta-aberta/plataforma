@@ -11,7 +11,14 @@
 
 namespace App\Config;
 
+use App\Core\Site\SiteArea;
 use Nata\Routing\Router;
+
+/**
+ * Product site (junta-aberta.pt): the paths of the site plugin, mounted on its
+ * own host (App\Core\Site\SiteArea; nothing without Site.host).
+ */
+    SiteArea::routes();
 
 /**
  * Home page of the tenant.

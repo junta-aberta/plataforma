@@ -1,0 +1,16 @@
+{
+    "name": "junta-aberta/test-site",
+    "description": "Test plugin of the product site's area (tests of SiteArea).",
+    "type": "nataphp-plugin",
+    "autoload": {
+        "psr-4": {
+            "Site\\": "src/"
+        }
+    },
+    "extra": {
+        "nataphp": {
+            "name": "Site",
+            "routes": false
+        }
+    }
+}

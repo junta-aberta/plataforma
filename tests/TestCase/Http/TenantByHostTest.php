@@ -40,6 +40,8 @@ class TenantByHostTest extends HttpTestCase {
  */
     public function testHostWithoutTenantGives404(): void {
         $this->createTenant('vale', ['name' => 'Freguesia de Vale Teste']);
+        // The base domain is the product site's host in the tests (SiteAreaHttpTest): here, without the site.
+        $this->configureServer(['Site.host' => '']);
 
         foreach (['outro.localhost', 'vale.junta-aberta.test.evil.pt', 'a.vale.junta-aberta.test', 'junta-aberta.test'] as $host) {
             $this->get($host, '/');

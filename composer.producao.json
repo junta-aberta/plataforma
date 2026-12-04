@@ -1,0 +1,70 @@
+{
+    "name": "sergiodlopes/junta-aberta",
+    "description": "Junta Aberta: site público, back-office e API para juntas de freguesia",
+    "license": "EUPL-1.2",
+    "type": "project",
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/nataphp/core"
+        },
+        {
+            "type": "path",
+            "url": "../site",
+            "options": {
+                "symlink": false
+            }
+        }
+    ],
+    "require": {
+        "php": ">=8.2",
+        "ext-intl": "*",
+        "ext-json": "*",
+        "ext-sodium": "*",
+        "chillerlan/php-qrcode": "^5",
+        "dompdf/dompdf": "^3.1",
+        "nataphp/core": "^1.3.0",
+        "sergiodlopes/junta-aberta-site": "*@dev",
+        "spomky-labs/otphp": "^11"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/",
+            "Domain\\Directory\\": "Domain/Directory/src/",
+            "Domain\\Documents\\": "Domain/Documents/src/",
+            "Domain\\Events\\": "Domain/Events/src/",
+            "Domain\\Highlights\\": "Domain/Highlights/src/",
+            "Domain\\Issues\\": "Domain/Issues/src/",
+            "Domain\\News\\": "Domain/News/src/",
+            "Domain\\Notices\\": "Domain/Notices/src/",
+            "Domain\\Orgaos\\": "Domain/Orgaos/src/",
+            "Domain\\Pages\\": "Domain/Pages/src/",
+            "Domain\\Requests\\": "Domain/Requests/src/",
+            "Domain\\Services\\": "Domain/Services/src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "TestCase\\": "tests/TestCase/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.13"
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "post-install-cmd": [
+            "@php vendor/nataphp/core/scripts/sync-nata-assets.php",
+            "@php bin/nata.php site_assets"
+        ],
+        "post-update-cmd": [
+            "@php vendor/nataphp/core/scripts/sync-nata-assets.php",
+            "@php bin/nata.php site_assets"
+        ]
+    }
+}

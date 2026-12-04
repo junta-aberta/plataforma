@@ -21,6 +21,9 @@ public/tenants/
 # Recursos do NataPHP sincronizados pelo composer
 public/nata/
 
+# Ficheiros públicos dos plugins (o site do produto), copiados por `plugin assets`
+public/plugin/
+
 # Freguesias de demonstração privadas (nomes, brasões e dados reais NUNCA no repositório)
 seeds/private/
 

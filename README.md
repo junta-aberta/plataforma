@@ -93,6 +93,10 @@ A Vale Exemplo está marcada como demonstração (`"demo": true` no seed, coluna
 
 Para uma freguesia de demonstração com conteúdo, crie `seeds/private/<nome>/seed.json` com o formato de `seeds/vale-exemplo/seed.json` e corra `php bin/nata.php seed seeds/private/<nome>/seed.json`. A pasta `seeds/private/` não vai para o repositório: nomes, brasões e dados de freguesias reais nunca entram no git.
 
+## Site do produto
+
+O site junta-aberta.pt (a página que apresenta a plataforma às juntas e recebe pedidos de conversa) vive num repositório à parte, que não faz parte deste software livre. A plataforma serve-o no seu próprio host, sem freguesia, quando `SITE_HOST` está definido; sem ele, nada muda. Em desenvolvimento, `SITE_PLUGIN_PATH` aponta para a pasta desse repositório; numa instalação com o site, instala-se com `COMPOSER=composer.producao.json composer install`. Os detalhes estão no README do site.
+
 ## Estrutura
 
 - `src/Core/`: núcleo partilhado. Tenancy (freguesia do pedido e scoping), Features, Auth, Audit, Files, Cache e Theme.

@@ -7,6 +7,7 @@
 
 namespace App\Core\Tenancy\Middleware;
 
+use App\Core\Site\SiteArea;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use App\Core\Tenancy\TenantContext;
 use Nata\Core\Configure;
@@ -21,8 +22,9 @@ use NotFoundException;
  * Resolves the freguesia (tenant) from the request host, before routing and any
  * controller.
  *
- * 0. Platform administration host (Tenancy.platformHost): stays without a
- *    freguesia; only the platform routes respond (CheckArea).
+ * 0. Platform administration host (Tenancy.platformHost) and the product
+ *    site's host (Site.host, App\Core\Site\SiteArea): stay without a
+ *    freguesia; only the routes of their area respond (CheckArea).
  * 1. The junta's own domain: tenants.domain = host.
  * 2. Platform subdomain: <slug>.<Tenancy.baseDomain>.
  * Without an active tenant, the request ends with a 404.
@@ -54,6 +56,13 @@ class ResolveTenant implements MiddlewareInterface {
     public const AREA_PLATFORM = 'platform';
 
 /**
+ * Host of the product site (junta-aberta.pt).
+ *
+ * @var string
+ */
+    public const AREA_SITE = 'site';
+
+/**
  * Resolves the tenant and continues the queue inside its context.
  *
  * @param \Nata\Http\Request $request Request.
@@ -66,6 +75,12 @@ class ResolveTenant implements MiddlewareInterface {
         if (self::isPlatformHost((string)$request->getHost())) {
             // Platform administration: no freguesia (only the platform routes, see CheckArea).
             $request->addParams([self::AREA_PARAM => self::AREA_PLATFORM]);
+
+            return $next->process($request, $response);
+        }
+        if (SiteArea::isHost((string)$request->getHost())) {
+            // Product site: no freguesia (only the site's routes, see CheckArea).
+            $request->addParams([self::AREA_PARAM => self::AREA_SITE]);
 
             return $next->process($request, $response);
         }

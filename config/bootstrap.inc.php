@@ -42,6 +42,18 @@ use Nata\I18n\I18n;
     ]);
 
 /**
+ * Product site (junta-aberta.pt): its own host, without a freguesia, served by
+ * the site plugin of another repository (App\Core\Site\SiteArea). Empty host:
+ * no site area. SITE_PLUGIN_PATH (development): the folder of the site's
+ * repository, read in place; otherwise the Composer package of
+ * composer.producao.json.
+ */
+    Configure::write('Site', [
+        'host' => (string)env('SITE_HOST', ''),
+        'pluginPath' => (string)env('SITE_PLUGIN_PATH', ''),
+    ]);
+
+/**
  * Installation: who maintains the freguesias' sites of this installation, shown
  * in their footers ("Mantido por …", the link is optional) after the
  * attribution to Junta Aberta, which is always shown (MARCA.md). Empty: not shown.

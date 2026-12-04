@@ -7,11 +7,13 @@
 
 namespace App\Command;
 
+use App\Core\Site\SiteArea;
 use Nata\Console\Arguments;
 use Nata\Console\Command;
 use Nata\Console\Io;
 use Nata\Console\OptionParser;
 use Nata\Core\Configure;
+use Nata\Core\Plugin;
 use Nata\Database\ConnectionManager;
 use Throwable;
 
@@ -29,7 +31,7 @@ class SchemaMigrate extends App {
  *
  * @var string
  */
-    protected $_description = 'Aplica as migrações (núcleo e domínios) que a base de dados ainda não tem.';
+    protected $_description = 'Aplica as migrações (núcleo, domínios e site) que a base de dados ainda não tem.';
 
 /**
  * Applies the missing migrations.
@@ -71,6 +73,9 @@ class SchemaMigrate extends App {
 /**
  * Existing migrations, in application order: [relative name => path].
  *
+ * Those of the product site's plugin (App\Core\Site\SiteArea), wherever its
+ * folder is (vendor/ or SITE_PLUGIN_PATH), are named site/<file>.sql.
+ *
  * @return array<string, string>
  */
     public static function files(): array {
@@ -84,6 +89,13 @@ class SchemaMigrate extends App {
         foreach ($paths as $path) {
             $name = str_replace(DS, '/', substr($path, strlen(ROOT)));
             $files[$name] = $path;
+        }
+        if (SiteArea::enabled()) {
+            $sitePaths = glob(Plugin::path(SiteArea::PLUGIN) . 'config' . DS . 'schema' . DS . '*.sql') ?: [];
+            foreach ($sitePaths as $path) {
+                $files['site/' . basename($path)] = $path;
+            }
+            uksort($files, fn ($nameA, $nameB) => [basename($nameA), $nameA] <=> [basename($nameB), $nameB]);
         }
 
         return $files;

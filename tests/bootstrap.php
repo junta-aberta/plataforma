@@ -39,6 +39,17 @@ foreach ([TMP, TMP . 'cache', TMP . 'sessions', LOGS, $testFilesDir . 'private',
     }
 }
 
+// The product site's area (App\Core\Site\SiteArea) on the base domain, as in production:
+// the test plugin of tests/fixtures/site, or the site's repository to run its own tests
+// (SITE_TEST_PLUGIN_PATH=../site vendor/bin/phpunit ../site/tests). Set before the bootstrap,
+// and in the environment, so that the server of the HTTP tests (tests/Http/router.php) gets it.
+$siteTestPath = (string)getenv('SITE_TEST_PLUGIN_PATH');
+foreach (['SITE_HOST' => 'junta-aberta.test', 'SITE_PLUGIN_PATH' => $siteTestPath !== '' ? $siteTestPath : ROOT . 'tests' . DS . 'fixtures' . DS . 'site'] as $siteKey => $siteValue) {
+    putenv($siteKey . '=' . $siteValue);
+    $_SERVER[$siteKey] = $siteValue;
+}
+unset($siteTestPath, $siteKey, $siteValue);
+
 (new Application(ROOT . 'config' . DS))->bootstrap();
 
 // The tests never touch the development or the production database.

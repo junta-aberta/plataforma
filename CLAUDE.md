@@ -55,7 +55,9 @@ Plataforma para juntas de freguesia: uma instalação, uma ou muitas freguesias 
 
 Os bugs NATAPHP-1 a 9 encontrados aqui estão corrigidos no `nataphp/core` (1 a 6 no 1.1.9, 7 no 1.2.0, 8 e 9 no 1.2.1) (documentação em `nataphp-bugs.md`, no repositório do core). Se um bug novo do core obrigar a um contorno: documentá-lo com reprodução no `nataphp-bugs.md` do core (`C:\wamp\www\nataphp\core\nataphp-bugs.md`; só esse ficheiro, o código do core nunca), marcar o código com `CONTORNO-NATAPHP-<n>` e acrescentar um teste-sentinela que falhe quando o core for corrigido, para o contorno ser retirado. Nunca alterar o core a partir daqui.
 
-Contornos em vigor: nenhum.
+Contornos em vigor:
+
+- **CONTORNO-NATAPHP-10** (o layout de um plugin perde para o `layout.tpl` da aplicação): o layout do site do produto chama-se `site_layout.tpl`. Sentinela: `tests/TestCase/Core/Site/SiteLayoutSentinelTest.php`.
 
 - **IP do visitante:** `$this->request->clientIp()` (NataPHP >= 1.2.0: o `REMOTE_ADDR`; atrás da Cloudflare, com `HTTP_TRUST_CF_CONNECTING_IP=true`, o `CF-Connecting-IP` só nas ligações dos intervalos da Cloudflare, por `Http.trustedProxies` e `Http.clientIpHeader`).
 - **`where()` acrescenta condições** (NataPHP >= 1.2.0); quem limpa é o `clearWhere()`, proibido em `Domain/`.
@@ -80,6 +82,13 @@ Contornos em vigor: nenhum.
 ## Freguesias de demonstração
 
 - `tenants.demo` (no seed, `"demo": true`; a Vale Exemplo é uma): faixa «Site de demonstração — freguesia fictícia» em todas as páginas, `noindex` (meta e `X-Robots-Tag`), `/robots.txt` com `Disallow: /`, e o `TenantMail` só envia para contas de gestão ativas (quem experimenta os formulários públicos não recebe nada). É uma opção de qualquer freguesia, nunca código para uma em particular.
+
+## Site do produto (junta-aberta.pt)
+
+- Uma terceira área de hosts, sem freguesia, ao lado das freguesias e da administração: o host `SITE_HOST` (`Site.host`) serve o site do produto, que vive noutro repositório (privado) como plugin do NataPHP `Site` (um «prefixo externo», NataPHP 1.3). `App\Core\Site\SiteArea` carrega-o (em `config/plugins.php`; a descoberta do Composer nunca o carrega sozinha) e monta os caminhos do `config/routes.inc.php` do plugin nesse host (`Router::scope(host, ['plugin' => 'Site'])`). O `ResolveTenant` dá ao host a área `site` e o `CheckArea` só deixa lá as rotas do plugin, e só lá. Sem `SITE_HOST`, ou sem o plugin (fica no log), não há área do site: as freguesias nunca dependem dele.
+- Origem do plugin: em desenvolvimento, `SITE_PLUGIN_PATH` (a pasta do repositório do site, lida no sítio; nunca um link); em produção, o pacote do `composer.producao.json`, que é o `composer.json` mais o site, copiado para `vendor/` (`ComposerProductionTest`). O `composer.json` público nunca pede o pacote privado.
+- O site não tem tenant: as suas tabelas são globais (`site_*`, migrações do plugin aplicadas pelo `schema_migrate` com o nome `site/<ficheiro>`) e os emails saem pelo `SiteMail` do plugin. Os ficheiros públicos do plugin vão para `public/plugin/site/` com `php bin/nata.php site_assets` (nos scripts do Composer).
+- Testes: o `tests/bootstrap.php` e o `router.php` montam a área com o plugin de teste `tests/fixtures/site` no domínio base (`junta-aberta.test`), como em produção (`SiteAreaHttpTest`). Os testes do site correm daqui: `SITE_TEST_PLUGIN_PATH=../site vendor/bin/phpunit ../site/tests`.
 
 ## Feature toggles
 
@@ -151,4 +160,6 @@ O seed da Vale Exemplo é a demonstração que se mostra às juntas: tem de pare
 - `php bin/nata.php audit_purge`: aplica os prazos de conservação do `audit_log` (cron diário).
 - `php bin/nata.php retention_purge`: aplica os prazos de conservação dos módulos em todas as freguesias (cron diário). Cada módulo regista o seu no bootstrap com `RetentionJobs::register(nome, fn (): int)`, que só trabalha na freguesia atual (o comando define-a; o módulo nunca). Hoje: `issues.unconfirmed` (ocorrências por confirmar há mais de `Issues.unconfirmedDays`, 7 dias, com as fotografias) `requests.unconfirmed` (mensagens de contacto por confirmar há mais de `Requests.unconfirmedDays`, 7 dias) `services.unconfirmed` (pedidos de serviços sem conta por confirmar há mais de `Services.unconfirmedDays`, 7 dias, com os documentos) e `services.retention` (os pedidos fechados de um serviço com prazo de conservação, `services.retention_months`; sem prazo, nunca são apagados).
 - `php bin/nata.php generate_i18n_js --locale pt --force`: gera `public/i18n/pt.js` a partir de `resources/locales/por/default.po`.
+- `php bin/nata.php site_assets`: copia os ficheiros públicos do site do produto para `public/plugin/site/` (corre sozinho no `composer install`/`update`; sem site, não faz nada).
+- `php bin/nata.php Site.requests`, `Site.stats` e `Site.purge` (cron diário): pedidos de conversa, visitas e conservação do site do produto (só com o site).
 - `vendor/bin/phpunit`: testes (base `DB_TEST_NAME`, reconstruída em cada execução).

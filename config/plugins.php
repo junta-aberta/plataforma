@@ -11,6 +11,7 @@
  * @license EUPL-1.2
  */
 
+use App\Core\Site\SiteArea;
 use Nata\Core\Plugin;
 
     foreach (['Tenancy', 'Features', 'Audit', 'Files', 'Auth', 'Streets', 'Inbox'] as $corePlugin) {
@@ -32,3 +33,8 @@ use Nata\Core\Plugin;
         ]);
     }
     unset($corePlugin, $moduleDir, $module);
+
+/**
+ * Product site (junta-aberta.pt), only when Site.host is set (App\Core\Site\SiteArea).
+ */
+    SiteArea::load();

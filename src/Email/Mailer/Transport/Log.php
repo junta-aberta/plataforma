@@ -33,6 +33,14 @@ class Log extends Transport {
         }
 
         $headers = '';
+        $replyTo = [];
+        foreach ($message->replyTo() ?? [] as $address) {
+            $replyTo[] = (string)$address;
+        }
+        if ($replyTo !== []) {
+            $headers .= 'Reply-To: ' . implode(', ', $replyTo) . "
+";
+        }
         foreach ((array)$message->header() as $name => $value) {
             $headers .= $name . ': ' . $value . "\n";
         }
