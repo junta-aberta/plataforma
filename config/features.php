@@ -22,4 +22,5 @@ return [
     'requests' => 'Contacto',
     'issues' => 'Ocorrências',
     'cemetery' => 'Cemitério',
+    'markets' => 'Feiras e mercados',
 ];

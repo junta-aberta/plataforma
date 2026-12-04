@@ -33,6 +33,7 @@
     "autoload": {
         "psr-4": {
             "App\\": "src/",
+            "Domain\\Markets\\": "Domain/Markets/src/",
             "Domain\\Cemetery\\": "Domain/Cemetery/src/",
             "Domain\\Directory\\": "Domain/Directory/src/",
             "Domain\\Documents\\": "Domain/Documents/src/",

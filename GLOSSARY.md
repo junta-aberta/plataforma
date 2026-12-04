@@ -144,6 +144,10 @@ Termos do domínio que, no código, estão em inglês. Na interface e nos URLs c
 | feriado municipal | `municipal holiday` | `tenants.municipal_holiday`. |
 | ocorrência | `issue` / `issues` | Módulo `Domain/Issues`, feature `issues`, URL `/ocorrencias`. |
 | cemitério | `cemetery` / `cemeteries` | Módulo `Domain/Cemetery`, feature `cemetery`, URL `/cemiterio`. |
+| feira, mercado | `market` / `markets` | Módulo `Domain/Markets`, feature `markets`, URL `/feiras`. |
+| feirante | `vendor` | Quem vende numa feira (`VendorApplications`). |
+| banca (de feira) | `stall` / `market_stalls` | O lugar de um feirante, com um código marcado no chão. |
+| candidatura (de feirante) | `application` / `market_applications` | Pedido de banca, confirmado por email e tratado na caixa de pedidos. |
 | sepultura, jazigo, ossário, gavetão | `plot` (`cemetery_plots`), tipos `grave`, `tomb`, `ossuary`, `niche` | «Sepultura» é também o nome genérico na interface. |
 | concessão (de sepultura) | `concession` (`cemetery_concessions`), `perpetual` / `temporary` | O titular é `holder`. |
 | inumação, exumação, trasladação | `burial` (`cemetery_burials`), `exhumation`, `transfer` | A exumação e a trasladação terminam a inumação (`removal_kind`). |

@@ -56,6 +56,9 @@ class SeedTest extends DatabaseTestCase {
             $this->assertSame(10, TableRegistry::get('Cemetery.CemeteryPlots')->find()->count());
             $this->assertSame(1, TableRegistry::get('Cemetery.CemeteryConcessions')->find('ending', ['from' => gmdate('Y-m-d'), 'until' => gmdate('Y-m-d', time() + 90 * 86400)])->count());
             $this->assertSame(1, TableRegistry::get('Cemetery.CemeteryBurials')->find()->where(['CemeteryBurials.removal_kind' => 'exhumation'])->count());
+            $this->assertSame(2, TableRegistry::get('Markets.Markets')->find('published')->count());
+            $this->assertSame(3, TableRegistry::get('Markets.MarketDates')->find('upcoming')->count());
+            $this->assertSame(10, TableRegistry::get('Markets.MarketStalls')->find()->count());
             $this->assertSame(6, TableRegistry::get('Directory.DirectoryEntries')->find('published')->andWhere(['DirectoryEntries.on_home' => 1])->count());
 
             // The demonstration shows every part of the home page, whenever it is seeded.

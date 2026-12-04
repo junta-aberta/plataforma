@@ -81,6 +81,7 @@ class Seed extends App {
         'highlights' => 'Highlights.Highlights',
         'streets' => 'Streets.Streets',
         'cemeteries' => 'Cemetery.Cemeteries',
+        'markets' => 'Markets.Markets',
     ];
 
 /**

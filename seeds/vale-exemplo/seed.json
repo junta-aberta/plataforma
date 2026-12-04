@@ -1306,6 +1306,101 @@
                     }
                 ]
             }
+        ],
+        "markets": [
+            {
+                "slug": "feira-de-produtores",
+                "name": "Feira de Produtores",
+                "summary": "Fruta, legumes, queijo, mel e pão de quem os produz na freguesia e arredores.",
+                "description": "Todos os meses, no Largo da Igreja, os produtores locais vendem diretamente o que colhem e fazem: fruta e legumes da época, ovos, queijo, mel, compotas e pão de forno a lenha.\n\nPodem candidatar-se produtores da freguesia e dos concelhos vizinhos. Os produtos têm de ser de produção própria. A banca é montada pelo feirante a partir das 7h00 e o largo tem de ficar livre às 14h00.",
+                "place": "Largo da Igreja, Vale Exemplo",
+                "schedule": "Uma vez por mês, das 8h00 às 13h00",
+                "fee": "5,00 € por banca e por dia, pagos na junta",
+                "applications_open": 1,
+                "applications_until": null,
+                "published": 1,
+                "children": [
+                    {
+                        "table": "Markets.MarketDates",
+                        "foreign_key": "market_id",
+                        "rows": [
+                            {
+                                "starts_at": "@+9 days 08:00",
+                                "ends_at": "@+9 days 13:00",
+                                "notes": null
+                            },
+                            {
+                                "starts_at": "@+37 days 08:00",
+                                "ends_at": "@+37 days 13:00",
+                                "notes": "Edição de Natal, com animação para as crianças"
+                            },
+                            {
+                                "starts_at": "@+65 days 08:00",
+                                "ends_at": "@+65 days 13:00",
+                                "notes": null
+                            }
+                        ]
+                    },
+                    {
+                        "table": "Markets.MarketStalls",
+                        "foreign_key": "market_id",
+                        "rows": [
+                            {
+                                "code": "A1",
+                                "description": "3 × 3 m, junto ao coreto"
+                            },
+                            {
+                                "code": "A2",
+                                "description": "3 × 3 m, junto ao coreto"
+                            },
+                            {
+                                "code": "A3",
+                                "description": "3 × 3 m, junto ao coreto"
+                            },
+                            {
+                                "code": "A4",
+                                "description": "3 × 3 m, junto ao coreto"
+                            },
+                            {
+                                "code": "A5",
+                                "description": "3 × 3 m, junto ao coreto"
+                            },
+                            {
+                                "code": "A6",
+                                "description": "3 × 3 m, junto ao coreto"
+                            },
+                            {
+                                "code": "B1",
+                                "description": "3 × 3 m, com ponto de eletricidade"
+                            },
+                            {
+                                "code": "B2",
+                                "description": "3 × 3 m, com ponto de eletricidade"
+                            },
+                            {
+                                "code": "B3",
+                                "description": "3 × 3 m, com ponto de eletricidade"
+                            },
+                            {
+                                "code": "B4",
+                                "description": "3 × 3 m, com ponto de eletricidade"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "slug": "mercado-de-velharias",
+                "name": "Mercado de Velharias",
+                "summary": "Antiguidades, livros, discos e objetos usados, na Alameda do Rio.",
+                "description": "Um mercado de velharias e colecionismo, de abril a outubro.\n\nAs candidaturas para a próxima época abrem em fevereiro.",
+                "place": "Alameda do Rio, Vale Exemplo",
+                "schedule": "Segundo domingo de cada mês, de abril a outubro, das 9h00 às 17h00",
+                "fee": "3,00 € por banca e por dia",
+                "applications_open": 0,
+                "applications_until": null,
+                "published": 1
+            }
         ]
     },
     "users": [
