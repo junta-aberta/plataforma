@@ -101,7 +101,7 @@ class PlatformTenantsHttpTest extends HttpTestCase {
         $this->get(self::PLATFORM_HOST, '/plataforma/freguesias?q=nova');
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('Freguesia de Nova Exemplo', $this->body());
-        $this->assertStringContainsString('2 de 16', $this->body());
+        $this->assertStringContainsString('2 de 17', $this->body());
         $this->get(self::PLATFORM_HOST, '/plataforma/freguesias?q=inexistente');
         $this->assertStringContainsString('Nenhuma freguesia corresponde aos filtros', $this->body());
 

@@ -25,4 +25,5 @@ return [
     'markets' => 'Feiras e mercados',
     'allotments' => 'Hortas comunitárias',
     'giveaways' => 'Dar e receber',
+    'weather' => 'Tempo e avisos',
 ];

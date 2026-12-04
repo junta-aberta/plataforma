@@ -1,0 +1,7 @@
+[
+{"text": "Persistência superior a 48 horas.", "awarenessTypeName": "Nevoeiro", "idAreaAviso": "BRG", "startTime": "2026-12-04T12:00:00", "awarenessLevelID": "yellow", "endTime": "2026-12-05T12:00:00"},
+{"text": "", "awarenessTypeName": "Agitação Marítima", "idAreaAviso": "BRG", "startTime": "2026-12-04T12:00:00", "awarenessLevelID": "green", "endTime": "2026-12-07T12:00:00"},
+{"text": "Rajadas até 90 km/h.", "awarenessTypeName": "Vento", "idAreaAviso": "BRG", "startTime": "2026-12-05T06:00:00", "awarenessLevelID": "orange", "endTime": "2026-12-05T18:00:00"},
+{"text": "", "awarenessTypeName": "Precipitação", "idAreaAviso": "BRG", "startTime": "2026-12-02T06:00:00", "awarenessLevelID": "red", "endTime": "2026-12-03T18:00:00"},
+{"text": "", "awarenessTypeName": "Precipitação", "idAreaAviso": "AVR", "startTime": "2026-12-04T06:00:00", "awarenessLevelID": "red", "endTime": "2026-12-05T18:00:00"}
+]
