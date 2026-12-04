@@ -26,4 +26,5 @@ return [
     'allotments' => 'Hortas comunitárias',
     'giveaways' => 'Dar e receber',
     'weather' => 'Tempo e avisos',
+    'inventory' => 'Inventário',
 ];

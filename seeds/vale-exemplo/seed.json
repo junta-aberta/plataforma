@@ -1501,6 +1501,105 @@
                 "status": "available",
                 "expires_on": "@+29 days"
             }
+        ],
+        "inventory_items": [
+            {
+                "number": 1,
+                "name": "Edifício sede da junta",
+                "category": "buildings",
+                "status": "in_use",
+                "location": "Largo da Igreja, 1",
+                "responsible": "Executivo da junta",
+                "acquired_on": "1988-03-15",
+                "children": [
+                    {
+                        "table": "Inventory.InventoryEvents",
+                        "foreign_key": "item_id",
+                        "rows": [
+                            {
+                                "happened_on": "@-11 months 12:00",
+                                "kind": "inspection",
+                                "description": "Inspeção dos extintores e da iluminação de emergência.",
+                                "done_by": "Empresa de segurança fictícia",
+                                "next_due_on": "@+1 month 12:00"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "number": 2,
+                "name": "Carrinha de nove lugares",
+                "category": "vehicles",
+                "status": "in_use",
+                "brand_model": "Marca Fictícia, modelo Transporte 9",
+                "serial_number": "00-XX-00",
+                "location": "Garagem do estaleiro",
+                "responsible": "Encarregado geral",
+                "acquired_on": "2019-06-03",
+                "supplier": "Stand Fictício, Lda.",
+                "acquisition_value": "28500.00",
+                "children": [
+                    {
+                        "table": "Inventory.InventoryEvents",
+                        "foreign_key": "item_id",
+                        "rows": [
+                            {
+                                "happened_on": "@-13 months 12:00",
+                                "kind": "inspection",
+                                "description": "Inspeção periódica obrigatória: aprovada.",
+                                "done_by": "Centro de inspeções fictício",
+                                "next_due_on": "@-1 month 12:00"
+                            },
+                            {
+                                "happened_on": "@-3 months 12:00",
+                                "kind": "maintenance",
+                                "description": "Revisão dos 120 000 km: óleo, filtros e pastilhas.",
+                                "done_by": "Oficina fictícia",
+                                "next_due_on": null
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "number": 3,
+                "name": "Escorrega e baloiços do parque infantil",
+                "category": "playground",
+                "status": "in_use",
+                "location": "Jardim da Avenida Central",
+                "responsible": "Encarregado dos espaços verdes",
+                "acquired_on": "2021-04-20",
+                "supplier": "Equipamentos Lúdicos Fictícios",
+                "acquisition_value": "14200.00",
+                "children": [
+                    {
+                        "table": "Inventory.InventoryEvents",
+                        "foreign_key": "item_id",
+                        "rows": [
+                            {
+                                "happened_on": "@-10 months 12:00",
+                                "kind": "inspection",
+                                "description": "Inspeção anual do espaço de jogo e recreio, sem não conformidades.",
+                                "done_by": "Entidade inspetora fictícia",
+                                "next_due_on": "@+2 months 12:00"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "number": 4,
+                "name": "Computador portátil do atendimento",
+                "category": "it",
+                "status": "in_use",
+                "brand_model": "Marca Fictícia 14",
+                "location": "Balcão de atendimento",
+                "responsible": "Funcionária do atendimento",
+                "acquired_on": "2023-09-12",
+                "supplier": "Informática Fictícia",
+                "acquisition_value": "749.90"
+            }
         ]
     },
     "users": [
