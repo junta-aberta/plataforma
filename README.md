@@ -14,6 +14,8 @@ PHP 8.2+ com [NataPHP](https://github.com/nataphp/core), MySQL 8 ou MariaDB 10.1
 
 ## Instalação local
 
+A instalação em produção (servidor, `.env`, Apache, Cloudflare, email, deploy e cron) está no [INSTALACAO.md](INSTALACAO.md).
+
 1. Dependências:
 
    ```sh

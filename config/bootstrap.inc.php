@@ -38,7 +38,7 @@ use Nata\I18n\I18n;
     Configure::write('Tenancy', [
         'baseDomain' => (string)env('TENANCY_BASE_DOMAIN', 'junta-aberta.pt'),
         // Dedicated host of the platform administration (without a tenant).
-        'platformHost' => (string)env('TENANCY_PLATFORM_HOST', 'admin.junta-aberta.pt'),
+        'platformHost' => (string)env('TENANCY_PLATFORM_HOST', 'plataforma.junta-aberta.pt'),
     ]);
 
 /**

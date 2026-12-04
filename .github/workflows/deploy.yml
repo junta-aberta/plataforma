@@ -1,0 +1,109 @@
+# Deploy da instalação junta-aberta.pt no servidor (ver INSTALACAO.md, "Deploy").
+#
+# Secrets do repositório junta-aberta/plataforma (Settings > Secrets and variables > Actions):
+#   SERVER_IP             = IP do servidor (direto: os domínios passam pelo proxy da Cloudflare, que não deixa passar SSH)
+#   SERVER_USER           = juntaaberta
+#   SSH_PRIVATE_KEY       = conteúdo de juntaaberta_deploy (chave privada)
+#   COMPOSER_GITHUB_TOKEN = fine-grained PAT, nataphp/core, Contents: Read-only
+#   SITE_REPO_TOKEN       = fine-grained PAT, junta-aberta/site, Contents: Read-only
+#
+# O site do produto (repositório privado junta-aberta/site) entra pelo composer.producao.json, que o
+# pede como pacote "path" em ../site: os dois repositórios são postos lado a lado no runner, como em
+# desenvolvimento. As dependências são instaladas no runner e enviadas já prontas: o servidor não
+# guarda credenciais do GitHub e, se o build falhar, nada é enviado (o site fica na versão anterior).
+# Não corre testes nem compila o CSS (versionado em public/css).
+#
+# A ordem:
+#   1. rsync do código novo, sem tocar no .env, em var/ (cache, logs, sessões), nem nos ficheiros
+#      das freguesias (storage/tenants/ e public/tenants/), que só existem no servidor;
+#   2. schema_migrate (as migrações que faltam, do núcleo, dos módulos e do site), limpeza dos
+#      templates compilados, das traduções e da lista de plugins do Composer em cache;
+#   3. a demonstração reposta com o código e o seed novos (o cron também a repõe todas as noites).
+# Se o schema_migrate falhar, o workflow para e fica vermelho (o GitHub avisa), com o código novo
+# no ar: cada migração tem de ser compatível com o código anterior.
+name: Deploy junta-aberta.pt
+
+# Só manual até o servidor estar preparado (INSTALACAO.md, passos 1 a 7). Depois do primeiro
+# deploy correr bem, acrescentar o deploy em cada push para main:
+#   push:
+#     branches:
+#       - main
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout plataforma
+        uses: actions/checkout@v5
+        with:
+          path: plataforma
+
+      - name: Checkout site (privado)
+        uses: actions/checkout@v5
+        with:
+          repository: junta-aberta/site
+          token: ${{ secrets.SITE_REPO_TOKEN }}
+          path: site
+
+      # Mesma versão e extensões do servidor (PHP 8.4).
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, gd, intl, mbstring, mysql, opcache, sodium, xml, zip
+          tools: composer:v2
+          coverage: none
+
+      # O composer.producao.json (com o composer.producao.lock) é o composer.json mais o site.
+      # Os scripts copiam public/nata/ do core e public/plugin/site/ do site.
+      - name: Composer install (production)
+        working-directory: plataforma
+        env:
+          COMPOSER: composer.producao.json
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.COMPOSER_GITHUB_TOKEN }}"}}'
+        run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+
+      # 1. Excludes (âncora "/" = raiz do projeto). Nunca apagar no servidor: /.env,
+      # /config/local.inc.php, /var/ e os ficheiros das freguesias (/storage/tenants/,
+      # /public/tenants/). As demonstrações privadas (seeds/private/) nunca saem daqui.
+      # --chmod: código 750/640; o pool (grupo juntaaberta) lê, o Apache só lê public/ (ACL).
+      - name: Deploy via Rsync
+        uses: Burnett01/rsync-deployments@7.0.1
+        with:
+          switches: >-
+            -rlptvz --delete --no-owner --no-group --chmod=D750,F640
+            --exclude=/.env --exclude=/config/local.inc.php --exclude=/var/
+            --exclude=/storage/tenants/ --exclude=/public/tenants/ --exclude=/seeds/private/
+            --exclude=.git/ --exclude=/.github/ --exclude=node_modules/
+            --exclude=/.vscode/ --exclude=/.cursor/ --exclude=/.claude/
+            --exclude=/tests/ --exclude=.phpunit.result.cache --exclude=/.phpunit.cache/
+          path: plataforma/
+          remote_path: /var/www/junta-aberta.pt
+          remote_host: ${{ secrets.SERVER_IP }}
+          remote_user: ${{ secrets.SERVER_USER }}
+          remote_key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      # 2 e 3. set -e: se uma migração falhar, a demonstração não é reposta.
+      - name: Migrate schema, clear caches and reset the demo
+        uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17 # v1.2.0
+        with:
+          host: ${{ secrets.SERVER_IP }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          command_timeout: 15m
+          script: |
+            set -e
+            cd /var/www/junta-aberta.pt
+            mkdir -p var/cache var/logs var/sessions storage/tenants public/tenants
+            php bin/nata.php schema_migrate
+            dir=var/cache/smarty; if [ -d "$dir" ]; then find "$dir" -mindepth 1 -delete; fi
+            find var/cache -maxdepth 1 -type f \( -name 'nata_default_*' -o -name 'nata_nata_composer_plugins' \) -delete
+            # A saída fica no servidor: tem os links para definir as palavras-passe das contas de
+            # exemplo, e os logs das Actions de um repositório público são públicos.
+            php bin/nata.php seed --domain=demo.junta-aberta.pt --replace >> var/logs/seed.log 2>&1 || { echo "O seed falhou: ver var/logs/seed.log no servidor."; exit 1; }
