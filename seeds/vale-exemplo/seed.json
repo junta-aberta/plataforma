@@ -1401,6 +1401,74 @@
                 "applications_until": null,
                 "published": 1
             }
+        ],
+        "allotment_gardens": [
+            {
+                "name": "Hortas Comunitárias da Quinta do Rio",
+                "address": "Quinta do Rio, junto ao parque de merendas",
+                "description": "Doze talhões cercados, com água da rede para rega, uma arrecadação para as ferramentas e dois compostores comuns.\n\nOs talhões são atribuídos por um ano, renovável, a quem mora na freguesia, pela ordem da lista de espera.",
+                "rules": "Cada pessoa ou família tem um só talhão e cultiva-o ela própria; não se pode ceder nem arrendar.\n\nSó agricultura biológica: não se usam pesticidas nem adubos químicos. Os resíduos verdes vão para os compostores.\n\nO talhão tem de estar cultivado. Um talhão abandonado durante três meses volta para a lista de espera, depois de um aviso da junta.\n\nO portão fecha-se sempre ao sair. As ferramentas comuns ficam na arrecadação, limpas.",
+                "watering": "De junho a setembro: talhões ímpares às segundas, quartas e sextas; pares às terças, quintas e sábados.\nNo resto do ano: livre, com moderação.\nRegar só antes das 10h00 ou depois das 18h00.",
+                "fee": "15,00 € por ano, pagos na junta",
+                "applications_open": 1,
+                "published": 1,
+                "children": [
+                    {
+                        "table": "Allotments.AllotmentPlots",
+                        "foreign_key": "garden_id",
+                        "rows": [
+                            {
+                                "code": "1",
+                                "area": 50
+                            },
+                            {
+                                "code": "2",
+                                "area": 50
+                            },
+                            {
+                                "code": "3",
+                                "area": 50
+                            },
+                            {
+                                "code": "4",
+                                "area": 50
+                            },
+                            {
+                                "code": "5",
+                                "area": 50
+                            },
+                            {
+                                "code": "6",
+                                "area": 50
+                            },
+                            {
+                                "code": "7",
+                                "area": 50
+                            },
+                            {
+                                "code": "8",
+                                "area": 50
+                            },
+                            {
+                                "code": "9",
+                                "area": 100
+                            },
+                            {
+                                "code": "10",
+                                "area": 100
+                            },
+                            {
+                                "code": "11",
+                                "area": 100
+                            },
+                            {
+                                "code": "12",
+                                "area": 100
+                            }
+                        ]
+                    }
+                ]
+            }
         ]
     },
     "users": [

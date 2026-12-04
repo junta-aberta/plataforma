@@ -148,6 +148,9 @@ Termos do domínio que, no código, estão em inglês. Na interface e nos URLs c
 | feirante | `vendor` | Quem vende numa feira (`VendorApplications`). |
 | banca (de feira) | `stall` / `market_stalls` | O lugar de um feirante, com um código marcado no chão. |
 | candidatura (de feirante) | `application` / `market_applications` | Pedido de banca, confirmado por email e tratado na caixa de pedidos. |
+| horta comunitária | `garden` / `allotment_gardens` | Módulo `Domain/Allotments`, feature `allotments`, URL `/hortas`. |
+| talhão (de horta) | `plot` / `allotment_plots` | Não confundir com o talhão do cemitério, que é a `section` de uma sepultura. |
+| lista de espera | `waiting list` | `GardenApplications::waitingList()`. |
 | sepultura, jazigo, ossário, gavetão | `plot` (`cemetery_plots`), tipos `grave`, `tomb`, `ossuary`, `niche` | «Sepultura» é também o nome genérico na interface. |
 | concessão (de sepultura) | `concession` (`cemetery_concessions`), `perpetual` / `temporary` | O titular é `holder`. |
 | inumação, exumação, trasladação | `burial` (`cemetery_burials`), `exhumation`, `transfer` | A exumação e a trasladação terminam a inumação (`removal_kind`). |

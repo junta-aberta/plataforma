@@ -23,4 +23,5 @@ return [
     'issues' => 'Ocorrências',
     'cemetery' => 'Cemitério',
     'markets' => 'Feiras e mercados',
+    'allotments' => 'Hortas comunitárias',
 ];
