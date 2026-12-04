@@ -1469,6 +1469,38 @@
                     }
                 ]
             }
+        ],
+        "giveaway_items": [
+            {
+                "user_email": "ana.fregues@exemplo.example",
+                "image_decorative": 1,
+                "title": "Berço de madeira com colchão",
+                "category": "children",
+                "description": "Berço de pinho, desmontável, com o colchão (lavado). Os filhos já cresceram.\n\nÉ preciso vir buscar de carro.",
+                "place": "Rua da Escola",
+                "status": "available",
+                "expires_on": "@+26 days"
+            },
+            {
+                "user_email": "ana.fregues@exemplo.example",
+                "image_decorative": 1,
+                "title": "Vasos de barro e terra para plantar",
+                "category": "garden",
+                "description": "Seis vasos de barro de vários tamanhos e dois sacos de terra por abrir.",
+                "place": "Largo da Igreja",
+                "status": "reserved",
+                "expires_on": "@+20 days"
+            },
+            {
+                "user_email": "ana.fregues@exemplo.example",
+                "image_decorative": 1,
+                "title": "Livros escolares do 5.º ano",
+                "category": "books",
+                "description": "Manuais de Português, Matemática e Ciências do 5.º ano, em bom estado, sem nada escrito.",
+                "place": null,
+                "status": "available",
+                "expires_on": "@+29 days"
+            }
         ]
     },
     "users": [

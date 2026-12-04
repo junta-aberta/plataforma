@@ -83,6 +83,7 @@ class Seed extends App {
         'cemeteries' => 'Cemetery.Cemeteries',
         'markets' => 'Markets.Markets',
         'allotment_gardens' => 'Allotments.AllotmentGardens',
+        'giveaway_items' => 'Giveaways.GiveawayItems',
     ];
 
 /**
