@@ -3,6 +3,7 @@
     <div class="max-w-prose">
         <h1 class="text-2xl-bold text-neutral-900">Tempo e avisos</h1>
         <p class="mt-8 text-m-regular text-neutral-800">A previsão do tempo, os avisos meteorológicos e o perigo de incêndio rural do concelho, publicados pelo IPMA.</p>
+        {if $place_label}<p class="mt-8 text-m-semibold">Dados meteorológicos de {$place_label|escape}.</p>{/if}
     </div>
     {if $weather}
     <section aria-labelledby="weather-fire" class="mt-32 max-w-prose">

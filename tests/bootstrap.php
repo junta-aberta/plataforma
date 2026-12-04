@@ -65,6 +65,9 @@ Configure::write('Secrets', [
     'encryptionKey' => base64_encode(str_repeat('s', 32)),
 ]);
 
+// The tests never call IPMA: a closed local port fails at once (as in tests/Http/router.php).
+Configure::write('Weather.baseUrl', 'http://127.0.0.1:9');
+
 // The password of the sample accounts in development (DEV_PASSWORD of the .env)
 // never reaches the tests: the seed gives the accounts only the setup link.
 unset($_SERVER['DEV_PASSWORD'], $_ENV['DEV_PASSWORD']);

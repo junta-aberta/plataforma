@@ -6,6 +6,7 @@
         "domain": "vale-exemplo.localhost",
         "demo": true,
         "concelho": "Vale Exemplo",
+        "concelho_code": "0308",
         "primary_color": "#1f4e8c",
         "secondary_color": "#a14d1d",
         "email": "geral@vale-exemplo.example",
@@ -1700,6 +1701,9 @@
         "services": {
             "signatory_name": "Maria Exemplo",
             "signatory_role": "A Presidente da Junta de Freguesia"
+        },
+        "weather": {
+            "place_label": "Guimarães"
         }
     }
 }

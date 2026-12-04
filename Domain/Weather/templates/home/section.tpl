@@ -1,7 +1,9 @@
 {* The weather of the next days and the fire danger of today, in the side
-   column of the home page ($section.weather, $section.days). *}
+   column of the home page ($section.weather, $section.days, and the place the
+   data is from when the junta names it, $section.place_label). *}
 <section aria-labelledby="home-weather" class="panel">
     <h2 id="home-weather" class="text-l-bold">Tempo{if $section.weather.place} <span class="text-s-regular text-neutral-800">· {$section.weather.place|escape}</span>{/if}</h2>
+    {if $section.place_label}<p class="mt-8 text-s-regular text-neutral-800">Dados meteorológicos de {$section.place_label|escape}.</p>{/if}
     {if $section.days}
     <ul class="mt-16 flex flex-col gap-8 list-none text-m-regular">
         {foreach $section.days as $day}

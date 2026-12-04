@@ -140,6 +140,9 @@ class HttpTestApplication extends Application {
         Configure::write('Session.ini', ['session.save_path' => TMP . 'sessions'] + (array)Configure::read('Session.ini'));
         Configure::write('View.minifyHtml', false);
         Configure::write('Response.compress', false);
+        // The tests never call IPMA: a closed local port fails at once (the
+        // weather tests put IPMA's answer in the cache).
+        Configure::write('Weather.baseUrl', 'http://127.0.0.1:9');
         FilePolicy::register('test-allowed', fn () => true);
 
         // Per-test configuration (HttpTestCase::configureServer()).

@@ -8,6 +8,7 @@
 namespace Domain\Weather\Controller;
 
 use App\Controller\App;
+use App\Core\Features\Features;
 use Domain\Weather\Service\LocalWeather;
 
 /**
@@ -35,7 +36,10 @@ class Weather extends App {
  */
     public function index(): void {
         $this->_title('Tempo e avisos');
-        $this->set('weather', (new LocalWeather())->forCurrentTenant());
+        $this->set([
+            'weather' => (new LocalWeather())->forCurrentTenant(),
+            'place_label' => trim((string)(Features::config('weather')['place_label'] ?? '')),
+        ]);
     }
 
 }

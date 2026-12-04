@@ -8,6 +8,7 @@
 namespace TestCase\Http;
 
 use App\Core\Cache\TenantCache;
+use App\Core\Features\Features;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use Nata\Cache\Cache;
 use TestCase\HttpTestCase;
@@ -15,8 +16,8 @@ use TestCase\HttpTestCase;
 /**
  * The weather through real requests, with IPMA's answer already in the cache
  * (the tests never call IPMA): the page, the orange warning in the alert band
- * of the home page and the burning ban of a very high fire danger; and the
- * page of a tenant without the concelho's code.
+ * of the home page, the burning ban of a very high fire danger and the place
+ * the data is from; and the page of a tenant without the concelho's code.
  */
 class WeatherHttpTest extends HttpTestCase {
 
@@ -57,6 +58,7 @@ class WeatherHttpTest extends HttpTestCase {
  */
     public function testPageAndAlert(): void {
         $today = gmdate('Y-m-d');
+        $this->withTenant($this->_tenant, fn () => Features::set('weather', true, ['place_label' => 'Concelho Real']));
         $this->withTenant($this->_tenant, fn () => TenantCache::write('weather', ['concelho' => '1009', 'at' => time(), 'data' => [
             'place' => 'Leiria',
             'forecast' => [['date' => $today, 'min' => 9, 'max' => 17, 'type' => 9, 'description' => 'Chuva', 'rain' => 90]],
@@ -71,10 +73,12 @@ class WeatherHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Rajadas até 90 km/h.', $this->body());
         $this->assertStringContainsString('não é permitido fazer queimas', $this->body());
         $this->assertStringContainsString('Fonte: IPMA', $this->body());
+        $this->assertStringContainsString('Dados meteorológicos de Concelho Real.', $this->body());
 
         $this->get('tempo.localhost', '/');
         $this->assertStringContainsString('Aviso laranja do IPMA', $this->body());
         $this->assertStringContainsString('Vento', $this->body());
+        $this->assertStringContainsString('Dados meteorológicos de Concelho Real.', $this->body());
     }
 
 /**
@@ -90,6 +94,7 @@ class WeatherHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Não foi possível obter a informação do IPMA', $this->body());
         $this->get('semconcelho.localhost', '/');
         $this->assertStringNotContainsString('do IPMA', $this->body());
+        $this->assertStringNotContainsString('Dados meteorológicos de', $this->body());
     }
 
 }
