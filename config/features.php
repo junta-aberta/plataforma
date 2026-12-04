@@ -28,4 +28,5 @@ return [
     'weather' => 'Tempo e avisos',
     'inventory' => 'Inventário',
     'outages' => 'Cortes de luz e água',
+    'pharmacies' => 'Farmácia de serviço',
 ];

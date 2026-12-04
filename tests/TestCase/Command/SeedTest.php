@@ -10,6 +10,7 @@ namespace TestCase\Command;
 use App\Command\Seed;
 use App\Core\Auth\Permissions;
 use App\Core\Auth\Roles;
+use App\Core\Calendar\BusinessDays;
 use App\Core\Features\Features;
 use App\Core\Home\HomeTasks;
 use App\Core\Home\UpcomingDays;
@@ -64,6 +65,7 @@ class SeedTest extends DatabaseTestCase {
             $this->assertSame(4, TableRegistry::get('Inventory.InventoryItems')->find()->count());
             $this->assertSame(4, TableRegistry::get('Inventory.InventoryEvents')->find()->count());
             $this->assertSame(2, TableRegistry::get('Outages.Outages')->find('current')->count());
+            $this->assertCount(1, TableRegistry::get('Pharmacies.PharmacyShifts')->onDay(BusinessDays::today()));
             $this->assertSame(6, TableRegistry::get('Directory.DirectoryEntries')->find('published')->andWhere(['DirectoryEntries.on_home' => 1])->count());
 
             // The demonstration shows every part of the home page, whenever it is seeded.

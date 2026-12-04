@@ -84,6 +84,7 @@ class Seed extends App {
         'markets' => 'Markets.Markets',
         'allotment_gardens' => 'Allotments.AllotmentGardens',
         'giveaway_items' => 'Giveaways.GiveawayItems',
+        'pharmacies' => 'Pharmacies.Pharmacies',
         'inventory_items' => 'Inventory.InventoryItems',
         'outages' => 'Outages.Outages',
     ];

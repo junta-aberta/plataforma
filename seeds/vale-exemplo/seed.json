@@ -1620,6 +1620,51 @@
                 "notes": "Trabalhos programados na rede. Desligue os aparelhos sensíveis antes do corte.",
                 "published": 1
             }
+        ],
+        "pharmacies": [
+            {
+                "name": "Farmácia Central de Vale Exemplo",
+                "address": "Avenida Central, 15",
+                "phone": "200 000 210",
+                "opening_hours": "Dias úteis, 9h00–19h30; sábado, 9h00–13h00",
+                "children": [
+                    {
+                        "table": "Pharmacies.PharmacyShifts",
+                        "foreign_key": "pharmacy_id",
+                        "rows": [
+                            {
+                                "starts_on": "@today 12:00",
+                                "ends_on": "@+6 days 12:00",
+                                "notes": "Serviço permanente, das 9h00 às 9h00 do dia seguinte."
+                            },
+                            {
+                                "starts_on": "@+14 days 12:00",
+                                "ends_on": "@+20 days 12:00",
+                                "notes": "Serviço permanente, das 9h00 às 9h00 do dia seguinte."
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "Farmácia do Rio",
+                "address": "Rua do Rio, 8",
+                "phone": "200 000 230",
+                "opening_hours": "Dias úteis, 9h00–19h00; sábado, 9h00–13h00",
+                "children": [
+                    {
+                        "table": "Pharmacies.PharmacyShifts",
+                        "foreign_key": "pharmacy_id",
+                        "rows": [
+                            {
+                                "starts_on": "@+7 days 12:00",
+                                "ends_on": "@+13 days 12:00",
+                                "notes": "Serviço permanente, das 9h00 às 9h00 do dia seguinte."
+                            }
+                        ]
+                    }
+                ]
+            }
         ]
     },
     "users": [
