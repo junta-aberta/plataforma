@@ -1,0 +1,21 @@
+# /etc/cron.d/juntaaberta  (owner root, mode 644, the file name must have no dot)
+# junta-aberta.pt — tarefas da aplicação (utilizador juntaaberta-php), como em
+# acertev.pt e marcarte.pt: da raiz da aplicação, flock em var/tmp, um log por
+# comando (var/logs/cron-<comando>.log, rodado por /etc/logrotate.d/juntaaberta).
+# Horas em UTC (o servidor está em UTC).
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Cópias de segurança (root): a base de dados pelo socket e os ficheiros das freguesias, diárias às 02:45, 14 dias em var/backups
+45 2 * * *  root  umask 027 && mysqldump --single-transaction --routines --triggers junta_aberta_db | gzip > /var/www/junta-aberta.pt/var/backups/junta_aberta_db-$(date +\%F).sql.gz && find /var/www/junta-aberta.pt/var/backups -name "junta_aberta_db-*.sql.gz" -mtime +14 -delete
+50 2 * * *  root  umask 027 && tar -czf /var/www/junta-aberta.pt/var/backups/files-$(date +\%F).tar.gz -C /var/www/junta-aberta.pt storage/tenants public/tenants && find /var/www/junta-aberta.pt/var/backups -name "files-*.tar.gz" -mtime +14 -delete
+
+# Prazos de conservação dos módulos (pedidos por confirmar, anúncios antigos, ...): diário às 03:15
+15 3 * * *  juntaaberta-php  cd /var/www/junta-aberta.pt && flock -n var/tmp/retention_purge.lock php bin/nata.php retention_purge >> var/logs/cron-retention_purge.log 2>&1
+# Prazos de conservação do audit_log: diário às 03:20
+20 3 * * *  juntaaberta-php  cd /var/www/junta-aberta.pt && flock -n var/tmp/audit_purge.lock php bin/nata.php audit_purge >> var/logs/cron-audit_purge.log 2>&1
+# Conservação do site do produto: diário às 03:25
+25 3 * * *  juntaaberta-php  cd /var/www/junta-aberta.pt && flock -n var/tmp/site_purge.lock php bin/nata.php Site.purge >> var/logs/cron-site_purge.log 2>&1
+# Demonstração reposta com as datas relativas a hoje: diário às 04:30 (a saída tem
+# os links para definir palavras-passe: fica só no servidor)
+30 4 * * *  juntaaberta-php  cd /var/www/junta-aberta.pt && flock -n var/tmp/seed.lock php bin/nata.php seed --domain=demo.junta-aberta.pt --replace >> var/logs/seed.log 2>&1

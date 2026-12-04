@@ -1,6 +1,6 @@
 # Instalação em produção (junta-aberta.pt)
 
-Como pôr a plataforma no ar num servidor Linux com Apache, PHP-FPM e MariaDB/MySQL, e como se atualiza depois. Escrito para a instalação de junta-aberta.pt, no mesmo servidor e com as mesmas convenções dos outros projetos do autor (um utilizador do sistema e um pool do PHP-FPM por projeto, código em `/var/www/<domínio>`, deploy pelo GitHub Actions com rsync).
+Como pôr a plataforma no ar num servidor Ubuntu com Apache, PHP-FPM 8.4 e MariaDB, e como se atualiza depois. Segue as convenções dos outros projetos do autor no mesmo servidor (acertev.pt, marcarte.pt): um utilizador do deploy, dono do código, e um utilizador do PHP com um pool próprio; código em `/var/www/<domínio>`; deploy pelo GitHub Actions com rsync. Os ficheiros de configuração do servidor estão em [deploy/](deploy/).
 
 ## Endereços
 
@@ -11,176 +11,114 @@ Como pôr a plataforma no ar num servidor Linux com Apache, PHP-FPM e MariaDB/My
 | `demo.junta-aberta.pt` | Demonstração (freguesia fictícia Vale Exemplo, reposta todas as noites) |
 | `<freguesia>.junta-aberta.pt` | O site de cada freguesia (o domínio é o da coluna `tenants.domain`) |
 
-Todos os endereços apontam para a mesma instalação: a aplicação decide pelo host o que serve (`ResolveTenant`, `CheckArea`). Uma freguesia com domínio próprio (por exemplo `www.freguesia-exemplo.pt`) é só mais um `ServerAlias` e um registo DNS; o domínio é o da freguesia na plataforma.
+Todos os endereços chegam ao mesmo virtual host e à mesma instalação: a aplicação decide pelo host o que serve (`ResolveTenant`, `CheckArea`). Uma freguesia com domínio próprio (por exemplo `www.freguesia-exemplo.pt`) é mais um `ServerAlias`, com o seu certificado e o seu registo DNS.
 
-## 1. Utilizador, pastas e PHP
+## O que fica no servidor
 
-No servidor, como root (ajustar ao que já existe para os outros projetos):
+| O quê | Onde |
+|---|---|
+| Código (dono `juntaaberta`, 750/640) | `/var/www/junta-aberta.pt` |
+| Escritas do PHP (dono `juntaaberta-php`, setgid, ACLs) | `var/`, `storage/tenants/`, `public/tenants/` |
+| Configuração (nunca no git nem no deploy) | `/var/www/junta-aberta.pt/.env` (640) |
+| Pool do PHP-FPM | `/etc/php/8.4/fpm/pool.d/junta-aberta.pt.conf` ([deploy/php-fpm](deploy/php-fpm/junta-aberta.pt.conf)) |
+| Virtual host (porta 80; a 443 é do certbot) | `/etc/apache2/sites-available/junta-aberta.pt.conf` ([deploy/apache](deploy/apache/junta-aberta.pt.conf)) |
+| Tarefas diárias e cópias de segurança | `/etc/cron.d/juntaaberta` ([deploy/cron.d](deploy/cron.d/juntaaberta)) |
+| Rotação dos logs | `/etc/logrotate.d/juntaaberta` ([deploy/logrotate](deploy/logrotate/juntaaberta)) |
+| Base de dados | `junta_aberta_db`, utilizador `junta_aberta_user@localhost` |
+| DKIM | `/etc/opendkim/keys/junta-aberta.pt/` (seletor `mail`) |
 
-```sh
-adduser --disabled-password --gecos "" juntaaberta
-mkdir -p /var/www/junta-aberta.pt
-chown juntaaberta:juntaaberta /var/www/junta-aberta.pt
-chmod 750 /var/www/junta-aberta.pt
-# O Apache só precisa de ler public/ (como nos outros projetos, por ACL).
-```
+## 1. Primeira instalação do servidor (feita a 2026-12-04)
 
-PHP 8.4 com as extensões `bcmath`, `curl`, `gd`, `intl`, `mbstring`, `mysql`, `opcache`, `sodium`, `xml` e `zip`, e um pool do PHP-FPM próprio (`user = juntaaberta`, `group = juntaaberta`, socket em `/run/php/php8.4-fpm-juntaaberta.sock`).
+Como root, uma vez:
 
-Chave do deploy: gerar um par `juntaaberta_deploy` (sem palavra-passe), pôr a pública em `/home/juntaaberta/.ssh/authorized_keys` e a privada no secret `SSH_PRIVATE_KEY` do GitHub (passo 7).
+1. Utilizadores: `adduser --disabled-password --gecos "" juntaaberta` e `useradd --system --gid juntaaberta --home-dir /var/www/junta-aberta.pt --no-create-home --shell /usr/sbin/nologin juntaaberta-php`. A chave pública do deploy (`juntaaberta_deploy.pub`) vai para `/home/juntaaberta/.ssh/authorized_keys`.
+2. `install -d /var/www/junta-aberta.pt` e `sh deploy/fix-permissions.sh` (donos, modos e ACLs: o Apache só atravessa a raiz e lê `public/`).
+3. Base de dados `junta_aberta_db` (utf8mb4_unicode_ci) e utilizador `junta_aberta_user@localhost` com todos os privilégios nela, com uma palavra-passe aleatória.
+4. O `.env` (secção 2).
+5. Os ficheiros de `deploy/` nos sítios da tabela acima, `php-fpm8.4 -t`, `systemctl reload php8.4-fpm`, `a2ensite junta-aberta.pt.conf`, `apache2ctl configtest`, `systemctl reload apache2`.
+6. DKIM: `opendkim-genkey -b 2048 -d junta-aberta.pt -s mail -D /etc/opendkim/keys/junta-aberta.pt`, a linha do domínio no `keytable` e no `signingtable` (como os outros domínios) e `systemctl restart opendkim`.
 
-## 2. Base de dados
+## 2. O `.env` de produção
 
-```sql
-CREATE DATABASE junta_aberta CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'junta_aberta'@'localhost' IDENTIFIED BY '<palavra-passe gerada>';
-GRANT ALL PRIVILEGES ON junta_aberta.* TO 'junta_aberta'@'localhost';
-```
-
-As tabelas são criadas pelo `schema_migrate` no primeiro deploy.
-
-## 3. O `.env` de produção
-
-Em `/var/www/junta-aberta.pt/.env`, dono `juntaaberta`, `chmod 600`. Nunca vai para o git nem é copiado pelo deploy. Partindo do `.env.example`:
+Em `/var/www/junta-aberta.pt/.env`, `juntaaberta:juntaaberta`, 640 (o pool lê pelo grupo). Os segredos foram gerados no servidor e não estão em mais lado nenhum: guardar uma cópia das chaves `SECURITY_*` e `SECRETS_*` num gestor de palavras-passe (perder a `SECRETS_ENCRYPTION_KEY` obriga a reconfigurar o 2FA de todos os administradores).
 
 ```ini
 APP_ENV=production
 TENANCY_BASE_DOMAIN=junta-aberta.pt
 TENANCY_PLATFORM_HOST=plataforma.junta-aberta.pt
-
 DB_HOST=localhost
-DB_PORT=3306
-DB_NAME=junta_aberta
-DB_USER=junta_aberta
-DB_PASSWORD=<a do passo 2>
-
-# Atrás da Cloudflare.
-HTTP_TRUST_CF_CONNECTING_IP=true
-
-# Gerar valores novos (nunca os de outro ambiente):
-#   SECURITY_SALT: php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
-#   SECURITY_CIPHER_SEED: 29 algarismos
-#   SECRETS_*: php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"
-SECURITY_SALT=
-SECURITY_CIPHER_SEED=
-SECRETS_HMAC_KEY=
-SECRETS_ENCRYPTION_KEY=
-
+DB_NAME=junta_aberta_db
+DB_USER=junta_aberta_user
+DB_PASSWORD=…
+# O IP real do visitante já vem do mod_remoteip do Apache (cloudflare-remoteip.conf, para todos os sites).
+HTTP_TRUST_CF_CONNECTING_IP=false
+SECURITY_SALT=…            # openssl rand -hex 32
+SECURITY_CIPHER_SEED=…     # 29 algarismos
+SECRETS_HMAC_KEY=…         # openssl rand -base64 32
+SECRETS_ENCRYPTION_KEY=…   # openssl rand -base64 32
 # O Postfix do servidor, sem autenticação (como os outros projetos).
 MAIL_TRANSPORT=Smtp
 MAIL_FROM_ADDRESS=nao-responder@junta-aberta.pt
 SMTP_HOST=localhost
 SMTP_PORT=25
-
 CALENDAS_API_KEY=
-
 SITE_HOST=junta-aberta.pt
 SITE_DEMO_URL=https://demo.junta-aberta.pt
-# Os SITE_AUTHOR_*, SITE_NOTIFY_EMAIL, SITE_GITHUB_URL e SITE_PRICING: ver .env.example.
-
-SITE_MAINTAINER_NAME=
-SITE_MAINTAINER_URL=
+# SITE_AUTHOR_*, SITE_NOTIFY_EMAIL, SITE_GITHUB_URL, SITE_PRICING, SITE_MAINTAINER_*: ver .env.example.
 ```
 
-Guardar uma cópia das quatro chaves (`SECURITY_*`, `SECRETS_*`) num gestor de palavras-passe: perder a `SECRETS_ENCRYPTION_KEY` obriga a reconfigurar o 2FA de todos os administradores.
+Depois de mudar o `.env`, nada a reiniciar: é lido em cada pedido.
 
-## 4. Apache
+## 3. Cloudflare, DNS e certificado
 
-Um só virtual host para todos os endereços, com o `DocumentRoot` em `public/` (o `public/.htaccess` faz o resto):
-
-```apache
-<VirtualHost *:443>
-    ServerName junta-aberta.pt
-    ServerAlias www.junta-aberta.pt *.junta-aberta.pt
-    DocumentRoot /var/www/junta-aberta.pt/public
-
-    <Directory /var/www/junta-aberta.pt/public>
-        AllowOverride All
-        Require all granted
-    </Directory>
-
-    <FilesMatch "\.php$">
-        SetHandler "proxy:unix:/run/php/php8.4-fpm-juntaaberta.sock|fcgi://localhost"
-    </FilesMatch>
-
-    SSLEngine on
-    SSLCertificateFile /etc/ssl/cloudflare/junta-aberta.pt.pem
-    SSLCertificateKeyFile /etc/ssl/cloudflare/junta-aberta.pt.key
-
-    ErrorLog ${APACHE_LOG_DIR}/junta-aberta.pt-error.log
-    CustomLog ${APACHE_LOG_DIR}/junta-aberta.pt-access.log combined
-</VirtualHost>
-```
-
-Os módulos `rewrite`, `headers`, `ssl`, `proxy_fcgi` e `deflate` têm de estar ativos. Os domínios próprios das freguesias entram como `ServerAlias` (com certificado para eles).
-
-## 5. Cloudflare e DNS
-
-1. Acrescentar `junta-aberta.pt` à Cloudflare e mudar os servidores de nomes no registo do domínio.
-2. Registos, todos com o proxy ligado (nuvem laranja):
+1. `junta-aberta.pt` na Cloudflare, com os servidores de nomes da Cloudflare no registo do domínio.
+2. Registos, com o proxy ligado (nuvem laranja):
    - `A junta-aberta.pt → <IP do servidor>`
    - `A *.junta-aberta.pt → <IP do servidor>` (cobre `www`, `plataforma`, `demo` e as freguesias)
-3. SSL/TLS em **Full (strict)**, com um **Origin Certificate** da Cloudflare para `junta-aberta.pt` e `*.junta-aberta.pt` (são os ficheiros do passo 4). O certificado universal da Cloudflare cobre o domínio e um nível de subdomínios, que é o que a plataforma usa.
-4. O SSH do deploy vai pelo IP direto (o proxy da Cloudflare não deixa passar SSH).
+3. Certificado Let's Encrypt para o domínio e o wildcard, pelo desafio DNS da Cloudflare (o token em `/etc/letsencrypt/cloudflare.ini` tem de ter acesso à zona `junta-aberta.pt`: Zone > DNS > Edit):
 
-## 6. Email
+   ```sh
+   certbot run -a dns-cloudflare --dns-cloudflare-credentials /etc/letsencrypt/cloudflare.ini -i apache -d junta-aberta.pt -d '*.junta-aberta.pt'
+   ```
 
-- **Envio:** o Postfix do servidor, em `localhost:25`, como os outros projetos. Para os emails não irem para o spam:
-  - DKIM: gerar a chave de `junta-aberta.pt` no OpenDKIM (seletor `mail`, como os outros domínios) e publicar o registo `mail._domainkey.junta-aberta.pt`.
-  - SPF: `TXT junta-aberta.pt "v=spf1 ip4:<IP do servidor> -all"`.
+   O certbot escreve o `junta-aberta.pt-le-ssl.conf` (porta 443) e o redirecionamento da porta 80, e renova-o sozinho.
+4. SSL/TLS da zona em **Full (strict)**.
+5. O SSH do deploy vai pelo IP direto (o proxy da Cloudflare não deixa passar SSH).
+
+## 4. Email
+
+- **Envio:** o Postfix do servidor em `localhost:25`, assinado pelo OpenDKIM. No DNS (sem proxy):
+  - DKIM: `TXT mail._domainkey.junta-aberta.pt`, com o valor de `/etc/opendkim/keys/junta-aberta.pt/mail.txt`;
+  - SPF: `TXT junta-aberta.pt "v=spf1 ip4:<IP do servidor> -all"`;
   - DMARC: `TXT _dmarc.junta-aberta.pt "v=DMARC1; p=none; rua=mailto:<endereço>"` (passar a `quarantine` depois de ver os relatórios).
 - **Receção** (por exemplo `geral@junta-aberta.pt`): Cloudflare Email Routing, como os outros domínios; o Postfix do servidor só envia.
 - Os emails das freguesias saem de `MAIL_FROM_ADDRESS` com o nome da freguesia, e as respostas vão para o email da freguesia (`Reply-To`).
 
-## 7. GitHub Actions
+## 5. GitHub Actions
 
 No repositório `junta-aberta/plataforma`, em Settings > Secrets and variables > Actions:
 
 | Secret | Valor |
 |---|---|
-| `SERVER_IP` | `<IP do servidor>` |
+| `SERVER_IP` | o IP do servidor |
 | `SERVER_USER` | `juntaaberta` |
-| `SSH_PRIVATE_KEY` | a chave privada `juntaaberta_deploy` (passo 1) |
+| `SSH_PRIVATE_KEY` | a chave privada `juntaaberta_deploy` |
 | `COMPOSER_GITHUB_TOKEN` | fine-grained PAT só com `nataphp/core`, Contents: Read-only |
 | `SITE_REPO_TOKEN` | fine-grained PAT só com `junta-aberta/site`, Contents: Read-only |
 
-## 8. Primeiro deploy
+## 6. Primeiro deploy
 
-1. Em Actions > «Deploy junta-aberta.pt» > Run workflow. O workflow instala as dependências no runner (com o site), envia o código por rsync, corre o `schema_migrate` e cria a demonstração.
-2. No servidor, como `juntaaberta`, o primeiro administrador da plataforma:
+1. Em Actions > «Deploy junta-aberta.pt» > Run workflow: instala as dependências no runner (com o site), envia o código por rsync, corre o `schema_migrate` e cria a demonstração.
+2. No servidor, o primeiro administrador da plataforma:
 
    ```sh
-   cd /var/www/junta-aberta.pt
-   php bin/nata.php platform_admin_create --email=<email> --name="<nome>"
+   sudo -u juntaaberta-php -- sh -c 'cd /var/www/junta-aberta.pt && php bin/nata.php platform_admin_create --email=<email> --name="<nome>"'
    ```
 
    Entrar em `https://plataforma.junta-aberta.pt/plataforma/entrar` e configurar o 2FA.
 3. A demonstração: o seed escreve em `var/logs/seed.log`, no servidor, os links para definir as palavras-passe das contas de exemplo (nunca no log do workflow, que é público). Definir pelo menos a da conta de gestão que se usa nas apresentações; o `--replace` de todas as noites mantém-na.
 4. Verificar: `https://junta-aberta.pt`, `https://demo.junta-aberta.pt` (com a faixa «Site de demonstração»), um formulário que envie email, e `var/logs/` sem erros.
 5. Se tudo estiver bem, ativar o deploy em cada push para `main` (comentário no topo do `.github/workflows/deploy.yml`).
-
-## 9. Tarefas diárias (cron)
-
-`crontab -e` como `juntaaberta`:
-
-```cron
-# Prazos de conservação dos módulos (pedidos por confirmar, anúncios antigos, ...)
-15 3 * * * cd /var/www/junta-aberta.pt && php bin/nata.php retention_purge >> var/logs/cron.log 2>&1
-# Prazos de conservação do audit_log (falhas de login ao fim de 90 dias)
-20 3 * * * cd /var/www/junta-aberta.pt && php bin/nata.php audit_purge >> var/logs/cron.log 2>&1
-# Conservação do site do produto
-25 3 * * * cd /var/www/junta-aberta.pt && php bin/nata.php Site.purge >> var/logs/cron.log 2>&1
-# Demonstração reposta com as datas relativas a hoje
-30 4 * * * cd /var/www/junta-aberta.pt && php bin/nata.php seed --domain=demo.junta-aberta.pt --replace >> var/logs/seed.log 2>&1
-```
-
-## 10. Cópias de segurança
-
-O que só existe no servidor e tem de entrar nas cópias:
-
-- a base de dados `junta_aberta` (`mysqldump --single-transaction`);
-- `storage/tenants/` (ficheiros privados: anexos, documentos emitidos, assinaturas) e `public/tenants/` (brasões, imagens);
-- o `.env` (as chaves do passo 3 não se recuperam).
 
 ## Deploy (depois da instalação)
 
@@ -191,3 +129,9 @@ Cada push para `main` (ou Run workflow, enquanto o deploy automático estiver de
 3. `schema_migrate`, limpeza das caches (templates compilados, traduções, lista de plugins) e reposição da demonstração.
 
 As migrações correm depois de o código novo chegar: cada uma tem de funcionar também com o código anterior.
+
+## Cópias de segurança
+
+O `/etc/cron.d/juntaaberta` guarda todos os dias, em `var/backups/` (14 dias), a base de dados (`mysqldump`) e os ficheiros das freguesias (`storage/tenants/` e `public/tenants/`). Ficam no mesmo servidor: copiá-las também para fora dele. O `.env` não entra nestas cópias (as chaves do gestor de palavras-passe substituem-no).
+
+Se as permissões ficarem trocadas (por exemplo depois de mexer à mão no servidor), `sh deploy/fix-permissions.sh` como root repõe-nas.

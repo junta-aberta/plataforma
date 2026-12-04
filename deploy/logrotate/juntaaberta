@@ -1,0 +1,17 @@
+# /etc/logrotate.d/juntaaberta
+#
+# Application logs: cron-*.log (one per cron command), seed.log, plus
+# error.log, email.log and php-fpm-error.log, which the app and the pool keep
+# open (hence copytruncate). Apache's own logs for the vhost are rotated by
+# /etc/logrotate.d/apache2.
+
+/var/www/junta-aberta.pt/var/logs/*.log {
+    weekly
+    rotate 8
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    su juntaaberta-php juntaaberta
+}
