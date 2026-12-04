@@ -47,7 +47,8 @@ use Throwable;
  * the `user_id` of that account; a record's `file` {path, category}, relative to
  * the seed's folder, is stored as a private file and becomes its `file_id`; a `public_file`
  * {path, category, column} is stored as a public file, its path in `column`; an issue or a contact message without `token_hash` gets a random one; an office term's `members`
- * are the members of its orgaos; a service's `fields` are the questions of its
+ * are the members of its orgaos; a record's `children` are rows of other
+ * tables that point at it (_saveChildren()); a service's `fields` are the questions of its
  * form; a service request's `service_slug` becomes its `service_id`; a record's `inbox` {type, reference, title,
  * name, email, status, response, ...} puts it in the inbox, without emails).
  */
@@ -79,6 +80,7 @@ class Seed extends App {
         'directory_entries' => 'Directory.DirectoryEntries',
         'highlights' => 'Highlights.Highlights',
         'streets' => 'Streets.Streets',
+        'cemeteries' => 'Cemetery.Cemeteries',
     ];
 
 /**
@@ -336,8 +338,10 @@ class Seed extends App {
                 $members = (array)($record['members'] ?? []);
                 $fields = (array)($record['fields'] ?? []);
                 $inbox = isset($record['inbox']) ? (array)$record['inbox'] : null;
-                unset($record['members'], $record['fields'], $record['inbox']);
+                $children = (array)($record['children'] ?? []);
+                unset($record['members'], $record['fields'], $record['inbox'], $record['children']);
                 $saved = $table->save($record);
+                $this->_saveChildren($children, (int)$saved->id);
                 foreach (array_values($fields) as $position => $field) {
                     TableRegistry::get('Services.ServiceFields')->save(['service_id' => (int)$saved->id, 'position' => $position + 1] + (array)$field);
                 }
@@ -352,6 +356,34 @@ class Seed extends App {
         }
 
         return $counts;
+    }
+
+/**
+ * Rows that belong to a seed record (the plots of a cemetery, the
+ * concessions of a plot...): `children` is a list of {table (Plugin.Table),
+ * foreign_key (the column that points at the parent), rows}; each row can
+ * have its own `children`. Relative dates work as in the records.
+ *
+ * @param array $children Groups of child rows.
+ * @param int $parentId Id of the parent row.
+ * @return void
+ * @throws \InvalidArgumentException A group without table, foreign key or rows.
+ */
+    private function _saveChildren(array $children, int $parentId): void {
+        foreach ($children as $group) {
+            $group = (array)$group;
+            if (empty($group['table']) || empty($group['foreign_key']) || !isset($group['rows'])) {
+                throw new InvalidArgumentException('Seed: children need table, foreign_key and rows.');
+            }
+            $table = TableRegistry::get((string)$group['table']);
+            foreach ((array)$group['rows'] as $row) {
+                $row = self::resolveDates((array)$row);
+                $grandChildren = (array)($row['children'] ?? []);
+                unset($row['children']);
+                $saved = $table->save([(string)$group['foreign_key'] => $parentId] + $row);
+                $this->_saveChildren($grandChildren, (int)$saved->id);
+            }
+        }
     }
 
 /**

@@ -143,6 +143,10 @@ Termos do domínio que, no código, estão em inglês. Na interface e nos URLs c
 | prazo (em dias úteis) | `due date` (`due_on`), `business days` | `App\Core\Calendar\BusinessDays`; feriados do Calendas ou calculados (`Holidays`). |
 | feriado municipal | `municipal holiday` | `tenants.municipal_holiday`. |
 | ocorrência | `issue` / `issues` | Módulo `Domain/Issues`, feature `issues`, URL `/ocorrencias`. |
+| cemitério | `cemetery` / `cemeteries` | Módulo `Domain/Cemetery`, feature `cemetery`, URL `/cemiterio`. |
+| sepultura, jazigo, ossário, gavetão | `plot` (`cemetery_plots`), tipos `grave`, `tomb`, `ossuary`, `niche` | «Sepultura» é também o nome genérico na interface. |
+| concessão (de sepultura) | `concession` (`cemetery_concessions`), `perpetual` / `temporary` | O titular é `holder`. |
+| inumação, exumação, trasladação | `burial` (`cemetery_burials`), `exhumation`, `transfer` | A exumação e a trasladação terminam a inumação (`removal_kind`). |
 | utilizador, conta | `user` / `users` | `Auth.Users`, `user_id`, `UserSession`, `user_create`. |
 | papel | `role` / `roles` | `user_roles.role`, `Roles`. |
 | permissão | `permission` / `permissions` | `user_permissions`, `Permissions`. |

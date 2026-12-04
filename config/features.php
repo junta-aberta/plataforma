@@ -21,4 +21,5 @@ return [
     'streets' => 'Ruas',
     'requests' => 'Contacto',
     'issues' => 'Ocorrências',
+    'cemetery' => 'Cemitério',
 ];

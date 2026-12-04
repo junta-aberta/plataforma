@@ -568,6 +568,70 @@
                         "required": 1
                     }
                 ]
+            },
+            {
+                "slug": "pedido-de-inumacao",
+                "title": "Pedido de inumação, exumação ou trasladação",
+                "summary": "Para as agências funerárias e as famílias: marcar uma inumação, uma exumação ou uma trasladação no cemitério.",
+                "description": "Faça o pedido com pelo menos 24 horas de antecedência. A junta confirma a data e a hora por email ou por telefone.\n\nA sepultura tem de ter concessão em vigor ou ser atribuída no próprio pedido.",
+                "required_documents": "Certificado de óbito (inumação)\nAlvará ou recibo da concessão da sepultura, se já existir",
+                "request_mode": "both",
+                "identity_check": "none",
+                "witnesses": 0,
+                "witness_fields": [],
+                "handled_in": "platform",
+                "issues_document": 0,
+                "restricted": 0,
+                "published": 1,
+                "response_days": 1,
+                "fee": "Consulte a tabela de taxas da junta",
+                "fields": [
+                    {
+                        "field_key": "tipo",
+                        "label": "O que pede",
+                        "type": "choice",
+                        "options": "Inumação\nExumação\nTrasladação",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "falecido",
+                        "label": "Nome da pessoa falecida",
+                        "type": "text",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "data_obito",
+                        "label": "Data do óbito",
+                        "type": "date",
+                        "required": 0
+                    },
+                    {
+                        "field_key": "data_pretendida",
+                        "label": "Data pretendida",
+                        "type": "date",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "hora_pretendida",
+                        "label": "Hora pretendida",
+                        "type": "text",
+                        "description": "Por exemplo: 15h30.",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "sepultura",
+                        "label": "Sepultura",
+                        "type": "text",
+                        "description": "Talhão e número, se já tiver; ou «atribuir».",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "agencia",
+                        "label": "Agência funerária",
+                        "type": "text",
+                        "required": 0
+                    }
+                ]
             }
         ],
         "service_requests": [
@@ -974,6 +1038,273 @@
                 "name": "Rua do Outeiro",
                 "postal_code": "0000-021",
                 "locality": "Outeiro"
+            }
+        ],
+        "cemeteries": [
+            {
+                "name": "Cemitério de Vale Exemplo",
+                "address": "Rua do Cemitério, Vale Exemplo",
+                "opening_hours": "Todos os dias: 8h00–18h00\nDe novembro a fevereiro: 8h00–17h00",
+                "description": "O cemitério é gerido pela junta de freguesia. As inumações, exumações e trasladações são pedidas pela agência funerária ou pela família, com 24 horas de antecedência.\n\nAs concessões de sepulturas e jazigos tratam-se na secretaria da junta, no horário de atendimento.",
+                "search_enabled": 1,
+                "published": 1,
+                "children": [
+                    {
+                        "table": "Cemetery.CemeteryPlots",
+                        "foreign_key": "cemetery_id",
+                        "rows": [
+                            {
+                                "section": "Talhão A",
+                                "number": "1",
+                                "type": "tomb",
+                                "status": "occupied",
+                                "children": [
+                                    {
+                                        "table": "Cemetery.CemeteryConcessions",
+                                        "foreign_key": "plot_id",
+                                        "rows": [
+                                            {
+                                                "kind": "perpetual",
+                                                "holder_name": "Família Fictícia Ramos",
+                                                "holder_address": "Vale Exemplo",
+                                                "starts_on": "1978-06-12",
+                                                "ends_on": null,
+                                                "reference": "Alvará n.º 14/1978"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "table": "Cemetery.CemeteryBurials",
+                                        "foreign_key": "plot_id",
+                                        "rows": [
+                                            {
+                                                "deceased_name": "Manuel Fictício Ramos",
+                                                "born_on": "1921-02-03",
+                                                "died_on": "1979-11-20",
+                                                "buried_on": "1979-11-22",
+                                                "funeral_home": null
+                                            },
+                                            {
+                                                "deceased_name": "Albertina Fictícia Ramos",
+                                                "born_on": "1925-09-14",
+                                                "died_on": "2008-01-30",
+                                                "buried_on": "2008-02-01",
+                                                "funeral_home": "Agência Funerária Exemplo"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "section": "Talhão A",
+                                "number": "2",
+                                "type": "tomb",
+                                "status": "occupied",
+                                "children": [
+                                    {
+                                        "table": "Cemetery.CemeteryConcessions",
+                                        "foreign_key": "plot_id",
+                                        "rows": [
+                                            {
+                                                "kind": "perpetual",
+                                                "holder_name": "Joaquim Fictício Sousa",
+                                                "holder_address": "Vale Exemplo",
+                                                "starts_on": "1991-03-04",
+                                                "ends_on": null,
+                                                "reference": "Alvará n.º 7/1991"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "table": "Cemetery.CemeteryBurials",
+                                        "foreign_key": "plot_id",
+                                        "rows": [
+                                            {
+                                                "deceased_name": "Rosa Fictícia Sousa",
+                                                "born_on": "1940-05-21",
+                                                "died_on": "2019-08-12",
+                                                "buried_on": "2019-08-14",
+                                                "funeral_home": "Agência Funerária Exemplo"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "section": "Talhão B",
+                                "number": "12",
+                                "type": "grave",
+                                "status": "occupied",
+                                "children": [
+                                    {
+                                        "table": "Cemetery.CemeteryConcessions",
+                                        "foreign_key": "plot_id",
+                                        "rows": [
+                                            {
+                                                "kind": "temporary",
+                                                "holder_name": "Ana Fictícia Pereira",
+                                                "holder_address": "Vale Exemplo",
+                                                "starts_on": "@-5 years",
+                                                "ends_on": "@+45 days",
+                                                "reference": "Recibo n.º 233/2021"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "table": "Cemetery.CemeteryBurials",
+                                        "foreign_key": "plot_id",
+                                        "rows": [
+                                            {
+                                                "deceased_name": "José Fictício Pereira",
+                                                "born_on": "1936-12-01",
+                                                "died_on": "@-5 years -3 days",
+                                                "buried_on": "@-5 years",
+                                                "funeral_home": "Agência Funerária do Vale"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "section": "Talhão B",
+                                "number": "13",
+                                "type": "grave",
+                                "status": "occupied",
+                                "children": [
+                                    {
+                                        "table": "Cemetery.CemeteryConcessions",
+                                        "foreign_key": "plot_id",
+                                        "rows": [
+                                            {
+                                                "kind": "temporary",
+                                                "holder_name": "Carlos Fictício Matos",
+                                                "holder_address": "Vale Exemplo",
+                                                "starts_on": "@-2 years",
+                                                "ends_on": "@+3 years",
+                                                "reference": "Recibo n.º 41/2024"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "table": "Cemetery.CemeteryBurials",
+                                        "foreign_key": "plot_id",
+                                        "rows": [
+                                            {
+                                                "deceased_name": "Maria Fictícia Matos",
+                                                "born_on": "1944-07-18",
+                                                "died_on": "@-2 years -2 days",
+                                                "buried_on": "@-2 years",
+                                                "funeral_home": "Agência Funerária Exemplo"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "section": "Talhão B",
+                                "number": "14",
+                                "type": "grave",
+                                "status": "free",
+                                "children": [
+                                    {
+                                        "table": "Cemetery.CemeteryBurials",
+                                        "foreign_key": "plot_id",
+                                        "rows": [
+                                            {
+                                                "removal_kind": "exhumation",
+                                                "removed_on": "2021-05-10",
+                                                "destination": "Ossário n.º 3",
+                                                "deceased_name": "António Fictício Lopes",
+                                                "born_on": "1930-01-09",
+                                                "died_on": "2015-04-02",
+                                                "buried_on": "2015-04-04",
+                                                "funeral_home": null
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "section": "Talhão B",
+                                "number": "15",
+                                "type": "grave",
+                                "status": "free",
+                                "children": []
+                            },
+                            {
+                                "section": "Talhão B",
+                                "number": "16",
+                                "type": "grave",
+                                "status": "reserved",
+                                "children": [
+                                    {
+                                        "table": "Cemetery.CemeteryConcessions",
+                                        "foreign_key": "plot_id",
+                                        "rows": [
+                                            {
+                                                "kind": "temporary",
+                                                "holder_name": "Luísa Fictícia Costa",
+                                                "holder_address": "Vale Exemplo",
+                                                "starts_on": "@-1 month",
+                                                "ends_on": "@+5 years",
+                                                "reference": "Recibo n.º 312/2026"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "section": "Ossários",
+                                "number": "3",
+                                "type": "ossuary",
+                                "status": "occupied",
+                                "children": [
+                                    {
+                                        "table": "Cemetery.CemeteryConcessions",
+                                        "foreign_key": "plot_id",
+                                        "rows": [
+                                            {
+                                                "kind": "perpetual",
+                                                "holder_name": "Fernanda Fictícia Lopes",
+                                                "holder_address": "Vale Exemplo",
+                                                "starts_on": "2021-05-10",
+                                                "ends_on": null,
+                                                "reference": "Alvará n.º 9/2021"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "table": "Cemetery.CemeteryBurials",
+                                        "foreign_key": "plot_id",
+                                        "rows": [
+                                            {
+                                                "deceased_name": "António Fictício Lopes",
+                                                "born_on": "1930-01-09",
+                                                "died_on": "2015-04-02",
+                                                "buried_on": "2021-05-10",
+                                                "funeral_home": null
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "section": "Ossários",
+                                "number": "4",
+                                "type": "ossuary",
+                                "status": "free",
+                                "children": []
+                            },
+                            {
+                                "section": "Gavetões",
+                                "number": "1",
+                                "type": "niche",
+                                "status": "unavailable",
+                                "children": []
+                            }
+                        ]
+                    }
+                ]
             }
         ]
     },
