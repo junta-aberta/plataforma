@@ -12,7 +12,6 @@ use App\Core\Files\FileStorage;
 use App\Core\Mail\TenantMail;
 use App\Core\Tenancy\TenantContext;
 use App\View\Helper\Content;
-use chillerlan\QRCode\Output\QRGdImagePNG;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use Dompdf\Dompdf;
@@ -77,8 +76,8 @@ class DocumentPdf {
             'signatory_role' => $settings['signatory_role'],
             'issued_on' => Content::format($document->issued_at, 'date'),
             'verify_page' => TenantMail::url('/servicos/verificar'),
+            // SVG (the library's default output), as a data URI that Dompdf draws.
             'qr_code' => (string)(new QRCode(new QROptions([
-                'outputInterface' => QRGdImagePNG::class,
                 'outputBase64' => true,
                 'scale' => 4,
             ])))->render($verifyUrl),

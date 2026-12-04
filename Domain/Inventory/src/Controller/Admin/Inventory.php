@@ -14,7 +14,6 @@ use App\Core\Calendar\BusinessDays;
 use App\Core\Content\Sequence;
 use App\Core\Mail\TenantMail;
 use App\Core\Search\SearchProviders;
-use chillerlan\QRCode\Output\QRGdImagePNG;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use DateTimeImmutable;
