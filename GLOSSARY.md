@@ -153,6 +153,7 @@ Termos do domínio que, no código, estão em inglês. Na interface e nos URLs c
 | lista de espera | `waiting list` | `GardenApplications::waitingList()`. |
 | tempo, aviso meteorológico, perigo de incêndio | `weather` / `warnings` / `fire` | Módulo `Domain/Weather`, feature `weather`, URL `/tempo`. Um aviso meteorológico do IPMA é um `warning`, nunca um `notice` (os avisos da junta). |
 | inventário, bem, abate | `inventory` / `inventory_items` / `written_off` | Módulo `Domain/Inventory`, feature `inventory`, URL `/gestao/inventario`. Uma intervenção no bem (manutenção, inspeção, …) é um `inventory_event`. |
+| corte (de luz, de água) | `outage` / `outages` | Módulo `Domain/Outages`, feature `outages`, URL `/cortes`. A inscrição nos avisos por email é uma `outage_subscription`. |
 | dar e receber, anúncio | `giveaway` / `giveaway_items` | Módulo `Domain/Giveaways`, feature `giveaways`, URL `/dar-e-receber`. |
 | sepultura, jazigo, ossário, gavetão | `plot` (`cemetery_plots`), tipos `grave`, `tomb`, `ossuary`, `niche` | «Sepultura» é também o nome genérico na interface. |
 | concessão (de sepultura) | `concession` (`cemetery_concessions`), `perpetual` / `temporary` | O titular é `holder`. |

@@ -33,6 +33,7 @@
     "autoload": {
         "psr-4": {
             "App\\": "src/",
+            "Domain\\Outages\\": "Domain/Outages/src/",
             "Domain\\Inventory\\": "Domain/Inventory/src/",
             "Domain\\Weather\\": "Domain/Weather/src/",
             "Domain\\Giveaways\\": "Domain/Giveaways/src/",

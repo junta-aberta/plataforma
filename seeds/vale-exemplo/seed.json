@@ -1600,6 +1600,26 @@
                 "supplier": "Informática Fictícia",
                 "acquisition_value": "749.90"
             }
+        ],
+        "outages": [
+            {
+                "kind": "water",
+                "area": "Rua do Rio, números 1 a 40\nTravessa do Moinho",
+                "starts_at": "@+1 day 09:00",
+                "ends_at": "@+1 day 13:00",
+                "operator": "Serviços Municipalizados de Águas (fictícios)",
+                "notes": "Substituição de uma conduta. Pode haver água turva depois do restabelecimento: deixe correr a torneira alguns minutos.",
+                "published": 1
+            },
+            {
+                "kind": "electricity",
+                "area": "Bairro da Encosta e Rua das Oliveiras",
+                "starts_at": "@+9 days 08:30",
+                "ends_at": "@+9 days 12:30",
+                "operator": "Operador da rede de distribuição (fictício)",
+                "notes": "Trabalhos programados na rede. Desligue os aparelhos sensíveis antes do corte.",
+                "published": 1
+            }
         ]
     },
     "users": [

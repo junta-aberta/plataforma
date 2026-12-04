@@ -27,4 +27,5 @@ return [
     'giveaways' => 'Dar e receber',
     'weather' => 'Tempo e avisos',
     'inventory' => 'Inventário',
+    'outages' => 'Cortes de luz e água',
 ];
