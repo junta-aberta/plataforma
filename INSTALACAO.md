@@ -106,6 +106,10 @@ No repositório `junta-aberta/plataforma`, em Settings > Secrets and variables >
 | `COMPOSER_GITHUB_TOKEN` | fine-grained PAT só com `nataphp/core`, Contents: Read-only |
 | `SITE_REPO_TOKEN` | fine-grained PAT só com `junta-aberta/site`, Contents: Read-only |
 
+Podem ser secrets da organização `junta-aberta`, com acesso só a `plataforma` («Selected repositories»).
+
+No repositório `junta-aberta/site`, o secret `PLATAFORMA_DEPLOY_TOKEN` (fine-grained PAT só com `junta-aberta/plataforma`, Actions: Read and write): um push para o `main` do site só pede este deploy (`site/.github/workflows/deploy.yml`), que vai buscar o site atualizado.
+
 ## 6. Primeiro deploy
 
 1. Em Actions > «Deploy junta-aberta.pt» > Run workflow: instala as dependências no runner (com o site), envia o código por rsync, corre o `schema_migrate` e cria a demonstração.
