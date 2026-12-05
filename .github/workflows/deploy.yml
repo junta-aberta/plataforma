@@ -61,12 +61,11 @@ jobs:
           coverage: none
 
       # O composer.producao.json (com o composer.producao.lock) é o composer.json mais o site.
-      # Os scripts copiam public/nata/ do core e public/plugin/site/ do site. O site_assets só copia
-      # com SITE_HOST definido, e no runner não há .env: vai aqui (o mesmo valor do .env do servidor).
+      # Os scripts do NataPHP copiam public/nata/ do core e public/plugin/site/ do pacote do site
+      # (sync-plugin-assets.php, sem precisar do .env, que no runner não existe).
       - name: Composer install (production)
         working-directory: plataforma
         env:
-          SITE_HOST: junta-aberta.pt
           COMPOSER: composer.producao.json
           COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.COMPOSER_GITHUB_TOKEN }}"}}'
         run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress

@@ -11,14 +11,19 @@ use App\Core\Site\SiteArea;
 use Nata\Console\Arguments;
 use Nata\Console\Command;
 use Nata\Console\Io;
+use Nata\Core\Configure;
 use Nata\Core\Plugin;
 use Nata\Filesystem\Folder;
 
 /**
- * Copies the public files of the product site (CSS, captures, share image)
- * to public/plugin/site/, where the site's pages link them. Runs after
- * `composer install`/`update` (composer.json scripts) and by hand after
- * changing them in development (SITE_PLUGIN_PATH). Never on a request.
+ * Development only: copies the public files of the product site read from
+ * SITE_PLUGIN_PATH (CSS, captures, share image) to public/plugin/site/, where
+ * the site's pages link them. Runs after `composer install`/`update`
+ * (composer.json scripts) and by hand after changing them. Never on a request.
+ *
+ * In production the site is a Composer package ("public": true) and the
+ * NataPHP script sync-plugin-assets.php copies its files at install time,
+ * without the app's configuration.
  */
 class SiteAssets extends App {
 
@@ -27,7 +32,7 @@ class SiteAssets extends App {
  *
  * @var string
  */
-    protected $_description = 'Copia os ficheiros públicos do site do produto para public/plugin/site/ (sem site, não faz nada).';
+    protected $_description = 'Desenvolvimento: copia os ficheiros públicos do site lido de SITE_PLUGIN_PATH para public/plugin/site/ (o pacote do Composer é copiado pelo sync-plugin-assets do NataPHP).';
 
 /**
  * Runs the command.
@@ -37,6 +42,11 @@ class SiteAssets extends App {
  * @return int|null
  */
     protected function _run(Arguments $args, Io $io): ?int {
+        if ((string)Configure::read('Site.pluginPath') === '') {
+            $io->out('Sem SITE_PLUGIN_PATH: o site instalado pelo Composer é copiado pelo sync-plugin-assets do NataPHP.');
+
+            return Command::CODE_SUCCESS;
+        }
         if (!SiteArea::enabled()) {
             $io->out('Sem site do produto (SITE_HOST vazio ou o site não está instalado): nada a copiar.');
 
