@@ -126,7 +126,7 @@ No repositório `junta-aberta/site`, o secret `PLATAFORMA_DEPLOY_TOKEN` (fine-gr
 
 ## Deploy (depois da instalação)
 
-Cada push para `main` (ou Run workflow, enquanto o deploy automático estiver desligado) corre o `.github/workflows/deploy.yml`:
+Cada push para `main` (deste repositório ou do site) e cada Run workflow correm o `.github/workflows/deploy.yml`:
 
 1. `composer install` no runner com o `composer.producao.json` (o site entra como pacote); se falhar, nada é enviado.
 2. rsync para `/var/www/junta-aberta.pt`, sem tocar em `.env`, `var/`, `storage/tenants/` e `public/tenants/`.

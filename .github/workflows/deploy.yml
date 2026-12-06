@@ -23,12 +23,12 @@
 # no ar: cada migração tem de ser compatível com o código anterior.
 name: Deploy junta-aberta.pt
 
-# Só manual até o servidor estar preparado (INSTALACAO.md, passos 1 a 7). Depois do primeiro
-# deploy correr bem, acrescentar o deploy em cada push para main:
-#   push:
-#     branches:
-#       - main
+# Cada push para main faz deploy. O workflow_dispatch fica para o Run workflow manual e para o
+# push no main do site (junta-aberta/site), que pede este deploy pela API.
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 concurrency:
