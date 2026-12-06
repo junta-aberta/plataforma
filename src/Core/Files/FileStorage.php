@@ -166,7 +166,10 @@ class FileStorage {
 
         $destinationPath = ($isPublic ? self::publicDir() : self::privateDir()) . str_replace('/', DS, $relativePath);
         $destinationDir = dirname($destinationPath);
-        if (!is_dir($destinationDir) && !mkdir($destinationDir, 0750, true) && !is_dir($destinationDir)) {
+        // 0770, not 0750: under the default ACLs of the install (deploy/fix-permissions.sh) the mode
+        // becomes the ACL mask, and 0750 would leave the other user (the PHP pool or the deploy
+        // user, e.g. the nightly seed of the demonstration) unable to delete or add files here.
+        if (!is_dir($destinationDir) && !mkdir($destinationDir, 0770, true) && !is_dir($destinationDir)) {
             throw new RuntimeException('Could not create the file folder.');
         }
 

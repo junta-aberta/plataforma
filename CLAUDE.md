@@ -161,7 +161,7 @@ O seed da Vale Exemplo é a demonstração que se mostra às juntas: tem de pare
 ## Comandos
 
 - `php bin/nata.php schema_migrate`: aplica as migrações em falta.
-- `php bin/nata.php seed [file] [--domain=…] [--replace]`: cria a freguesia de um seed.json (por omissão, Vale Exemplo). `--replace` repõe uma freguesia de demonstração que já exista (apaga o conteúdo e os ficheiros com `DemoReset` e cria-os de novo, mantendo as palavras-passe definidas); recusa as outras. A demonstração pública corre todas as noites `seed --domain=demo.junta-aberta.pt --replace`.
+- `php bin/nata.php seed [file] [--domain=…] [--replace]`: cria a freguesia de um seed.json (por omissão, Vale Exemplo). `--replace` repõe uma freguesia de demonstração que já exista (apaga o conteúdo com `DemoReset` e cria-o de novo numa só transação, mantendo as palavras-passe definidas; os ficheiros antigos só se apagam depois do commit, por isso uma falha a meio deixa a demonstração como estava); recusa as outras. As pastas dos ficheiros são criadas com `0770` (com as ACLs do servidor, o modo é a máscara: com `0750` o cron, que corre como o PHP, não apagaria o que o deploy criou). A demonstração pública corre todas as noites `seed --domain=demo.junta-aberta.pt --replace`.
 - `php bin/nata.php tenant_create --slug=… --name=… --domain=… [--concelho-code=0308]`: cria uma freguesia (`--concelho-code`: código INE do concelho, para os feriados do Calendas).
 - `php bin/nata.php user_create --tenant=… --email=… --name=… --role=…`: cria uma conta numa freguesia.
 - `php bin/nata.php user_permission --tenant=… --email=… --module=… --permission=… [--revoke]`: dá ou retira uma permissão de um módulo.

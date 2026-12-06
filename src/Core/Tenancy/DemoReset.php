@@ -11,6 +11,7 @@ use App\Core\Audit\AuditLogger;
 use App\Core\Auth\GlobalAuthorization;
 use App\Core\Files\FileStorage;
 use App\Core\Tenancy\Model\Entity\Tenant;
+use Doctrine\DBAL\Connection;
 use FilesystemIterator;
 use LogicException;
 use Nata\Core\Configure;
@@ -26,8 +27,13 @@ use Throwable;
  *
  * Only a freguesia marked as a demonstration can be wiped: a real freguesia is
  * refused before anything is touched. The tenant row itself (and its id) and
- * its audit_log entries stay; every other row with its tenant_id is deleted,
- * with its private and public files. Recorded in the audit_log.
+ * its audit_log entries stay; every other row with its tenant_id is deleted.
+ * Recorded in the audit_log.
+ *
+ * The files are not deleted with the rows: the seed wipes and recreates inside
+ * one transaction, lists the files before (files()) and deletes the old ones
+ * only after the commit (deleteFiles()), so a failure halfway leaves the
+ * demonstration as it was, never empty.
  */
 class DemoReset {
 
@@ -39,13 +45,15 @@ class DemoReset {
     public const KEPT_TABLES = ['tenants', 'audit_log'];
 
 /**
- * Deletes every row and file of a demonstration freguesia.
+ * Deletes every row of a demonstration freguesia (not its files: see
+ * files() and deleteFiles()). Call it inside a transaction, so that the rows
+ * come back if what follows fails.
  *
  * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Demonstration freguesia.
  * @param \App\Core\Auth\GlobalAuthorization $authorization Who asks.
  * @return array<string, int> Rows deleted per table.
  * @throws \LogicException The freguesia is not a demonstration.
- * @throws \Throwable A failed deletion (the rows are restored by the transaction).
+ * @throws \Throwable A failed deletion (the caller's transaction restores the rows).
  */
     public static function wipe(Tenant $tenant, GlobalAuthorization $authorization): array {
         if (!$tenant->demo) {
@@ -54,8 +62,8 @@ class DemoReset {
         $tenantId = (int)$tenant->id;
         $auditId = AuditLogger::record('tenancy.demo_wiped', $authorization, 'Demonstration content wiped: ' . $tenant->slug, $tenantId);
 
-        $connection = ConnectionManager::get((string)Configure::read('Database.config'))->getDoctrineConnection();
-        $tables = $connection->fetchFirstColumn(
+        $connection = self::connection();
+        $tables =$connection->fetchFirstColumn(
             'SELECT TABLE_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND COLUMN_NAME = ? ORDER BY TABLE_NAME',
             ['tenant_id']
         );
@@ -82,22 +90,89 @@ class DemoReset {
             $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
         }
 
-        // Same layout as FileStorage: private {privateDir}/{id}/, public {publicDir}/tenants/{id}/.
-        self::_deleteDirectory(FileStorage::privateDir() . $tenantId);
-        self::_deleteDirectory(FileStorage::publicDir() . 'tenants' . DS . $tenantId);
         AuditLogger::finish($auditId, $operations);
 
         return $deleted;
     }
 
 /**
- * Deletes a directory of the tenant's files and everything in it (never
- * following links).
+ * The connection of the application's tables (the one of the transaction that
+ * wraps a wipe and what recreates the content).
  *
- * @param string $directory Directory.
+ * @return \Doctrine\DBAL\Connection
+ */
+    public static function connection(): Connection {
+        return ConnectionManager::get((string)Configure::read('Database.config'))->getDoctrineConnection();
+    }
+
+/**
+ * The folders of a tenant's files, in the layout of FileStorage: private
+ * {privateDir}/{id}/, public {publicDir}/tenants/{id}/.
+ *
+ * @param int $tenantId Tenant.
+ * @return array<int, string>
+ */
+    public static function directories(int $tenantId): array {
+        return [
+            FileStorage::privateDir() . $tenantId,
+            FileStorage::publicDir() . 'tenants' . DS . $tenantId,
+        ];
+    }
+
+/**
+ * Every file of a tenant on disk (never following links).
+ *
+ * @param int $tenantId Tenant.
+ * @return array<int, string> Absolute paths.
+ */
+    public static function files(int $tenantId): array {
+        $files = [];
+        foreach (self::directories($tenantId) as $directory) {
+            if (!is_dir($directory) || is_link($directory)) {
+                continue;
+            }
+            $entries = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS));
+            foreach ($entries as $entry) {
+                if (!$entry->isDir()) {
+                    $files[] = $entry->getPathname();
+                }
+            }
+        }
+        sort($files);
+
+        return $files;
+    }
+
+/**
+ * Deletes some files of a tenant, and then the folders left empty. Never
+ * throws: a file that cannot be deleted is returned, for a warning.
+ *
+ * @param int $tenantId Tenant.
+ * @param array<int, string> $files Absolute paths, from files().
+ * @return array<int, string> The files that could not be deleted.
+ */
+    public static function deleteFiles(int $tenantId, array $files): array {
+        $failed = [];
+        foreach ($files as $file) {
+            if ((is_file($file) || is_link($file)) && (!is_writable(dirname($file)) || !unlink($file))) {
+                $failed[] = $file;
+            }
+        }
+        foreach (self::directories($tenantId) as $directory) {
+            self::_removeEmptyDirectories($directory);
+        }
+
+        return $failed;
+    }
+
+/**
+ * Removes the empty folders under a folder, and the folder itself if it ends
+ * up empty (never following links).
+ *
+ * @param string $directory Folder.
  * @return void
  */
-    private static function _deleteDirectory(string $directory): void {
+    private static function _removeEmptyDirectories(string $directory): void {
         if (!is_dir($directory) || is_link($directory)) {
             return;
         }
@@ -106,13 +181,24 @@ class DemoReset {
             RecursiveIteratorIterator::CHILD_FIRST
         );
         foreach ($entries as $entry) {
-            if ($entry->isDir() && !$entry->isLink()) {
+            if ($entry->isDir() && !$entry->isLink() && self::_isEmpty($entry->getPathname())) {
                 rmdir($entry->getPathname());
-            } else {
-                unlink($entry->getPathname());
             }
         }
-        rmdir($directory);
+        if (self::_isEmpty($directory)) {
+            rmdir($directory);
+        }
+    }
+
+/**
+ * Whether a folder has nothing in it (the error handler of NataPHP reports a
+ * warning even with @, so a folder with files is never handed to rmdir()).
+ *
+ * @param string $directory Folder.
+ * @return bool
+ */
+    private static function _isEmpty(string $directory): bool {
+        return !(new FilesystemIterator($directory))->valid();
     }
 
 }

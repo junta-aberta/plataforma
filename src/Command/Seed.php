@@ -127,6 +127,14 @@ class Seed extends App {
 
         $features = ($seed['features'] ?? 'all') === 'all' ? array_keys(Features::available()) : (array)$seed['features'];
         $authorization = GlobalAuthorization::forConsole($this);
+        // One transaction for the wipe and the new content: a failure halfway (a file that
+        // cannot be written, a bad record) leaves the demonstration as it was, never empty.
+        // The files are outside it: the old ones go after the commit, the new ones of a
+        // failed run are removed.
+        $connection = DemoReset::connection();
+        $filesBefore = $existing !== null ? DemoReset::files((int)$existing->id) : [];
+        $tenant = null;
+        $connection->beginTransaction();
         try {
             $keptPasswords = [];
             if ($existing !== null) {
@@ -156,14 +164,20 @@ class Seed extends App {
 
                 return [$links, $this->_createContent((array)($seed['content'] ?? []), dirname($file))];
             });
-        } catch (InvalidArgumentException $exception) {
-            $io->err($exception->getMessage());
-
-            return Command::CODE_ERROR;
+            $connection->commit();
         } catch (Throwable $throwable) {
-            $io->err('Falhou: ' . $throwable->getMessage());
+            $connection->rollBack();
+            $tenantId = $existing !== null ? (int)$existing->id : ($tenant !== null ? (int)$tenant->id : 0);
+            if ($tenantId > 0) {
+                DemoReset::deleteFiles($tenantId, array_diff(DemoReset::files($tenantId), $filesBefore));
+            }
+            $message = $throwable instanceof InvalidArgumentException ? $throwable->getMessage() : 'Falhou: ' . $throwable->getMessage();
+            $io->err($message . ($existing !== null ? ' A demonstração ficou como estava.' : ''));
 
             return Command::CODE_ERROR;
+        }
+        foreach (DemoReset::deleteFiles((int)$tenant->id, $filesBefore) as $file) {
+            $io->warning('Não foi possível apagar o ficheiro antigo ' . $file . ' (permissões?).');
         }
 
         $io->out(sprintf('%s: %s (%s), id %d.', $existing !== null ? 'Reposta' : 'Criada', $tenant->name, $tenant->domain, $tenant->id));

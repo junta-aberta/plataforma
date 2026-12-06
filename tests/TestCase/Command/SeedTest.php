@@ -15,6 +15,7 @@ use App\Core\Features\Features;
 use App\Core\Home\HomeTasks;
 use App\Core\Home\UpcomingDays;
 use App\Core\Inbox\Inbox;
+use App\Core\Tenancy\DemoReset;
 use DateTimeImmutable;
 use DateTimeZone;
 use Domain\Highlights\Model\Table\Highlights;
@@ -121,6 +122,9 @@ class SeedTest extends DatabaseTestCase {
             TableRegistry::get('Auth.Users')->updateAll(['password_hash' => $hash], ['email' => 'presidente@vale-exemplo.example']);
         });
 
+        $filesBefore = DemoReset::files((int)$tenant->id);
+        $this->assertNotEmpty($filesBefore);
+
         $replace = new Arguments([], ['replace' => true, 'domain' => 'demo.junta-aberta.test'], ['file']);
         $this->assertSame(0, (new Seed())->execute($replace, $io));
 
@@ -128,6 +132,9 @@ class SeedTest extends DatabaseTestCase {
         $this->assertSame((int)$tenant->id, (int)$replaced->id);
         $this->assertSame('demo.junta-aberta.test', $replaced->domain);
         $this->assertNotEmpty($replaced->coat_of_arms_path);
+        $filesAfter = DemoReset::files((int)$tenant->id);
+        $this->assertNotEmpty($filesAfter, 'The new files.');
+        $this->assertSame([], array_intersect($filesBefore, $filesAfter), 'The old files are deleted after the commit.');
         $this->withTenant($replaced, function () use ($hash) {
             $this->assertSame(4, TableRegistry::get('Issues.Issues')->find()->count());
             $this->assertSame(9, TableRegistry::get('Inbox.InboxItems')->find()->count());
@@ -141,6 +148,45 @@ class SeedTest extends DatabaseTestCase {
         $this->withTenant($tenants->activeBySlug('vale-exemplo'), function () {
             $this->assertSame(4, TableRegistry::get('Issues.Issues')->find()->count(), 'A real freguesia is never wiped.');
         });
+    }
+
+/**
+ * A --replace that fails halfway (here, after creating every other record and
+ * file) leaves the demonstration exactly as it was: rows, tenant and files.
+ *
+ * @return void
+ */
+    public function testFailedReplaceLeavesTheDemonstration(): void {
+        $io = new Io(new Output('php://memory'), new Output('php://memory'));
+        $this->assertSame(0, (new Seed())->execute(new Arguments([], [], ['file']), $io));
+        $tenants = TableRegistry::get('Tenancy.Tenants');
+        $tenant = $tenants->activeBySlug('vale-exemplo');
+        $counts = fn () => $this->withTenant($tenant, fn () => [
+            TableRegistry::get('News.NewsItems')->find()->count(),
+            TableRegistry::get('Issues.Issues')->find()->count(),
+            TableRegistry::get('Inbox.InboxItems')->find()->count(),
+            TableRegistry::get('Auth.Users')->find()->count(),
+        ]);
+        $countsBefore = $counts();
+        $filesBefore = DemoReset::files((int)$tenant->id);
+
+        // The same seed with an unknown content type at the end: it fails after everything else.
+        $seed = json_decode((string)file_get_contents(ROOT . 'seeds' . DS . 'vale-exemplo' . DS . 'seed.json'), true);
+        $seed['content']['unknown_type'] = [['title' => 'Falha a meio']];
+        $file = ROOT . 'seeds' . DS . 'vale-exemplo' . DS . 'seed-test-' . bin2hex(random_bytes(4)) . '.json';
+        file_put_contents($file, json_encode($seed));
+        try {
+            $replace = new Arguments([$file], ['replace' => true, 'domain' => 'outro.junta-aberta.test'], ['file']);
+            $this->assertSame(1, (new Seed())->execute($replace, $io));
+        } finally {
+            unlink($file);
+        }
+
+        $kept = $tenants->activeBySlug('vale-exemplo');
+        $this->assertSame((string)$tenant->domain, (string)$kept->domain);
+        $this->assertSame((string)$tenant->coat_of_arms_path, (string)$kept->coat_of_arms_path);
+        $this->assertSame($countsBefore, $counts());
+        $this->assertSame($filesBefore, DemoReset::files((int)$tenant->id), 'Old files kept, new ones removed.');
     }
 
 /**
