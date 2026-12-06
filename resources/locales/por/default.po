@@ -287,3 +287,13 @@ msgstr "No máximo %d caracteres."
 
 msgid "Minimum of %d and maximum of %d characters"
 msgstr "Entre %d e %d caracteres."
+
+# NataPHP 1.7: validação dos valores das opções e dos números inteiros
+msgid "Choose one of the options."
+msgstr "Escolha uma das opções."
+
+msgid "Must be a whole number."
+msgstr "Tem de ser um número inteiro."
+
+msgid "Invalid value."
+msgstr "Valor inválido."

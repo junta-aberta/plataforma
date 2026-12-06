@@ -302,7 +302,6 @@ class ServicesHttpTest extends HttpTestCase {
             'witnesses_registered' => '1',
             'handled_in' => 'platform',
             'external_system' => '',
-            'restricted' => '0',
             'published' => '1',
         ];
     }

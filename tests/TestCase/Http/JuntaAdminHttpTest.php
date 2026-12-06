@@ -136,7 +136,7 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->assertStringNotContainsString('admin-junta.localhost/gestao/utilizadores/' . $ana->id, $this->body());
 
         // Rui becomes executivo, loses the permission and is deactivated.
-        $this->post(self::HOST, '/gestao/utilizadores/' . $rui->id . '/editar', ['user__staff' => ['role' => Roles::EXECUTIVO, 'active' => ['0']]]);
+        $this->post(self::HOST, '/gestao/utilizadores/' . $rui->id . '/editar', ['user__staff' => ['role' => Roles::EXECUTIVO]]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->_inTenant(function () use ($rui) {
             $this->assertSame([Roles::EXECUTIVO], Roles::forUser((int)$rui->id));

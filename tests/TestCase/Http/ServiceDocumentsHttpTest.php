@@ -274,7 +274,6 @@ class ServiceDocumentsHttpTest extends HttpTestCase {
             'identity_check' => 'in_person',
             'witnesses' => '0',
             'witness_fields' => [],
-            'witnesses_registered' => '0',
             'handled_in' => 'platform',
             'external_system' => '',
             'issues_document' => '1',

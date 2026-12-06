@@ -113,10 +113,10 @@ class DirectoryHttpTest extends HttpTestCase {
  * @param string $category Category.
  * @param string $onHome '1' to show it on the home page.
  * @param string $published '1' to show it on the site.
- * @return array<string, string>
+ * @return array<string, string> An unchecked checkbox is left out, as a browser does.
  */
     private function _entry(string $name, string $category, string $onHome, string $published): array {
-        return [
+        $fields = [
             'category' => $category,
             'name' => $name,
             'description' => '',
@@ -126,9 +126,9 @@ class DirectoryHttpTest extends HttpTestCase {
             'website' => '',
             'opening_hours' => '',
             'position' => '1',
-            'on_home' => $onHome,
-            'published' => $published,
         ];
+
+        return $fields + array_filter(['on_home' => $onHome, 'published' => $published], fn ($value) => $value === '1');
     }
 
 }

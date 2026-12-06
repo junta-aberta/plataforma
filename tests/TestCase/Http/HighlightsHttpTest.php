@@ -117,7 +117,7 @@ class HighlightsHttpTest extends HttpTestCase {
         $this->assertLessThan(strpos($this->body(), 'Feira'), strpos($this->body(), 'Câmara'));
 
         // Hidden, it leaves the home page; deleted, its image and copies go too.
-        $this->post(self::HOST, '/gestao/destaques/' . $second->id . '/editar', [self::FORM => ['published' => '0'] + $this->_fields('Câmara', 'https://camara.example', ['image_decorative' => '1'])]);
+        $this->post(self::HOST, '/gestao/destaques/' . $second->id . '/editar', [self::FORM => array_diff_key($this->_fields('Câmara', 'https://camara.example', ['image_decorative' => '1']), ['published' => true])]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->get(self::HOST, '/');
         $this->assertStringNotContainsString('Câmara', $this->body());
