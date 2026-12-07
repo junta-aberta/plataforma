@@ -204,6 +204,47 @@ class InboxHttpTest extends HttpTestCase {
     }
 
 /**
+ * "Atribuir a mim" in the list: only on the open requests nobody has, POST
+ * only, never over someone else, never on a request the user may not see, and
+ * back to the list with the same filters.
+ *
+ * @return void
+ */
+    public function testAssignToMe(): void {
+        $service = $this->_service(['title' => 'Atestado de residência', 'slug' => 'residencia']);
+        $sensitive = $this->_service(['title' => 'Atestado de situação económica', 'slug' => 'situacao-economica', 'restricted' => 1]);
+        $item = $this->_inboxItem('services', $this->_apply($service));
+        $sensitiveItem = $this->_inboxItem('services', $this->_apply($sensitive));
+        $staffId = (int)$this->_accounts['staff@caixa.example']->id;
+
+        $this->_login('staff@caixa.example');
+        $this->get(self::HOST, '/gestao/pedidos?tipo=servicos');
+        $this->assertStringContainsString('action="/gestao/pedidos/' . $item->id . '/atribuir-a-mim"', $this->body());
+        $this->get(self::HOST, '/gestao/pedidos/' . $item->id . '/atribuir-a-mim');
+        $this->assertSame(405, $this->statusCode());
+        $this->post(self::HOST, '/gestao/pedidos/' . $sensitiveItem->id . '/atribuir-a-mim');
+        $this->assertSame(404, $this->statusCode());
+        $this->assertNull($this->_inboxItem('services', (int)$sensitiveItem->source_id)->assignee_id);
+
+        $this->post(self::HOST, '/gestao/pedidos/' . $item->id . '/atribuir-a-mim', ['voltar' => 'tipo=servicos&estado=abertos']);
+        $this->assertSame(303, $this->statusCode());
+        $this->assertStringEndsWith('caixa.localhost/gestao/pedidos?tipo=servicos&estado=abertos', (string)$this->location());
+        $this->assertSame($staffId, (int)$this->_inboxItem('services', (int)$item->source_id)->assignee_id);
+        $this->get(self::HOST, '/gestao/pedidos?tipo=servicos&estado=abertos');
+        $this->assertStringContainsString('Ficou responsável pelo pedido «Atestado de residência».', $this->body());
+        $this->assertStringNotContainsString('/gestao/pedidos/' . $item->id . '/atribuir-a-mim', $this->body());
+        $this->_logout();
+
+        // Someone else cannot take it over from the list.
+        $this->_login('admin@caixa.example');
+        $this->post(self::HOST, '/gestao/pedidos/' . $item->id . '/atribuir-a-mim', ['voltar' => 'https://outro.example/']);
+        $this->assertStringEndsWith('caixa.localhost/gestao/pedidos', (string)$this->location());
+        $this->assertSame($staffId, (int)$this->_inboxItem('services', (int)$item->source_id)->assignee_id);
+        $this->get(self::HOST, '/gestao/pedidos');
+        $this->assertStringContainsString('Este pedido já tem responsável: Staff Exemplo.', $this->body());
+    }
+
+/**
  * The list and the management home with a late request: the summary, the
  * deadline of the row, the counts of the type filter, the search, and the
  * request under "Precisa da sua atenção" with the badge of the menu.

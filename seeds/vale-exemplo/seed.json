@@ -176,6 +176,36 @@
                 "status": "pending",
                 "category_slug": "a-junta-informa",
                 "author_email": "balcao@vale-exemplo.example"
+            },
+            {
+                "title": "Concerto de Natal da banda filarmónica na igreja matriz",
+                "slug": "concerto-de-natal-banda-filarmonica",
+                "summary": "A banda filarmónica de Vale Exemplo toca os temas de Natal na igreja matriz, com entrada livre.",
+                "body": "<p>A banda filarmónica de Vale Exemplo apresenta o seu concerto de Natal na igreja matriz, às 21h00. A entrada é livre.</p><p>No fim do concerto, a junta oferece chocolate quente no adro.</p>",
+                "status": "published",
+                "published_at": "@+2 days 09:00",
+                "category_slug": "festas-e-tradicoes",
+                "author_email": "presidente@vale-exemplo.example"
+            },
+            {
+                "title": "Instruções para os voluntários da recolha de alimentos",
+                "slug": "instrucoes-voluntarios-recolha-alimentos",
+                "summary": "Horários, pontos de recolha e contactos para quem se inscreveu como voluntário.",
+                "body": "<p>Obrigado por se ter inscrito como voluntário na recolha de alimentos. Os turnos são de quatro horas, nos dois supermercados da freguesia.</p><p>Apresente-se na junta meia hora antes do seu turno para receber o colete e os sacos.</p>",
+                "status": "private",
+                "published_at": "@-4 days 10:00",
+                "category_slug": "a-junta-informa",
+                "author_email": "balcao@vale-exemplo.example"
+            },
+            {
+                "title": "Horário de inverno do posto de correio",
+                "slug": "horario-de-inverno-posto-de-correio",
+                "summary": "O posto de correio da junta passa a fechar às 17h00.",
+                "body": "<p>O posto de correio que funciona na junta passa a fechar às 17h00, de novembro a março.</p>",
+                "status": "draft",
+                "trashed_at": "@-3 days 12:00",
+                "category_slug": "a-junta-informa",
+                "author_email": "balcao@vale-exemplo.example"
             }
         ],
         "notices": [
@@ -201,7 +231,8 @@
                 "title": "Avenida Central com trânsito num só sentido durante as obras",
                 "body": "Enquanto durarem as obras de requalificação da Avenida Central, o trânsito faz-se num só sentido, do Largo da Feira para a Rua da Escola.\n\nO estacionamento está proibido no troço em obra. O acesso às garagens dos moradores está garantido.",
                 "urgent": 0,
-                "starts_at": "@-10 days 08:00"
+                "starts_at": "@-10 days 08:00",
+                "ends_at": "@+5 days 18:00"
             }
         ],
         "events": [
@@ -268,14 +299,18 @@
                 "landmark": "Em frente à padaria",
                 "reporter_name": "Rui Fictício",
                 "reporter_email": "rui@exemplo.example",
-                "confirmed_at": "2026-11-28 09:15:00",
+                "confirmed_at": "@-8 days 09:15",
                 "inbox": {
                     "type": "issues",
                     "reference": "Ocorrência n.º 1",
                     "title": "Pavimento, passeios e buracos, Rua Principal, 120",
                     "name": "Rui Fictício",
                     "email": "rui@exemplo.example",
-                    "status": "new"
+                    "status": "in_progress",
+                    "assignee_email": "balcao@vale-exemplo.example",
+                    "due_on": "@-3 days 12:00",
+                    "received_at": "@-8 days 09:15",
+                    "internal_notes": "Falta a equipa de calcetamento confirmar o dia."
                 }
             },
             {
@@ -285,7 +320,7 @@
                 "address": "Travessa do Moinho",
                 "reporter_name": "Carla Fictícia",
                 "reporter_email": "carla@exemplo.example",
-                "confirmed_at": "2026-11-25 20:40:00",
+                "confirmed_at": "@-6 days 20:40",
                 "latitude": "41.450000",
                 "longitude": "-8.300000",
                 "location_accuracy": 15,
@@ -295,8 +330,12 @@
                     "title": "Iluminação pública, Travessa do Moinho",
                     "name": "Carla Fictícia",
                     "email": "carla@exemplo.example",
-                    "status": "in_progress",
-                    "response": "Pedido de reparação enviado à empresa de iluminação pública."
+                    "status": "forwarded",
+                    "response": "Pedido de reparação enviado à empresa responsável pela iluminação pública.",
+                    "assignee_email": "balcao@vale-exemplo.example",
+                    "due_on": "@+1 day 12:00",
+                    "received_at": "@-6 days 20:40",
+                    "external_reference": "IP-2026-0481"
                 }
             },
             {
@@ -306,7 +345,7 @@
                 "address": "Largo da Feira",
                 "reporter_name": "Rui Fictício",
                 "reporter_email": "rui@exemplo.example",
-                "confirmed_at": "2026-11-20 11:00:00",
+                "confirmed_at": "@-5 days 11:00",
                 "inbox": {
                     "type": "issues",
                     "reference": "Ocorrência n.º 3",
@@ -315,7 +354,9 @@
                     "email": "rui@exemplo.example",
                     "status": "done",
                     "response": "Os monos foram recolhidos. Obrigado pelo aviso.",
-                    "closed_at": "2026-11-21 16:00:00"
+                    "closed_at": "@-2 days 16:00",
+                    "received_at": "@-5 days 11:00",
+                    "assignee_email": "balcao@vale-exemplo.example"
                 }
             },
             {
@@ -325,14 +366,15 @@
                 "address": "Jardim da Praça",
                 "reporter_name": "Luís Fictício",
                 "reporter_email": "luis@exemplo.example",
-                "confirmed_at": "2026-12-01 08:30:00",
+                "confirmed_at": "@-1 day 08:30",
                 "inbox": {
                     "type": "issues",
                     "reference": "Ocorrência n.º 4",
                     "title": "Jardins e espaços verdes, Jardim da Praça",
                     "name": "Luís Fictício",
                     "email": "luis@exemplo.example",
-                    "status": "new"
+                    "status": "new",
+                    "received_at": "@-1 day 08:30"
                 }
             }
         ],
@@ -739,7 +781,7 @@
                         "id_number": "00000002"
                     }
                 ],
-                "confirmed_at": "2026-12-01 10:20:00",
+                "confirmed_at": "@-2 days 10:20",
                 "inbox": {
                     "type": "services",
                     "reference": "Pedido n.º 1",
@@ -750,7 +792,9 @@
                     "follow_path": "/servicos/pedidos/{id}",
                     "permission": "services/restricted",
                     "status": "new",
-                    "due_on": "2026-12-09"
+                    "due_on": "@today 12:00",
+                    "assignee_email": "presidente@vale-exemplo.example",
+                    "received_at": "@-2 days 10:20"
                 }
             },
             {
@@ -781,7 +825,7 @@
                         "value": "apresentar na escola"
                     }
                 ],
-                "confirmed_at": "2026-12-01 10:30:00",
+                "confirmed_at": "@-3 days 10:30",
                 "inbox": {
                     "type": "services",
                     "reference": "Pedido n.º 2",
@@ -793,7 +837,9 @@
                     "permission": "services/restricted",
                     "status": "waiting",
                     "response": "Traga a certidão de nascimento do Tomás quando vier à junta.",
-                    "due_on": "2026-12-09"
+                    "due_on": "@+4 days 12:00",
+                    "assignee_email": "presidente@vale-exemplo.example",
+                    "received_at": "@-3 days 10:30"
                 }
             },
             {
@@ -818,7 +864,7 @@
                         "value": "Sim"
                     }
                 ],
-                "confirmed_at": "2026-11-30 18:05:00",
+                "confirmed_at": "@-1 day 18:05",
                 "inbox": {
                     "type": "services",
                     "reference": "Pedido n.º 3",
@@ -826,7 +872,47 @@
                     "name": "Luís Fictício",
                     "email": "luis@exemplo.example",
                     "status": "in_progress",
-                    "due_on": "2026-12-14"
+                    "due_on": "@+7 days 12:00",
+                    "assignee_email": "balcao@vale-exemplo.example",
+                    "received_at": "@-1 day 18:05"
+                }
+            },
+            {
+                "number": 4,
+                "service_slug": "prova-de-vida",
+                "user_email": "albertina.fregues@exemplo.example",
+                "name": "Albertina Fictícia",
+                "email": "albertina.fregues@exemplo.example",
+                "answers": [
+                    {
+                        "key": "nif",
+                        "label": "NIF",
+                        "value": "987654321"
+                    },
+                    {
+                        "key": "morada",
+                        "label": "Morada",
+                        "value": "Rua do Outeiro, 12, 0000-021 Vale Exemplo"
+                    },
+                    {
+                        "key": "entidade",
+                        "label": "Entidade que pede a prova de vida",
+                        "value": "Caixa de pensões de França (fictícia)"
+                    }
+                ],
+                "confirmed_at": "@-1 day 11:20",
+                "inbox": {
+                    "type": "services",
+                    "reference": "Pedido n.º 4",
+                    "title": "Prova de vida",
+                    "name": "Albertina Fictícia",
+                    "email": "albertina.fregues@exemplo.example",
+                    "user_email": "albertina.fregues@exemplo.example",
+                    "follow_path": "/servicos/pedidos/{id}",
+                    "status": "new",
+                    "assignee_email": "presidente@vale-exemplo.example",
+                    "due_on": "@+6 days 12:00",
+                    "received_at": "@-1 day 11:20"
                 }
             }
         ],
@@ -856,6 +942,66 @@
                 "published_at": "2026-10-30 12:00:00",
                 "file": {
                     "path": "documentos/orcamento.pdf",
+                    "category": "documents"
+                }
+            },
+            {
+                "title": "Edital: consulta pública do Regulamento das Hortas Comunitárias",
+                "category": "edital",
+                "description": "Abertura da consulta pública, durante 30 dias úteis.",
+                "published_at": "@+2 days 09:00",
+                "file": {
+                    "path": "documentos/edital-consulta-hortas.pdf",
+                    "category": "documents"
+                }
+            },
+            {
+                "title": "Regulamento das Hortas Comunitárias",
+                "category": "regulations",
+                "description": "Proposta para consulta pública.",
+                "published_at": null,
+                "file": {
+                    "path": "documentos/regulamento-hortas.pdf",
+                    "category": "documents"
+                }
+            },
+            {
+                "title": "Ata da reunião ordinária do executivo de dezembro",
+                "category": "minutes",
+                "description": "Aprovação da proposta de orçamento para 2027.",
+                "published_at": null,
+                "file": {
+                    "path": "documentos/ata-executivo-dezembro.pdf",
+                    "category": "documents"
+                }
+            },
+            {
+                "title": "Ata da sessão ordinária da Assembleia de Freguesia de setembro",
+                "category": "minutes",
+                "description": "Informação do presidente, inventário e intervenção do público.",
+                "published_at": "@-60 days 10:00",
+                "file": {
+                    "path": "documentos/ata-assembleia-setembro.pdf",
+                    "category": "documents"
+                }
+            },
+            {
+                "title": "Regulamento do cemitério",
+                "category": "regulations",
+                "description": "Horário, concessões, inumações, exumações e trasladações.",
+                "published_at": "@-120 days 10:00",
+                "file": {
+                    "path": "documentos/regulamento-cemiterio.pdf",
+                    "category": "documents"
+                }
+            },
+            {
+                "title": "Prestação de contas de 2025",
+                "category": "accounts",
+                "description": "Relatório de gestão e mapas de execução orçamental.",
+                "published_at": "@-220 days 10:00",
+                "file": {
+                    "path": "documentos/prestacao-contas-2025.pdf",
                     "category": "documents"
                 }
             }
@@ -928,14 +1074,16 @@
                 "message": "Bom dia, como me posso inscrever na recolha de monos do último sábado do mês?",
                 "name": "Rui Fictício",
                 "email": "rui@exemplo.example",
-                "confirmed_at": "2026-11-29 10:12:00",
+                "confirmed_at": "@-4 days 10:12",
                 "inbox": {
                     "type": "requests",
                     "reference": "Pedido n.º 1",
                     "title": "Pedido de informação: Inscrição na recolha de monos",
                     "name": "Rui Fictício",
                     "email": "rui@exemplo.example",
-                    "status": "new"
+                    "status": "new",
+                    "due_on": "@+3 days 12:00",
+                    "received_at": "@-4 days 10:12"
                 }
             },
             {
@@ -945,7 +1093,7 @@
                 "message": "Sugiro mais dois bancos à sombra no jardim da praça, para os mais velhos.",
                 "name": "Carla Fictícia",
                 "email": "carla@exemplo.example",
-                "confirmed_at": "2026-11-22 18:30:00",
+                "confirmed_at": "@-6 days 18:30",
                 "inbox": {
                     "type": "requests",
                     "reference": "Pedido n.º 2",
@@ -954,7 +1102,30 @@
                     "email": "carla@exemplo.example",
                     "status": "done",
                     "response": "Obrigado pela sugestão. Vai ser incluída no arranjo do jardim, já em curso.",
-                    "closed_at": "2026-11-24 09:00:00"
+                    "closed_at": "@-3 days 09:00",
+                    "received_at": "@-6 days 18:30",
+                    "assignee_email": "presidente@vale-exemplo.example"
+                }
+            },
+            {
+                "number": 3,
+                "type": "complaint",
+                "subject": "Licença de ruído para uma festa",
+                "message": "Queria pedir licença para uma festa de aniversário com música ao ar livre, num sábado de janeiro, até à meia-noite.",
+                "name": "Carla Fictícia",
+                "email": "carla@exemplo.example",
+                "confirmed_at": "@-5 days 15:45",
+                "inbox": {
+                    "type": "requests",
+                    "reference": "Pedido n.º 3",
+                    "title": "Reclamação: Licença de ruído para uma festa",
+                    "name": "Carla Fictícia",
+                    "email": "carla@exemplo.example",
+                    "status": "rejected",
+                    "assignee_email": "balcao@vale-exemplo.example",
+                    "response": "A licença especial de ruído é pedida na Câmara Municipal, não na junta. Pode fazê-lo no balcão da câmara ou no seu site.",
+                    "received_at": "@-5 days 15:45",
+                    "closed_at": "@-4 days 11:00"
                 }
             }
         ],
@@ -1453,6 +1624,54 @@
                                 "description": "3 × 3 m, com ponto de eletricidade"
                             }
                         ]
+                    },
+                    {
+                        "table": "Markets.MarketApplications",
+                        "foreign_key": "market_id",
+                        "rows": [
+                            {
+                                "number": 1,
+                                "name": "Manuel Fictício",
+                                "business_name": "Mel da Encosta",
+                                "email": "manuel@exemplo.example",
+                                "phone": "900 000 101",
+                                "product": "food",
+                                "description": "Mel de urze e de castanheiro, de produção própria, e compotas caseiras.",
+                                "token_hash": "",
+                                "confirmed_at": "@-2 days 21:10",
+                                "inbox": {
+                                    "type": "markets",
+                                    "reference": "Candidatura n.º 1",
+                                    "title": "Feira de Produtores: Produtos alimentares (doces, queijos, enchidos, pão)",
+                                    "name": "Manuel Fictício",
+                                    "email": "manuel@exemplo.example",
+                                    "status": "new",
+                                    "due_on": "@+5 days 12:00",
+                                    "received_at": "@-2 days 21:10"
+                                }
+                            },
+                            {
+                                "number": 2,
+                                "name": "Rosa Fictícia",
+                                "email": "rosa@exemplo.example",
+                                "product": "produce",
+                                "description": "Legumes da época e ovos de galinhas criadas ao ar livre.",
+                                "token_hash": "",
+                                "confirmed_at": "@-5 days 09:40",
+                                "inbox": {
+                                    "type": "markets",
+                                    "reference": "Candidatura n.º 2",
+                                    "title": "Feira de Produtores: Produtos agrícolas e hortícolas",
+                                    "name": "Rosa Fictícia",
+                                    "email": "rosa@exemplo.example",
+                                    "status": "waiting",
+                                    "assignee_email": "balcao@vale-exemplo.example",
+                                    "response": "Envie-nos, por favor, o número de contribuinte para a faturação da banca.",
+                                    "due_on": "@+2 days 12:00",
+                                    "received_at": "@-5 days 09:40"
+                                }
+                            }
+                        ]
                     }
                 ]
             },
@@ -1531,6 +1750,141 @@
                             {
                                 "code": "12",
                                 "area": 100
+                            }
+                        ]
+                    },
+                    {
+                        "table": "Allotments.AllotmentApplications",
+                        "foreign_key": "garden_id",
+                        "rows": [
+                            {
+                                "number": 1,
+                                "name": "Luís Fictício",
+                                "email": "luis@exemplo.example",
+                                "phone": "900 000 102",
+                                "address": "Travessa do Moinho, 8, Vale Exemplo",
+                                "motivation": "Reformei-me há pouco e gostava de ter uma horta para cultivar legumes para a família.",
+                                "token_hash": "",
+                                "confirmed_at": "@-20 days 17:30",
+                                "inbox": {
+                                    "type": "allotments",
+                                    "reference": "Horta: candidatura n.º 1",
+                                    "title": "Talhão em Hortas Comunitárias da Quinta do Rio",
+                                    "name": "Luís Fictício",
+                                    "email": "luis@exemplo.example",
+                                    "status": "in_progress",
+                                    "assignee_email": "presidente@vale-exemplo.example",
+                                    "internal_notes": "Primeiro da lista de espera: atribuir o próximo talhão que vagar.",
+                                    "received_at": "@-20 days 17:30"
+                                }
+                            },
+                            {
+                                "number": 2,
+                                "name": "Rui Fictício",
+                                "email": "rui@exemplo.example",
+                                "address": "Rua Principal, 120, Vale Exemplo",
+                                "motivation": null,
+                                "token_hash": "",
+                                "confirmed_at": "@-3 days 19:00",
+                                "inbox": {
+                                    "type": "allotments",
+                                    "reference": "Horta: candidatura n.º 2",
+                                    "title": "Talhão em Hortas Comunitárias da Quinta do Rio",
+                                    "name": "Rui Fictício",
+                                    "email": "rui@exemplo.example",
+                                    "status": "new",
+                                    "received_at": "@-3 days 19:00"
+                                }
+                            },
+                            {
+                                "number": 3,
+                                "name": "Fernanda Fictícia",
+                                "email": "fernanda@exemplo.example",
+                                "address": "Rua da Escola, 3, Vale Exemplo",
+                                "motivation": null,
+                                "refs": {
+                                    "plot_id": {
+                                        "table": "Allotments.AllotmentPlots",
+                                        "where": {
+                                            "code": "1"
+                                        }
+                                    }
+                                },
+                                "assigned_on": "@-380 days 12:00",
+                                "token_hash": "",
+                                "confirmed_at": "@-400 days 10:00",
+                                "inbox": {
+                                    "type": "allotments",
+                                    "reference": "Horta: candidatura n.º 3",
+                                    "title": "Talhão em Hortas Comunitárias da Quinta do Rio",
+                                    "name": "Fernanda Fictícia",
+                                    "email": "fernanda@exemplo.example",
+                                    "status": "done",
+                                    "assignee_email": "presidente@vale-exemplo.example",
+                                    "response": "Foi-lhe atribuído o talhão 1.",
+                                    "received_at": "@-400 days 10:00",
+                                    "closed_at": "@-380 days 12:00"
+                                }
+                            },
+                            {
+                                "number": 4,
+                                "name": "Joaquim Fictício",
+                                "email": "joaquim@exemplo.example",
+                                "address": "Largo da Feira, 7, Vale Exemplo",
+                                "motivation": null,
+                                "refs": {
+                                    "plot_id": {
+                                        "table": "Allotments.AllotmentPlots",
+                                        "where": {
+                                            "code": "2"
+                                        }
+                                    }
+                                },
+                                "assigned_on": "@-290 days 12:00",
+                                "token_hash": "",
+                                "confirmed_at": "@-300 days 10:00",
+                                "inbox": {
+                                    "type": "allotments",
+                                    "reference": "Horta: candidatura n.º 4",
+                                    "title": "Talhão em Hortas Comunitárias da Quinta do Rio",
+                                    "name": "Joaquim Fictício",
+                                    "email": "joaquim@exemplo.example",
+                                    "status": "done",
+                                    "assignee_email": "presidente@vale-exemplo.example",
+                                    "response": "Foi-lhe atribuído o talhão 2.",
+                                    "received_at": "@-300 days 10:00",
+                                    "closed_at": "@-290 days 12:00"
+                                }
+                            },
+                            {
+                                "number": 5,
+                                "name": "Helena Fictícia",
+                                "email": "helena@exemplo.example",
+                                "address": "Avenida Central, 22, Vale Exemplo",
+                                "motivation": null,
+                                "refs": {
+                                    "plot_id": {
+                                        "table": "Allotments.AllotmentPlots",
+                                        "where": {
+                                            "code": "9"
+                                        }
+                                    }
+                                },
+                                "assigned_on": "@-75 days 12:00",
+                                "token_hash": "",
+                                "confirmed_at": "@-90 days 10:00",
+                                "inbox": {
+                                    "type": "allotments",
+                                    "reference": "Horta: candidatura n.º 5",
+                                    "title": "Talhão em Hortas Comunitárias da Quinta do Rio",
+                                    "name": "Helena Fictícia",
+                                    "email": "helena@exemplo.example",
+                                    "status": "done",
+                                    "assignee_email": "presidente@vale-exemplo.example",
+                                    "response": "Foi-lhe atribuído o talhão 9.",
+                                    "received_at": "@-90 days 10:00",
+                                    "closed_at": "@-75 days 12:00"
+                                }
                             }
                         ]
                     }
@@ -1686,6 +2040,20 @@
                 "operator": "Operador da rede de distribuição (fictício)",
                 "notes": "Trabalhos programados na rede. Desligue os aparelhos sensíveis antes do corte.",
                 "published": 1
+            },
+            {
+                "kind": "electricity",
+                "area": "Ruas: Rua do Outeiro, Travessa do Moinho. Códigos postais: 0000-020, 0000-021.",
+                "starts_at": "@+6 days 09:00",
+                "ends_at": "@+6 days 15:00",
+                "operator": "E-REDES",
+                "source_url": "https://www.e-redes.pt/pt-pt/podemos-ajudar/interrupcoes-programadas",
+                "notes": null,
+                "published": 0,
+                "source": "eredes",
+                "source_key": "a0bf2e8886dbc1d952ac6010a5eb2d4bf3301e33a77e1ad12e458446b88bab18",
+                "review": "pending",
+                "source_seen_at": "@-0 days 08:15"
             }
         ],
         "pharmacies": [
@@ -1758,6 +2126,13 @@
         {
             "email": "ana.fregues@exemplo.example",
             "name": "Ana Fictícia",
+            "role": [
+                "fregues"
+            ]
+        },
+        {
+            "email": "albertina.fregues@exemplo.example",
+            "name": "Albertina Fictícia",
             "role": [
                 "fregues"
             ]

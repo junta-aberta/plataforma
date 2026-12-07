@@ -15,25 +15,30 @@
             <a href="/gestao/orgaos/mandatos/{$term->id}/membros/novo?orgao={$key}" class="button">Novo membro<span class="sr-only"> em {$label|escape}</span></a>
         </div>
         {if $groups[$key]}
-        <div class="mt-16 overflow-x-auto">
-            <table class="admin-table">
+        <div class="mt-16 admin-box admin-list">
+            <table>
                 <thead>
                     <tr>
-                        <th scope="col">Ordem</th>
                         <th scope="col">Nome</th>
                         <th scope="col">Cargo</th>
                         <th scope="col">Lista ou partido</th>
-                        <th scope="col"><span class="sr-only">Ações</span></th>
+                        <th scope="col">Ordem</th>
                     </tr>
                 </thead>
                 <tbody>
                     {foreach $groups[$key] as $member}
                     <tr>
-                        <td>{$member->position}</td>
-                        <td><a href="/gestao/orgaos/membros/{$member->id}/editar" class="text-m-semibold">{$member->name|escape}</a></td>
-                        <td>{$member->role|escape}</td>
-                        <td>{$member->party|escape|default:'—'}</td>
-                        <td><a href="/gestao/orgaos/membros/{$member->id}/apagar">Apagar<span class="sr-only"> {$member->name|escape}</span></a></td>
+                        <td>
+                            <a href="/gestao/orgaos/membros/{$member->id}/editar" class="admin-list-title">{$member->name|escape}</a>
+                            <span class="admin-row-actions">
+                                <a href="/gestao/orgaos/membros/{$member->id}/editar">Editar<span class="sr-only"> {$member->name|escape}</span></a>
+                                <span aria-hidden="true">·</span>
+                                <a href="/gestao/orgaos/membros/{$member->id}/apagar" class="admin-danger-link">Apagar<span class="sr-only"> {$member->name|escape}</span></a>
+                            </span>
+                        </td>
+                        <td data-label="Cargo">{$member->role|escape}</td>
+                        <td data-label="Lista ou partido">{$member->party|escape|default:'—'}</td>
+                        <td data-label="Ordem">{$member->position}</td>
                     </tr>
                     {/foreach}
                 </tbody>

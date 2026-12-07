@@ -94,6 +94,7 @@ use Nata\Routing\Router;
  * modules that register a type (App\Core\Inbox\InboxTypes).
  */
     Router::connect('/gestao/pedidos', ['prefix' => 'admin', 'controller' => 'inbox', 'action' => 'index']);
+    Router::connect('/gestao/pedidos/:id/atribuir-a-mim', ['prefix' => 'admin', 'controller' => 'inbox', 'action' => 'assignToMe'], ['pass' => ['id'], 'id' => '[0-9]+']);
 
 /**
  * Streets of the freguesia (core, feature 'streets').

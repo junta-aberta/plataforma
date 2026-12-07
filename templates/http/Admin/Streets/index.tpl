@@ -10,23 +10,28 @@
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">A lista aparece no site e é sugerida nas moradas das ocorrências e dos atestados.</p>
     {include file='shared/_flash.tpl'}
     {if $rows}
-    <div class="mt-16 overflow-x-auto">
-        <table class="admin-table">
+    <div class="mt-16 admin-box admin-list">
+        <table>
+            <caption class="sr-only">Ruas</caption>
             <thead>
                 <tr>
                     <th scope="col">Nome</th>
                     <th scope="col">Código postal</th>
                     <th scope="col">Lugar</th>
-                    <th scope="col"><span class="sr-only">Ações</span></th>
                 </tr>
             </thead>
             <tbody>
                 {foreach $rows as $row}
                 <tr>
-                    <td><a href="{$content_url}/{$row->id}/editar" class="text-m-semibold">{$row->name|escape}</a></td>
-                    <td>{$row->postal_code|escape|default:'—'}</td>
-                    <td>{$row->locality|escape|default:'—'}</td>
-                    <td><a href="{$content_url}/{$row->id}/apagar">Apagar<span class="sr-only"> {$row->name|escape}</span></a></td>
+                    <td>
+                        <a href="{$content_url}/{$row->id}/editar" class="admin-list-title">{$row->name|escape}</a>
+                        <span class="admin-row-actions">
+                            <a href="{$content_url}/{$row->id}/editar">Editar<span class="sr-only"> {$row->name|escape}</span></a>
+                            <span aria-hidden="true">·</span><a href="{$content_url}/{$row->id}/apagar" class="admin-danger-link">Apagar<span class="sr-only"> {$row->name|escape}</span></a>
+                        </span>
+                    </td>
+                    <td data-label="Código postal">{$row->postal_code|escape|default:'—'}</td>
+                    <td data-label="Lugar">{$row->locality|escape|default:'—'}</td>
                 </tr>
                 {/foreach}
             </tbody>

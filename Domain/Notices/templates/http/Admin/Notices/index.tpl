@@ -6,25 +6,30 @@
     </div>
     {include file='shared/_flash.tpl'}
     {if $rows}
-    <div class="mt-16 overflow-x-auto">
-        <table class="admin-table">
+    <div class="mt-16 admin-box admin-list">
+        <table>
+            <caption class="sr-only">Avisos</caption>
             <thead>
                 <tr>
                     <th scope="col">Título</th>
                     <th scope="col">Quando acontece</th>
                     <th scope="col">Estado</th>
                     <th scope="col">Publicado até</th>
-                    <th scope="col"><span class="sr-only">Ações</span></th>
                 </tr>
             </thead>
             <tbody>
                 {foreach $rows as $row}
                 <tr>
-                    <td><a href="{$content_url}/{$row->id}/editar" class="text-m-semibold">{$row->title|escape}</a>{if $row->urgent} <span class="text-s-bold text-danger-700">Urgente</span>{/if}</td>
-                    <td>{if $row->occurs_from}{Content->period start=$row->occurs_from end=$row->occurs_until}{else}—{/if}</td>
-                    <td>{$row->statusLabel()|escape}</td>
-                    <td>{if $row->ends_at}{Content->date value=$row->ends_at format='datetime'}{else}—{/if}</td>
-                    <td class="whitespace-nowrap"><a href="{$content_url}/{$row->id}/apagar">Apagar<span class="sr-only"> «{$row->title|escape}»</span></a></td>
+                    <td>
+                        <a href="{$content_url}/{$row->id}/editar" class="admin-list-title">{$row->title|escape}</a>{if $row->urgent} <span class="admin-tag admin-tag-late">Urgente</span>{/if}
+                        <span class="admin-row-actions">
+                            <a href="{$content_url}/{$row->id}/editar">Editar<span class="sr-only"> «{$row->title|escape}»</span></a>
+                            <span aria-hidden="true">·</span><a href="{$content_url}/{$row->id}/apagar" class="admin-danger-link">Apagar<span class="sr-only"> «{$row->title|escape}»</span></a>
+                        </span>
+                    </td>
+                    <td data-label="Quando acontece">{if $row->occurs_from}{Content->period start=$row->occurs_from end=$row->occurs_until}{else}—{/if}</td>
+                    <td data-label="Estado">{$row->statusLabel()|escape}</td>
+                    <td data-label="Publicado até">{if $row->ends_at}{Content->date value=$row->ends_at format='datetime'}{else}—{/if}</td>
                 </tr>
                 {/foreach}
             </tbody>

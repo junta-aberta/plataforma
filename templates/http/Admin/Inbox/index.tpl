@@ -4,6 +4,7 @@
         <h1 class="admin-page-title">Pedidos</h1>
         <p class="admin-page-lead max-w-prose">Tudo o que chegou à junta: mensagens de contacto, ocorrências e pedidos de serviços. Os que estão por resolver aparecem por ordem de prazo.</p>
     </div>
+    {include file='shared/_flash.tpl'}
 
     {if $summary.open}
     <ul class="admin-summary" aria-label="Resumo dos pedidos por resolver">
@@ -79,6 +80,13 @@
                         <span class="admin-user"><span class="admin-avatar admin-avatar-small" aria-hidden="true">{$assignee_initials[$row->assignee_id]|escape}</span>{if $row->assignee_id == $user_id}{$assignees[$row->assignee_id]|escape} (eu){else}{$assignees[$row->assignee_id]|escape}{/if}</span>
                         {else}
                         <span class="admin-muted">Ninguém</span>
+                        {if $row->isOpen()}
+                        <form method="post" action="/gestao/pedidos/{$row->id}/atribuir-a-mim" class="inline">
+                            <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
+                            <input type="hidden" name="voltar" value="{$return_query|escape}">
+                            <button type="submit" class="admin-link-button">Atribuir a mim<span class="sr-only"> o pedido «{$row->title|escape}»</span></button>
+                        </form>
+                        {/if}
                         {/if}
                     </td>
                     <td class="admin-cell-first">

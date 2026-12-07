@@ -33,23 +33,29 @@
             </div>
         </div>
         {if $plots}
-        <div class="mt-16 overflow-x-auto">
-            <table class="admin-table">
+        <div class="mt-16 admin-box admin-list">
+            <table>
+                <caption class="sr-only">Talhões</caption>
                 <thead>
                     <tr>
                         <th scope="col">Talhão</th>
                         <th scope="col">Área</th>
                         <th scope="col">Quem o tem</th>
-                        <th scope="col"><span class="sr-only">Ações</span></th>
                     </tr>
                 </thead>
                 <tbody>
                     {foreach $plots as $plot}
                     <tr>
-                        <td class="text-m-semibold">{$plot->code|escape}</td>
-                        <td>{if $plot->area}{$plot->area} m²{else}—{/if}</td>
-                        <td>{if isset($holders[$plot->id])}<a href="/gestao/hortas/candidaturas/{$holders[$plot->id]->id}">{$holders[$plot->id]->name|escape}</a>, desde {Content->date value=$holders[$plot->id]->assigned_on format='date'}{else}Livre{/if}</td>
-                        <td>{if !isset($holders[$plot->id])}<a href="/gestao/hortas/talhoes/{$plot->id}/apagar">Apagar<span class="sr-only"> o talhão {$plot->code|escape}</span></a>{/if}</td>
+                        <td>
+                            <span class="admin-list-title">{$plot->code|escape}</span>
+                            {if !isset($holders[$plot->id])}
+                            <span class="admin-row-actions">
+                                <a href="/gestao/hortas/talhoes/{$plot->id}/apagar" class="admin-danger-link">Apagar<span class="sr-only"> o talhão {$plot->code|escape}</span></a>
+                            </span>
+                            {/if}
+                        </td>
+                        <td data-label="Área">{if $plot->area}{$plot->area} m²{else}—{/if}</td>
+                        <td data-label="Quem o tem">{if isset($holders[$plot->id])}<a href="/gestao/hortas/candidaturas/{$holders[$plot->id]->id}">{$holders[$plot->id]->name|escape}</a>, desde {Content->date value=$holders[$plot->id]->assigned_on format='date'}{else}<span class="admin-tag admin-tag-published">Livre</span>{/if}</td>
                     </tr>
                     {/foreach}
                 </tbody>

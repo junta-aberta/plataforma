@@ -95,7 +95,7 @@
                     <td data-label="Autor">{if $row->author_id && isset($authors[$row->author_id])}{$authors[$row->author_id]|escape}{else}—{/if}</td>
                     <td data-label="Categoria">{if $row->category_id && isset($categories[$row->category_id])}{$categories[$row->category_id]|escape}{else}—{/if}</td>
                     <td><span class="admin-tag {if $row_state == 'published'}admin-tag-published{elseif $row_state == 'scheduled' || $row_state == 'private'}admin-tag-scheduled{else}admin-tag-draft{/if}">{$row->statusLabel()|escape}</span></td>
-                    <td data-label="Data">{if $row_state == 'trash'}No lixo desde {Content->date value=$row->trashed_at}{elseif $row->published_at}{Content->date value=$row->published_at format='datetime'}{else}Alterada a {Content->date value=$row->updated}{/if}</td>
+                    <td data-label="Data">{if $row_state == 'trash'}No lixo desde {Content->date value=$row->trashed_at}{elseif $row->published_at}{Content->date value=$row->published_at format='datetime'}{elseif $row->updated}Alterada a {Content->date value=$row->updated}{else}Criada a {Content->date value=$row->created}{/if}</td>
                 </tr>
                 {/foreach}
             </tbody>

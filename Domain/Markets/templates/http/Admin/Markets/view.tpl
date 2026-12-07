@@ -33,23 +33,29 @@
             <a href="/gestao/feiras/{$market->id}/bancas/novas" class="button button-secondary">Acrescentar bancas</a>
         </div>
         {if $stalls}
-        <div class="mt-16 overflow-x-auto">
-            <table class="admin-table">
+        <div class="mt-16 admin-box admin-list">
+            <table>
+                <caption class="sr-only">Bancas</caption>
                 <thead>
                     <tr>
                         <th scope="col">Banca</th>
                         <th scope="col">Descrição</th>
                         <th scope="col">Feirante</th>
-                        <th scope="col"><span class="sr-only">Ações</span></th>
                     </tr>
                 </thead>
                 <tbody>
                     {foreach $stalls as $stall}
                     <tr>
-                        <td class="text-m-semibold">{$stall->code|escape}</td>
-                        <td>{$stall->description|escape}</td>
-                        <td>{if isset($vendors[$stall->id])}<a href="/gestao/feiras/candidaturas/{$vendors[$stall->id]->id}">{$vendors[$stall->id]->name|escape}</a>{else}Livre{/if}</td>
-                        <td>{if !isset($vendors[$stall->id])}<a href="/gestao/feiras/bancas/{$stall->id}/apagar">Apagar<span class="sr-only"> a banca {$stall->code|escape}</span></a>{/if}</td>
+                        <td>
+                            <span class="admin-list-title">{$stall->code|escape}</span>
+                            {if !isset($vendors[$stall->id])}
+                            <span class="admin-row-actions">
+                                <a href="/gestao/feiras/bancas/{$stall->id}/apagar" class="admin-danger-link">Apagar<span class="sr-only"> a banca {$stall->code|escape}</span></a>
+                            </span>
+                            {/if}
+                        </td>
+                        <td data-label="Descrição">{$stall->description|escape}</td>
+                        <td data-label="Feirante">{if isset($vendors[$stall->id])}<a href="/gestao/feiras/candidaturas/{$vendors[$stall->id]->id}">{$vendors[$stall->id]->name|escape}</a>{else}<span class="admin-tag admin-tag-published">Livre</span>{/if}</td>
                     </tr>
                     {/foreach}
                 </tbody>

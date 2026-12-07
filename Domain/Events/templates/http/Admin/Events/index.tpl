@@ -6,26 +6,29 @@
     </div>
     {include file='shared/_flash.tpl'}
     {if $rows}
-    <div class="mt-16 overflow-x-auto">
-        <table class="admin-table">
+    <div class="mt-16 admin-box admin-list">
+        <table>
+            <caption class="sr-only">Agenda</caption>
             <thead>
                 <tr>
                     <th scope="col">Título</th>
                     <th scope="col">Quando</th>
                     <th scope="col">Local</th>
-                    <th scope="col"><span class="sr-only">Ações</span></th>
                 </tr>
             </thead>
             <tbody>
                 {foreach $rows as $row}
                 <tr>
-                    <td><a href="{$content_url}/{$row->id}/editar" class="text-m-semibold">{$row->title|escape}</a></td>
-                    <td>{Content->period start=$row->starts_at end=$row->ends_at}</td>
-                    <td>{if $row->location}{$row->location|escape}{else}—{/if}</td>
-                    <td class="whitespace-nowrap">
-                        <a href="/agenda/{$row->id}">Ver<span class="sr-only"> «{$row->title|escape}» no site</span></a> ·
-                        <a href="{$content_url}/{$row->id}/apagar">Apagar<span class="sr-only"> «{$row->title|escape}»</span></a>
+                    <td>
+                        <a href="{$content_url}/{$row->id}/editar" class="admin-list-title">{$row->title|escape}</a>
+                        <span class="admin-row-actions">
+                            <a href="{$content_url}/{$row->id}/editar">Editar<span class="sr-only"> «{$row->title|escape}»</span></a>
+                            <span aria-hidden="true">·</span><a href="/agenda/{$row->id}">Ver<span class="sr-only"> «{$row->title|escape}» no site</span></a>
+                            <span aria-hidden="true">·</span><a href="{$content_url}/{$row->id}/apagar" class="admin-danger-link">Apagar<span class="sr-only"> «{$row->title|escape}»</span></a>
+                        </span>
                     </td>
+                    <td data-label="Quando">{Content->period start=$row->starts_at end=$row->ends_at}</td>
+                    <td data-label="Local">{if $row->location}{$row->location|escape}{else}—{/if}</td>
                 </tr>
                 {/foreach}
             </tbody>

@@ -18,46 +18,49 @@
     {/if}
 
     {if $rows}
-    <div class="mt-16 overflow-x-auto">
-        <table class="admin-table">
+    <div class="mt-16 admin-box admin-list">
+        <table>
+            <caption class="sr-only">Cortes</caption>
             <thead>
                 <tr>
                     <th scope="col">Corte</th>
                     <th scope="col">Quando</th>
                     <th scope="col">Estado</th>
-                    <th scope="col"><span class="sr-only">Ações</span></th>
                 </tr>
             </thead>
             <tbody>
                 {foreach $rows as $row}
-                <tr>
+                {$rowName = $row->kindLabel()}
+                <tr{if $row->review == 'pending'} class="is-soon"{/if}>
                     <td>
-                        <a href="{$content_url}/{$row->id}/editar" class="text-m-semibold">{$row->kindLabel()|escape}</a>{if $row->source} <span class="text-s-regular">· {$row->operator|escape}</span>{/if}<br>
-                        <span class="text-s-regular">{$row->area|truncate:80:'…'|escape}</span>
-                        {if $not_listed[$row->id]}<br><span class="text-s-semibold">Já não está na lista da E-REDES: confirme se foi adiado ou cancelado.</span>{/if}
-                    </td>
-                    <td>{Content->period start=$row->starts_at end=$row->ends_at}</td>
-                    <td>
-                        {if $row->review}{$reviews[$row->review]|default:$row->review|escape}{elseif $row->published}Publicado{else}Escondido{/if}
-                        {if $row->notified_at}<br><span class="text-s-regular">Enviado por email</span>{/if}
-                    </td>
-                    <td>
-                        <div class="flex flex-wrap items-center gap-16">
+                        <a href="{$content_url}/{$row->id}/editar" class="admin-list-title">{$rowName|escape}</a>{if $row->source} <span class="admin-muted text-s-regular">· {$row->operator|escape}</span>{/if}
+                        <span class="admin-list-meta">{$row->area|truncate:80:'…'|escape}</span>
+                        {if $not_listed[$row->id]}<span class="admin-list-meta text-s-semibold">Já não está na lista da E-REDES: confirme se foi adiado ou cancelado.</span>{/if}
+                        <span class="admin-row-actions">
                             {if $row->review == 'pending'}
-                            <form method="post" action="{$content_url}/{$row->id}/aprovar">
+                            <form method="post" action="{$content_url}/{$row->id}/aprovar" class="inline">
                                 <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
-                                <button type="submit" class="button">Aprovar</button>
+                                <button type="submit" class="admin-link-button">Aprovar<span class="sr-only"> «{$rowName|escape}»</span></button>
                             </form>
-                            <form method="post" action="{$content_url}/{$row->id}/recusar">
+                            <span aria-hidden="true">·</span><form method="post" action="{$content_url}/{$row->id}/recusar" class="inline">
                                 <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
-                                <button type="submit" class="button button-secondary">Recusar</button>
+                                <button type="submit" class="admin-link-button admin-danger-link">Recusar<span class="sr-only"> «{$rowName|escape}»</span></button>
                             </form>
-                            {elseif $row->source}
-                            {if $row->review != 'dismissed'}<a href="{$content_url}/{$row->id}/apagar">Recusar</a>{/if}
+                            <span aria-hidden="true">·</span><a href="{$content_url}/{$row->id}/editar">Editar<span class="sr-only"> «{$rowName|escape}»</span></a>
                             {else}
-                            <a href="{$content_url}/{$row->id}/apagar">Apagar</a>
+                            <a href="{$content_url}/{$row->id}/editar">Editar<span class="sr-only"> «{$rowName|escape}»</span></a>
+                            {if $row->source}
+                            {if $row->review != 'dismissed'}<span aria-hidden="true">·</span><a href="{$content_url}/{$row->id}/apagar" class="admin-danger-link">Recusar<span class="sr-only"> «{$rowName|escape}»</span></a>{/if}
+                            {else}
+                            <span aria-hidden="true">·</span><a href="{$content_url}/{$row->id}/apagar" class="admin-danger-link">Apagar<span class="sr-only"> «{$rowName|escape}»</span></a>
                             {/if}
-                        </div>
+                            {/if}
+                        </span>
+                    </td>
+                    <td data-label="Quando">{Content->period start=$row->starts_at end=$row->ends_at}</td>
+                    <td data-label="Estado">
+                        {if $row->review}{$reviews[$row->review]|default:$row->review|escape}{elseif $row->published}Publicado{else}Escondido{/if}
+                        {if $row->notified_at}<span class="admin-list-meta">Enviado por email</span>{/if}
                     </td>
                 </tr>
                 {/foreach}

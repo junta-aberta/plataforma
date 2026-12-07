@@ -7,8 +7,9 @@
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Quem trabalha na gestão do site. As contas dos fregueses não aparecem aqui: cada pessoa cria a sua em «Criar conta».</p>
     {include file='shared/_flash.tpl'}
     {if $rows}
-    <div class="mt-16 overflow-x-auto">
-        <table class="admin-table">
+    <div class="mt-16 admin-box admin-list">
+        <table>
+            <caption class="sr-only">Contas de gestão</caption>
             <thead>
                 <tr>
                     <th scope="col">Nome</th>
@@ -21,11 +22,16 @@
             <tbody>
                 {foreach $rows as $row}
                 <tr>
-                    <td><a href="/gestao/utilizadores/{$row.user->id}/editar" class="text-m-semibold">{$row.user->name|escape}</a></td>
-                    <td>{$row.user->email|escape}</td>
-                    <td>{$row.role|escape}</td>
-                    <td>{if $row.permissions}{$row.permissions|escape}{else}—{/if}</td>
-                    <td>{if $row.user->active}Ativa{else}Desativada{/if}</td>
+                    <td>
+                        <a href="/gestao/utilizadores/{$row.user->id}/editar" class="admin-list-title">{$row.user->name|escape}</a>
+                        <span class="admin-row-actions">
+                            <a href="/gestao/utilizadores/{$row.user->id}/editar">Editar<span class="sr-only"> {$row.user->name|escape}</span></a>
+                        </span>
+                    </td>
+                    <td data-label="Email">{$row.user->email|escape}</td>
+                    <td data-label="Papel">{$row.role|escape}</td>
+                    <td data-label="Permissões">{if $row.permissions}{$row.permissions|escape}{else}—{/if}</td>
+                    <td><span class="admin-tag {if $row.user->active}admin-tag-published{else}admin-tag-draft{/if}">{if $row.user->active}Ativa{else}Desativada{/if}</span></td>
                 </tr>
                 {/foreach}
             </tbody>

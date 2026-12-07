@@ -413,7 +413,10 @@ class Seed extends App {
  * Rows that belong to a seed record (the plots of a cemetery, the
  * concessions of a plot...): `children` is a list of {table (Plugin.Table),
  * foreign_key (the column that points at the parent), rows}; each row can
- * have its own `children`. Relative dates work as in the records.
+ * have its own `children` and its `inbox` (as a record's: the applications
+ * of a market or a garden), and `refs` {column: {table, where}} for a row
+ * saved before it (the plot of an application, by its code); a row with an
+ * empty `token_hash` gets a random one. Relative dates work as in the records.
  *
  * @param array $children Groups of child rows.
  * @param int $parentId Id of the parent row.
@@ -430,11 +433,46 @@ class Seed extends App {
             foreach ((array)$group['rows'] as $row) {
                 $row = self::resolveDates((array)$row);
                 $grandChildren = (array)($row['children'] ?? []);
-                unset($row['children']);
+                $inbox = isset($row['inbox']) ? (array)$row['inbox'] : null;
+                foreach ((array)($row['refs'] ?? []) as $column => $reference) {
+                    $row[$column] = $this->_referencedId((string)$column, (array)$reference);
+                }
+                unset($row['children'], $row['inbox'], $row['refs']);
+                if (array_key_exists('token_hash', $row) && empty($row['token_hash'])) {
+                    $row['token_hash'] = hash('sha256', random_bytes(32));
+                }
                 $saved = $table->save([(string)$group['foreign_key'] => $parentId] + $row);
                 $this->_saveChildren($grandChildren, (int)$saved->id);
+                if ($inbox !== null) {
+                    $this->_openInboxItem($inbox, (int)$saved->id);
+                }
             }
         }
+    }
+
+/**
+ * The id of a row saved before, for a column of a child row.
+ *
+ * @param string $column Column being filled (for the error).
+ * @param array $reference {table (Plugin.Table), where (column => value)}.
+ * @return int
+ * @throws \InvalidArgumentException An incomplete reference, or no such row.
+ */
+    private function _referencedId(string $column, array $reference): int {
+        if (empty($reference['table']) || empty($reference['where'])) {
+            throw new InvalidArgumentException(sprintf('Seed: the reference of %s needs table and where.', $column));
+        }
+        $table = TableRegistry::get((string)$reference['table']);
+        $conditions = [];
+        foreach ((array)$reference['where'] as $field => $value) {
+            $conditions[$table->alias() . '.' . $field] = $value;
+        }
+        $row = $table->find()->where($conditions)->first();
+        if ($row === null) {
+            throw new InvalidArgumentException(sprintf('Seed: no %s row for %s.', $reference['table'], $column));
+        }
+
+        return (int)$row->id;
     }
 
 /**
@@ -442,22 +480,35 @@ class Seed extends App {
  * sample data).
  *
  * @param array $inbox type, reference, title, name, email and, optionally,
- *   user_email, follow_path ({id}: the row's id), permission, status, response, internal_notes,
- *   external_reference, due_on, closed_at.
+ *   user_email, assignee_email (an account of the seed), follow_path ({id}: the row's id),
+ *   permission, status, response, internal_notes, external_reference, due_on, closed_at and
+ *   received_at (the date it arrived); the dates can be relative ("@-2 days 10:00").
  * @param int $sourceId The module's row.
  * @return void
  */
     private function _openInboxItem(array $inbox, int $sourceId): void {
-        if (isset($inbox['user_email'])) {
-            $user = TableRegistry::get('Auth.Users')->find()->where(['Users.email' => Email::normalize((string)$inbox['user_email'])])->first();
-            $inbox['user_id'] = $user === null ? null : (int)$user->id;
+        $inbox = self::resolveDates($inbox);
+        if (isset($inbox['due_on'])) {
+            // A date column: the local day ("@+1 day 12:00"), not the UTC one.
+            $inbox['due_on'] = substr((string)$inbox['due_on'], 0, 10);
+        }
+        foreach (['user_email' => 'user_id', 'assignee_email' => 'assignee_id'] as $emailKey => $idKey) {
+            if (isset($inbox[$emailKey])) {
+                $user = TableRegistry::get('Auth.Users')->find()->where(['Users.email' => Email::normalize((string)$inbox[$emailKey])])->first();
+                $inbox[$idKey] = $user === null ? null : (int)$user->id;
+            }
         }
         if (isset($inbox['follow_path'])) {
             $inbox['follow_path'] = str_replace('{id}', (string)$sourceId, (string)$inbox['follow_path']);
         }
         $item = Inbox::open((string)$inbox['type'], $sourceId, $inbox);
-        $item->set(array_intersect_key($inbox, array_flip(['status', 'response', 'internal_notes', 'external_reference', 'due_on', 'closed_at'])));
-        TableRegistry::get('Inbox.InboxItems')->save($item);
+        $item->set(array_intersect_key($inbox, array_flip(['status', 'assignee_id', 'response', 'internal_notes', 'external_reference', 'due_on', 'closed_at'])));
+        $inboxItems = TableRegistry::get('Inbox.InboxItems');
+        $inboxItems->save($item);
+        if (isset($inbox['received_at'])) {
+            // save() always writes its own `created`.
+            $inboxItems->updateAll(['created' => $inbox['received_at']], ['id' => (int)$item->id]);
+        }
     }
 
 /**

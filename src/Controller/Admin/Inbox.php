@@ -13,6 +13,9 @@ use App\Core\Inbox\InboxTypes;
 use App\Core\Inbox\Model\Table\InboxItems;
 use App\Core\Search\SearchProviders;
 use DateTimeImmutable;
+use MethodNotAllowedException;
+use Nata\ORM\TableRegistry;
+use NotFoundException;
 
 /**
  * The inbox (caixa de pedidos, /gestao/pedidos): every request that reached the
@@ -156,7 +159,40 @@ class Inbox extends App {
             'assignee_filter' => $assigneeFilter,
             'assignees' => $assignees,
             'assignee_initials' => $initials,
+            'return_query' => $pagination['query'],
+            'flash' => $this->_takeFlash(),
         ]);
+    }
+
+/**
+ * Takes an open request nobody has yet ("Atribuir a mim", in the list), and
+ * goes back to the list with the same filters. POST only.
+ *
+ * @param string|null $id Request.
+ * @return \Nata\Http\Response
+ * @throws \MethodNotAllowedException Outside POST.
+ * @throws \NotFoundException Missing, or a request the user may not see.
+ */
+    public function assignToMe($id = null) {
+        if (!$this->request->is('post')) {
+            throw new MethodNotAllowedException('Use o botão «Atribuir a mim».');
+        }
+        $user = $this->getAuthUser();
+        $item = TableRegistry::get('Inbox.InboxItems')->find()->where(['InboxItems.id' => (int)$id])->first();
+        if ($item === null || !InboxService::canSee($item, (int)$user->id)) {
+            throw new NotFoundException('Pedido não encontrado.');
+        }
+        if ($item->assignee_id !== null) {
+            $this->_putFlash('Este pedido já tem responsável: ' . (InboxService::assignees()[(int)$item->assignee_id] ?? 'outra pessoa') . '.');
+        } elseif (!in_array((string)$item->status, InboxItems::OPEN, true)) {
+            $this->_putFlash('Este pedido já está fechado.');
+        } else {
+            TableRegistry::get('Inbox.InboxItems')->updateAll(['assignee_id' => (int)$user->id], ['id' => (int)$item->id, 'assignee_id IS' => null]);
+            $this->_putFlash('Ficou responsável pelo pedido «' . $item->title . '».');
+        }
+        $query = (string)$this->request->data('voltar');
+
+        return $this->_redirectTo('/gestao/pedidos' . (preg_match('/^[A-Za-z0-9_=&%.+-]*$/', $query) === 1 && $query !== '' ? '?' . $query : ''));
     }
 
 }

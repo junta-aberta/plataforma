@@ -12,23 +12,28 @@
     <section aria-labelledby="admin-shifts" class="mt-32">
         <h2 id="admin-shifts" class="text-xl-bold">Turnos a partir de hoje</h2>
         {if $shifts}
-        <div class="mt-16 overflow-x-auto">
-            <table class="admin-table">
+        <div class="mt-16 admin-box admin-list">
+            <table>
+                <caption class="sr-only">Turnos a partir de hoje</caption>
                 <thead>
                     <tr>
                         <th scope="col">Dias</th>
                         <th scope="col">Farmácia</th>
                         <th scope="col">Nota</th>
-                        <th scope="col"><span class="sr-only">Ações</span></th>
                     </tr>
                 </thead>
                 <tbody>
                     {foreach $shifts as $shift}
                     <tr>
-                        <td><a href="{$content_url}/turnos/{$shift->id}/editar" class="text-m-semibold">{if $shift->starts_on == $shift->ends_on}{Content->date value=$shift->starts_on format='weekday'}{else}{Content->date value=$shift->starts_on format='weekday'} a {Content->date value=$shift->ends_on format='weekday'}{/if}</a></td>
-                        <td>{$names[$shift->pharmacy_id]|default:'—'|escape}</td>
-                        <td>{$shift->notes|escape|default:'—'}</td>
-                        <td><a href="{$content_url}/turnos/{$shift->id}/apagar">Apagar<span class="sr-only"> o turno</span></a></td>
+                        <td>
+                            <a href="{$content_url}/turnos/{$shift->id}/editar" class="admin-list-title">{if $shift->starts_on == $shift->ends_on}{Content->date value=$shift->starts_on format='weekday'}{else}{Content->date value=$shift->starts_on format='weekday'} a {Content->date value=$shift->ends_on format='weekday'}{/if}</a>
+                            <span class="admin-row-actions">
+                                <a href="{$content_url}/turnos/{$shift->id}/editar">Editar<span class="sr-only"> o turno</span></a>
+                                <span aria-hidden="true">·</span><a href="{$content_url}/turnos/{$shift->id}/apagar" class="admin-danger-link">Apagar<span class="sr-only"> o turno</span></a>
+                            </span>
+                        </td>
+                        <td data-label="Farmácia">{$names[$shift->pharmacy_id]|default:'—'|escape}</td>
+                        <td data-label="Nota">{$shift->notes|escape|default:'—'}</td>
                     </tr>
                     {/foreach}
                 </tbody>
@@ -42,21 +47,26 @@
     <section aria-labelledby="admin-pharmacies" class="mt-48">
         <h2 id="admin-pharmacies" class="text-xl-bold">Farmácias</h2>
         {if $rows}
-        <div class="mt-16 overflow-x-auto">
-            <table class="admin-table">
+        <div class="mt-16 admin-box admin-list">
+            <table>
+                <caption class="sr-only">Farmácias</caption>
                 <thead>
                     <tr>
                         <th scope="col">Nome</th>
                         <th scope="col">Telefone</th>
-                        <th scope="col"><span class="sr-only">Ações</span></th>
                     </tr>
                 </thead>
                 <tbody>
                     {foreach $rows as $row}
                     <tr>
-                        <td><a href="{$content_url}/{$row->id}/editar" class="text-m-semibold">{$row->name|escape}</a></td>
-                        <td>{$row->phone|escape|default:'—'}</td>
-                        <td><a href="{$content_url}/{$row->id}/apagar">Apagar<span class="sr-only"> «{$row->name|escape}»</span></a></td>
+                        <td>
+                            <a href="{$content_url}/{$row->id}/editar" class="admin-list-title">{$row->name|escape}</a>
+                            <span class="admin-row-actions">
+                                <a href="{$content_url}/{$row->id}/editar">Editar<span class="sr-only"> «{$row->name|escape}»</span></a>
+                                <span aria-hidden="true">·</span><a href="{$content_url}/{$row->id}/apagar" class="admin-danger-link">Apagar<span class="sr-only"> «{$row->name|escape}»</span></a>
+                            </span>
+                        </td>
+                        <td data-label="Telefone">{$row->phone|escape|default:'—'}</td>
                     </tr>
                     {/foreach}
                 </tbody>
