@@ -1,16 +1,16 @@
 {block name='content'}
 <div class="content">
-    <div class="flex flex-wrap items-center justify-between gap-16">
+    <div class="admin-page-head">
         <h1 class="admin-page-title">Ruas</h1>
         <div class="flex flex-wrap gap-16">
             <a href="{$content_url}/importar" class="button button-secondary">Importar uma lista</a>
-            <a href="{$content_url}/nova" class="button">Nova rua</a>
+            <a href="{$content_url}/nova" class="button">{include file='shared/_icon.tpl' name='plus' size=18}Nova rua</a>
         </div>
     </div>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">A lista aparece no site e é sugerida nas moradas das ocorrências e dos atestados.</p>
     {include file='shared/_flash.tpl'}
     {if $rows}
-    <div class="mt-32 overflow-x-auto">
+    <div class="mt-16 overflow-x-auto">
         <table class="admin-table">
             <thead>
                 <tr>

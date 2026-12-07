@@ -1,10 +1,10 @@
 {block name='content'}
 <div class="content">
-    <div class="flex flex-wrap items-center justify-between gap-16">
+    <div class="admin-page-head">
         <h1 class="admin-page-title">Serviços</h1>
         <div class="flex flex-wrap gap-16">
             <a href="/gestao/pedidos?tipo=servicos" class="button button-secondary">Pedidos</a>
-            <a href="{$content_url}/novo" class="button">Novo serviço</a>
+            <a href="{$content_url}/novo" class="button">{include file='shared/_icon.tpl' name='plus' size=18}Novo serviço</a>
         </div>
     </div>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">O catálogo do site. Cada serviço diz como se pede, que documentos são precisos e, se se pedir online, o que o formulário pergunta.</p>
@@ -15,7 +15,7 @@
     <p class="mt-16 text-m-regular text-neutral-800">Ainda não está definido quem assina os documentos: peça-o ao administrador da junta.</p>
     {/if}
     {if $rows}
-    <div class="mt-32 overflow-x-auto">
+    <div class="mt-16 overflow-x-auto">
         <table class="admin-table">
             <thead>
                 <tr>

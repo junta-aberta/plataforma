@@ -12,13 +12,8 @@
                 {Form->render field='party'}
                 {Form->render field='responsibilities'}
                 {Form->render field='position'}
-                <div class="field-group">
-                    <label for="member-photo" class="field-label">Fotografia</label>
-                    <p id="member-photo-description" class="field-description">Opcional. JPG, PNG ou WebP, até 3 MB, de preferência na vertical.{if $member && $member->photo_path} Escolha outra só para a substituir.{/if}</p>
-                    {if $member && $member->photo_path}<img src="/{$member->photo_path|escape}" alt="Fotografia atual" class="mt-8 w-80 h-96 object-cover rounded">{/if}
-                    <input type="file" id="member-photo" name="photo[]" accept="{$photo_accept|escape}" class="field-file" aria-describedby="member-photo-description member-photo-error"{if $photo_error} aria-invalid="true"{/if}>
-                    <p id="member-photo-error" class="field-error">{if $photo_error}{$photo_error|escape}{/if}</p>
-                </div>
+                {$currentPhoto = ''}{if $member && $member->photo_path}{$currentPhoto = $member->photo_path}{/if}
+                {include file='Admin/shared/_file_chooser.tpl' fc_id='member-photo' fc_name='photo[]' fc_accept=$photo_accept fc_label='Fotografia (opcional)' fc_icon='image' fc_choose='Escolher fotografia' fc_choose_other='Escolher outra fotografia' fc_hint='JPG, PNG ou WebP, até 3 MB, de preferência na vertical.' fc_error=$photo_error fc_current_image=$currentPhoto fc_current_alt='Fotografia atual'}
                 {if $member && $member->photo_path}{Form->render field='remove_photo'}{/if}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>

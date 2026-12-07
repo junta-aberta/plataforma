@@ -1,13 +1,13 @@
 {block name='content'}
 <div class="content">
     <p class="admin-breadcrumb"><a href="/gestao/cemiterio">← Cemitério</a></p>
-    <div class="mt-16 flex flex-wrap items-center justify-between gap-16">
+    <div class="admin-page-head">
         <h1 class="admin-page-title">Cemitérios</h1>
-        <a href="{$content_url}/novo" class="button">Novo cemitério</a>
+        <a href="{$content_url}/novo" class="button">{include file='shared/_icon.tpl' name='plus' size=18}Novo cemitério</a>
     </div>
     {include file='shared/_flash.tpl'}
     {if $rows}
-    <div class="mt-32 overflow-x-auto">
+    <div class="mt-16 overflow-x-auto">
         <table class="admin-table">
             <thead>
                 <tr>

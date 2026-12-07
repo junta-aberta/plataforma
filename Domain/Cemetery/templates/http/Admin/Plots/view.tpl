@@ -1,7 +1,7 @@
 {block name='content'}
 <div class="content">
     <p class="admin-breadcrumb"><a href="/gestao/cemiterio">← Cemitério</a></p>
-    <div class="mt-16 flex flex-wrap items-center justify-between gap-16">
+    <div class="admin-page-head">
         <h1 class="admin-page-title">{$plot->label()|escape}</h1>
         <a href="/gestao/cemiterio/sepulturas/{$plot->id}/editar" class="button button-secondary">Editar</a>
     </div>

@@ -1,7 +1,7 @@
 {block name='content'}
 <div class="content">
     <p class="admin-breadcrumb"><a href="/gestao/servicos">← Serviços</a></p>
-    <div class="mt-16 flex flex-wrap items-center justify-between gap-16">
+    <div class="admin-page-head">
         <h1 class="admin-page-title">{$service->title|escape}</h1>
         <div class="flex flex-wrap gap-16">
             {if $service->published}<a href="/servicos/{$service->slug|escape}" class="button button-secondary">Ver no site</a>{/if}

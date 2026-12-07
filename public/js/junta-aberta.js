@@ -805,3 +805,89 @@
         init();
     }
 }());
+
+/*
+ * File fields of the management forms (Admin/shared/_file_chooser.tpl and
+ * _image_field.tpl, [data-file-chooser]): the name and size of the chosen file
+ * appear in the box, and a file dropped on the box goes into its input (the
+ * form is a plain multipart POST, so the input must hold it). Without
+ * JavaScript the box still opens the browser's file dialog.
+ */
+(function () {
+    'use strict';
+
+    function size(bytes) {
+        if (bytes >= 1048576) {
+            return (bytes / 1048576).toFixed(1).replace('.', ',') + ' MB';
+        }
+        return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    }
+
+    function setUp(field) {
+        var input = field.querySelector('input[type="file"]');
+        var box = input ? input.closest('label') : null;
+        var name = field.querySelector('[data-file-chooser-name]');
+        if (!input || !box) {
+            return;
+        }
+
+        function show() {
+            if (!name) {
+                return;
+            }
+            var files = Array.prototype.slice.call(input.files || []);
+            if (!files.length) {
+                name.hidden = true;
+                name.textContent = '';
+                return;
+            }
+            name.textContent = 'Escolhido: ' + files.map(function (file) {
+                return file.name + ' (' + size(file.size) + ')';
+            }).join(', ');
+            name.hidden = false;
+        }
+
+        input.addEventListener('change', show);
+
+        ['dragenter', 'dragover'].forEach(function (type) {
+            box.addEventListener(type, function (event) {
+                event.preventDefault();
+                box.classList.add('is-dragging');
+            });
+        });
+        ['dragleave', 'dragend'].forEach(function (type) {
+            box.addEventListener(type, function () {
+                box.classList.remove('is-dragging');
+            });
+        });
+        box.addEventListener('drop', function (event) {
+            event.preventDefault();
+            box.classList.remove('is-dragging');
+            var files = event.dataTransfer && event.dataTransfer.files;
+            if (!files || !files.length) {
+                return;
+            }
+            if (!input.multiple && files.length > 1 && window.DataTransfer) {
+                var single = new DataTransfer();
+                single.items.add(files[0]);
+                files = single.files;
+            }
+            try {
+                input.files = files;
+            } catch (error) {
+                return;
+            }
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    }
+
+    function init() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-file-chooser]'), setUp);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+}());

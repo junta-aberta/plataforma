@@ -1,8 +1,8 @@
 {block name='content'}
 <div class="content">
-    <div class="flex flex-wrap items-center justify-between gap-16">
+    <div class="admin-page-head">
         <h1 class="admin-page-title">Destaques</h1>
-        <a href="{$content_url}/novo" class="button">Novo destaque</a>
+        <a href="{$content_url}/novo" class="button">{include file='shared/_icon.tpl' name='plus' size=18}Novo destaque</a>
     </div>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Na página inicial, por esta ordem, em grelha. O destaque marcado para «destacar em grande» aparece em tamanho grande por cima dos outros: com a fotografia, se ela tiver tamanho e proporção suficientes; senão, só com o texto.</p>
     {include file='shared/_flash.tpl'}

@@ -1,7 +1,7 @@
 {block name='content'}
 <div class="content">
     <p class="admin-breadcrumb"><a href="/gestao/orgaos">← Órgãos</a></p>
-    <div class="mt-16 flex flex-wrap items-center justify-between gap-16">
+    <div class="admin-page-head">
         <h1 class="admin-page-title">Mandato {$term->name|escape}</h1>
         <a href="/gestao/orgaos/mandatos/{$term->id}/editar" class="button button-secondary">Editar o mandato</a>
     </div>

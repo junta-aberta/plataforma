@@ -1,7 +1,7 @@
 {block name='content'}
 <div class="content">
     <p class="admin-breadcrumb"><a href="/gestao/feiras">← Feiras e mercados</a></p>
-    <div class="mt-16 flex flex-wrap items-center justify-between gap-16">
+    <div class="admin-page-head">
         <h1 class="admin-page-title">{$market->name|escape}</h1>
         <div class="flex flex-wrap gap-16">
             <a href="/gestao/feiras/{$market->id}/editar" class="button button-secondary">Editar</a>

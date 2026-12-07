@@ -9,12 +9,8 @@
                 {Form->render field='form_error'}
                 {Form->render field='signatory_name'}
                 {Form->render field='signatory_role'}
-                <div class="field-group">
-                    <label for="document-signature" class="field-label">Assinatura digitalizada</label>
-                    <p id="document-signature-description" class="field-description">{if $has_signature}Já existe uma assinatura. Escolha um ficheiro só para a substituir.{else}Imagem PNG ou JPG da assinatura, de preferência com fundo transparente (até 2 MB).{/if}</p>
-                    <input type="file" id="document-signature" name="signature[]" accept="{$signature_accept|escape}" class="field-file" aria-describedby="document-signature-description document-signature-error"{if $signature_error} aria-invalid="true"{/if}>
-                    <p id="document-signature-error" class="field-error">{if $signature_error}{$signature_error|escape}{/if}</p>
-                </div>
+                {if $has_signature}<p class="field-description">Já existe uma assinatura guardada: escolha um ficheiro só para a substituir.</p>{/if}
+                {include file='Admin/shared/_file_chooser.tpl' fc_id='document-signature' fc_name='signature[]' fc_accept=$signature_accept fc_label='Assinatura digitalizada' fc_icon='image' fc_choose='Escolher assinatura' fc_hint='Imagem PNG ou JPG, de preferência com fundo transparente, até 2 MB.' fc_error=$signature_error}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="/gestao/servicos" class="button button-secondary">Cancelar</a>

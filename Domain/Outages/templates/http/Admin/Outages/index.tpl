@@ -1,10 +1,10 @@
 {block name='content'}
 <div class="content">
-    <div class="flex flex-wrap items-center justify-between gap-16">
+    <div class="admin-page-head">
         <h1 class="admin-page-title">Cortes</h1>
         <div class="flex flex-wrap gap-16">
             <a href="{$content_url}/e-redes" class="button button-secondary">Cortes da E-REDES</a>
-            <a href="{$content_url}/novo" class="button">Novo corte</a>
+            <a href="{$content_url}/novo" class="button">{include file='shared/_icon.tpl' name='plus' size=18}Novo corte</a>
         </div>
     </div>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Os cortes programados de luz, água e outros, a partir dos avisos das entidades. {if $subscribers == 1}1 pessoa recebe{else}{$subscribers} pessoas recebem{/if} os avisos por email.{if $eredes.configured} Os cortes de eletricidade da E-REDES chegam todas as manhãs e só aparecem no site depois de aprovados.{else} <a href="{$content_url}/e-redes">Importar os cortes de eletricidade da E-REDES</a>.{/if}</p>
@@ -18,7 +18,7 @@
     {/if}
 
     {if $rows}
-    <div class="mt-32 overflow-x-auto">
+    <div class="mt-16 overflow-x-auto">
         <table class="admin-table">
             <thead>
                 <tr>

@@ -288,24 +288,51 @@
   }
 
   /* Tables of the management lists. */
+  /* Same look as .admin-list (the news list): a white box, a grey header, thin
+     lines; on a phone it scrolls sideways in its .overflow-x-auto wrapper. */
   .admin-table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #d5dcdc;
+    border-radius: var(--radius-8);
     background-color: var(--color-white);
+    overflow: hidden;
   }
 
   .admin-table th,
   .admin-table td {
-    padding: var(--spacing-16);
-    border-bottom: 2px solid var(--color-neutral-200);
+    padding: 12px;
+    border-bottom: 1px solid #e3e8e8;
     text-align: left;
-    vertical-align: top;
+    vertical-align: middle;
   }
 
   .admin-table th {
+    border-bottom-color: #d5dcdc;
+    background-color: #eef1f2;
+    color: #3d4a4f;
+    font-size: 0.875rem;
     font-weight: 700;
   }
 
+  .admin-table th:first-child,
+  .admin-table td:first-child {
+    padding-left: 16px;
+  }
+
+  .admin-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .admin-table tbody tr:hover {
+    background-color: #f8faf9;
+  }
+
+  .admin-table td:first-child > a:first-child {
+    color: #0c302d;
+    font-weight: 600;
+  }
   /* Flash messages (Alert helper). */
   /* Box of information (no hover: not a link). */
   .panel {
@@ -1868,6 +1895,42 @@
 
   .image-chooser:hover {
     background-color: #f4f6f6;
+  }
+
+  /* A file being dragged over the box (public/js/junta-aberta.js). */
+  .image-chooser.is-dragging {
+    border-color: var(--color-primary-ui);
+    background-color: #eef5f4;
+  }
+
+  .image-chooser:has(input[aria-invalid="true"]) {
+    border-color: var(--color-danger-700);
+  }
+
+  /* File field of a management form (Admin/shared/_file_chooser.tpl). */
+  .file-field {
+    max-width: 40rem;
+  }
+
+  .file-field-current {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    margin-bottom: var(--spacing-8);
+  }
+
+  .file-field-current-image {
+    max-width: 12rem;
+    max-height: 8rem;
+    margin-bottom: var(--spacing-8);
+    border-radius: 6px;
+    object-fit: contain;
+  }
+
+  .file-chooser-name {
+    color: var(--color-neutral-900);
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
 
   .image-chooser:has(input:focus-visible),

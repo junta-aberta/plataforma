@@ -1,6 +1,6 @@
 {block name='content'}
 <div class="content">
-    <div class="flex flex-wrap items-center justify-between gap-16">
+    <div class="admin-page-head">
         <h1 class="admin-page-title">Cemitério</h1>
         <div class="flex flex-wrap gap-16">
             <a href="/gestao/cemiterio/cemiterios" class="button button-secondary">Cemitérios</a>
@@ -67,7 +67,7 @@
         </form>
 
         {if $rows}
-        <div class="mt-24 overflow-x-auto">
+        <div class="mt-16 overflow-x-auto">
             <table class="admin-table">
                 <thead>
                     <tr>

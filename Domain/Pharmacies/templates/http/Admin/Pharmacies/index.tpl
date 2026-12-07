@@ -1,9 +1,9 @@
 {block name='content'}
 <div class="content">
-    <div class="flex flex-wrap items-center justify-between gap-16">
+    <div class="admin-page-head">
         <h1 class="admin-page-title">Farmácias de serviço</h1>
         <div class="flex flex-wrap gap-16">
-            <a href="{$content_url}/turnos/novo" class="button">Novo turno</a>
+            <a href="{$content_url}/turnos/novo" class="button">{include file='shared/_icon.tpl' name='plus' size=18}Novo turno</a>
             <a href="{$content_url}/nova" class="button button-secondary">Nova farmácia</a>
         </div>
     </div>

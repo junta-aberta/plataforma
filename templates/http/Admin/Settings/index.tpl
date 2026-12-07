@@ -27,13 +27,7 @@
                     <legend class="text-l-bold">Identidade</legend>
                     {Form->render field='primary_color'}
                     {Form->render field='secondary_color'}
-                    <div class="field-group">
-                        <label for="tenant-coat-of-arms" class="field-label">Brasão</label>
-                        <p id="tenant-coat-of-arms-description" class="field-description">{if $tenant->coat_of_arms_path}Escolha um ficheiro só para substituir o atual. {/if}PNG, JPG ou WebP, até 2 MB, de preferência com fundo transparente.</p>
-                        {if $tenant->coat_of_arms_path}<img src="/{$tenant->coat_of_arms_path|escape}" alt="Brasão atual" class="mt-8 h-64 w-auto">{/if}
-                        <input type="file" id="tenant-coat-of-arms" name="coat_of_arms[]" accept="{$coat_of_arms_accept|escape}" class="field-file" aria-describedby="tenant-coat-of-arms-description tenant-coat-of-arms-error"{if $coat_of_arms_error} aria-invalid="true"{/if}>
-                        <p id="tenant-coat-of-arms-error" class="field-error">{if $coat_of_arms_error}{$coat_of_arms_error|escape}{/if}</p>
-                    </div>
+                    {include file='Admin/shared/_file_chooser.tpl' fc_id='tenant-coat-of-arms' fc_name='coat_of_arms[]' fc_accept=$coat_of_arms_accept fc_label='Brasão' fc_icon='image' fc_choose='Escolher brasão' fc_choose_other='Escolher outro brasão' fc_hint='PNG, JPG ou WebP, até 2 MB, de preferência com fundo transparente.' fc_error=$coat_of_arms_error fc_current_image=$tenant->coat_of_arms_path|default:'' fc_current_alt='Brasão atual'}
                 </fieldset>
 
                 {* Style of the site (App\Core\Theme\SiteThemes): a card for each

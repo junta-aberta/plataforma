@@ -9,14 +9,13 @@
                 {Form->render field='title'}
                 {Form->render field='category'}
                 {Form->render field='description'}
-                <div class="field-group">
-                    <label for="document-file" class="field-label">Ficheiro{if !$current_file}<span class="field-required" aria-hidden="true"> *</span>{/if}</label>
-                    <p id="document-file-description" class="field-description">
-                        {if $current_file}Atual: <a href="/ficheiros/{$current_file->uuid|escape}">{$current_file->original_name|escape}</a> ({Content->fileInfo name=$current_file->original_name bytes=$current_file->size}). Escolha outro só para o substituir. {/if}{$file_types}, até {$max_file_megabytes} MB.
-                    </p>
-                    <input type="file" id="document-file" name="file[]" accept="{$file_accept|escape}" class="field-file" aria-describedby="document-file-description document-file-error"{if !$current_file} required{/if}{if $file_error} aria-invalid="true"{/if}>
-                    <p id="document-file-error" class="field-error">{if $file_error}{$file_error|escape}{/if}</p>
-                </div>
+                {$currentFileName = ''}{$currentFileUrl = ''}{$currentFileInfo = ''}
+                {if $current_file}
+                    {$currentFileName = $current_file->original_name}
+                    {$currentFileUrl = "/ficheiros/`$current_file->uuid`"}
+                    {capture assign=currentFileInfo}{Content->fileInfo name=$current_file->original_name bytes=$current_file->size}{/capture}
+                {/if}
+                {include file='Admin/shared/_file_chooser.tpl' fc_id='document-file' fc_name='file[]' fc_accept=$file_accept fc_label='Ficheiro' fc_required=!$current_file fc_hint="`$file_types`, até `$max_file_megabytes` MB." fc_error=$file_error fc_current_name=$currentFileName fc_current_url=$currentFileUrl fc_current_info=$currentFileInfo}
                 {Form->render field='published_at'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>

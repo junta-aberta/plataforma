@@ -1,10 +1,10 @@
 {block name='content'}
 <div class="content">
-    <div class="flex flex-wrap items-center justify-between gap-16">
+    <div class="admin-page-head">
         <h1 class="admin-page-title">Inventário</h1>
         <div class="flex flex-wrap gap-16">
             <a href="/gestao/inventario/exportar{if $export_query}?{$export_query|escape}{/if}" class="button button-secondary">Exportar (CSV)</a>
-            <a href="/gestao/inventario/novo" class="button">Novo bem</a>
+            <a href="/gestao/inventario/novo" class="button">{include file='shared/_icon.tpl' name='plus' size=18}Novo bem</a>
         </div>
     </div>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Os bens móveis e imóveis da freguesia: onde estão, quem os tem a cargo, o estado e o histórico. A exportação segue os filtros e serve para o programa de contabilidade, onde ficam a valorização e as amortizações.</p>
@@ -47,7 +47,7 @@
     </form>
 
     {if $items}
-    <div class="mt-24 overflow-x-auto">
+    <div class="mt-16 overflow-x-auto">
         <table class="admin-table">
             <thead>
                 <tr>
