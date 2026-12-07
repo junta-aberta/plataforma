@@ -19,7 +19,7 @@ use NotFoundException;
  *
  * Runs after Routing. Three areas, one per kind of host (ResolveTenant):
  * - platform administration: the routes with the routing prefix 'platform'
- *   (Router::scope('/plataforma', ['prefix' => 'platform'], ...)), only on
+ *   (Router::scope(<platform host>, ['prefix' => 'platform'], ...)), only on
  *   the platform host;
  * - product site: the routes of the site plugin (['plugin' => 'Site'],
  *   App\Core\Site\SiteArea), only on the site host;

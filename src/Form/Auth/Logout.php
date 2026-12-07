@@ -12,8 +12,8 @@ use App\Form\Traits\AuthTrait;
 
 /**
  * The "Sair" button (tenants and platform): a form without visible fields,
- * with a hidden marker. The controller gives the action (/sair or
- * /plataforma/sair).
+ * with a hidden marker. The controller gives the action (/sair, on the tenant
+ * hosts or on the platform host).
  */
 class Logout extends App {
 

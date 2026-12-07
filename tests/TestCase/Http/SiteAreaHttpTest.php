@@ -44,7 +44,7 @@ class SiteAreaHttpTest extends HttpTestCase {
  * @return void
  */
     public function testSiteHostRefusesOtherAreas(): void {
-        foreach (['/entrar', '/gestao', '/noticias', '/pesquisa', '/plataforma/entrar', '/ruas'] as $path) {
+        foreach (['/entrar', '/gestao', '/noticias', '/pesquisa', '/freguesias', '/auditoria', '/ruas'] as $path) {
             $this->get(self::SITE_HOST, $path);
             $this->assertSame(404, $this->statusCode(), $path);
         }

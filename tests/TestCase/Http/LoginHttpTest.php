@@ -468,24 +468,41 @@ class LoginHttpTest extends HttpTestCase {
     }
 
 /**
- * Platform routes only on the platform host; tenant routes never there.
+ * Platform routes only on the platform host, at its root (the same paths
+ * are the tenant's own pages on a tenant host); tenant routes never there;
+ * the old addresses /plataforma/... redirect to the new ones.
  *
  * @return void
  */
     public function testPlatformHostIsSeparate(): void {
-        $this->get(self::PLATFORM_HOST, '/plataforma/entrar');
+        $this->get(self::PLATFORM_HOST, '/entrar');
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('Administração da plataforma', $this->body());
         $this->assertStringNotContainsString('Freguesia de Login Teste', $this->body());
 
-        $this->get(self::PLATFORM_HOST, '/');
-        $this->assertSame(404, $this->statusCode());
-        $this->get(self::PLATFORM_HOST, '/entrar');
-        $this->assertSame(404, $this->statusCode());
+        foreach (['/gestao', '/noticias', '/balcao', '/criar-conta'] as $path) {
+            $this->get(self::PLATFORM_HOST, $path);
+            $this->assertSame(404, $this->statusCode(), $path);
+        }
 
-        $this->get(self::HOST, '/plataforma/entrar');
-        $this->assertSame(404, $this->statusCode());
+        $this->get(self::HOST, '/entrar');
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Freguesia de Login Teste', $this->body(), 'The tenant\'s own login.');
+        foreach (['/freguesias', '/auditoria', '/plataforma/entrar'] as $path) {
+            $this->get(self::HOST, $path);
+            $this->assertSame(404, $this->statusCode(), $path);
+        }
         $this->assertStringContainsString('Freguesia de Login Teste', $this->body(), 'The 404 in the tenant shows its identity.');
+
+        $this->get(self::PLATFORM_HOST, '/plataforma/entrar');
+        $this->assertSame(301, $this->statusCode());
+        $this->assertSame('/entrar', parse_url((string)$this->location(), PHP_URL_PATH));
+        $this->get(self::PLATFORM_HOST, '/plataforma/freguesias?estado=ativas');
+        $this->assertSame(301, $this->statusCode());
+        $this->assertStringEndsWith('/freguesias?estado=ativas', (string)$this->location());
+        $this->get(self::PLATFORM_HOST, '/plataforma');
+        $this->assertSame(301, $this->statusCode());
+        $this->assertSame('/', parse_url((string)$this->location(), PHP_URL_PATH));
     }
 
 /**

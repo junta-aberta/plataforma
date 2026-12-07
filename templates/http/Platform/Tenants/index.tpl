@@ -4,11 +4,11 @@
 <div class="content py-48">
     <div class="flex flex-wrap items-center justify-between gap-16">
         <h1 class="text-2xl-bold">Freguesias</h1>
-        <a href="/plataforma/freguesias/nova" class="button">Nova freguesia</a>
+        <a href="/freguesias/nova" class="button">Nova freguesia</a>
     </div>
     {include file='shared/_flash.tpl'}
 
-    <form method="get" action="/plataforma/freguesias" role="search" class="mt-24 flex flex-wrap items-end gap-16">
+    <form method="get" action="/freguesias" role="search" class="mt-24 flex flex-wrap items-end gap-16">
         <div class="field-group">
             <label for="tenant-search" class="field-label">Nome, domínio ou concelho</label>
             <input type="search" id="tenant-search" name="q" value="{$search|escape}" class="field">
@@ -23,7 +23,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-16">
             <button type="submit" class="button button-secondary">Filtrar</button>
-            {if $filtered}<a href="/plataforma/freguesias" class="text-s-semibold">Limpar</a>{/if}
+            {if $filtered}<a href="/freguesias" class="text-s-semibold">Limpar</a>{/if}
         </div>
     </form>
 
@@ -48,7 +48,7 @@
                 {if isset($counts[$tenant->id])}{$count = $counts[$tenant->id]}{else}{$count = ['features' => 0, 'accounts' => 0, 'admins' => 0]}{/if}
                 <tr>
                     <td>
-                        <a href="/plataforma/freguesias/{$tenant->id}" class="text-m-semibold">{$tenant->name|escape}</a>
+                        <a href="/freguesias/{$tenant->id}" class="text-m-semibold">{$tenant->name|escape}</a>
                         {if $tenant->concelho || $tenant->distrito}<br><span class="text-s-regular text-neutral-800">{$tenant->concelho|escape}{if $tenant->concelho && $tenant->distrito}, {/if}{$tenant->distrito|escape}</span>{/if}
                     </td>
                     <td><span class="text-s-regular">{$tenant->domain|escape}</span></td>
@@ -70,11 +70,11 @@
     </div>
     {include file='shared/_pagination.tpl'}
     {elseif $filtered}
-    <p class="mt-24 text-m-regular text-neutral-800">Nenhuma freguesia corresponde aos filtros. <a href="/plataforma/freguesias">Ver todas</a>.</p>
+    <p class="mt-24 text-m-regular text-neutral-800">Nenhuma freguesia corresponde aos filtros. <a href="/freguesias">Ver todas</a>.</p>
     {else}
     <div class="mt-24 panel">
         <p class="text-m-regular">Ainda não há freguesias nesta instalação.</p>
-        <p class="mt-16"><a href="/plataforma/freguesias/nova" class="button">Criar a primeira freguesia</a></p>
+        <p class="mt-16"><a href="/freguesias/nova" class="button">Criar a primeira freguesia</a></p>
     </div>
     {/if}
 </div>

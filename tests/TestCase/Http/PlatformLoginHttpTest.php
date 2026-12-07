@@ -48,53 +48,53 @@ class PlatformLoginHttpTest extends HttpTestCase {
     public function testPasswordThenCodeThenLogout(): void {
         $this->_platformAdmin(true);
 
-        $this->get(self::PLATFORM_HOST, '/plataforma');
+        $this->get(self::PLATFORM_HOST, '/');
         $this->assertSame(302, $this->statusCode(), 'Without a session, the Auth component sends to the login.');
-        $this->assertStringEndsWith('/plataforma/entrar', (string)$this->location());
+        $this->assertStringEndsWith('/entrar', (string)$this->location());
 
-        $this->get(self::PLATFORM_HOST, '/plataforma/entrar');
-        $this->post(self::PLATFORM_HOST, '/plataforma/entrar', $this->_loginData('admin@exemplo.pt', 'errada errada errada'));
+        $this->get(self::PLATFORM_HOST, '/entrar');
+        $this->post(self::PLATFORM_HOST, '/entrar', $this->_loginData('admin@exemplo.pt', 'errada errada errada'));
         $this->assertSame(200, $this->statusCode());
         $this->assertMatchesRegularExpression('#role="alert"[^>]*>\s*<span data-nata-form-error-message>' . preg_quote(LoginService::FAILURE_MESSAGE, '#') . '#', $this->body());
-        $this->postAjax(self::PLATFORM_HOST, '/plataforma/entrar', $this->_loginData('ninguem@exemplo.pt', 'errada errada errada'));
+        $this->postAjax(self::PLATFORM_HOST, '/entrar', $this->_loginData('ninguem@exemplo.pt', 'errada errada errada'));
         $this->assertSame(LoginService::FAILURE_MESSAGE, json_decode($this->body(), true)['form']['elements']['platform__login-form_error']['error']);
 
-        $this->post(self::PLATFORM_HOST, '/plataforma/entrar', $this->_loginData(' Admin@Exemplo.pt', self::PASSWORD));
+        $this->post(self::PLATFORM_HOST, '/entrar', $this->_loginData(' Admin@Exemplo.pt', self::PASSWORD));
         $this->assertSame(303, $this->statusCode());
-        $this->assertStringEndsWith('/plataforma/verificar', (string)$this->location());
+        $this->assertStringEndsWith('/verificar', (string)$this->location());
 
         // Password accepted, code still missing: no access.
-        $this->get(self::PLATFORM_HOST, '/plataforma');
+        $this->get(self::PLATFORM_HOST, '/');
         $this->assertSame(302, $this->statusCode());
-        $this->assertStringEndsWith('/plataforma/entrar', (string)$this->location());
+        $this->assertStringEndsWith('/entrar', (string)$this->location());
 
-        $this->get(self::PLATFORM_HOST, '/plataforma/verificar');
+        $this->get(self::PLATFORM_HOST, '/verificar');
         $this->assertSame(200, $this->statusCode());
         $this->assertMatchesRegularExpression('#<input type="text" [^>]*id="platform__code-code"[^>]*inputmode="numeric"[^>]*autocomplete="one-time-code"#', $this->body());
-        $this->post(self::PLATFORM_HOST, '/plataforma/verificar', $this->_codeData('000000'));
+        $this->post(self::PLATFORM_HOST, '/verificar', $this->_codeData('000000'));
         $this->assertSame(200, $this->statusCode());
         $this->assertMatchesRegularExpression('#<p id="platform__code-code-error"[^>]*>\s*<span data-nata-form-error-message>Código inválido\.</span>#', $this->body());
-        $this->postAjax(self::PLATFORM_HOST, '/plataforma/verificar', $this->_codeData('111111'));
+        $this->postAjax(self::PLATFORM_HOST, '/verificar', $this->_codeData('111111'));
         $this->assertSame('Código inválido.', json_decode($this->body(), true)['form']['elements']['platform__code-code']['error']);
 
         $cookieBeforeTheCode = $this->_cookies[self::SESSION_COOKIE];
-        $this->post(self::PLATFORM_HOST, '/plataforma/verificar', $this->_codeData($this->_currentCode(self::SECRET)));
+        $this->post(self::PLATFORM_HOST, '/verificar', $this->_codeData($this->_currentCode(self::SECRET)));
         $this->assertSame(303, $this->statusCode());
-        $this->assertStringEndsWith('/plataforma', (string)$this->location());
+        $this->assertSame('/', parse_url((string)$this->location(), PHP_URL_PATH));
         $this->assertNotSame($cookieBeforeTheCode, $this->_cookies[self::SESSION_COOKIE], 'New session id when the session is opened.');
 
-        $this->get(self::PLATFORM_HOST, '/plataforma');
+        $this->get(self::PLATFORM_HOST, '/');
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('Administrador de teste', $this->body());
 
         $cookieOfTheSession = $this->_cookies[self::SESSION_COOKIE];
-        $this->post(self::PLATFORM_HOST, '/plataforma/sair', $this->_logoutData());
+        $this->post(self::PLATFORM_HOST, '/sair', $this->_logoutData());
         $this->assertSame(303, $this->statusCode());
         $this->assertNotSame($cookieOfTheSession, $this->_cookies[self::SESSION_COOKIE] ?? null, 'New session id on logout.');
         $this->assertSame(1, (int)self::_connection()->fetchOne("SELECT COUNT(*) FROM audit_log WHERE action = 'auth.logout' AND actor_type = 'platform_admin'"));
 
         $this->_cookies[self::SESSION_COOKIE] = $cookieOfTheSession;
-        $this->get(self::PLATFORM_HOST, '/plataforma');
+        $this->get(self::PLATFORM_HOST, '/');
         $this->assertSame(302, $this->statusCode(), 'The ended session does not authenticate.');
     }
 
@@ -106,25 +106,25 @@ class PlatformLoginHttpTest extends HttpTestCase {
     public function testFirstLoginSetsUp2fa(): void {
         $this->_platformAdmin(false);
 
-        $this->get(self::PLATFORM_HOST, '/plataforma/entrar');
-        $this->post(self::PLATFORM_HOST, '/plataforma/entrar', $this->_loginData('admin@exemplo.pt', self::PASSWORD));
+        $this->get(self::PLATFORM_HOST, '/entrar');
+        $this->post(self::PLATFORM_HOST, '/entrar', $this->_loginData('admin@exemplo.pt', self::PASSWORD));
         $this->assertSame(303, $this->statusCode());
-        $this->assertStringEndsWith('/plataforma/configurar-2fa', (string)$this->location());
+        $this->assertStringEndsWith('/configurar-2fa', (string)$this->location());
 
-        $this->get(self::PLATFORM_HOST, '/plataforma');
+        $this->get(self::PLATFORM_HOST, '/');
         $this->assertSame(302, $this->statusCode(), 'No access before the 2FA setup.');
 
-        $this->get(self::PLATFORM_HOST, '/plataforma/configurar-2fa');
+        $this->get(self::PLATFORM_HOST, '/configurar-2fa');
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('class="nata form-platform__code form-default"', $this->body(), 'A plain POST (the recovery codes are shown on the page of the answer).');
         $this->assertMatchesRegularExpression('#Chave: <code[^>]*>([A-Z2-7]+)</code>#', $this->body());
         preg_match('#Chave: <code[^>]*>([A-Z2-7]+)</code>#', $this->body(), $match);
 
-        $this->post(self::PLATFORM_HOST, '/plataforma/configurar-2fa', $this->_codeData($this->_currentCode($match[1])));
+        $this->post(self::PLATFORM_HOST, '/configurar-2fa', $this->_codeData($this->_currentCode($match[1])));
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('Códigos de recuperação', $this->body());
 
-        $this->get(self::PLATFORM_HOST, '/plataforma');
+        $this->get(self::PLATFORM_HOST, '/');
         $this->assertSame(200, $this->statusCode());
     }
 
@@ -150,7 +150,7 @@ class PlatformLoginHttpTest extends HttpTestCase {
         $this->assertSame(303, $this->statusCode());
         $tenantCookie = $this->_cookies[self::SESSION_COOKIE];
 
-        $this->get(self::PLATFORM_HOST, '/plataforma');
+        $this->get(self::PLATFORM_HOST, '/');
         $this->assertSame(302, $this->statusCode());
 
         $this->_cookies[self::SESSION_COOKIE] = $tenantCookie;
@@ -160,16 +160,16 @@ class PlatformLoginHttpTest extends HttpTestCase {
         // A platform session on a tenant host.
         $this->_platformAdmin(true);
         $this->_cookies = [];
-        $this->get(self::PLATFORM_HOST, '/plataforma/entrar');
-        $this->post(self::PLATFORM_HOST, '/plataforma/entrar', $this->_loginData('admin@exemplo.pt', self::PASSWORD));
-        $this->post(self::PLATFORM_HOST, '/plataforma/verificar', $this->_codeData($this->_currentCode(self::SECRET)));
+        $this->get(self::PLATFORM_HOST, '/entrar');
+        $this->post(self::PLATFORM_HOST, '/entrar', $this->_loginData('admin@exemplo.pt', self::PASSWORD));
+        $this->post(self::PLATFORM_HOST, '/verificar', $this->_codeData($this->_currentCode(self::SECRET)));
         $this->assertSame(303, $this->statusCode());
         $platformCookie = $this->_cookies[self::SESSION_COOKIE];
 
         $this->get('area-teste.localhost', '/gestao');
         $this->assertSame(302, $this->statusCode());
         $this->_cookies[self::SESSION_COOKIE] = $platformCookie;
-        $this->get(self::PLATFORM_HOST, '/plataforma');
+        $this->get(self::PLATFORM_HOST, '/');
         $this->assertSame(302, $this->statusCode(), 'The platform session was destroyed on the tenant host.');
     }
 

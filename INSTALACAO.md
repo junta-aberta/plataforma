@@ -119,7 +119,7 @@ No repositório `junta-aberta/site`, o secret `PLATAFORMA_DEPLOY_TOKEN` (fine-gr
    sudo -u juntaaberta-php -- sh -c 'cd /var/www/junta-aberta.pt && php bin/nata.php platform_admin_create --email=<email> --name="<nome>"'
    ```
 
-   Entrar em `https://plataforma.junta-aberta.pt/plataforma/entrar` e configurar o 2FA.
+   Entrar em `https://plataforma.junta-aberta.pt/entrar` e configurar o 2FA.
 3. A demonstração: o seed escreve em `var/logs/seed.log`, no servidor, os links para definir as palavras-passe das contas de exemplo (nunca no log do workflow, que é público). Definir pelo menos a da conta de gestão que se usa nas apresentações; o `--replace` de todas as noites mantém-na.
 4. Verificar: `https://junta-aberta.pt`, `https://demo.junta-aberta.pt` (com a faixa «Site de demonstração»), um formulário que envie email, e `var/logs/` sem erros.
 5. Se tudo estiver bem, ativar o deploy em cada push para `main` (comentário no topo do `.github/workflows/deploy.yml`).

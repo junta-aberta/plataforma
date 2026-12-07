@@ -19,7 +19,7 @@ use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
 
 /**
- * Management of the freguesias by the platform (/plataforma/freguesias): what
+ * Management of the freguesias by the platform (/freguesias of the platform host): what
  * only the platform decides (identification, domain, state, modules, the first
  * administrators) and what it needs to see (counts, accounts, activity).
  *

@@ -13,7 +13,7 @@ use App\Core\Tenancy\TenantAdministration;
 use Nata\ORM\TableRegistry;
 
 /**
- * The audit_log in the platform administration (/plataforma/auditoria): every
+ * The audit_log in the platform administration (/auditoria): every
  * entry, of the freguesias and of the platform, the latest first, filtered by
  * freguesia and by group of actions.
  */

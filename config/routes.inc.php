@@ -4,7 +4,7 @@
  * Domain/<Module>/config/routes.inc.php.
  *
  * Portuguese URLs map to English controllers; the management area (/gestao)
- * and the platform administration (/plataforma) are prefixes.
+ * is a prefix and the platform administration is the root of its own host.
  *
  * @license EUPL-1.2
  */
@@ -12,6 +12,8 @@
 namespace App\Config;
 
 use App\Core\Site\SiteArea;
+use App\Core\Tenancy\Middleware\ResolveTenant;
+use Nata\Core\Configure;
 use Nata\Routing\Router;
 
 /**
@@ -19,6 +21,35 @@ use Nata\Routing\Router;
  * own host (App\Core\Site\SiteArea; nothing without Site.host).
  */
     SiteArea::routes();
+
+/**
+ * Platform administration (EN prefix 'platform'): at the root of its own host
+ * (Tenancy.platformHost), declared before the tenants' routes because some
+ * paths are the same (/, /entrar, /sair); CheckArea recognises them by the
+ * prefix and keeps them on that host. The old addresses /plataforma/... answer
+ * with a permanent redirect to the same page without the prefix.
+ */
+    $platformHost = ResolveTenant::normalizeHost((string)Configure::read('Tenancy.platformHost'));
+    if ($platformHost !== '') {
+        Router::scope($platformHost, ['prefix' => 'platform'], function () {
+            Router::connect('/', ['controller' => 'dashboard', 'action' => 'index']);
+            Router::connect('/entrar', ['controller' => 'auth', 'action' => 'login']);
+            Router::connect('/verificar', ['controller' => 'auth', 'action' => 'verify']);
+            Router::connect('/configurar-2fa', ['controller' => 'auth', 'action' => 'setup2fa']);
+            Router::connect('/sair', ['controller' => 'auth', 'action' => 'logout']);
+            Router::connect('/freguesias', ['controller' => 'tenants', 'action' => 'index']);
+            Router::connect('/freguesias/nova', ['controller' => 'tenants', 'action' => 'add']);
+            Router::connect('/freguesias/:id', ['controller' => 'tenants', 'action' => 'view'], ['pass' => ['id'], 'id' => '[0-9]+']);
+            Router::connect('/freguesias/:id/editar', ['controller' => 'tenants', 'action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);
+            Router::connect('/freguesias/:id/modulos', ['controller' => 'tenants', 'action' => 'features'], ['pass' => ['id'], 'id' => '[0-9]+']);
+            Router::connect('/freguesias/:id/contas/nova', ['controller' => 'tenants', 'action' => 'invite'], ['pass' => ['id'], 'id' => '[0-9]+']);
+            Router::connect('/freguesias/:id/estado', ['controller' => 'tenants', 'action' => 'state'], ['pass' => ['id'], 'id' => '[0-9]+']);
+            Router::connect('/auditoria', ['controller' => 'audit', 'action' => 'index']);
+            Router::connect('/plataforma', ['controller' => 'auth', 'action' => 'oldAddress']);
+            Router::connect('/plataforma/*', ['controller' => 'auth', 'action' => 'oldAddress']);
+        });
+    }
+    unset($platformHost);
 
 /**
  * Home page of the tenant.
@@ -71,26 +102,6 @@ use Nata\Routing\Router;
         Router::connect('/importar', ['action' => 'import']);
         Router::connect('/:id/editar', ['action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/:id/apagar', ['action' => 'delete'], ['pass' => ['id'], 'id' => '[0-9]+']);
-    });
-
-/**
- * Platform administration (PT url /plataforma → EN prefix 'platform'): only on
- * the platform host (CheckArea recognises these routes by the prefix).
- */
-    Router::scope('/plataforma', ['prefix' => 'platform'], function () {
-        Router::connect('/', ['controller' => 'dashboard', 'action' => 'index']);
-        Router::connect('/entrar', ['controller' => 'auth', 'action' => 'login']);
-        Router::connect('/verificar', ['controller' => 'auth', 'action' => 'verify']);
-        Router::connect('/configurar-2fa', ['controller' => 'auth', 'action' => 'setup2fa']);
-        Router::connect('/sair', ['controller' => 'auth', 'action' => 'logout']);
-        Router::connect('/freguesias', ['controller' => 'tenants', 'action' => 'index']);
-        Router::connect('/freguesias/nova', ['controller' => 'tenants', 'action' => 'add']);
-        Router::connect('/freguesias/:id', ['controller' => 'tenants', 'action' => 'view'], ['pass' => ['id'], 'id' => '[0-9]+']);
-        Router::connect('/freguesias/:id/editar', ['controller' => 'tenants', 'action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);
-        Router::connect('/freguesias/:id/modulos', ['controller' => 'tenants', 'action' => 'features'], ['pass' => ['id'], 'id' => '[0-9]+']);
-        Router::connect('/freguesias/:id/contas/nova', ['controller' => 'tenants', 'action' => 'invite'], ['pass' => ['id'], 'id' => '[0-9]+']);
-        Router::connect('/freguesias/:id/estado', ['controller' => 'tenants', 'action' => 'state'], ['pass' => ['id'], 'id' => '[0-9]+']);
-        Router::connect('/auditoria', ['controller' => 'audit', 'action' => 'index']);
     });
 
 /**

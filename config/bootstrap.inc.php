@@ -287,7 +287,7 @@ use Nata\I18n\I18n;
 
 /**
  * Routing prefixes: management area (/gestao) and platform administration
- * (/plataforma).
+ * (the routes of the platform host, config/routes.inc.php).
  */
     Configure::write('Routing', [
         'prefixes' => ['admin', 'platform'],

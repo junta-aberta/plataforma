@@ -9,7 +9,7 @@
         <ul class="mt-16 grid grid-cols-2 gap-8 font-mono text-m-regular">
             {foreach $recovery_codes as $recovery_code}<li>{$recovery_code|escape}</li>{/foreach}
         </ul>
-        <p class="mt-32"><a href="/plataforma" class="button">Continuar</a></p>
+        <p class="mt-32"><a href="/" class="button">Continuar</a></p>
         {else}
         <p class="mt-8 text-m-regular text-neutral-800">A verificação em dois passos é obrigatória. Leia o código QR com uma aplicação de autenticação (ou escreva a chave) e confirme com o código de 6 algarismos.</p>
         {if $setup}

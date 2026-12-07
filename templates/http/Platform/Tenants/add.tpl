@@ -2,7 +2,7 @@
    modules, first junta admin (optional). *}
 {block name='content'}
 <div class="content py-48">
-    <p class="text-s-regular"><a href="/plataforma/freguesias">← Freguesias</a></p>
+    <p class="text-s-regular"><a href="/freguesias">← Freguesias</a></p>
     <h1 class="mt-16 text-2xl-bold">Nova freguesia</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">O site fica disponível no domínio assim que o DNS apontar para esta instalação. O resto (horário, brasão, conteúdos) é a junta que o preenche na sua gestão.</p>
     <div class="mt-32 max-w-prose">
@@ -35,7 +35,7 @@
                 </fieldset>
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Criar a freguesia</button>
-                    <a href="/plataforma/freguesias" class="button button-secondary">Cancelar</a>
+                    <a href="/freguesias" class="button button-secondary">Cancelar</a>
                 </div>
             </div>
         {Form->close}

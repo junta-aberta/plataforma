@@ -28,15 +28,32 @@ class Auth extends App {
     public const INVALID_CODE_MESSAGE = 'Código inválido.';
 
 /**
- * Every step of the login is public.
+ * Every step of the login is public, and so is the redirect of the old
+ * addresses (the page it leads to asks for the login itself).
  *
  * @return mixed
  */
     public function beforeFilter() {
         $result = parent::beforeFilter();
-        $this->Auth->allow(['login', 'verify', 'setup2fa', 'logout']);
+        $this->Auth->allow(['login', 'verify', 'setup2fa', 'logout', 'oldAddress']);
 
         return $result;
+    }
+
+/**
+ * Old address of a page (/plataforma/..., before the administration moved to
+ * the root of its host): a permanent redirect to the same page, with the same
+ * query string. Always a path of this host.
+ *
+ * @param string ...$segments Path after /plataforma.
+ * @return \Nata\Http\Response
+ */
+    public function oldAddress(string ...$segments) {
+        $path = '/' . implode('/', array_map('rawurlencode', array_filter($segments, fn (string $segment): bool => $segment !== '')));
+        $query = (string)parse_url((string)$this->request->here(), PHP_URL_QUERY);
+        $this->redirect($path . ($query === '' ? '' : '?' . $query), 301, false);
+
+        return $this->response;
     }
 
 /**
@@ -58,7 +75,7 @@ class Auth extends App {
             return null;
         }
 
-        return $this->_redirectTo($step === PlatformLogin::SETUP_2FA ? '/plataforma/configurar-2fa' : '/plataforma/verificar');
+        return $this->_redirectTo($step === PlatformLogin::SETUP_2FA ? '/configurar-2fa' : '/verificar');
     }
 
 /**
@@ -70,7 +87,7 @@ class Auth extends App {
         $session = $this->request->getSession();
         $platformAdmin = $this->_login->inStep($session, PlatformLogin::PENDING_2FA);
         if ($platformAdmin === null) {
-            return $this->_redirectTo('/plataforma/entrar');
+            return $this->_redirectTo('/entrar');
         }
         $this->title('Verificação · Administração da plataforma');
         $form = $this->Form->get('Platform/Code');
@@ -81,10 +98,10 @@ class Auth extends App {
         if ($this->_login->verifyCode((string)$form->data('code'), $this->request->clientIp(), $session)) {
             $this->_startSession($platformAdmin);
 
-            return $this->_redirectTo('/plataforma');
+            return $this->_redirectTo('/');
         }
         if ($this->_login->inStep($session, PlatformLogin::PENDING_2FA) === null) {
-            return $this->_redirectTo('/plataforma/entrar');
+            return $this->_redirectTo('/entrar');
         }
         $form->fieldError('code', self::INVALID_CODE_MESSAGE);
 
@@ -101,7 +118,7 @@ class Auth extends App {
         $session = $this->request->getSession();
         $platformAdmin = $this->_login->inStep($session, PlatformLogin::SETUP_2FA);
         if ($platformAdmin === null) {
-            return $this->_redirectTo('/plataforma/entrar');
+            return $this->_redirectTo('/entrar');
         }
         $this->title('Configurar a verificação em dois passos · Administração da plataforma');
         $this->set('recovery_codes', null);
@@ -117,7 +134,7 @@ class Auth extends App {
                 return null;
             }
             if ($this->_login->inStep($session, PlatformLogin::SETUP_2FA) === null) {
-                return $this->_redirectTo('/plataforma/entrar');
+                return $this->_redirectTo('/entrar');
             }
             $form->fieldError('code', self::INVALID_CODE_MESSAGE);
         }
@@ -138,13 +155,13 @@ class Auth extends App {
         if (!$this->request->is('post')) {
             throw new MethodNotAllowedException('Use o botão "Sair".');
         }
-        if (!$this->Form->get('Auth/Logout', ['action' => '/plataforma/sair'])->isValid()) {
+        if (!$this->Form->get('Auth/Logout', ['action' => '/sair'])->isValid()) {
             throw new BadRequestException('Use o botão "Sair".');
         }
         $this->_login->logout($this->request->getSession(), $this->request->clientIp());
         $this->Auth->logout();
 
-        return $this->_redirectTo('/plataforma/entrar');
+        return $this->_redirectTo('/entrar');
     }
 
 /**

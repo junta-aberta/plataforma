@@ -19,7 +19,7 @@ use Nata\ORM\TableRegistry;
 use NotFoundException;
 
 /**
- * The freguesias in the platform administration (/plataforma/freguesias):
+ * The freguesias in the platform administration (/freguesias):
  * list with search and filters, creation (with the modules and the first junta
  * admin), the page of each one (data, modules, management accounts, activity)
  * and the changes only the platform makes: identification, modules, invited
@@ -97,7 +97,7 @@ class Tenants extends App {
  */
     public function add() {
         $this->_title('Nova freguesia');
-        $form = $this->Form->get('Platform/Tenant', ['action' => '/plataforma/freguesias/nova', 'data' => [
+        $form = $this->Form->get('Platform/Tenant', ['action' => '/freguesias/nova', 'data' => [
             'primary_color' => '#2b363c',
             'secondary_color' => '#475164',
             'features' => array_keys(Features::available()),
@@ -151,7 +151,7 @@ class Tenants extends App {
         }
         $this->_putFlash(implode(' ', $messages));
 
-        return $this->_redirectTo('/plataforma/freguesias/' . $tenant->id);
+        return $this->_redirectTo('/freguesias/' . $tenant->id);
     }
 
 /**
@@ -204,7 +204,7 @@ class Tenants extends App {
         foreach (TenantAdministration::PLATFORM_FIELDS as $field) {
             $data[$field] = (string)$tenant->get($field);
         }
-        $form = $this->Form->get('Platform/Tenant', ['action' => '/plataforma/freguesias/' . $tenant->id . '/editar', 'data' => $data]);
+        $form = $this->Form->get('Platform/Tenant', ['action' => '/freguesias/' . $tenant->id . '/editar', 'data' => $data]);
         foreach (TenantForm::CREATION_FIELDS as $field) {
             $form->elements()->remove($field);
         }
@@ -226,7 +226,7 @@ class Tenants extends App {
         }
         $this->_putFlash('Dados guardados.');
 
-        return $this->_redirectTo('/plataforma/freguesias/' . $tenant->id);
+        return $this->_redirectTo('/freguesias/' . $tenant->id);
     }
 
 /**
@@ -239,7 +239,7 @@ class Tenants extends App {
         $tenant = $this->_tenant((int)$id);
         $this->_title('Módulos de ' . $tenant->name);
         $current = TenantAdministration::details($tenant, $this->_authorization())['features'];
-        $form = $this->Form->get('Platform/Features', ['action' => '/plataforma/freguesias/' . $tenant->id . '/modulos', 'data' => [
+        $form = $this->Form->get('Platform/Features', ['action' => '/freguesias/' . $tenant->id . '/modulos', 'data' => [
             'features' => array_keys(array_filter($current)),
         ]]);
         $this->set('tenant', $tenant);
@@ -257,7 +257,7 @@ class Tenants extends App {
         $description = TenantAdministration::describeFeatureChanges($changes);
         $this->_putFlash($description === '' ? 'Os módulos ficaram como estavam.' : 'Módulos guardados. ' . $description);
 
-        return $this->_redirectTo('/plataforma/freguesias/' . $tenant->id);
+        return $this->_redirectTo('/freguesias/' . $tenant->id);
     }
 
 /**
@@ -270,7 +270,7 @@ class Tenants extends App {
     public function invite($id = null) {
         $tenant = $this->_tenant((int)$id);
         $this->_title('Convidar uma conta de gestão');
-        $form = $this->Form->get('User/Staff', ['action' => '/plataforma/freguesias/' . $tenant->id . '/contas/nova', 'data' => ['role' => Roles::JUNTA_ADMIN]]);
+        $form = $this->Form->get('User/Staff', ['action' => '/freguesias/' . $tenant->id . '/contas/nova', 'data' => ['role' => Roles::JUNTA_ADMIN]]);
         // Sensitive permissions are given by the junta admin, never by the platform.
         $form->elements()->remove('permissions');
         $form->elements()->remove('active');
@@ -290,7 +290,7 @@ class Tenants extends App {
             ? sprintf('%s já tinha conta no site da freguesia: passou a ter acesso à gestão e foi avisado por email.', $result['user']->email)
             : sprintf('Convite enviado. %s recebeu um email para escolher a palavra-passe.', $result['user']->email));
 
-        return $this->_redirectTo('/plataforma/freguesias/' . $tenant->id);
+        return $this->_redirectTo('/freguesias/' . $tenant->id);
     }
 
 /**
@@ -313,7 +313,7 @@ class Tenants extends App {
         TenantAdministration::setActive($tenant, $active, $this->_authorization());
         $this->_putFlash($active ? 'Freguesia ativada: o site e a gestão voltaram a funcionar.' : 'Freguesia desativada: o site e a gestão deixaram de responder. Os dados ficam guardados.');
 
-        return $this->_redirectTo('/plataforma/freguesias/' . $tenant->id);
+        return $this->_redirectTo('/freguesias/' . $tenant->id);
     }
 
 /**

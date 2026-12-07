@@ -13,7 +13,7 @@ use App\Core\Tenancy\TenantAdministration;
 use Nata\ORM\TableRegistry;
 
 /**
- * Home page of the platform administration (/plataforma): the state of the
+ * Home page of the platform administration (/ of its host): the state of the
  * installation at a glance (freguesias active and deactivated, without a junta
  * admin, failed logins of the last 24 hours), the latest freguesias and the
  * latest activity.
@@ -58,10 +58,10 @@ class Dashboard extends App {
         $this->set([
             'admin' => $this->_admin,
             'tiles' => [
-                ['value' => $active, 'label' => $active === 1 ? 'freguesia ativa' : 'freguesias ativas', 'url' => '/plataforma/freguesias?estado=ativas', 'tone' => ''],
-                ['value' => $withoutAdmin, 'label' => 'ativas sem administrador da junta', 'url' => '/plataforma/freguesias?estado=sem-administrador', 'tone' => $withoutAdmin > 0 ? 'attention' : ''],
-                ['value' => $inactive, 'label' => $inactive === 1 ? 'freguesia desativada' : 'freguesias desativadas', 'url' => '/plataforma/freguesias?estado=desativadas', 'tone' => ''],
-                ['value' => $failures, 'label' => sprintf('entradas recusadas nas últimas %d horas', self::FAILURE_HOURS), 'url' => '/plataforma/auditoria?tipo=entradas', 'tone' => $failures > 0 ? 'attention' : ''],
+                ['value' => $active, 'label' => $active === 1 ? 'freguesia ativa' : 'freguesias ativas', 'url' => '/freguesias?estado=ativas', 'tone' => ''],
+                ['value' => $withoutAdmin, 'label' => 'ativas sem administrador da junta', 'url' => '/freguesias?estado=sem-administrador', 'tone' => $withoutAdmin > 0 ? 'attention' : ''],
+                ['value' => $inactive, 'label' => $inactive === 1 ? 'freguesia desativada' : 'freguesias desativadas', 'url' => '/freguesias?estado=desativadas', 'tone' => ''],
+                ['value' => $failures, 'label' => sprintf('entradas recusadas nas últimas %d horas', self::FAILURE_HOURS), 'url' => '/auditoria?tipo=entradas', 'tone' => $failures > 0 ? 'attention' : ''],
             ],
             'recent_tenants' => $tenants->find()->order(['Tenants.id' => 'DESC'])->limit(5)->toArray(),
             'counts' => $counts,

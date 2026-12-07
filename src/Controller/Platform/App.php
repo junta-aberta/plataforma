@@ -17,11 +17,11 @@ use Nata\Controller\Controller;
 use Nata\ORM\Entity;
 
 /**
- * Base controller of the platform administration (/plataforma, only on the
+ * Base controller of the platform administration (at the root of the
  * platform host, without a tenant).
  *
  * Authentication is NataPHP's Auth component, with its own session key
- * (PlatformLogin::SESSION_KEY) and login (/plataforma/entrar): every action
+ * (PlatformLogin::SESSION_KEY) and login (/entrar): every action
  * requires a logged-in administrator unless its controller lists it in
  * $this->Auth->allow(). Login with password and mandatory 2FA (TOTP): the
  * Auth user is only set after the second factor, and an Auth user without the
@@ -129,7 +129,7 @@ class App extends Controller {
             'csrf_token' => (string)($this->request->params['_csrfToken'] ?? ''),
         ]);
         if ($this->_admin !== null) {
-            $this->Form->get('Auth/Logout', ['action' => '/plataforma/sair']);
+            $this->Form->get('Auth/Logout', ['action' => '/sair']);
         }
 
         return parent::beforeRender();
@@ -144,8 +144,8 @@ class App extends Controller {
  */
     public static function menu(string $currentPath): array {
         $menu = [];
-        foreach (['Painel' => '/plataforma', 'Freguesias' => '/plataforma/freguesias', 'Auditoria' => '/plataforma/auditoria'] as $name => $url) {
-            $current = $url === '/plataforma' ? rtrim($currentPath, '/') === $url : ($currentPath === $url || str_starts_with($currentPath, $url . '/'));
+        foreach (['Painel' => '/', 'Freguesias' => '/freguesias', 'Auditoria' => '/auditoria'] as $name => $url) {
+            $current = $url === '/' ? in_array($currentPath, ['', '/'], true) : ($currentPath === $url || str_starts_with($currentPath, $url . '/'));
             $menu[] = ['name' => $name, 'url' => $url, 'current' => $current];
         }
 

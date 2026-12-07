@@ -1,4 +1,4 @@
-{* Layout of the platform administration (/plataforma): the identity of Junta
+{* Layout of the platform administration (the root of plataforma.junta-aberta.pt): the identity of Junta
    Aberta (its symbol in white on the petroleum of the platform, its favicon,
    its colours as the --tenant-* variables), never the identity of a tenant.
    Same structure as the management of a freguesia (Admin/layout.tpl): header,
@@ -20,7 +20,7 @@
 
         <header class="platform-header">
             <div class="content flex flex-wrap items-center justify-between gap-16 py-16">
-                <a href="/plataforma" class="platform-brand">
+                <a href="/" class="platform-brand">
                     <img src="/platform/logotipo-horizontal-negativo.svg" alt="Junta Aberta" width="176" height="32">
                     <span class="platform-brand-context">Administração da plataforma</span>
                 </a>

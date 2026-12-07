@@ -11,7 +11,7 @@ use App\Core\Features\Features as FeatureList;
 use App\Form\App;
 
 /**
- * Modules of a freguesia (/plataforma/freguesias/:id/modulos): the checked ones
+ * Modules of a freguesia (/freguesias/:id/modulos of the platform host): the checked ones
  * are enabled, the others disabled. A hidden marker makes the form "submitted"
  * also with every box unchecked.
  */

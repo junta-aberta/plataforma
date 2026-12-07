@@ -69,7 +69,7 @@ class PlatformAdminCreate extends App {
 
         $io->out(sprintf('Administrador criado: %s (%s).', $name, $email));
         $io->out('Palavra-passe inicial (mostrada só agora): ' . $password);
-        $io->out(sprintf('Entrar em https://%s/plataforma/entrar e configurar o 2FA.', Configure::read('Tenancy.platformHost')));
+        $io->out(sprintf('Entrar em https://%s/entrar e configurar o 2FA.', Configure::read('Tenancy.platformHost')));
 
         return Command::CODE_SUCCESS;
     }

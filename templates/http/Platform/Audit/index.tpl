@@ -5,7 +5,7 @@
     <h1 class="text-2xl-bold">Auditoria</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Tudo o que fica registado: entradas, contas, papéis e permissões, alterações às freguesias e cada acesso da plataforma aos dados de uma freguesia. Os acessos de leitura (um por cada página vista aqui) só aparecem em «Tudo» ou em «Acessos globais aos dados».</p>
 
-    <form method="get" action="/plataforma/auditoria" class="mt-24 flex flex-wrap items-end gap-16">
+    <form method="get" action="/auditoria" class="mt-24 flex flex-wrap items-end gap-16">
         <div class="field-group">
             <label for="audit-tenant" class="field-label">Freguesia</label>
             <select id="audit-tenant" name="freguesia" class="field field-select">
@@ -28,7 +28,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-16">
             <button type="submit" class="button button-secondary">Filtrar</button>
-            {if $filtered}<a href="/plataforma/auditoria" class="text-s-semibold">Limpar</a>{/if}
+            {if $filtered}<a href="/auditoria" class="text-s-semibold">Limpar</a>{/if}
         </div>
     </form>
 
@@ -48,7 +48,7 @@
                 {foreach $entries as $entry}
                 <tr>
                     <td class="whitespace-nowrap"><time datetime="{Content->isoDate value=$entry.created}">{Content->date value=$entry.created format='datetime'}</time></td>
-                    <td>{if $entry.tenant_id}<a href="/plataforma/freguesias/{$entry.tenant_id}">{$entry.tenant|escape}</a>{else}{$entry.tenant|escape}{/if}</td>
+                    <td>{if $entry.tenant_id}<a href="/freguesias/{$entry.tenant_id}">{$entry.tenant|escape}</a>{else}{$entry.tenant|escape}{/if}</td>
                     <td>
                         {$entry.label|escape}
                         {if $entry.success === false}<br><span class="status-badge status-rejected">Falhou</span>{/if}

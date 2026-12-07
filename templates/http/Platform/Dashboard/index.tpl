@@ -8,7 +8,7 @@
             <h1 class="text-2xl-bold">Painel</h1>
             <p class="mt-8 text-m-regular text-neutral-800">As freguesias desta instalação e o que mudou nelas.</p>
         </div>
-        <a href="/plataforma/freguesias/nova" class="button">Nova freguesia</a>
+        <a href="/freguesias/nova" class="button">Nova freguesia</a>
     </div>
 
     <h2 class="sr-only">Resumo</h2>
@@ -27,14 +27,14 @@
         <section class="panel" aria-labelledby="recent-tenants">
             <div class="panel-head">
                 <h2 id="recent-tenants" class="text-l-bold">Últimas freguesias criadas</h2>
-                <a href="/plataforma/freguesias" class="text-s-semibold">Ver todas</a>
+                <a href="/freguesias" class="text-s-semibold">Ver todas</a>
             </div>
             {if $recent_tenants}
             <ul class="list-none">
                 {foreach $recent_tenants as $tenant}
                 <li class="flex flex-wrap items-baseline justify-between gap-8 border-b-2 border-neutral-200 py-16 last:border-b-0">
                     <span>
-                        <a href="/plataforma/freguesias/{$tenant->id}" class="text-m-semibold">{$tenant->name|escape}</a>
+                        <a href="/freguesias/{$tenant->id}" class="text-m-semibold">{$tenant->name|escape}</a>
                         <br><span class="text-s-regular text-neutral-800">{$tenant->domain|escape}</span>
                     </span>
                     <span class="flex flex-wrap gap-8">
@@ -50,14 +50,14 @@
                 {/foreach}
             </ul>
             {else}
-            <p class="text-m-regular text-neutral-800">Ainda não há freguesias. Comece por <a href="/plataforma/freguesias/nova">criar a primeira</a>.</p>
+            <p class="text-m-regular text-neutral-800">Ainda não há freguesias. Comece por <a href="/freguesias/nova">criar a primeira</a>.</p>
             {/if}
         </section>
 
         <section class="panel" aria-labelledby="recent-activity">
             <div class="panel-head">
                 <h2 id="recent-activity" class="text-l-bold">Atividade recente</h2>
-                <a href="/plataforma/auditoria" class="text-s-semibold">Ver a auditoria</a>
+                <a href="/auditoria" class="text-s-semibold">Ver a auditoria</a>
             </div>
             {include file='Platform/shared/_activity.tpl' activity=$activity show_tenant=true}
         </section>
