@@ -1255,6 +1255,14 @@
     color: #3d4a4f;
   }
 
+  /* A button among the links of a row ("Mover para o lixo") is written like
+     them: same line, same underline. */
+  .admin-row-actions .admin-link-button {
+    display: inline;
+    min-height: 0;
+    text-underline-offset: auto;
+  }
+
   .admin-danger-link,
   .admin-row-actions .admin-danger-link {
     color: #a32020;
@@ -3588,10 +3596,16 @@
     font-weight: 500;
   }
 
-  /* Empty, the alert region stays displayed (a live region that appears together
-     with its text may not be announced), without any box. */
+  /* Empty, the alert region stays in the page (a live region that appears
+     together with its text may not be announced), visually hidden and out of
+     the layout, so it adds no gap between the fields. */
   .form-alert.nata-field-error:not(.nata-field-error--visible) {
     display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
     border: 0;
     padding: 0;
     background: none;
