@@ -14,8 +14,10 @@ use App\Core\Tenancy\Middleware\ResolveTenant;
 use App\Core\Tenancy\Middleware\TenantErrorPages;
 use Nata\Http\BaseApplication;
 use Nata\Http\Middleware\CheckMaintenanceMode;
+use Nata\Http\Middleware\CsrfProtection;
 use Nata\Http\Middleware\Routing;
 use Nata\Http\MiddlewareQueue;
+use Nata\Http\Request;
 
 /**
  * Junta Aberta application.
@@ -34,6 +36,10 @@ class Application extends BaseApplication {
  * 5. CheckArea: platform routes only on the platform host, and vice versa.
  * 6. CheckFeature: 404 on the routes of disabled features.
  * 7. Maintenance mode.
+ * 8. CsrfProtection: every POST, PUT, PATCH and DELETE of the freguesias and
+ *    of the platform carries the token. The product site is left out: its
+ *    conversation form is a plain POST from a page cached for everyone
+ *    (it has its own checks against robots).
  *
  * @param \Nata\Http\MiddlewareQueue $middlewareQueue Queue.
  * @return \Nata\Http\MiddlewareQueue
@@ -46,6 +52,9 @@ class Application extends BaseApplication {
         $middlewareQueue->add(new CheckArea());
         $middlewareQueue->add(new CheckFeature());
         $middlewareQueue->add(new CheckMaintenanceMode());
+        $middlewareQueue->add(new CsrfProtection([
+            'skip' => fn (Request $request) => ($request->params[ResolveTenant::AREA_PARAM] ?? null) === ResolveTenant::AREA_SITE,
+        ]));
 
         return $middlewareQueue;
     }

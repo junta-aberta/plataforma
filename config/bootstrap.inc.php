@@ -324,8 +324,9 @@ use Nata\I18n\I18n;
         ],
     ]);
 
+    // Security.salt is SECURITY_SALT, written by NataPHP after this file (>= 2.1), which
+    // refuses an empty or public salt in production.
     Configure::write('Security', [
         'level' => 'medium',
-        'salt' => env('SECURITY_SALT', 'mudar-no-env'),
         'cipherSeed' => env('SECURITY_CIPHER_SEED', '00000000000000000000000000000'),
     ]);

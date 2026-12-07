@@ -8,6 +8,8 @@
 namespace TestCase\Core\Content;
 
 use App\Core\Content\RichText;
+use App\Core\Tenancy\Model\Entity\Tenant;
+use App\Core\Tenancy\TenantContext;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,7 +38,8 @@ class RichTextTest extends TestCase {
 
 /**
  * Scripts, styles, event attributes, unsafe links and images from outside
- * the site go; loose text goes into a paragraph.
+ * the tenant's public folder (another site, another tenant, a temporary
+ * upload) go; loose text goes into a paragraph.
  *
  * @return void
  */
@@ -44,11 +47,12 @@ class RichTextTest extends TestCase {
         $html = '<p onclick="x()" style="color:red">x<script>alert(1)</script><a href="javascript:alert(1)">mau</a></p>'
             . '<iframe src="https://e.pt"></iframe><style>p{}</style>solto <em>it</em>'
             . '<img src="https://e.pt/x.png" onerror="x()"><img src="/tenants/3/news/a.jpg" alt="Praça" onerror="x()">'
+            . '<img src="/tenants/4/news/b.jpg"><img src="/tenants/3/uploads/tmp/c.jpg"><img src="/tenants/3/uploads/image/ab12c/d.webp" alt="">'
             . '<a href="//e.pt">protocolo relativo</a>';
 
         $this->assertSame(
-            '<p>xmau</p><p>solto <em>it</em><img src="/tenants/3/news/a.jpg" alt="Praça">protocolo relativo</p>',
-            RichText::clean($html)
+            '<p>xmau</p><p>solto <em>it</em><img src="/tenants/3/news/a.jpg" alt="Praça"><img src="/tenants/3/uploads/image/ab12c/d.webp" alt="">protocolo relativo</p>',
+            TenantContext::run(new Tenant(['id' => 3]), fn () => RichText::clean($html))
         );
     }
 

@@ -38,7 +38,6 @@ class App extends BaseApp {
  */
     public function beforeFilter() {
         $result = parent::beforeFilter();
-        $this->loadComponent('Csrf');
         $this->response->header(['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex']);
         if ($this->getAuthUser() !== null) {
             $this->_requireManagement();

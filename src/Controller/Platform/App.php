@@ -84,7 +84,6 @@ class App extends Controller {
  */
     public function beforeFilter() {
         $this->_login = new PlatformLogin();
-        $this->loadComponent('Csrf');
         $this->response->header(['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex']);
         $this->viewBuilder()->layout('layout');
         $this->loadComponent('Auth', [

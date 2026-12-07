@@ -105,6 +105,15 @@ use Nata\Routing\Router;
     });
 
 /**
+ * NataPHP's upload endpoints (Nata\Controller\Upload), for the images of the
+ * editor element: the presigned URL (authorized by the field's signed token)
+ * and the browser's PUT to the Local store (authorized by the URL's
+ * signature). They write in the tenant's store (FileStorage::configureTextImagesStore()).
+ */
+    Router::connect('/upload/presigned-form-upload-url', ['controller' => 'upload', 'action' => 'presignedFormUploadUrl', '[method]' => 'POST']);
+    Router::connect('/upload/presigned-put', ['controller' => 'upload', 'action' => 'presignedPut', '[method]' => 'PUT']);
+
+/**
  * Private files: only through here (checks the tenant and the permission).
  */
     Router::connect('/ficheiros/:uuid', ['controller' => 'files', 'action' => 'serve'], [

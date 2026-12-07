@@ -40,7 +40,6 @@ class Auth extends App {
  */
     public function beforeFilter() {
         $result = parent::beforeFilter();
-        $this->loadComponent('Csrf');
         $this->response->header(['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex']);
         $this->Auth->allow(['login', 'logout', 'setPassword', 'register', 'registerSent']);
 

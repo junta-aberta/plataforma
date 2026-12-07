@@ -10,6 +10,7 @@ namespace App\Core\Files;
 use App\Core\Tenancy\TenantContext;
 use InvalidArgumentException;
 use Nata\Core\Configure;
+use Nata\FilesystemManager\FileStorage as NataFileStorage;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
 use RuntimeException;
@@ -25,6 +26,15 @@ use RuntimeException;
  * Names on disk are random UUIDs, never sequential nor the original name.
  */
 class FileStorage {
+
+/**
+ * Prefix of the NataPHP store of the images uploaded inside a text, followed
+ * by the tenant's id (see configureTextImagesStore()): a URL signed for one
+ * tenant's store does not write in another's.
+ *
+ * @var string
+ */
+    public const TEXT_IMAGES_STORE = 'text_images_';
 
 /**
  * Stores a private file of the current tenant.
@@ -116,6 +126,55 @@ class FileStorage {
  */
     public static function publicDir(): string {
         return rtrim((string)Configure::read('Files.publicDir'), '/\\') . DS;
+    }
+
+/**
+ * Points the NataPHP store of the images uploaded inside a text (the image
+ * button of the editor element) to the tenant's public folder:
+ * public/tenants/{tenant_id}/uploads/…, served as /tenants/{tenant_id}/uploads/….
+ * Called for every request of a freguesia (ResolveTenant), so that the upload
+ * endpoints and the form write in the tenant of the host.
+ *
+ * @param int $tenantId Tenant.
+ * @return void
+ */
+    public static function configureTextImagesStore(int $tenantId): void {
+        $config = [
+            'adapter' => 'Local',
+            'root' => self::publicDir() . 'tenants' . DS . $tenantId,
+            'endpoint' => '/tenants/' . $tenantId,
+        ];
+        $store = self::TEXT_IMAGES_STORE . $tenantId;
+        Configure::write('Filesystem.storage.stores.' . $store, $config);
+        // NataPHP reads Filesystem.storage once: set it there too when it was read already.
+        NataFileStorage::config('stores');
+        NataFileStorage::config('stores.' . $store, $config);
+    }
+
+/**
+ * Name of the NataPHP store of the images uploaded inside a text of the
+ * current tenant (the 'store' of the editor element's 'image' rules).
+ *
+ * @return string
+ */
+    public static function textImagesStore(): string {
+        return self::TEXT_IMAGES_STORE . TenantContext::id();
+    }
+
+/**
+ * Whether a src is a public image of the current tenant (public/tenants/{id}/:
+ * the images of the contents and those uploaded inside a text), and not a
+ * temporary upload.
+ *
+ * @param string $src Src of an <img>.
+ * @return bool
+ */
+    public static function isTenantPublicImage(string $src): bool {
+        if (!TenantContext::isSet() || str_contains($src, '..')) {
+            return false;
+        }
+
+        return preg_match('#^/tenants/' . TenantContext::id() . '/(?!uploads/tmp/)[A-Za-z0-9/_-]+\.(jpe?g|png|webp)$#', $src) === 1;
     }
 
 /**

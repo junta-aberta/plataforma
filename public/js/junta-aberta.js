@@ -481,6 +481,17 @@
             }
             var data = new FormData(form);
             data.delete('image[]');
+            // Images uploaded since the page was opened are still temporary: checking
+            // them here would move them and the next "Guardar" would not find them.
+            // The draft is saved without them; "Guardar" saves them.
+            if (editor && editor.name && editor.value.indexOf('data-nata-path') !== -1) {
+                var text = document.createElement('template');
+                text.innerHTML = editor.value;
+                Array.prototype.forEach.call(text.content.querySelectorAll('img[data-nata-path]'), function (image) {
+                    image.remove();
+                });
+                data.set(editor.name, text.innerHTML);
+            }
             saving = true;
             changed = false;
             fetch(url, { method: 'POST', body: data, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })

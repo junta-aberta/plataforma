@@ -17,8 +17,8 @@ use Nata\Routing\Router;
  *
  * The forms are AJAX by default (nata.form.min.js sends them as JSON, with the
  * X-CSRF-Token header) and also work as a plain POST without JavaScript: this
- * base adds the CSRF token as a hidden field when the controller has the Csrf
- * component (the Form component only does it for non-AJAX forms).
+ * base adds the CSRF token as a hidden field when the CsrfProtection middleware
+ * gave the request one (the Form component only does it for non-AJAX forms).
  *
  * Errors that only appear after isValid() (a refused login, the password
  * policy) are set on their element with error(); toArray() puts them back in
@@ -109,9 +109,9 @@ class App extends Form {
     }
 
 /**
- * Hidden _csrfToken field (top-level name, as the Csrf component reads it), so
+ * Hidden _csrfToken field (top-level name, as the CSRF check reads it), so
  * that the form also works as a plain POST without JavaScript. It is readOnly:
- * its value never comes from the request (the Csrf component removes the token
+ * its value never comes from the request (the CSRF check removes the token
  * from the request data), so a form shown again after a refused submission
  * still has it.
  *

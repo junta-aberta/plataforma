@@ -7,6 +7,7 @@
 
 namespace Domain\News\Form\NewsItem;
 
+use App\Core\Files\FileStorage;
 use App\Form\App;
 use App\Form\Traits\ImageFieldsTrait;
 use Nata\ORM\TableRegistry;
@@ -53,6 +54,17 @@ class Main extends App {
                 'name' => 'body',
                 'label' => 'Texto',
                 'description' => '',
+                'toolbar' => [
+                    'headings' => [2 => 'Título', 3 => 'Subtítulo'],
+                    'buttons' => ['bold', 'italic', '|', 'link', 'bullet', 'ordered', 'blockquote', '|', 'image'],
+                ],
+                // Images inside the text: in the tenant's public folder (kept by RichText::clean()).
+                'image' => [
+                    'store' => FileStorage::textImagesStore(),
+                    'accept' => ['jpg', 'jpeg', 'png', 'webp'],
+                    'maxSize' => '8MB',
+                    'max' => 20,
+                ],
             ],
             [
                 'type' => 'textarea',

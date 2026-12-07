@@ -545,3 +545,106 @@ msgstr "Procurar morada…"
 
 msgid "Your position was added!"
 msgstr "A sua posição foi acrescentada."
+
+# Barra do elemento editor (NataPHP 2.2) e envio das imagens do texto
+msgid "Text formatting"
+msgstr "Formatação do texto"
+
+msgid "Text style"
+msgstr "Estilo do texto"
+
+msgid "Paragraph"
+msgstr "Parágrafo"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "Subtitle"
+msgstr "Subtítulo"
+
+msgid "Bold"
+msgstr "Negrito"
+
+msgid "Italic"
+msgstr "Itálico"
+
+msgid "Underline"
+msgstr "Sublinhado"
+
+msgid "Strikethrough"
+msgstr "Riscado"
+
+msgid "Insert link"
+msgstr "Inserir ligação"
+
+msgid "Bulleted list"
+msgstr "Lista com marcas"
+
+msgid "Numbered list"
+msgstr "Lista numerada"
+
+msgid "Quote"
+msgstr "Citação"
+
+msgid "Code block"
+msgstr "Bloco de código"
+
+msgid "Insert image"
+msgstr "Inserir imagem"
+
+msgid "Clear formatting"
+msgstr "Limpar a formatação"
+
+msgid "Link address"
+msgstr "Endereço da ligação"
+
+msgid "Insert"
+msgstr "Inserir"
+
+msgid "Image description (alternative text)"
+msgstr "Descrição da imagem (texto alternativo)"
+
+msgid "Describe the image for those who can not see it. Leave it empty if the image is only decorative."
+msgstr "Diga o que a imagem mostra a quem não a vê. Deixe em branco se a imagem for só decorativa."
+
+msgid "Uploading the image…"
+msgstr "A enviar a imagem…"
+
+msgid "Image inserted."
+msgstr "Imagem inserida."
+
+msgid "Could not upload the image."
+msgstr "Não foi possível enviar a imagem."
+
+msgid "This type of image is not allowed."
+msgstr "Este tipo de imagem não é aceite."
+
+msgid "The image is too big (maximum: %s)."
+msgstr "A imagem é demasiado grande (máximo: %s)."
+
+msgid "Images can not be added to this text."
+msgstr "Não é possível acrescentar imagens a este texto."
+
+msgid "Too many images in the text (maximum: %d)."
+msgstr "Há demasiadas imagens no texto (máximo: %d)."
+
+msgid "Invalid file data."
+msgstr "Os dados do ficheiro não são válidos."
+
+msgid "Method not allowed."
+msgstr "Método não permitido."
+
+msgid "The file could not be stored. Please try again."
+msgstr "Não foi possível guardar o ficheiro. Tente de novo."
+
+msgid "The file is too big."
+msgstr "O ficheiro é demasiado grande."
+
+msgid "This store does not take uploads here."
+msgstr "Este armazenamento não aceita envios aqui."
+
+msgid "This type of file is not allowed."
+msgstr "Este tipo de ficheiro não é aceite."
+
+msgid "Too many files for this field. Reload the page."
+msgstr "Demasiados ficheiros para este campo. Recarregue a página."

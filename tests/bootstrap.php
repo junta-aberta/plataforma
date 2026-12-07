@@ -44,7 +44,8 @@ foreach ([TMP, TMP . 'cache', TMP . 'sessions', LOGS, $testFilesDir . 'private',
 // (SITE_TEST_PLUGIN_PATH=../site vendor/bin/phpunit ../site/tests). Set before the bootstrap,
 // and in the environment, so that the server of the HTTP tests (tests/Http/router.php) gets it.
 $siteTestPath = (string)getenv('SITE_TEST_PLUGIN_PATH');
-foreach (['SITE_HOST' => 'junta-aberta.test', 'SITE_PLUGIN_PATH' => $siteTestPath !== '' ? $siteTestPath : ROOT . 'tests' . DS . 'fixtures' . DS . 'site'] as $siteKey => $siteValue) {
+// The tests have their own salt (NataPHP warns on an empty one), the same in the server of the HTTP tests.
+foreach (['SECURITY_SALT' => 'junta-aberta-tests-only-' . str_repeat('5a17', 10), 'SITE_HOST' => 'junta-aberta.test','SITE_PLUGIN_PATH' => $siteTestPath !== '' ? $siteTestPath : ROOT . 'tests' . DS . 'fixtures' . DS . 'site'] as $siteKey => $siteValue) {
     putenv($siteKey . '=' . $siteValue);
     $_SERVER[$siteKey] = $siteValue;
 }

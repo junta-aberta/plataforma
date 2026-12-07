@@ -37,7 +37,6 @@ class Services extends App {
  */
     public function beforeFilter() {
         $result = parent::beforeFilter();
-        $this->loadComponent('Csrf');
         $this->Auth->allow(['index', 'view', 'apply', 'sent', 'follow', 'verify']);
 
         return $result;

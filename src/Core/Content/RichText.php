@@ -7,6 +7,7 @@
 
 namespace App\Core\Content;
 
+use App\Core\Files\FileStorage;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
@@ -238,7 +239,7 @@ class RichText {
         }
         if ($tag === 'img') {
             $src = trim($source->getAttribute('src'));
-            if (!preg_match('#^/tenants/\d+/[A-Za-z0-9/_.-]+\.(jpe?g|png|webp)$#', $src) || str_contains($src, '..')) {
+            if (!FileStorage::isTenantPublicImage($src)) {
                 return null;
             }
             $element = $output->createElement('img');

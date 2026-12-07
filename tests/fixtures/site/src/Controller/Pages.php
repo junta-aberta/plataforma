@@ -15,8 +15,8 @@ use Nata\Controller\Controller;
 class Pages extends Controller {
 
 /**
- * The site's own layout (CONTORNO-NATAPHP-10): the view looks in the app's
- * folders first, so a plugin's layout.tpl loses to the platform's.
+ * The site's own layout, by the name the site's repository gives it
+ * (site_layout.tpl, from before NataPHP 2.0 took a plugin's layout.tpl).
  *
  * @return mixed
  */

@@ -341,6 +341,69 @@ class NewsAdminHttpTest extends HttpTestCase {
     }
 
 /**
+ * The editor's toolbar and an image uploaded inside the text: the field's
+ * token gives a signed URL, the browser PUTs the file to the tenant's folder
+ * and saving the news item moves it out of uploads/tmp/ and keeps it in the
+ * text. The signed URL does not write in another tenant.
+ *
+ * @return void
+ */
+    public function testImageInsideTheText(): void {
+        $this->_account('executivo@exemplo.pt', Roles::EXECUTIVO);
+        $this->_login('executivo@exemplo.pt');
+        $this->get(self::HOST, '/gestao/noticias/nova');
+        $this->assertStringContainsString('data-editor-toolbar="', $this->body());
+        $this->assertMatchesRegularExpression('/data-upload-token="([^"]+)"/', $this->body());
+        preg_match('/data-upload-token="([^"]+)"/', $this->body(), $tokenMatch);
+        preg_match('/data-upload-store="([^"]+)"/', $this->body(), $storeMatch);
+        $this->assertSame('text_images_' . $this->_tenant->id, $storeMatch[1]);
+
+        $image = imagecreatetruecolor(4, 4);
+        ob_start();
+        imagepng($image);
+        $png = (string)ob_get_clean();
+        $sha256 = hash('sha256', $png);
+        $this->_request('POST', self::HOST, '/upload/presigned-form-upload-url', (string)json_encode([
+            'name' => 'praca.png',
+            'field' => self::FORM . '[body]',
+            'type' => 'image/png',
+            'mime' => 'image/png',
+            'size' => strlen($png),
+            'extension' => '.png',
+            'store' => $storeMatch[1],
+            'sha256' => $sha256,
+            'token' => html_entity_decode($tokenMatch[1], ENT_QUOTES | ENT_HTML5),
+        ]), ['Content-Type' => 'application/json', 'X-CSRF-Token' => $this->csrfToken()]);
+        $presigned = json_decode($this->body(), true);
+        $this->assertSame(200, $this->statusCode(), $this->body());
+        $this->assertStringStartsWith('uploads/tmp/', (string)$presigned['path']);
+        $uploadPath = (string)parse_url((string)$presigned['url'], PHP_URL_PATH) . '?' . (string)parse_url((string)$presigned['url'], PHP_URL_QUERY);
+
+        $this->_request('PUT', self::HOST, $uploadPath, $png, ['Content-Type' => 'image/png']);
+        $this->assertSame(200, $this->statusCode(), $this->body());
+        $tenantFolder = FileStorage::publicDir() . 'tenants' . DS . $this->_tenant->id . DS;
+        $this->assertFileExists($tenantFolder . str_replace('/', DS, (string)$presigned['path']));
+
+        $body = '<p>Com imagem.</p><p><img src="blob:x" data-nata-path="' . $presigned['path'] . '" data-nata-store="' . $presigned['store'] . '" alt="Praça"></p>';
+        $this->post(self::HOST, '/gestao/noticias/nova?acao=rascunho', [self::FORM => ['title' => 'Com imagem no texto', 'body' => $body, 'when' => 'now']]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $finalPath = 'uploads/' . substr((string)$presigned['path'], strlen('uploads/tmp/'));
+        $this->assertSame(
+            '<p>Com imagem.</p><p><img src="/tenants/' . $this->_tenant->id . '/' . $finalPath . '" alt="Praça"></p>',
+            $this->_find('Com imagem no texto')->body
+        );
+        $this->assertFileExists($tenantFolder . str_replace('/', DS, $finalPath));
+        $this->assertFileDoesNotExist($tenantFolder . str_replace('/', DS, (string)$presigned['path']));
+        unlink($tenantFolder . str_replace('/', DS, $finalPath));
+
+        // Last: the request to another host ends the session (TenantSession).
+        $other = $this->createTenant('outra-noticias');
+        $this->setFeatures($other, ['news' => true]);
+        $this->_request('PUT', 'outra-noticias.localhost', $uploadPath, $png, ['Content-Type' => 'image/png']);
+        $this->assertSame(403, $this->statusCode(), 'Signed for the store of another tenant.');
+    }
+
+/**
  * The categories (managed in /gestao/noticias/categorias) and "Destacar na
  * página inicial": the news item large at the top of the highlights, one at a
  * time; deleting a category leaves its news without one.

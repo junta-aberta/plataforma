@@ -1441,60 +1441,162 @@
     align-items: flex-end;
   }
 
-  /* The text of the editor (element 'editor': Quill, theme snow), in a box
+  /* The text of the editor (element 'editor' with Nata's toolbar), in a box
      with its toolbar on top. */
-  .admin-editor-body .ql-toolbar.ql-snow {
+  .admin-editor-body .nata-editor-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 2px;
     padding: 6px 8px;
     border: 1px solid #d5dcdc;
-    border-bottom-color: #d5dcdc;
     border-radius: var(--radius-8) var(--radius-8) 0 0;
     background-color: #f8fafa;
     font-family: inherit;
   }
 
-  .admin-editor-body .ql-toolbar.ql-snow .ql-formats {
+  .admin-editor-body .nata-editor-toolbar__group {
     display: inline-flex;
+    align-items: center;
     gap: 2px;
-    margin-right: 4px;
-    padding-right: 6px;
-    border-right: 1px solid #c9d1d1;
   }
 
-  .admin-editor-body .ql-toolbar.ql-snow .ql-formats:last-child {
-    border-right: 0;
+  .admin-editor-body .nata-editor-toolbar__separator {
+    align-self: stretch;
+    width: 1px;
+    margin: 4px 6px;
+    background-color: #c9d1d1;
   }
 
-  .admin-editor-body .ql-toolbar.ql-snow button {
+  .admin-editor-body .nata-editor-toolbar__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .admin-editor-body .nata-editor-toolbar__select {
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid #c9d1d1;
+    border-radius: 5px;
+    background-color: var(--color-white);
+    color: #1f2b30;
+    font: inherit;
+    font-size: 0.9375rem;
+  }
+
+  .admin-editor-body .nata-editor-toolbar__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 40px;
     height: 40px;
     padding: 10px;
     border: 1px solid transparent;
     border-radius: 5px;
+    background: transparent;
+    color: #1f2b30;
   }
 
-  .admin-editor-body .ql-toolbar.ql-snow button:hover,
-  .admin-editor-body .ql-toolbar.ql-snow button.ql-active {
+  .admin-editor-body .nata-editor-toolbar__button:hover,
+  .admin-editor-body .nata-editor-toolbar__button[aria-pressed="true"] {
     border-color: #c9d1d1;
     background-color: #eef1f2;
   }
 
-  .admin-editor-body .ql-toolbar.ql-snow button:focus-visible,
-  .admin-editor-body .ql-toolbar.ql-snow .ql-picker-label:focus-visible {
+  .admin-editor-body .nata-editor-toolbar__button:focus-visible,
+  .admin-editor-body .nata-editor-toolbar__select:focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
 
-  .admin-editor-body .ql-container.ql-snow {
+  .admin-editor-body .nata-editor-status:not(:empty) {
+    margin-top: var(--spacing-8);
+    color: #333f44;
+    font-size: 0.875rem;
+  }
+
+  .admin-editor-body .ql-container {
     border: 1px solid #d5dcdc;
     border-top: 0;
     border-radius: 0 0 var(--radius-8) var(--radius-8);
     background-color: var(--color-white);
     font-family: inherit;
     font-size: 1.0625rem;
+  }
+
+  .admin-editor-body .ql-editor img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-8);
+  }
+
+  /* Link and image dialogs of the toolbar. */
+  .nata-editor-dialog {
+    width: min(32rem, calc(100vw - 32px));
+    padding: var(--spacing-24);
+    border: 0;
+    border-radius: var(--radius-8);
+    box-shadow: 0 12px 40px rgb(12 48 45 / 0.25);
+  }
+
+  .nata-editor-dialog__title {
+    margin-bottom: var(--spacing-16);
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .nata-editor-dialog__label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  .nata-editor-dialog__input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #6f7d82;
+    border-radius: 5px;
+    font: inherit;
+  }
+
+  .nata-editor-dialog__hint {
+    margin-top: 4px;
+    color: #333f44;
+    font-size: 0.875rem;
+  }
+
+  .nata-editor-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-8);
+    margin-top: var(--spacing-24);
+  }
+
+  .nata-editor-dialog__button {
+    min-height: 44px;
+    padding: 0 var(--spacing-16);
+    border: 1px solid #1a8273;
+    border-radius: 5px;
+    background-color: var(--color-white);
+    color: #0c302d;
+    font: inherit;
+    font-weight: 700;
+  }
+
+  .nata-editor-dialog__button--confirm {
+    background-color: #1a8273;
+    color: var(--color-white);
+  }
+
+  .nata-editor-dialog__button:focus-visible,
+  .nata-editor-dialog__input:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
   }
 
   .admin-editor-body .ql-editor {

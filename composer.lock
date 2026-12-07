@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "bf2573b909ad304a9032a5e168440ee1",
+    "content-hash": "2b4f1088f7f90106fb40c7493645181b",
     "packages": [
         {
             "name": "chillerlan/php-qrcode",
@@ -645,16 +645,16 @@
         },
         {
             "name": "nataphp/core",
-            "version": "v1.8.0",
+            "version": "v2.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nataphp/core.git",
-                "reference": "e32214bf3c8f136a4de1749b33053c0b96e80aa7"
+                "reference": "0a507d0f978aff83380b77ff0facdc46af3532f5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nataphp/core/zipball/e32214bf3c8f136a4de1749b33053c0b96e80aa7",
-                "reference": "e32214bf3c8f136a4de1749b33053c0b96e80aa7",
+                "url": "https://api.github.com/repos/nataphp/core/zipball/0a507d0f978aff83380b77ff0facdc46af3532f5",
+                "reference": "0a507d0f978aff83380b77ff0facdc46af3532f5",
                 "shasum": ""
             },
             "require": {
@@ -662,7 +662,7 @@
                 "ircmaxell/password-compat": "^1.0.4",
                 "masterexploder/phpthumb": "^2.1",
                 "php": ">=8.1",
-                "phpmailer/phpmailer": "^7.0.2",
+                "phpmailer/phpmailer": "^7.4.1",
                 "smarty/smarty": "^5.8.0"
             },
             "require-dev": {
@@ -713,7 +713,7 @@
                 "issues": "https://github.com/nataphp/core/issues",
                 "source": "https://github.com/nataphp/core"
             },
-            "time": "2026-12-05T16:59:46+00:00"
+            "time": "2026-12-07T14:36:00+00:00"
         },
         {
             "name": "paragonie/constant_time_encoding",
@@ -786,16 +786,16 @@
         },
         {
             "name": "phpmailer/phpmailer",
-            "version": "v7.4.1",
+            "version": "v7.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/PHPMailer/PHPMailer.git",
-                "reference": "4ddb1d8485a4216f8a97beaf185361669c619dc2"
+                "reference": "1e4667f4341d9c084a5ab1f1cb8399f99f5a6741"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PHPMailer/PHPMailer/zipball/4ddb1d8485a4216f8a97beaf185361669c619dc2",
-                "reference": "4ddb1d8485a4216f8a97beaf185361669c619dc2",
+                "url": "https://api.github.com/repos/PHPMailer/PHPMailer/zipball/1e4667f4341d9c084a5ab1f1cb8399f99f5a6741",
+                "reference": "1e4667f4341d9c084a5ab1f1cb8399f99f5a6741",
                 "shasum": ""
             },
             "require": {
@@ -856,7 +856,7 @@
             "description": "PHPMailer is a full-featured email creation and transfer class for PHP",
             "support": {
                 "issues": "https://github.com/PHPMailer/PHPMailer/issues",
-                "source": "https://github.com/PHPMailer/PHPMailer/tree/v7.4.1"
+                "source": "https://github.com/PHPMailer/PHPMailer/tree/v7.5.0"
             },
             "funding": [
                 {
@@ -864,7 +864,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-04T10:35:10+00:00"
+            "time": "2026-12-07T09:11:57+00:00"
         },
         {
             "name": "psr/cache",

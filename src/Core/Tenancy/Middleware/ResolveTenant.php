@@ -7,6 +7,7 @@
 
 namespace App\Core\Tenancy\Middleware;
 
+use App\Core\Files\FileStorage;
 use App\Core\Site\SiteArea;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use App\Core\Tenancy\TenantContext;
@@ -91,7 +92,9 @@ class ResolveTenant implements MiddlewareInterface {
         }
         $request->addParams([self::AREA_PARAM => self::AREA_TENANT]);
 
-        return TenantContext::run($tenant, function () use ($request, $response, $next) {
+        return TenantContext::run($tenant, function () use ($tenant, $request, $response, $next) {
+            FileStorage::configureTextImagesStore((int)$tenant->id);
+
             return $next->process($request, $response);
         });
     }

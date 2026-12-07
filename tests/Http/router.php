@@ -68,9 +68,9 @@ if (getenv('DB_TEST_NAME') !== false && getenv('DB_TEST_NAME') !== '') {
     $_SERVER['DB_TEST_NAME'] = getenv('DB_TEST_NAME');
 }
 
-// The product site's area of tests/bootstrap.php (in the environment), not the one in .env.
-foreach (['SITE_HOST', 'SITE_PLUGIN_PATH'] as $siteKey) {
-    $_SERVER[$siteKey] = (string)getenv($siteKey);
+// The salt and the product site's area of tests/bootstrap.php (in the environment), not the ones in .env.
+foreach (['SECURITY_SALT', 'SITE_HOST', 'SITE_PLUGIN_PATH'] as $variable) {
+    $_SERVER[$variable] = (string)getenv($variable);
 }
 
 require ROOT . 'vendor' . DS . 'autoload.php';

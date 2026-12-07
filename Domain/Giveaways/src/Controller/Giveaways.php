@@ -34,7 +34,6 @@ class Giveaways extends App {
  */
     public function beforeFilter() {
         $result = parent::beforeFilter();
-        $this->loadComponent('Csrf');
         $this->Auth->allow(['index', 'view']);
 
         return $result;
