@@ -1,7 +1,7 @@
 {block name='content'}
-<div class="content py-48">
-    <p class="text-s-regular"><a href="/gestao/pedidos?tipo=ocorrencias">← Pedidos</a></p>
-    <h1 class="mt-16 text-2xl-bold">{$issue->reference()|escape}</h1>
+<div class="content">
+    <p class="admin-breadcrumb"><a href="/gestao/pedidos?tipo=ocorrencias">← Pedidos</a></p>
+    <h1 class="admin-page-title">{$issue->reference()|escape}</h1>
     {include file='shared/_flash.tpl'}
 
     <div class="mt-32 grid gap-48 lg:grid-cols-2">

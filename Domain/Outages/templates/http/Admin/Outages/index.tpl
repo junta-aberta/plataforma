@@ -1,7 +1,7 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content">
     <div class="flex flex-wrap items-center justify-between gap-16">
-        <h1 class="text-2xl-bold">Cortes</h1>
+        <h1 class="admin-page-title">Cortes</h1>
         <div class="flex flex-wrap gap-16">
             <a href="{$content_url}/e-redes" class="button button-secondary">Cortes da E-REDES</a>
             <a href="{$content_url}/novo" class="button">Novo corte</a>

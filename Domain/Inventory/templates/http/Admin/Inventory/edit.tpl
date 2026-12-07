@@ -1,10 +1,10 @@
 {block name='content'}
-<div class="content py-48">
-    <p class="text-s-regular"><a href="{if $entity->id}/gestao/inventario/{$entity->id}{else}/gestao/inventario{/if}">← {if $entity->id}{$entity->name|escape}{else}Inventário{/if}</a></p>
-    <h1 class="mt-16 text-2xl-bold">{if $entity->id}Editar bem n.º {$entity->reference()}{else}Novo bem{/if}</h1>
-    <div class="mt-32 max-w-prose">
+<div class="content">
+    <p class="admin-breadcrumb"><a href="{if $entity->id}/gestao/inventario/{$entity->id}{else}/gestao/inventario{/if}">← {if $entity->id}{$entity->name|escape}{else}Inventário{/if}</a></p>
+    <h1 class="admin-page-title">{if $entity->id}Editar bem n.º {$entity->reference()}{else}Novo bem{/if}</h1>
+    <div class="mt-24">
         {Form->open form='Inventory.InventoryItem/Main'}
-            <div class="flex flex-col gap-24">
+            <div class="admin-form-fields">
                 {Form->render field='form_error'}
                 {Form->render field='name'}
                 {Form->render field='category'}

@@ -1,7 +1,7 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content">
     <div class="flex flex-wrap items-center justify-between gap-16">
-        <h1 class="text-2xl-bold">Feiras e mercados</h1>
+        <h1 class="admin-page-title">Feiras e mercados</h1>
         <a href="{$content_url}/nova" class="button">Nova feira</a>
     </div>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">As candidaturas dos feirantes chegam aos <a href="/gestao/pedidos?tipo=feiras">pedidos</a> e estão também na página de cada feira.</p>

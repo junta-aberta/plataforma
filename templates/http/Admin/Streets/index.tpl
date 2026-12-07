@@ -1,7 +1,7 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content">
     <div class="flex flex-wrap items-center justify-between gap-16">
-        <h1 class="text-2xl-bold">Ruas</h1>
+        <h1 class="admin-page-title">Ruas</h1>
         <div class="flex flex-wrap gap-16">
             <a href="{$content_url}/importar" class="button button-secondary">Importar uma lista</a>
             <a href="{$content_url}/nova" class="button">Nova rua</a>

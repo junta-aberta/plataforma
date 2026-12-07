@@ -1,6 +1,6 @@
 {block name='content'}
-<div class="content py-48">
-    <h1 class="text-2xl-bold">Dados da freguesia</h1>
+<div class="content">
+    <h1 class="admin-page-title">Dados da freguesia</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">O que aparece no cabeçalho e no rodapé do site, nos emails e nos atestados. O endereço do site, o concelho e o distrito são definidos pela plataforma.</p>
     {include file='shared/_flash.tpl'}
     {if $color_warnings}
@@ -11,9 +11,9 @@
         </ul>
     </div>
     {/if}
-    <div class="mt-32 max-w-prose">
+    <div class="mt-24">
         {Form->open form='Tenant/Settings'}
-            <div class="flex flex-col gap-24">
+            <div class="admin-form-fields">
                 {Form->render field='form_error'}
                 {Form->render field='name'}
                 {Form->render field='email'}
@@ -23,7 +23,7 @@
                 {Form->render field='municipal_holiday_rule'}
                 {Form->render field='municipal_holiday_date'}
 
-                <fieldset class="flex flex-col gap-24">
+                <fieldset class="admin-form-fields">
                     <legend class="text-l-bold">Identidade</legend>
                     {Form->render field='primary_color'}
                     {Form->render field='secondary_color'}

@@ -1,11 +1,11 @@
 {block name='content'}
-<div class="content py-48">
-    <p class="text-s-regular"><a href="{if $entity->id}{$content_url}/{$entity->id}{else}{$content_url}{/if}">← {if $entity->id}{$entity->title|escape}{else}Serviços{/if}</a></p>
-    <h1 class="mt-16 text-2xl-bold">{if $entity->id}Editar serviço{else}Novo serviço{/if}</h1>
+<div class="content">
+    <p class="admin-breadcrumb"><a href="{if $entity->id}{$content_url}/{$entity->id}{else}{$content_url}{/if}">← {if $entity->id}{$entity->title|escape}{else}Serviços{/if}</a></p>
+    <h1 class="admin-page-title">{if $entity->id}Editar serviço{else}Novo serviço{/if}</h1>
     {if !$entity->id}<p class="mt-8 max-w-prose text-m-regular text-neutral-800">Depois de guardar, acrescente as perguntas do formulário online na página do serviço.</p>{/if}
-    <div class="mt-32 max-w-prose">
+    <div class="mt-24">
         {Form->open form='Services.Service/Main'}
-            <div class="flex flex-col gap-24">
+            <div class="admin-form-fields">
                 {Form->render field='form_error'}
                 {Form->render field='title'}
                 {Form->render field='summary'}

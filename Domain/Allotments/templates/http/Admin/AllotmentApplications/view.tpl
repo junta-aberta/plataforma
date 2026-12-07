@@ -1,7 +1,7 @@
 {block name='content'}
-<div class="content py-48">
-    <p class="text-s-regular"><a href="{if $garden}/gestao/hortas/{$garden->id}{else}/gestao/pedidos?tipo=hortas{/if}">← {if $garden}{$garden->name|escape}{else}Pedidos{/if}</a></p>
-    <h1 class="mt-16 text-2xl-bold">Candidatura n.º {$application->number}: {$application->name|escape}</h1>
+<div class="content">
+    <p class="admin-breadcrumb"><a href="{if $garden}/gestao/hortas/{$garden->id}{else}/gestao/pedidos?tipo=hortas{/if}">← {if $garden}{$garden->name|escape}{else}Pedidos{/if}</a></p>
+    <h1 class="admin-page-title">Candidatura n.º {$application->number}: {$application->name|escape}</h1>
     {include file='shared/_flash.tpl'}
 
     <div class="mt-32 grid gap-48 xl:grid-cols-2">

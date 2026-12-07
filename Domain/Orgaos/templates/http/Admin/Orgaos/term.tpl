@@ -1,8 +1,8 @@
 {block name='content'}
-<div class="content py-48">
-    <p class="text-s-regular"><a href="/gestao/orgaos">← Órgãos</a></p>
+<div class="content">
+    <p class="admin-breadcrumb"><a href="/gestao/orgaos">← Órgãos</a></p>
     <div class="mt-16 flex flex-wrap items-center justify-between gap-16">
-        <h1 class="text-2xl-bold">Mandato {$term->name|escape}</h1>
+        <h1 class="admin-page-title">Mandato {$term->name|escape}</h1>
         <a href="/gestao/orgaos/mandatos/{$term->id}/editar" class="button button-secondary">Editar o mandato</a>
     </div>
     <p class="mt-8 text-m-regular text-neutral-800">Desde {Content->date value=$term->startDate()}{if $term->endDate()} até {Content->date value=$term->endDate()}{/if}.</p>

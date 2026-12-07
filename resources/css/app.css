@@ -763,9 +763,12 @@
     cursor: pointer;
   }
 
+  /* Every management page has the same width: all the space beside the menu,
+     up to 1600px. Paragraphs keep max-w-prose (readable lines); forms and
+     tables use the whole width. */
   .admin-content {
     width: 100%;
-    max-width: 1120px;
+    max-width: 1600px;
     padding: var(--spacing-24) var(--spacing-16) var(--spacing-48);
   }
 
@@ -971,6 +974,83 @@
     align-items: flex-end;
     justify-content: space-between;
     gap: var(--spacing-16) var(--spacing-24);
+  }
+
+  /* Fields of a management form (the stack inside {Form->open}, also its
+     fieldsets): a grid of 1 to 3 columns, as many as fit columns of at least
+     18rem. The short fields (one input or select) take one column; everything
+     else (texts, groups of options, images, fieldsets, notes, buttons) the
+     whole row. Reading order stays the order of the template. */
+  .admin-form-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(18rem, calc((100% - 48px) / 3))), 1fr));
+    align-items: start;
+    column-gap: 24px;
+    min-width: 0;
+  }
+
+  .admin-form-fields > * {
+    grid-column: 1 / -1;
+    margin-bottom: 20px;
+  }
+
+  .admin-form-fields > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* A short field shares the rows of its line (label, description, input,
+     error), so the inputs side by side line up whatever the length of their
+     descriptions. */
+  .admin-form-fields > .field-group:has(input.field, select.field):not(:has(textarea, .field-radios, [data-image-field])) {
+    display: grid;
+    grid-column: auto;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+
+  .admin-form-fields > .field-group > * {
+    grid-row: 3;
+  }
+
+  .admin-form-fields > .field-group > .field-label {
+    grid-row: 1;
+  }
+
+  .admin-form-fields > .field-group > .field-description {
+    grid-row: 2;
+  }
+
+  .admin-form-fields > .field-group > .field-error {
+    grid-row: 4;
+  }
+
+  /* In a column, the dates and the selects fill it like the other inputs. */
+  .admin-form-fields .field-datetime,
+  .admin-form-fields .field-select {
+    max-width: none;
+  }
+
+  /* Wide texts: lower than on the public site (the rows of the field, at
+     least about five lines); they grow with the handle. */
+  .admin-content .field-textarea {
+    min-height: 8.5rem;
+  }
+
+  .admin-form-fields > legend {
+    margin-bottom: 4px;
+  }
+
+  /* Fields of the management forms: the label, its description and the input
+     closer together than on the public site. */
+  .admin-content .field-label {
+    margin-bottom: 4px;
+  }
+
+  .admin-content .field-description {
+    margin-bottom: 8px;
+    font-size: 0.9375rem;
+    line-height: 1.4;
   }
 
   .admin-page-title {
@@ -1428,7 +1508,13 @@
     align-items: start;
   }
 
-  @media (min-width: 1280px) {
+  /* Side by side as soon as the content area (not the window: the menu may be
+     open or reduced to icons) has room for both. */
+  .admin-content {
+    container-type: inline-size;
+  }
+
+  @container (min-width: 880px) {
     .admin-editor {
       grid-template-columns: minmax(0, 1fr) 320px;
     }

@@ -1,10 +1,10 @@
 {block name='content'}
-<div class="content py-48">
-    <p class="text-s-regular"><a href="/gestao/utilizadores">← Utilizadores</a></p>
-    <h1 class="mt-16 text-2xl-bold">{if $account}{$account->name|escape}{else}Nova conta de gestão{/if}</h1>
-    <div class="mt-32 max-w-prose">
+<div class="content">
+    <p class="admin-breadcrumb"><a href="/gestao/utilizadores">← Utilizadores</a></p>
+    <h1 class="admin-page-title">{if $account}{$account->name|escape}{else}Nova conta de gestão{/if}</h1>
+    <div class="mt-24">
         {Form->open form='User/Staff'}
-            <div class="flex flex-col gap-24">
+            <div class="admin-form-fields">
                 {Form->render field='form_error'}
                 {Form->render field='name'}
                 {Form->render field='email'}

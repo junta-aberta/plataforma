@@ -1,7 +1,7 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content">
     <div class="flex flex-wrap items-center justify-between gap-16">
-        <h1 class="text-2xl-bold">Inventário</h1>
+        <h1 class="admin-page-title">Inventário</h1>
         <div class="flex flex-wrap gap-16">
             <a href="/gestao/inventario/exportar{if $export_query}?{$export_query|escape}{/if}" class="button button-secondary">Exportar (CSV)</a>
             <a href="/gestao/inventario/novo" class="button">Novo bem</a>

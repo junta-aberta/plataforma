@@ -2,13 +2,13 @@
    holders): the controller passes the form (`form_name`), the order of its
    fields (`fields`), the button and an optional introduction. *}
 {block name='content'}
-<div class="content py-48">
-    <p class="text-s-regular"><a href="/gestao/hortas/{$garden->id}">← {$garden->name|escape}</a></p>
-    <h1 class="mt-16 text-2xl-bold">{$heading|escape}</h1>
+<div class="content">
+    <p class="admin-breadcrumb"><a href="/gestao/hortas/{$garden->id}">← {$garden->name|escape}</a></p>
+    <h1 class="admin-page-title">{$heading|escape}</h1>
     {if isset($intro)}<p class="mt-8 max-w-prose text-m-regular text-neutral-800">{$intro|escape}</p>{/if}
-    <div class="mt-32 max-w-prose">
+    <div class="mt-24">
         {Form->open form=$form_name}
-            <div class="flex flex-col gap-24">
+            <div class="admin-form-fields">
                 {Form->render field='form_error'}
                 {foreach $fields as $field}
                 {Form->render field=$field}

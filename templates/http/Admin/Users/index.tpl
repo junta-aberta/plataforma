@@ -1,7 +1,7 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content">
     <div class="flex flex-wrap items-center justify-between gap-16">
-        <h1 class="text-2xl-bold">Utilizadores</h1>
+        <h1 class="admin-page-title">Utilizadores</h1>
         <a href="/gestao/utilizadores/nova" class="button">Nova conta de gestão</a>
     </div>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Quem trabalha na gestão do site. As contas dos fregueses não aparecem aqui: cada pessoa cria a sua em «Criar conta».</p>

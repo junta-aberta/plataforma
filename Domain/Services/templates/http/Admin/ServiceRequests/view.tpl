@@ -1,7 +1,7 @@
 {block name='content'}
-<div class="content py-48">
-    <p class="text-s-regular"><a href="/gestao/pedidos?tipo=servicos">← Pedidos</a></p>
-    <h1 class="mt-16 text-2xl-bold">{$service_request->reference()|escape}</h1>
+<div class="content">
+    <p class="admin-breadcrumb"><a href="/gestao/pedidos?tipo=servicos">← Pedidos</a></p>
+    <h1 class="admin-page-title">{$service_request->reference()|escape}</h1>
     {if $service}<p class="mt-8 text-l-regular text-neutral-800"><a href="/gestao/servicos/{$service->id}">{$service->title|escape}</a></p>{/if}
     {include file='shared/_flash.tpl'}
 

@@ -1,8 +1,8 @@
 {block name='content'}
-<div class="content py-48">
-    <p class="text-s-regular"><a href="/gestao/feiras">← Feiras e mercados</a></p>
+<div class="content">
+    <p class="admin-breadcrumb"><a href="/gestao/feiras">← Feiras e mercados</a></p>
     <div class="mt-16 flex flex-wrap items-center justify-between gap-16">
-        <h1 class="text-2xl-bold">{$market->name|escape}</h1>
+        <h1 class="admin-page-title">{$market->name|escape}</h1>
         <div class="flex flex-wrap gap-16">
             <a href="/gestao/feiras/{$market->id}/editar" class="button button-secondary">Editar</a>
             <a href="/gestao/feiras/{$market->id}/apagar" class="button button-secondary">Apagar</a>

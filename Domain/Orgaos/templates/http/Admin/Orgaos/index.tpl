@@ -1,7 +1,7 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content">
     <div class="flex flex-wrap items-center justify-between gap-16">
-        <h1 class="text-2xl-bold">Órgãos</h1>
+        <h1 class="admin-page-title">Órgãos</h1>
         <a href="/gestao/orgaos/mandatos/novo" class="button">Novo mandato</a>
     </div>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">A composição do executivo e da assembleia em cada mandato. Os mandatos anteriores continuam visíveis no site.</p>

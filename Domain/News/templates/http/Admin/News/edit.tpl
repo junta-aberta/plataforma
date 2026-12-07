@@ -125,7 +125,7 @@
                         <div class="admin-box-body flex flex-col gap-16">
                             {if $featured_available}{Form->render field='featured'}{/if}
                             {Form->render field='category_id'}
-                            <p class="text-s-regular"><a href="{$content_url}/categorias">Gerir as categorias</a></p>
+                            <p class="admin-breadcrumb"><a href="{$content_url}/categorias">Gerir as categorias</a></p>
                         </div>
                     </section>
                 </aside>

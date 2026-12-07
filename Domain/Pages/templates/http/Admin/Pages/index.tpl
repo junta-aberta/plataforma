@@ -1,7 +1,7 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content">
     <div class="flex flex-wrap items-center justify-between gap-16">
-        <h1 class="text-2xl-bold">Páginas</h1>
+        <h1 class="admin-page-title">Páginas</h1>
         <a href="{$content_url}/nova" class="button">Nova página</a>
     </div>
     {include file='shared/_flash.tpl'}

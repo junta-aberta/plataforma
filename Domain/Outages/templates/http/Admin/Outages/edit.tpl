@@ -1,7 +1,7 @@
 {block name='content'}
-<div class="content py-48">
-    <p class="text-s-regular"><a href="{$content_url}">← Cortes</a></p>
-    <h1 class="mt-16 text-2xl-bold">{if $entity->id}Editar corte{else}Novo corte{/if}</h1>
+<div class="content">
+    <p class="admin-breadcrumb"><a href="{$content_url}">← Cortes</a></p>
+    <h1 class="admin-page-title">{if $entity->id}Editar corte{else}Novo corte{/if}</h1>
     {if $entity->source == 'eredes'}
     <div class="mt-16 max-w-prose panel text-m-regular">
         {if $entity->review == 'pending'}
@@ -16,9 +16,9 @@
         {/if}
     </div>
     {/if}
-    <div class="mt-32 max-w-prose">
+    <div class="mt-24">
         {Form->open form='Outages.Outage/Main'}
-            <div class="flex flex-col gap-24">
+            <div class="admin-form-fields">
                 {Form->render field='form_error'}
                 {Form->render field='kind'}
                 {Form->render field='area'}

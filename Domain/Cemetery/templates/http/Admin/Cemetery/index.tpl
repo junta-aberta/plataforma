@@ -1,7 +1,7 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content">
     <div class="flex flex-wrap items-center justify-between gap-16">
-        <h1 class="text-2xl-bold">Cemitério</h1>
+        <h1 class="admin-page-title">Cemitério</h1>
         <div class="flex flex-wrap gap-16">
             <a href="/gestao/cemiterio/cemiterios" class="button button-secondary">Cemitérios</a>
             {if $cemeteries}<a href="/gestao/cemiterio/sepulturas/nova{if $cemetery_filter}?cemiterio={$cemetery_filter}{/if}" class="button">Nova sepultura</a>{/if}

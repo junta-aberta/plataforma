@@ -1,10 +1,10 @@
 {block name='content'}
-<div class="content py-48">
-    <p class="text-s-regular"><a href="{if $term}/gestao/orgaos/mandatos/{$term->id}{else}/gestao/orgaos{/if}">← {if $term}Mandato {$term->name|escape}{else}Órgãos{/if}</a></p>
-    <h1 class="mt-16 text-2xl-bold">{if $term}Editar mandato{else}Novo mandato{/if}</h1>
-    <div class="mt-32 max-w-prose">
+<div class="content">
+    <p class="admin-breadcrumb"><a href="{if $term}/gestao/orgaos/mandatos/{$term->id}{else}/gestao/orgaos{/if}">← {if $term}Mandato {$term->name|escape}{else}Órgãos{/if}</a></p>
+    <h1 class="admin-page-title">{if $term}Editar mandato{else}Novo mandato{/if}</h1>
+    <div class="mt-24">
         {Form->open form='Orgaos.OfficeTerm/Main'}
-            <div class="flex flex-col gap-24">
+            <div class="admin-form-fields">
                 {Form->render field='form_error'}
                 {Form->render field='name'}
                 {Form->render field='starts_on'}

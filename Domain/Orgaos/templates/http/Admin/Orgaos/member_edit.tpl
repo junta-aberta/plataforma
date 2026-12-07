@@ -1,10 +1,10 @@
 {block name='content'}
-<div class="content py-48">
-    <p class="text-s-regular"><a href="/gestao/orgaos/mandatos/{$term->id}">← Mandato {$term->name|escape}</a></p>
-    <h1 class="mt-16 text-2xl-bold">{if $member}{$member->name|escape}{else}Novo membro{/if}</h1>
-    <div class="mt-32 max-w-prose">
+<div class="content">
+    <p class="admin-breadcrumb"><a href="/gestao/orgaos/mandatos/{$term->id}">← Mandato {$term->name|escape}</a></p>
+    <h1 class="admin-page-title">{if $member}{$member->name|escape}{else}Novo membro{/if}</h1>
+    <div class="mt-24">
         {Form->open form='Orgaos.OrgaoMember/Main'}
-            <div class="flex flex-col gap-24">
+            <div class="admin-form-fields">
                 {Form->render field='form_error'}
                 {Form->render field='orgao'}
                 {Form->render field='name'}

@@ -14,7 +14,7 @@
     </dl>
     <div class="mt-24">
         {Form->open form='Inbox/Update'}
-            <div class="flex flex-col gap-24">
+            <div class="admin-form-fields">
                 {Form->render field='form_error'}
                 {Form->render field='status'}
                 {Form->render field='assignee_id'}

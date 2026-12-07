@@ -14,9 +14,9 @@
  * summary. What only works with it starts with the hidden attribute
  * ([data-hours-js]); the server reads nothing else.
  *}
-<div class="content py-48" data-hours-page>
-    {if $hours_page.back}<p class="text-s-regular"><a href="{$hours_page.back.url|escape}">← {$hours_page.back.label|escape}</a></p>{/if}
-    <h1 class="{if $hours_page.back}mt-16 {/if}text-2xl-bold">{$hours_page.title|escape}</h1>
+<div class="content" data-hours-page>
+    {if $hours_page.back}<p class="admin-breadcrumb"><a href="{$hours_page.back.url|escape}">← {$hours_page.back.label|escape}</a></p>{/if}
+    <h1 class="admin-page-title">{$hours_page.title|escape}</h1>
     {if $hours_page.intro}<p class="mt-8 max-w-prose text-m-regular text-neutral-800">{$hours_page.intro|escape}</p>{/if}
     {include file='shared/_flash.tpl'}
 
