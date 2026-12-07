@@ -181,6 +181,16 @@ class PublicSiteHttpTest extends HttpTestCase {
         $this->assertStringContainsString('href="/servicos/pedidos" class="task-card"', $this->body());
         $this->assertStringNotContainsString('href="/atestados" class="task-card"', $this->body(), 'Disabled module.');
         $this->assertStringNotContainsString('href="/gestao"', $this->body(), 'Not a management account.');
+
+        // "Sair": one form, with its hidden field, for the button of the menu
+        // and the one of the page (a second form came out empty: 400).
+        $this->assertSame(1, substr_count($this->body(), '<form id="form-auth__logout"'));
+        $this->assertStringContainsString('name="auth__logout[confirm]"', $this->body());
+        $this->assertSame(2, substr_count($this->body(), 'form="form-auth__logout"'), 'The menu and the page.');
+        $this->postAjax(self::HOST, '/sair', ['auth__logout' => ['confirm' => '1']]);
+        $this->assertSame(201, $this->statusCode());
+        $this->get(self::HOST, '/balcao');
+        $this->assertSame(302, $this->statusCode(), 'Logged out.');
     }
 
 /**

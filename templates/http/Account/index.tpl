@@ -27,9 +27,7 @@
     <p class="mt-24 text-m-regular text-neutral-800">De momento não há pedidos que possa fazer pela internet.</p>
     {/if}
     <div class="mt-48">
-        {Form->open form='Auth/Logout'}
-            <button type="submit" class="button button-secondary">Sair</button>
-        {Form->close}
+        <button type="submit" form="form-auth__logout" class="button button-secondary">Sair</button>
     </div>
 </div>
 {/block}

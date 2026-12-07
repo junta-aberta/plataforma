@@ -9,6 +9,12 @@
    The account is always one tap away, on every screen: "Entrar", or "Balcão
    digital" with a session, beside the "Menu" button on small screens.
 
+   "Sair": the form Auth/Logout is drawn once, empty, at the end of the body
+   (id form-auth__logout); every "Sair" button (the menu's, the one of the
+   Balcão digital) points to it with form="form-auth__logout". A second
+   {Form->open} of the same form would come out without its hidden field and
+   be refused (400).
+
    Main menu ($menu, App\Core\Navigation\PublicMenu): "Início" and the groups
    by subject with entries of enabled features. A group with one entry is a
    link; a group with several is a <details> (keyboard and screen readers
@@ -126,9 +132,7 @@
             </div>
             {if $auth_user}
             <div class="site-menu-account">
-                {Form->open form='Auth/Logout'}
-                    <button type="submit" class="site-menu-logout">Sair</button>
-                {Form->close}
+                <button type="submit" form="form-auth__logout" class="site-menu-logout">Sair</button>
             </div>
             {/if}
         </nav>
@@ -181,6 +185,7 @@
                 </div>
             </div>
         </footer>
+        {if $auth_user}{Form->open form='Auth/Logout'}{Form->close}{/if}
         {include file='shared/_scripts.tpl'}
     </body>
 </html>
