@@ -297,3 +297,251 @@ msgstr "Tem de ser um número inteiro."
 
 msgid "Invalid value."
 msgstr "Valor inválido."
+
+# Nata core messages added with NataPHP 1.8.0: validation, uploads, dates,
+# sizes and pagination (the ORM, cache and storage errors are for developers
+# and stay in English).
+msgid "\"%s\" is invalid."
+msgstr "\"%s\" não é válido."
+
+msgid "%s is invalid."
+msgid_plural "%s are invalid."
+msgstr[0] "%s não é válido."
+msgstr[1] "%s não são válidos."
+
+msgid "%s must have between %d and %d characters. At the moment has %d."
+msgstr "%s tem de ter entre %d e %d caracteres. Neste momento tem %d."
+
+msgid "Must have %d characters."
+msgstr "Tem de ter %d caracteres."
+
+msgid "Must be equal or greater than %s."
+msgstr "Tem de ser igual ou superior a %s."
+
+msgid "Must be equal or lower than %s."
+msgstr "Tem de ser igual ou inferior a %s."
+
+msgid "Must be a valid date in format %s."
+msgstr "Tem de ser uma data válida no formato %s."
+
+msgid "Must be a valid date in the format \"%s\"."
+msgstr "Tem de ser uma data válida no formato \"%s\"."
+
+msgid "Must be a valid date and time in the format %s."
+msgstr "Tem de ser uma data e hora válidas no formato %s."
+
+msgid "Must be a valid time in the format %s."
+msgstr "Tem de ser uma hora válida no formato %s."
+
+msgid "Must be a valid fiscal ID for country \"%s\"."
+msgstr "Tem de ser um número de contribuinte válido para o país \"%s\"."
+
+msgid "Must be a valid postal code for country \"%s\"."
+msgstr "Tem de ser um código postal válido para o país \"%s\"."
+
+msgid "Must be a valid postal code for country \"%s\". Example: %s."
+msgstr "Tem de ser um código postal válido para o país \"%s\". Exemplo: %s."
+
+msgid "The provided value is invalid"
+msgstr "O valor indicado não é válido"
+
+msgid "An internal error has occurred."
+msgstr "Ocorreu um erro interno."
+
+msgid "The page at %s doesn't exist."
+msgstr "A página %s não existe."
+
+msgid "File \"%s\" is not allowed. All files are allowed, except these: %s"
+msgstr "O ficheiro \"%s\" não é aceite. Formatos não aceites: %s"
+
+msgid "File mimetype \"%s\" is not accepted."
+msgstr "O tipo de ficheiro \"%s\" não é aceite."
+
+msgid "File mimetype is not detected."
+msgstr "Não foi possível identificar o tipo de ficheiro."
+
+msgid "Mismatch in the expected mimetype."
+msgstr "O tipo do ficheiro não corresponde ao esperado."
+
+msgid "You need to upload at least %d file"
+msgid_plural "You need to upload at least %d files"
+msgstr[0] "Tem de enviar pelo menos %d ficheiro"
+msgstr[1] "Tem de enviar pelo menos %d ficheiros"
+
+msgid "%d file"
+msgid_plural "%d files"
+msgstr[0] "%d ficheiro"
+msgstr[1] "%d ficheiros"
+
+msgid "No file was uploaded"
+msgstr "Nenhum ficheiro foi enviado"
+
+msgid "Missing a temporary folder"
+msgstr "Falta a pasta temporária no servidor"
+
+msgid "Failed to write file to disk"
+msgstr "Não foi possível gravar o ficheiro"
+
+msgid "Failed to write temporary file to disk"
+msgstr "Não foi possível gravar o ficheiro temporário"
+
+msgid "File upload stopped by extension"
+msgstr "O envio do ficheiro foi interrompido no servidor"
+
+msgid "The file storage could not be reached. Please try again."
+msgstr "Não foi possível aceder ao armazenamento de ficheiros. Tente de novo."
+
+msgid "Image is too big."
+msgstr "A imagem é demasiado grande."
+
+msgid "Image is too small."
+msgstr "A imagem é demasiado pequena."
+
+msgid "Image with invalid size."
+msgstr "A imagem não tem um tamanho válido."
+
+msgid "Wrong image aspect ratio."
+msgstr "A imagem não tem as proporções certas."
+
+msgid "Wrong image orientation."
+msgstr "A imagem não tem a orientação certa."
+
+msgid "%d Byte"
+msgid_plural "%d Bytes"
+msgstr[0] "%d byte"
+msgstr[1] "%d bytes"
+
+msgid "%s KB"
+msgstr "%s KB"
+
+msgid "%s MB"
+msgstr "%s MB"
+
+msgid "%s GB"
+msgstr "%s GB"
+
+msgid "%s TB"
+msgstr "%s TB"
+
+msgid "Today"
+msgstr "Hoje"
+
+msgid "Yesterday"
+msgstr "Ontem"
+
+msgid "Tomorrow"
+msgstr "Amanhã"
+
+# The weekday or the date alone: "esta"/"este" depends on the word.
+msgid "This %s"
+msgstr "%s"
+
+msgid "%s ago"
+msgstr "há %s"
+
+msgid "on %s"
+msgstr "em %s"
+
+msgid "just now"
+msgstr "agora mesmo"
+
+msgid "about a second ago"
+msgstr "há cerca de um segundo"
+
+msgid "about a minute ago"
+msgstr "há cerca de um minuto"
+
+msgid "about an hour ago"
+msgstr "há cerca de uma hora"
+
+msgid "about a day ago"
+msgstr "há cerca de um dia"
+
+msgid "about a week ago"
+msgstr "há cerca de uma semana"
+
+msgid "about a year ago"
+msgstr "há cerca de um ano"
+
+msgid "in about a second"
+msgstr "daqui a cerca de um segundo"
+
+msgid "in about a minute"
+msgstr "daqui a cerca de um minuto"
+
+msgid "in about an hour"
+msgstr "daqui a cerca de uma hora"
+
+msgid "in about a day"
+msgstr "daqui a cerca de um dia"
+
+msgid "in about a week"
+msgstr "daqui a cerca de uma semana"
+
+msgid "in about a year"
+msgstr "daqui a cerca de um ano"
+
+msgid "%d second"
+msgid_plural "%d seconds"
+msgstr[0] "%d segundo"
+msgstr[1] "%d segundos"
+
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] "%d minuto"
+msgstr[1] "%d minutos"
+
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] "%d hora"
+msgstr[1] "%d horas"
+
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] "%d dia"
+msgstr[1] "%d dias"
+
+msgid "%d week"
+msgid_plural "%d weeks"
+msgstr[0] "%d semana"
+msgstr[1] "%d semanas"
+
+msgid "%d month"
+msgid_plural "%d months"
+msgstr[0] "%d mês"
+msgstr[1] "%d meses"
+
+msgid "%d year"
+msgid_plural "%d years"
+msgstr[0] "%d ano"
+msgstr[1] "%d anos"
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Next"
+msgstr "Seguinte"
+
+msgid "Page {next} of {total}"
+msgstr "Página {next} de {total}"
+
+msgid "Loading page..."
+msgstr "A carregar a página…"
+
+msgid "Are you sure?"
+msgstr "Tem a certeza?"
+
+msgid "Delete"
+msgstr "Apagar"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Hide map"
+msgstr "Esconder mapa"
+
+msgid "Search address…"
+msgstr "Procurar morada…"
+
+msgid "Your position was added!"
+msgstr "A sua posição foi acrescentada."
