@@ -10,6 +10,7 @@ namespace Domain\Cemetery\Controller;
 use App\Controller\App;
 use App\Core\Http\SubmissionLimit;
 use App\Core\Search\SearchProviders;
+use Domain\Cemetery\Model\Table\Cemeteries as CemeteriesTable;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
@@ -63,6 +64,7 @@ class Cemetery extends App {
 
         $this->set([
             'cemeteries' => $cemeteries,
+            'cemetery_hours' => array_combine(array_map(fn ($cemetery): int => (int)$cemetery->id, $cemeteries), array_map(fn ($cemetery): array => CemeteriesTable::openingHours($cemetery)->display(), $cemeteries)),
             'searchable' => $searchable !== [],
             'query' => $query,
             'results' => $results,

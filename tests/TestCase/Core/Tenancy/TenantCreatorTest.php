@@ -32,14 +32,18 @@ class TenantCreatorTest extends DatabaseTestCase {
             'domain' => 'Vale-Exemplo.localhost',
             'primary_color' => '#1D5C4A',
             'secondary_color' => '#b4632a',
-            'opening_hours' => [['days' => 'Segunda a sexta', 'hours' => '9h00–17h30']],
+            'opening_hours' => ['1' => [['09:00', '17:30']], '6' => [['14:00', '18:00'], ['09:00', '12:00']]],
         ], ['news', 'events'], GlobalAuthorization::forConsole(new ConsoleCommand()));
 
         $tenant = TableRegistry::get('Tenancy.Tenants')->get($created['tenant']->id);
         $this->assertSame('vale-exemplo', $tenant->slug);
         $this->assertSame('vale-exemplo.localhost', $tenant->domain);
         $this->assertSame('#1d5c4a', $tenant->primary_color);
-        $this->assertSame([['days' => 'Segunda a sexta', 'hours' => '9h00–17h30']], $tenant->openingHoursLines());
+        // The weekday keys are kept (an object in JSON), the ranges sorted.
+        $week = $tenant->openingHours()->week();
+        $this->assertSame([['09:00', '17:30']], $week[1]);
+        $this->assertSame([['09:00', '12:00'], ['14:00', '18:00']], $week[6]);
+        $this->assertSame([], $week[7]);
 
         $states = $this->withTenant($tenant, fn () => Features::map());
         $this->assertTrue($states['news']);

@@ -19,7 +19,7 @@
                 {Form->render field='email'}
                 {Form->render field='phone'}
                 {Form->render field='address'}
-                {Form->render field='opening_hours'}
+                <p class="text-m-regular">O horário de atendimento, os dias especiais e os feriados estão em <a href="/gestao/horario">Horário</a>.</p>
                 {Form->render field='municipal_holiday_rule'}
                 {Form->render field='municipal_holiday_date'}
 

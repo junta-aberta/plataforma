@@ -45,7 +45,7 @@ class PublicSiteHttpTest extends HttpTestCase {
             'name' => 'Freguesia do Site',
             'phone' => '200 000 000',
             'email' => 'geral@site.example',
-            'opening_hours' => [['days' => 'Segunda a sexta', 'hours' => '9h00–17h00']],
+            'opening_hours' => [1 => [['09:00', '17:00']], 2 => [['09:00', '17:00']]],
         ]);
     }
 

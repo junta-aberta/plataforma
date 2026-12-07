@@ -29,14 +29,11 @@
                 {if $tenant->phone}<span>Telefone: <a href="tel:{$tenant->phone|replace:' ':''|escape}">{$tenant->phone|escape}</a></span>{/if}
                 {if $tenant->email}<span>Email: <a href="mailto:{$tenant->email|escape}">{$tenant->email|escape}</a></span>{/if}
             </address>
-            {if $opening_hours}
+            {if $opening_hours.set || $opening_hours.note}
             <h3 class="mt-24 text-m-bold">Horário de atendimento</h3>
-            <dl class="mt-8 text-m-regular grid grid-cols-[auto_1fr] gap-x-16 gap-y-8">
-                {foreach $opening_hours as $line}
-                <dt class="font-semibold">{$line.days|escape}</dt>
-                <dd>{Content->hours text=$line.hours}</dd>
-                {/foreach}
-            </dl>
+            <div class="mt-8 flex flex-col gap-8 text-m-regular">
+                {include file='shared/_opening_hours.tpl' hours=$opening_hours list_class='grid grid-cols-[auto_1fr] gap-x-16 gap-y-8 [&_dt]:font-semibold'}
+            </div>
             {/if}
         </aside>
     </div>

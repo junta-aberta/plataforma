@@ -9,17 +9,22 @@ namespace Domain\Cemetery\Controller\Admin;
 
 use App\Controller\Admin\App;
 use App\Controller\Admin\Traits\ManagesContent;
+use App\Controller\Admin\Traits\ManagesOpeningHours;
+use App\Core\Hours\OpeningHours;
+use Domain\Cemetery\Model\Table\Cemeteries as CemeteriesTable;
 use Nata\ORM\Entity;
 use Nata\ORM\Table;
 use Nata\ORM\TableRegistry;
 
 /**
  * Cemetery: the cemeteries of the junta (/gestao/cemiterio/cemiterios). A
- * cemetery with plots is not deleted (it can be hidden from the site).
+ * cemetery with plots is not deleted (it can be hidden from the site). The
+ * opening hours of each have their own page (/:id/horario, ManagesOpeningHours).
  */
 class Cemeteries extends App {
 
     use ManagesContent;
+    use ManagesOpeningHours;
 
 /**
  * List of the cemeteries.
@@ -66,6 +71,75 @@ class Cemeteries extends App {
     }
 
 /**
+ * Opening hours of a cemetery: the week, a note, the special days and the
+ * holidays (ManagesOpeningHours).
+ *
+ * @param string|null $id Cemetery.
+ * @return \Nata\Http\Response|null
+ */
+    public function hours($id = null) {
+        $cemetery = $this->_contentRow(TableRegistry::get('Cemetery.Cemeteries'), (int)$id);
+
+        return $this->_hoursWeek(CemeteriesTable::openingHours($cemetery), $this->_hoursPage($cemetery), function (array $week, ?string $note) use ($cemetery): void {
+            TableRegistry::get('Cemetery.Cemeteries')->updateAll([
+                'opening_hours' => (new OpeningHours(OpeningHours::cemetery((int)$cemetery->id), $week))->weekJson(),
+                'opening_hours_note' => $note,
+            ], ['id' => (int)$cemetery->id]);
+        });
+    }
+
+/**
+ * Saves a special day of a cemetery.
+ *
+ * @param string|null $id Cemetery.
+ * @return \Nata\Http\Response|null
+ */
+    public function specialDay($id = null) {
+        $cemetery = $this->_contentRow(TableRegistry::get('Cemetery.Cemeteries'), (int)$id);
+
+        return $this->_hoursSpecialDay(CemeteriesTable::openingHours($cemetery), $this->_hoursPage($cemetery));
+    }
+
+/**
+ * Deletes a special day of a cemetery.
+ *
+ * @param string|null $id Cemetery.
+ * @param string|null $dayId Special day.
+ * @return \Nata\Http\Response
+ */
+    public function deleteSpecialDay($id = null, $dayId = null) {
+        $cemetery = $this->_contentRow(TableRegistry::get('Cemetery.Cemeteries'), (int)$id);
+
+        return $this->_hoursDeleteSpecialDay(CemeteriesTable::openingHours($cemetery), $this->_hoursPage($cemetery), (int)$dayId);
+    }
+
+/**
+ * Description of the hours page (ManagesOpeningHours).
+ *
+ * @param \Nata\ORM\Entity $cemetery Cemetery.
+ * @return array
+ */
+    private function _hoursPage(Entity $cemetery): array {
+        return [
+            'title' => 'Horário: ' . $cemetery->name,
+            'intro' => 'Aparece na página do cemitério, com «Aberto agora» ou a hora a que abre. Nos feriados está fechado, a não ser que acrescente o dia em «Dias especiais».',
+            'url' => '/gestao/cemiterio/cemiterios/' . (int)$cemetery->id . '/horario',
+            'template' => 'hours',
+            'back' => ['url' => '/gestao/cemiterio/cemiterios', 'label' => 'Cemitérios'],
+        ];
+    }
+
+/**
+ * The special days of a deleted cemetery go with it.
+ *
+ * @param \Nata\ORM\Entity $entity Cemetery.
+ * @return void
+ */
+    protected function _afterContentDelete(Entity $entity): void {
+        OpeningHours::forget(OpeningHours::cemetery((int)$entity->id));
+    }
+
+/**
  * Description of the content (ManagesContent).
  *
  * @return array
@@ -99,7 +173,7 @@ class Cemeteries extends App {
  * @return void
  */
     protected function _beforeContentSave(Entity $entity, Table $table): void {
-        foreach (['address', 'opening_hours', 'description'] as $field) {
+        foreach (['address', 'description'] as $field) {
             $value = trim((string)$entity->get($field));
             $entity->set($field, $value === '' ? null : $value);
         }

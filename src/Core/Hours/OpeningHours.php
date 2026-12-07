@@ -1,0 +1,611 @@
+<?php
+/**
+ * Junta Aberta
+ *
+ * @license EUPL-1.2
+ */
+
+namespace App\Core\Hours;
+
+use App\Core\Calendar\HolidayCalendar;
+use App\Core\Calendar\Holidays;
+use DateTimeImmutable;
+use DateTimeZone;
+use Nata\Core\Configure;
+use Nata\ORM\Entity;
+use Nata\ORM\TableRegistry;
+
+/**
+ * Opening hours of one schedule of the current tenant: the junta's
+ * (tenants.opening_hours) or a cemetery's (cemeteries.opening_hours).
+ *
+ * The week is up to two ranges per ISO weekday ("09:00"–"12:30"; none =
+ * closed). What holds on a date, in this order: a special day of the schedule
+ * (table special_days: other hours or closed), a holiday of the concelho
+ * (HolidayCalendar, closed), the week. Times are local
+ * (Config.displayTimezone), as people read them.
+ */
+class OpeningHours {
+
+/**
+ * Ranges a day can have.
+ *
+ * @var int
+ */
+    public const SLOTS = 2;
+
+/**
+ * Key of the junta's schedule.
+ *
+ * @var string
+ */
+    public const JUNTA = 'junta';
+
+/**
+ * Names of the weekdays (ISO), pt-PT.
+ *
+ * @var array<int, string>
+ */
+    public const WEEKDAYS = [1 => 'Segunda-feira', 2 => 'Terça-feira', 3 => 'Quarta-feira', 4 => 'Quinta-feira', 5 => 'Sexta-feira', 6 => 'Sábado', 7 => 'Domingo'];
+
+/**
+ * Short names of the weekdays (ISO), pt-PT.
+ *
+ * @var array<int, string>
+ */
+    public const SHORT_WEEKDAYS = [1 => 'Seg', 2 => 'Ter', 3 => 'Qua', 4 => 'Qui', 5 => 'Sex', 6 => 'Sáb', 7 => 'Dom'];
+
+/**
+ * Names of the weekdays in a sentence ("abre segunda-feira"), pt-PT.
+ *
+ * @var array<int, string>
+ */
+    private const WEEKDAYS_LOWER = [1 => 'segunda-feira', 2 => 'terça-feira', 3 => 'quarta-feira', 4 => 'quinta-feira', 5 => 'sexta-feira', 6 => 'sábado', 7 => 'domingo'];
+
+/**
+ * Schedule key.
+ *
+ * @var string
+ */
+    private string $_key;
+
+/**
+ * The week: ISO weekday => ranges.
+ *
+ * @var array<int, array<int, array{0: string, 1: string}>>
+ */
+    private array $_week;
+
+/**
+ * Free note (e.g. the winter hours).
+ *
+ * @var string|null
+ */
+    private ?string $_note;
+
+/**
+ * Holidays of the concelho.
+ *
+ * @var \App\Core\Calendar\HolidayCalendar
+ */
+    private HolidayCalendar $_holidays;
+
+/**
+ * Special days already read: date => row data, per range read.
+ *
+ * @var array<string, array{label: string, ranges: array}>|null
+ */
+    private ?array $_specialDays = null;
+
+/**
+ * Constructor.
+ *
+ * @param string $key Schedule key (JUNTA or cemetery()).
+ * @param mixed $week Stored week (JSON string or array).
+ * @param string|null $note Note.
+ * @param \App\Core\Calendar\HolidayCalendar|null $holidays Holidays (another one in the tests).
+ */
+    public function __construct(string $key, mixed $week, ?string $note = null, ?HolidayCalendar $holidays = null) {
+        $this->_key = $key;
+        $this->_week = self::normalizeWeek($week);
+        $this->_note = $note !== null && trim($note) !== '' ? trim($note) : null;
+        $this->_holidays = $holidays ?? new HolidayCalendar();
+    }
+
+/**
+ * Key of a cemetery's schedule.
+ *
+ * @param int $cemeteryId Cemetery.
+ * @return string
+ */
+    public static function cemetery(int $cemeteryId): string {
+        return 'cemetery-' . $cemeteryId;
+    }
+
+/**
+ * A stored week as ISO weekday => ranges, keeping only valid ranges
+ * (HH:MM, the end after the start), sorted.
+ *
+ * @param mixed $week JSON string or array.
+ * @return array<int, array<int, array{0: string, 1: string}>>
+ */
+    public static function normalizeWeek(mixed $week): array {
+        if (is_string($week)) {
+            $week = json_decode($week, true);
+        }
+        $normalized = [];
+        for ($weekday = 1; $weekday <= 7; $weekday++) {
+            $ranges = is_array($week) ? ($week[(string)$weekday] ?? $week[$weekday] ?? []) : [];
+            $normalized[$weekday] = self::normalizeRanges(is_array($ranges) ? $ranges : []);
+        }
+
+        return $normalized;
+    }
+
+/**
+ * Valid ranges, sorted by start.
+ *
+ * @param array $ranges Ranges [opens, closes].
+ * @return array<int, array{0: string, 1: string}>
+ */
+    public static function normalizeRanges(array $ranges): array {
+        $valid = [];
+        foreach ($ranges as $range) {
+            if (!is_array($range) || count($range) < 2) {
+                continue;
+            }
+            [$opens, $closes] = [substr(trim((string)$range[0]), 0, 5), substr(trim((string)$range[1]), 0, 5)];
+            if (self::isTime($opens) && self::isTime($closes) && $opens < $closes) {
+                $valid[] = [$opens, $closes];
+            }
+        }
+        usort($valid, fn (array $first, array $second): int => strcmp($first[0], $second[0]));
+
+        return array_slice($valid, 0, self::SLOTS);
+    }
+
+/**
+ * Whether a value is a time HH:MM.
+ *
+ * @param string $value Value.
+ * @return bool
+ */
+    public static function isTime(string $value): bool {
+        return preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $value) === 1;
+    }
+
+/**
+ * Schedule key.
+ *
+ * @return string
+ */
+    public function key(): string {
+        return $this->_key;
+    }
+
+/**
+ * The week.
+ *
+ * @return array<int, array<int, array{0: string, 1: string}>>
+ */
+    public function week(): array {
+        return $this->_week;
+    }
+
+/**
+ * The week as stored (JSON of ISO weekday => ranges).
+ *
+ * @return string
+ */
+    public function weekJson(): string {
+        $week = [];
+        foreach ($this->_week as $weekday => $ranges) {
+            $week[(string)$weekday] = $ranges;
+        }
+
+        return (string)json_encode($week);
+    }
+
+/**
+ * Note.
+ *
+ * @return string|null
+ */
+    public function note(): ?string {
+        return $this->_note;
+    }
+
+/**
+ * Whether the week has any hours (otherwise there is nothing to show).
+ *
+ * @return bool
+ */
+    public function isSet(): bool {
+        foreach ($this->_week as $ranges) {
+            if ($ranges !== []) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+/**
+ * What holds on a date: the ranges and why (a special day, a holiday, the
+ * week).
+ *
+ * @param string $date Y-m-d.
+ * @return array{date: string, ranges: array<int, array{0: string, 1: string}>, label: string|null, special: bool, holiday: bool}
+ */
+    public function day(string $date): array {
+        $special = $this->_specialDaysFrom($date)[$date] ?? null;
+        if ($special !== null) {
+            return ['date' => $date, 'ranges' => $special['ranges'], 'label' => $special['label'], 'special' => true, 'holiday' => false];
+        }
+        if ($this->_holidays->isHoliday($date)) {
+            return ['date' => $date, 'ranges' => [], 'label' => Holidays::nationalName($date) ?? 'Feriado municipal', 'special' => false, 'holiday' => true];
+        }
+        $weekday = (int)(new DateTimeImmutable($date))->format('N');
+
+        return ['date' => $date, 'ranges' => $this->_week[$weekday], 'label' => null, 'special' => false, 'holiday' => false];
+    }
+
+/**
+ * Whether it is open now, until when, and when it opens next.
+ *
+ * @param \DateTimeImmutable|null $now Now (any zone; read in the display zone).
+ * @return array{open: bool, until: string|null, today: array, next: array{date: string, time: string, when: string}|null}
+ */
+    public function status(?DateTimeImmutable $now = null): array {
+        $now = ($now ?? new DateTimeImmutable())->setTimezone(self::zone());
+        $date = $now->format('Y-m-d');
+        $time = $now->format('H:i');
+        $today = $this->day($date);
+        foreach ($today['ranges'] as [$opens, $closes]) {
+            if ($time >= $opens && $time < $closes) {
+                return ['open' => true, 'until' => $closes, 'today' => $today, 'next' => null];
+            }
+        }
+
+        return ['open' => false, 'until' => null, 'today' => $today, 'next' => $this->_next($now)];
+    }
+
+/**
+ * What the public pages show (shared/_opening_hours.tpl): whether it is open
+ * now, the week, the note and the days ahead whose hours are not the week's.
+ *
+ * @param int $exceptionDays Days ahead for the exceptions (today included).
+ * @param \DateTimeImmutable|null $now Now.
+ * @return array{set: bool, open: bool, status: string, summary: array, note: string|null, exceptions: array<int, array{date: string, when: string, label: string, hours: string}>}
+ */
+    public function display(int $exceptionDays = 14, ?DateTimeImmutable $now = null): array {
+        $now = ($now ?? new DateTimeImmutable())->setTimezone(self::zone());
+        if (!$this->isSet()) {
+            return ['set' => false, 'open' => false, 'status' => '', 'summary' => [], 'note' => $this->_note, 'exceptions' => []];
+        }
+        $status = $this->status($now);
+        if ($status['open']) {
+            $text = 'Aberto agora, fecha às ' . self::formatTime((string)$status['until']) . '.';
+        } else {
+            $text = 'Fechado agora';
+            if ($status['today']['ranges'] === [] && $status['today']['label'] !== null) {
+                $text = 'Fechado hoje (' . $status['today']['label'] . ')';
+            }
+            $text .= $status['next'] !== null ? '. Abre ' . $status['next']['when'] . ' às ' . self::formatTime($status['next']['time']) . '.' : '.';
+        }
+        $exceptions = [];
+        foreach ($this->exceptions($exceptionDays, $now) as $day) {
+            $exceptions[] = [
+                'date' => $day['date'],
+                'when' => self::dateLabel($day['date']),
+                'label' => (string)$day['label'],
+                'hours' => self::formatRanges($day['ranges']),
+            ];
+        }
+
+        return ['set' => true, 'open' => $status['open'], 'status' => $text, 'summary' => $this->summary(), 'note' => $this->_note, 'exceptions' => $exceptions];
+    }
+
+/**
+ * The week in lines, consecutive equal days together: "Segunda a sexta",
+ * "9h00–12h30 e 14h00–17h30".
+ *
+ * @return array<int, array{days: string, hours: string, closed: bool}>
+ */
+    public function summary(): array {
+        $groups = [];
+        foreach ($this->_week as $weekday => $ranges) {
+            $last = count($groups) - 1;
+            if ($last >= 0 && $groups[$last]['ranges'] === $ranges) {
+                $groups[$last]['to'] = $weekday;
+                continue;
+            }
+            $groups[] = ['from' => $weekday, 'to' => $weekday, 'ranges' => $ranges];
+        }
+
+        $lines = [];
+        foreach ($groups as $group) {
+            $lines[] = ['days' => count($groups) === 1 ? 'Todos os dias' : self::daysLabel($group['from'], $group['to']),'hours' => self::formatRanges($group['ranges']), 'closed' => $group['ranges'] === []];
+        }
+
+        return $lines;
+    }
+
+/**
+ * The days from today on (for $days days) whose hours are not the week's:
+ * the special days and the holidays that close an open day.
+ *
+ * @param int $days Days ahead (today included).
+ * @param \DateTimeImmutable|null $today Today (the display zone's).
+ * @return array<int, array{date: string, ranges: array, label: string|null, special: bool, holiday: bool}>
+ */
+    public function exceptions(int $days = 14, ?DateTimeImmutable $today = null): array {
+        $day = ($today ?? new DateTimeImmutable('now', self::zone()))->setTimezone(self::zone())->setTime(0, 0);
+        $exceptions = [];
+        for ($offset = 0; $offset < $days; $offset++) {
+            $date = $day->modify('+' . $offset . ' days');
+            $info = $this->day($date->format('Y-m-d'));
+            if ($info['special'] || ($info['holiday'] && $this->_week[(int)$date->format('N')] !== [])) {
+                $exceptions[] = $info;
+            }
+        }
+
+        return $exceptions;
+    }
+
+/**
+ * The special days of the schedule from a date on (the management list).
+ *
+ * @param string $from Y-m-d.
+ * @return array<int, \Nata\ORM\Entity>
+ */
+    public function specialDays(string $from): array {
+        return TableRegistry::get('Hours.SpecialDays')->find()
+            ->where(['SpecialDays.schedule_key' => $this->_key, 'SpecialDays.date >=' => $from])
+            ->order(['SpecialDays.date' => 'ASC'])
+            ->toArray();
+    }
+
+/**
+ * A special day of the schedule.
+ *
+ * @param int $id Id.
+ * @return \Nata\ORM\Entity|null
+ */
+    public function specialDay(int $id): ?Entity {
+        return TableRegistry::get('Hours.SpecialDays')->find()
+            ->where(['SpecialDays.id' => $id, 'SpecialDays.schedule_key' => $this->_key])
+            ->first();
+    }
+
+/**
+ * Saves a special day: a date already listed gets the new name and hours
+ * (one row per schedule and date).
+ *
+ * @param string $date Y-m-d.
+ * @param string $label Name of the day.
+ * @param array<int, array{0: string, 1: string}> $ranges Ranges ([] = closed).
+ * @return bool
+ */
+    public function saveSpecialDay(string $date, string $label, array $ranges): bool {
+        $table = TableRegistry::get('Hours.SpecialDays');
+        $row = $table->find()->where(['SpecialDays.schedule_key' => $this->_key, 'SpecialDays.date' => $date])->first()
+            ?? $table->newEntity(['schedule_key' => $this->_key, 'date' => $date]);
+        $row->set('label', $label);
+        $row->set('hours', self::normalizeRanges($ranges));
+        $this->_specialDays = null;
+
+        return (bool)$table->save($row);
+    }
+
+/**
+ * Deletes a special day of the schedule.
+ *
+ * @param int $id Id.
+ * @return bool Whether there was one.
+ */
+    public function deleteSpecialDay(int $id): bool {
+        $this->_specialDays = null;
+
+        return (int)TableRegistry::get('Hours.SpecialDays')->deleteAll(['id' => $id, 'schedule_key' => $this->_key]) > 0;
+    }
+
+/**
+ * The holidays of the concelho from a date on, for a number of days, with
+ * what holds on each (a special day may open it).
+ *
+ * @param string $from Y-m-d.
+ * @param int $days Days.
+ * @return array<int, array{date: string, ranges: array, label: string|null, special: bool, holiday: bool, name: string}>
+ */
+    public function holidaysAhead(string $from, int $days = 365): array {
+        $start = new DateTimeImmutable($from);
+        $end = $start->modify('+' . $days . ' days')->format('Y-m-d');
+        $dates = [];
+        for ($year = (int)$start->format('Y'); $year <= (int)substr($end, 0, 4); $year++) {
+            foreach ($this->_holidays->holidays($year) as $date) {
+                if ($date >= $from && $date < $end) {
+                    $dates[] = $date;
+                }
+            }
+        }
+        sort($dates);
+        $holidays = [];
+        foreach (array_unique($dates) as $date) {
+            $holidays[] = $this->day($date) + ['name' => Holidays::nationalName($date) ?? 'Feriado municipal'];
+        }
+
+        return $holidays;
+    }
+
+/**
+ * Deletes the special days of a schedule (its owner was deleted).
+ *
+ * @param string $key Schedule key.
+ * @return int Rows deleted.
+ */
+    public static function forget(string $key): int {
+        return (int)TableRegistry::get('Hours.SpecialDays')->deleteAll(['schedule_key' => $key]);
+    }
+
+/**
+ * Ranges as people read them: "9h00–12h30 e 14h00–17h30", or "Encerrado".
+ *
+ * @param array $ranges Ranges.
+ * @return string
+ */
+    public static function formatRanges(array $ranges): string {
+        if ($ranges === []) {
+            return 'Encerrado';
+        }
+        $parts = [];
+        foreach ($ranges as [$opens, $closes]) {
+            $parts[] = self::formatTime($opens) . '–' . self::formatTime($closes);
+        }
+
+        return implode(' e ', $parts);
+    }
+
+/**
+ * A time as people read it: "09:00" => "9h00".
+ *
+ * @param string $time HH:MM.
+ * @return string
+ */
+    public static function formatTime(string $time): string {
+        [$hours, $minutes] = explode(':', $time) + [1 => '00'];
+
+        return (int)$hours . 'h' . $minutes;
+    }
+
+/**
+ * Name of a run of weekdays: "Sábado", "Sábado e domingo", "Segunda a sexta".
+ *
+ * @param int $from First ISO weekday.
+ * @param int $to Last ISO weekday.
+ * @return string
+ */
+    public static function daysLabel(int $from, int $to): string {
+        if ($from === $to) {
+            return self::WEEKDAYS[$from];
+        }
+        if ($to - $from === 1) {
+            return self::WEEKDAYS[$from] . ' e ' . self::WEEKDAYS_LOWER[$to];
+        }
+
+        return self::_noun($from) . ' a ' . self::_noun($to, true);
+    }
+
+/**
+ * Display time zone.
+ *
+ * @return \DateTimeZone
+ */
+    public static function zone(): DateTimeZone {
+        return new DateTimeZone((string)(Configure::read('Config.displayTimezone') ?: 'Europe/Lisbon'));
+    }
+
+/**
+ * Short noun of a weekday in a run ("Segunda", "sexta").
+ *
+ * @param int $weekday ISO weekday.
+ * @param bool $lower In lower case.
+ * @return string
+ */
+    private static function _noun(int $weekday, bool $lower = false): string {
+        $noun = str_replace('-feira', '', self::WEEKDAYS[$weekday]);
+
+        return $lower ? mb_strtolower($noun) : $noun;
+    }
+
+/**
+ * The next opening after now, within three weeks.
+ *
+ * @param \DateTimeImmutable $now Now (display zone).
+ * @return array{date: string, time: string, when: string}|null
+ */
+    private function _next(DateTimeImmutable $now): ?array {
+        $time = $now->format('H:i');
+        $midnight = $now->setTime(0, 0);
+        for ($offset = 0; $offset < 21; $offset++) {
+            $date = $midnight->modify('+' . $offset . ' days');
+            foreach ($this->day($date->format('Y-m-d'))['ranges'] as [$opens]) {
+                if ($offset > 0 || $opens > $time) {
+                    return ['date' => $date->format('Y-m-d'), 'time' => $opens, 'when' => $this->_when($offset, $date)];
+                }
+            }
+        }
+
+        return null;
+    }
+
+/**
+ * A day in a sentence: "hoje", "amanhã", "segunda-feira", "terça-feira, 23 de dezembro".
+ *
+ * @param int $offset Days from today.
+ * @param \DateTimeImmutable $date Date.
+ * @return string
+ */
+    private function _when(int $offset, DateTimeImmutable $date): string {
+        if ($offset === 0) {
+            return 'hoje';
+        }
+        if ($offset === 1) {
+            return 'amanhã';
+        }
+        if ($offset < 7) {
+            return self::WEEKDAYS_LOWER[(int)$date->format('N')];
+        }
+
+        return self::dateLabel($date->format('Y-m-d'));
+    }
+
+/**
+ * A date in a sentence: "sexta-feira, 25 de dezembro" (with the year when
+ * asked: "sexta-feira, 25 de dezembro de 2026").
+ *
+ * @param string $date Y-m-d.
+ * @param bool $withYear With the year.
+ * @return string
+ */
+    public static function dateLabel(string $date, bool $withYear = false): string {
+        $day = new DateTimeImmutable($date);
+        $months = [1 => 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+        $label = sprintf('%s, %d de %s', self::WEEKDAYS_LOWER[(int)$day->format('N')], (int)$day->format('j'), $months[(int)$day->format('n')]);
+
+        return $withYear ? $label . ' de ' . $day->format('Y') : $label;
+    }
+
+/**
+ * The special days of the schedule, read once (from a date on, for a year).
+ *
+ * @param string $date A date the caller needs (Y-m-d).
+ * @return array<string, array{label: string, ranges: array}>
+ */
+    private function _specialDaysFrom(string $date): array {
+        if ($this->_specialDays === null) {
+            $this->_specialDays = [];
+            $from = (new DateTimeImmutable('now', self::zone()))->modify('-1 day')->format('Y-m-d');
+            foreach ($this->specialDays(min($from, $date)) as $row) {
+                $this->_specialDays[(string)self::_date($row->date)] = ['label' => (string)$row->label, 'ranges' => self::normalizeRanges(is_string($row->hours) ? (array)json_decode($row->hours, true) : (array)$row->hours)];
+            }
+        }
+
+        return $this->_specialDays;
+    }
+
+/**
+ * A stored date as Y-m-d.
+ *
+ * @param mixed $value Date.
+ * @return string
+ */
+    private static function _date(mixed $value): string {
+        if ($value instanceof \DateTimeInterface) {
+            return $value->format('Y-m-d');
+        }
+
+        return substr((string)$value, 0, 10);
+    }
+
+}

@@ -1,0 +1,167 @@
+<?php
+/**
+ * Junta Aberta
+ *
+ * @license EUPL-1.2
+ */
+
+namespace TestCase\Core\Hours;
+
+use App\Core\Hours\HoursInput;
+use App\Core\Hours\OpeningHours;
+use App\Core\Tenancy\Model\Entity\Tenant;
+use DateTimeImmutable;
+use DateTimeZone;
+use TestCase\DatabaseTestCase;
+
+/**
+ * Opening hours: the week in lines, open now and the next opening, the
+ * holidays (closed unless a special day opens them), the special days, and
+ * the checks of the management forms.
+ */
+class OpeningHoursTest extends DatabaseTestCase {
+
+/**
+ * Tenant of the test (no Calendas key in the tests: the holidays are computed).
+ *
+ * @var \App\Core\Tenancy\Model\Entity\Tenant
+ */
+    private Tenant $_tenant;
+
+/**
+ * A tenant without a municipal holiday.
+ *
+ * @return void
+ */
+    protected function setUp(): void {
+        parent::setUp();
+        $this->_tenant = $this->createTenant('horario');
+    }
+
+/**
+ * Consecutive equal days together; a stored week is normalized (sorted, the
+ * invalid ranges left out).
+ *
+ * @return void
+ */
+    public function testSummary(): void {
+        $hours = new OpeningHours(OpeningHours::JUNTA, json_encode(self::_week() + [6 => [['09:00', '12:00'], ['bad', '13:00'], ['15:00', '14:00']]]));
+
+        $this->assertSame([
+            ['days' => 'Segunda a sexta', 'hours' => '9h00–12h30 e 14h00–17h30', 'closed' => false],
+            ['days' => 'Sábado', 'hours' => '9h00–12h00', 'closed' => false],
+            ['days' => 'Domingo', 'hours' => 'Encerrado', 'closed' => true],
+        ], $hours->summary());
+        $this->assertSame('Sábado e domingo', OpeningHours::daysLabel(6, 7));
+        $this->assertSame('Terça a quinta', OpeningHours::daysLabel(2, 4));
+        $this->assertFalse((new OpeningHours(OpeningHours::JUNTA, null))->isSet());
+        $this->assertSame('{"1":[["09:00","12:30"],["14:00","17:30"]],"2"', substr($hours->weekJson(), 0, 46));
+    }
+
+/**
+ * Open now until the end of the period; closed: when it opens next (today,
+ * tomorrow, a day of the week).
+ *
+ * @return void
+ */
+    public function testStatus(): void {
+        $this->withTenant($this->_tenant, function () {
+            $hours = new OpeningHours(OpeningHours::JUNTA, self::_week());
+
+            // Wednesday, 13 January 2027.
+            $this->assertSame('Aberto agora, fecha às 12h30.', $hours->display(14, self::_at('2027-01-13 10:00'))['status']);
+            $this->assertSame('Fechado agora. Abre hoje às 14h00.', $hours->display(14, self::_at('2027-01-13 13:00'))['status']);
+            $this->assertSame('Fechado agora. Abre amanhã às 9h00.', $hours->display(14, self::_at('2027-01-13 18:00'))['status']);
+            // Saturday: closed all weekend, opens on Monday.
+            $this->assertSame('Fechado agora. Abre segunda-feira às 9h00.', $hours->display(14, self::_at('2027-01-16 10:00'))['status']);
+        });
+    }
+
+/**
+ * A holiday closes an open day (and shows among the days with other hours); a
+ * special day replaces both the week and the holiday; it is saved once per date.
+ *
+ * @return void
+ */
+    public function testHolidaysAndSpecialDays(): void {
+        $this->withTenant($this->_tenant, function () {
+            $hours = new OpeningHours(OpeningHours::JUNTA, self::_week());
+
+            // Wednesday, 8 December 2027: Imaculada Conceição.
+            $display = $hours->display(3, self::_at('2027-12-08 10:00'));
+            $this->assertSame('Fechado hoje (Imaculada Conceição). Abre amanhã às 9h00.', $display['status']);
+            $this->assertSame([['date' => '2027-12-08', 'when' => 'quarta-feira, 8 de dezembro', 'label' => 'Imaculada Conceição', 'hours' => 'Encerrado']], $display['exceptions']);
+
+            // Open in the morning of the holiday; closed the day after.
+            $this->assertTrue($hours->saveSpecialDay('2027-12-08', 'Aberto de manhã', [['09:00', '12:00']]));
+            $this->assertTrue($hours->saveSpecialDay('2027-12-09', 'Formação', []));
+            $this->assertTrue($hours->saveSpecialDay('2027-12-09', 'Formação do pessoal', []));
+            $this->assertCount(2, $hours->specialDays('2027-12-01'));
+            $display = $hours->display(3, self::_at('2027-12-08 10:00'));
+            $this->assertSame('Aberto agora, fecha às 12h00.', $display['status']);
+            $this->assertSame(['Aberto de manhã', 'Formação do pessoal'], array_column($display['exceptions'], 'label'));
+            $this->assertSame(['9h00–12h00', 'Encerrado'], array_column($display['exceptions'], 'hours'));
+            $holidays = $hours->holidaysAhead('2027-12-01', 31);
+            $this->assertSame(['2027-12-01', '2027-12-08', '2027-12-25'], array_column($holidays, 'date'));
+            $this->assertTrue($holidays[1]['special']);
+
+            // Another schedule does not see them; a deleted owner takes its days with it.
+            $cemetery = new OpeningHours(OpeningHours::cemetery(7), self::_week());
+            $this->assertSame([], $cemetery->specialDays('2027-12-01'));
+            $cemetery->saveSpecialDay('2027-12-10', 'Obras', []);
+            $this->assertSame(1, OpeningHours::forget(OpeningHours::cemetery(7)));
+            $this->assertCount(2, $hours->specialDays('2027-12-01'));
+
+            $id = (int)$hours->specialDays('2027-12-09')[0]->id;
+            $this->assertFalse($cemetery->deleteSpecialDay($id), 'Only the days of its own schedule.');
+            $this->assertTrue($hours->deleteSpecialDay($id));
+        });
+    }
+
+/**
+ * The checks of the forms (as in aobalcao).
+ *
+ * @return void
+ */
+    public function testInput(): void {
+        $ranges = fn (array $slots): array => HoursInput::ranges(array_map(fn (array $slot): array => ['opens' => $slot[0], 'closes' => $slot[1]], $slots));
+
+        $this->assertSame(['ranges' => [['09:00', '12:00'], ['14:00', '18:00']], 'error' => null], $ranges([['14:00', '18:00'], ['09:00', '12:00']]));
+        $this->assertSame(['ranges' => [], 'error' => null], $ranges([['', ''], ['00:00', '00:00']]));
+        $this->assertNotNull($ranges([['09:00', ''], ['', '']])['error']);
+        $this->assertNotNull($ranges([['12:00', '12:00'], ['', '']])['error']);
+        $this->assertNotNull($ranges([['09:00', '13:00'], ['12:00', '17:00']])['error']);
+        $this->assertNotNull($ranges([['9h', '12:00'], ['', '']])['error']);
+
+        $week = HoursInput::week(['hours' => [1 => [['opens' => '09:00', 'closes' => '17:00']], 2 => 'bad'], 'note' => str_repeat('a', 501)]);
+        $this->assertSame([['09:00', '17:00']], $week['week'][1]);
+        $this->assertSame([], $week['week'][2]);
+        $this->assertArrayHasKey('note', $week['errors']);
+
+        $day = HoursInput::specialDay(['date' => '2027-02-30', 'label' => '', 'opens_0' => '', 'closes_0' => '']);
+        $this->assertSame(['date', 'label', 'hours'], array_keys($day['errors']));
+        $day = HoursInput::specialDay(['date' => '2027-12-24', 'label' => 'Véspera de Natal', 'closed' => '1', 'opens_0' => '09:00']);
+        $this->assertSame([], $day['errors']);
+        $this->assertSame([], $day['ranges'], 'Closed: the times are ignored.');
+    }
+
+/**
+ * Monday to Friday, two periods; the weekend closed.
+ *
+ * @return array<int, array>
+ */
+    private static function _week(): array {
+        return array_fill_keys([1, 2, 3, 4, 5], [['14:00', '17:30'], ['09:00', '12:30']]) + [7 => []];
+    }
+
+/**
+ * A local time in Lisbon.
+ *
+ * @param string $time Y-m-d H:i.
+ * @return \DateTimeImmutable
+ */
+    private static function _at(string $time): DateTimeImmutable {
+        return new DateTimeImmutable($time, new DateTimeZone('Europe/Lisbon'));
+    }
+
+}

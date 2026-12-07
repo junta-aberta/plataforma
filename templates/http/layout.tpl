@@ -145,15 +145,10 @@
 
         <footer class="site-footer">
             <div class="content site-footer-columns">
-                {if $opening_hours}
+                {if $opening_hours.set || $opening_hours.note}
                 <section aria-labelledby="footer-opening-hours">
                     <h2 id="footer-opening-hours" class="site-footer-title">Atendimento na junta</h2>
-                    <dl class="site-footer-hours">
-                        {foreach $opening_hours as $line}
-                        <dt>{$line.days|escape}</dt>
-                        <dd>{Content->hours text=$line.hours}</dd>
-                        {/foreach}
-                    </dl>
+                    {include file='shared/_opening_hours.tpl' hours=$opening_hours list_class='site-footer-hours'}
                 </section>
                 {/if}
                 <section aria-labelledby="footer-contacts">

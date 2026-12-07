@@ -11,6 +11,7 @@ use App\Core\Audit\AuditLogger;
 use App\Core\Calendar\Holidays;
 use App\Core\Auth\GlobalAuthorization;
 use App\Core\Features\Features;
+use App\Core\Hours\OpeningHours;
 use App\Core\Files\FileStorage;
 use App\Core\Files\ResponsiveImages;
 use App\Core\Tenancy\Model\Entity\Tenant;
@@ -29,7 +30,7 @@ class TenantCreator {
  * Creates the freguesia and enables the given features.
  *
  * @param array $data slug, name, domain and, optionally, concelho, distrito,
- *   concelho_code (INE code, 4 digits), municipal_holiday, primary_color, secondary_color, site_theme, email, phone, address, opening_hours (array).
+ *   concelho_code (INE code, 4 digits), municipal_holiday, primary_color, secondary_color, site_theme, email, phone, address, opening_hours (the week: ISO weekday => ranges, App\Core\Hours\OpeningHours), opening_hours_note.
  * @param array<int, string> $features Features to enable.
  * @param \App\Core\Auth\GlobalAuthorization $authorization Who creates it.
  * @return array{tenant: \App\Core\Tenancy\Model\Entity\Tenant, warnings: array<int, string>}
@@ -45,7 +46,7 @@ class TenantCreator {
 
         // JSON columns: the array is encoded by the ORM (a string would be encoded again).
         if (isset($data['opening_hours']) && is_array($data['opening_hours'])) {
-            $data['opening_hours'] = array_values($data['opening_hours']);
+            $data['opening_hours'] = OpeningHours::normalizeWeek($data['opening_hours']);
         }
         $tenant = $tenants->save($data + ['active' => 1]);
         // Read again: the saved entity lacks the default values of the database (the colours).
@@ -89,10 +90,10 @@ class TenantCreator {
             throw new InvalidArgumentException(sprintf('O domínio "%s" já é de outra freguesia.', $data['domain']));
         }
         if (isset($data['opening_hours']) && is_array($data['opening_hours'])) {
-            $data['opening_hours'] = array_values($data['opening_hours']);
+            $data['opening_hours'] = OpeningHours::normalizeWeek($data['opening_hours']);
         }
         // The coat of arms and the cover photo are sent again by the seed (the old files are deleted after the commit).
-        $reset = ['id' => $tenant->id, 'coat_of_arms_path' => null, 'site_theme' => SiteThemes::DEFAULT];
+        $reset = ['id' => $tenant->id, 'coat_of_arms_path' => null, 'site_theme' => SiteThemes::DEFAULT, 'opening_hours' => null, 'opening_hours_note' => null];
         foreach (['cover_path', 'cover_alt', 'cover_width', 'cover_height'] as $column) {
             $reset[$column] = null;
         }
@@ -176,7 +177,7 @@ class TenantCreator {
 
         return array_intersect_key($data, array_flip([
             'slug', 'name', 'domain', 'concelho', 'distrito', 'concelho_code', 'municipal_holiday', 'primary_color', 'secondary_color', 'site_theme',
-            'email', 'phone', 'address', 'opening_hours', 'active', 'demo',
+            'email', 'phone', 'address', 'opening_hours', 'opening_hours_note', 'active', 'demo',
             'complaints_book_url', 'accessibility_status', 'accessibility_evaluated_on', 'accessibility_evaluations', 'accessibility_seal', 'accessibility_evidence', 'accessibility_issues',
             'privacy_dpo_name', 'privacy_dpo_email', 'privacy_notes',
         ]));

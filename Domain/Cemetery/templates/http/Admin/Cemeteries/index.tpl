@@ -23,7 +23,7 @@
                     <td><a href="{$content_url}/{$row->id}/editar" class="text-m-semibold">{$row->name|escape}</a></td>
                     <td>{if $row->search_enabled}Sim{else}Não{/if}</td>
                     <td>{if $row->published}Visível{else}Escondido{/if}</td>
-                    <td><a href="{$content_url}/{$row->id}/apagar">Apagar<span class="sr-only"> «{$row->name|escape}»</span></a></td>
+                    <td class="whitespace-nowrap"><a href="{$content_url}/{$row->id}/horario">Horário<span class="sr-only"> de «{$row->name|escape}»</span></a> · <a href="{$content_url}/{$row->id}/apagar">Apagar<span class="sr-only"> «{$row->name|escape}»</span></a></td>
                 </tr>
                 {/foreach}
             </tbody>

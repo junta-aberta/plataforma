@@ -13,16 +13,15 @@
         "email": "geral@vale-exemplo.example",
         "phone": "200 000 000",
         "address": "Largo da Junta, 1, 0000-000 Vale Exemplo",
-        "opening_hours": [
-            {
-                "days": "Segunda a sexta",
-                "hours": "9h00–12h30 e 14h00–17h30"
-            },
-            {
-                "days": "Sábado",
-                "hours": "9h00–12h00 (primeiro sábado do mês)"
-            }
-        ],
+        "opening_hours": {
+            "1": [["09:00", "12:30"], ["14:00", "17:30"]],
+            "2": [["09:00", "12:30"], ["14:00", "17:30"]],
+            "3": [["09:00", "12:30"], ["14:00", "17:30"]],
+            "4": [["09:00", "12:30"], ["14:00", "17:30"]],
+            "5": [["09:00", "12:30"], ["14:00", "17:30"]],
+            "6": [["09:00", "12:00"]],
+            "7": []
+        },
         "municipal_holiday": "easter+39",
         "complaints_book_url": "https://livro-de-reclamacoes.example/vale-exemplo",
         "accessibility_status": "partial",
@@ -1111,7 +1110,8 @@
             {
                 "name": "Cemitério de Vale Exemplo",
                 "address": "Rua do Cemitério, Vale Exemplo",
-                "opening_hours": "Todos os dias: 8h00–18h00\nDe novembro a fevereiro: 8h00–17h00",
+                "opening_hours": {"1": [["08:00", "18:00"]], "2": [["08:00", "18:00"]], "3": [["08:00", "18:00"]], "4": [["08:00", "18:00"]], "5": [["08:00", "18:00"]], "6": [["08:00", "18:00"]], "7": [["08:00", "18:00"]]},
+                "opening_hours_note": "De novembro a fevereiro, fecha às 17h00.",
                 "description": "O cemitério é gerido pela junta de freguesia. As inumações, exumações e trasladações são pedidas pela agência funerária ou pela família, com 24 horas de antecedência.\n\nAs concessões de sepulturas e jazigos tratam-se na secretaria da junta, no horário de atendimento.",
                 "search_enabled": 1,
                 "published": 1,

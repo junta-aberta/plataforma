@@ -72,7 +72,6 @@ class CemeteryHttpTest extends HttpTestCase {
         $this->post(self::HOST, '/gestao/cemiterio/cemiterios/novo', ['cemetery__main' => [
             'name' => 'Cemitério de Teste',
             'address' => 'Rua do Cemitério',
-            'opening_hours' => 'Todos os dias: 8h00–18h00',
             'description' => '',
             'search_enabled' => '1',
             'published' => '1',
@@ -143,6 +142,23 @@ class CemeteryHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/cemiterio');
         $this->assertStringContainsString('Cemitério de Teste', $this->body());
         $this->assertStringNotContainsString('Onde está sepultado', $this->body());
+
+        // The hours of the cemetery: its own page, its own special days, gone with it.
+        $hoursUrl = '/gestao/cemiterio/cemiterios/' . $cemetery->id . '/horario';
+        $this->get(self::HOST, $hoursUrl);
+        $this->assertSame(200, $this->statusCode());
+        $week = array_fill(1, 7, [['opens' => '08:00', 'closes' => '18:00'], ['opens' => '', 'closes' => '']]);
+        $this->post(self::HOST, $hoursUrl, ['hours' => $week, 'note' => 'De novembro a fevereiro, fecha às 17h00.']);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->post(self::HOST, $hoursUrl . '/dias-especiais', ['date' => '2099-11-02', 'label' => 'Dia dos Fiéis Defuntos', 'opens_0' => '07:00', 'closes_0' => '20:00']);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->get(self::HOST, '/cemiterio');
+        $this->assertStringContainsString('<dt>Todos os dias</dt>', $this->body());
+        $this->assertStringContainsString('De novembro a fevereiro, fecha às 17h00.', $this->body());
+        $this->get(self::HOST, $hoursUrl);
+        $this->assertStringContainsString('Dia dos Fiéis Defuntos', $this->body());
+        $this->assertSame(['cemetery-' . $cemetery->id], $this->withTenant($this->_tenant, fn () => array_map(fn ($day): string => (string)$day->schedule_key, TableRegistry::get('Hours.SpecialDays')->find()->toArray())));
+
         $this->setFeatures($this->_tenant, ['cemetery' => false]);
         $this->get(self::HOST, '/cemiterio');
         $this->assertSame(404, $this->statusCode());

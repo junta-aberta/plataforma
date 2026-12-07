@@ -8,7 +8,7 @@
                 {Form->render field='form_error'}
                 {Form->render field='name'}
                 {Form->render field='address'}
-                {Form->render field='opening_hours'}
+                {if $entity->id}<p class="text-m-regular">O horário, os dias especiais e os feriados estão em <a href="{$content_url}/{$entity->id}/horario">Horário do cemitério</a>.</p>{/if}
                 {Form->render field='description'}
                 {Form->render field='search_enabled'}
                 {Form->render field='published'}

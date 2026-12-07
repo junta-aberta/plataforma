@@ -63,14 +63,6 @@ class Settings extends App {
                 'maxLength' => 255,
             ],
             [
-                'type' => 'textarea',
-                'name' => 'opening_hours',
-                'label' => 'Horário de atendimento',
-                'description' => 'Uma linha por período, com os dias e as horas separados por dois pontos. Por exemplo: Segunda a sexta: 9h00–12h30 e 14h00–17h30',
-                'maxLength' => 1000,
-                'rows' => 4,
-            ],
-            [
                 'type' => 'select',
                 'name' => 'municipal_holiday_rule',
                 'label' => 'Feriado municipal',

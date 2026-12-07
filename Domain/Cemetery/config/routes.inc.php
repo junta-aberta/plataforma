@@ -19,6 +19,9 @@ use Nata\Routing\Router;
         Router::connect('/cemiterios/novo', ['controller' => 'cemeteries', 'action' => 'add']);
         Router::connect('/cemiterios/:id/editar', ['controller' => 'cemeteries', 'action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/cemiterios/:id/apagar', ['controller' => 'cemeteries', 'action' => 'delete'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/cemiterios/:id/horario', ['controller' => 'cemeteries', 'action' => 'hours'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/cemiterios/:id/horario/dias-especiais', ['controller' => 'cemeteries', 'action' => 'specialDay'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/cemiterios/:id/horario/dias-especiais/:day/apagar', ['controller' => 'cemeteries', 'action' => 'deleteSpecialDay'], ['pass' => ['id', 'day'], 'id' => '[0-9]+', 'day' => '[0-9]+']);
 
         Router::connect('/sepulturas', ['controller' => 'plots', 'action' => 'index']);
         Router::connect('/sepulturas/nova', ['controller' => 'plots', 'action' => 'add']);

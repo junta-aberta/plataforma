@@ -14,6 +14,8 @@ use App\Core\Auth\Roles;
 use App\Core\Files\FileStorage;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use App\Core\Theme\SiteThemes;
+use DateTimeImmutable;
+use DateTimeZone;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
 use TestCase\HttpTestCase;
@@ -169,7 +171,6 @@ class JuntaAdminHttpTest extends HttpTestCase {
             'email' => 'geral@junta.example',
             'phone' => '200 000 001',
             'address' => 'Largo da Junta, 2',
-            'opening_hours' => "Segunda a sexta: 9h00–12h30 e 14h00–17h30\nSábado: 9h00–12h00",
             'primary_color' => '#1d5c4a',
             'secondary_color' => '#b4632a',
         ];
@@ -187,18 +188,93 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $tenant = TableRegistry::get('Tenancy.Tenants')->find()->where(['Tenants.id' => (int)$this->_tenant->id])->first();
         $this->assertSame('Freguesia de Teste Nova', $tenant->name);
         $this->assertSame('#1d5c4a', $tenant->primary_color);
-        $this->assertSame([
-            ['days' => 'Segunda a sexta', 'hours' => '9h00–12h30 e 14h00–17h30'],
-            ['days' => 'Sábado', 'hours' => '9h00–12h00'],
-        ], $tenant->openingHoursLines());
         $this->assertStringEndsWith('.png', (string)$tenant->coat_of_arms_path);
         $this->assertSame('admin-junta.localhost', $tenant->domain);
 
         $this->get(self::HOST, '/');
         $this->assertStringContainsString('Freguesia de Teste Nova', $this->body());
-        // Each interval of the hours on one line (never broken in the middle).
-        $this->assertStringContainsString('<span class="whitespace-nowrap">9h00–12h30</span> e <span class="whitespace-nowrap">14h00–17h30</span>', $this->body());
     }
+
+/**
+ * Opening hours (/gestao/horario): only the junta admin; the week is checked
+ * (a period needs both times, closes after it opens, the two do not overlap)
+ * and shown in the footer, consecutive equal days together; a special day
+ * replaces the week (closed or other hours) and is deleted.
+ *
+ * @return void
+ */
+    public function testOpeningHours(): void {
+        $this->_login('staff@junta.example');
+        $this->get(self::HOST, '/gestao/horario');
+        $this->assertSame(403, $this->statusCode());
+        $this->post(self::HOST, '/sair', ['auth__logout' => ['logout' => '1']]);
+
+        $this->_login('admin@junta.example');
+        $this->get(self::HOST, '/gestao');
+        $this->assertStringContainsString('href="/gestao/horario"', $this->body(), 'In the menu «Configuração».');
+        $this->get(self::HOST, '/gestao/horario');
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('name="hours[1][0][opens]"', $this->body());
+
+        $week = [];
+        foreach ([1, 2, 3, 4, 5] as $weekday) {
+            $week[$weekday] = [['opens' => '09:00', 'closes' => '12:30'], ['opens' => '14:00', 'closes' => '17:30']];
+        }
+        $refused = $week;
+        $refused[2][1] = ['opens' => '14:00', 'closes' => ''];
+        $refused[3][0] = ['opens' => '12:00', 'closes' => '09:00'];
+        $refused[4][1] = ['opens' => '12:00', 'closes' => '17:30'];
+        $this->post(self::HOST, '/gestao/horario', ['hours' => $refused, 'note' => '']);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Escreva a hora a que abre e a hora a que fecha.', $this->body());
+        $this->assertStringContainsString('A hora de fecho tem de ser depois da hora de abertura.', $this->body());
+        $this->assertStringContainsString('Os dois períodos não se podem sobrepor.', $this->body());
+        $this->assertStringContainsString('value="12:00"', $this->body(), 'What was typed is shown again.');
+
+        $week[6] = [['opens' => '09:00', 'closes' => '12:00'], ['opens' => '00:00', 'closes' => '00:00']];
+        $this->post(self::HOST, '/gestao/horario', ['hours' => $week, 'note' => 'Em agosto, só de manhã.']);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $tenant = TableRegistry::get('Tenancy.Tenants')->find()->where(['Tenants.id' => (int)$this->_tenant->id])->first();
+        $hours = $tenant->openingHours();
+        $this->assertSame([['09:00', '12:30'], ['14:00', '17:30']], $hours->week()[1]);
+        $this->assertSame([['09:00', '12:00']], $hours->week()[6], '00:00 to 00:00 is no period.');
+        $this->assertSame([], $hours->week()[7]);
+        $this->assertSame('Em agosto, só de manhã.', $hours->note());
+
+        $this->get(self::HOST, '/');
+        $body = $this->body();
+        $this->assertStringContainsString('<dt>Segunda a sexta</dt>', $body);
+        // Each period on one line (never broken in the middle).
+        $this->assertStringContainsString('<span class="whitespace-nowrap">9h00–12h30</span> e <span class="whitespace-nowrap">14h00–17h30</span>', $body);
+        $this->assertStringContainsString('<dt>Sábado</dt>', $body);
+        $this->assertStringContainsString('<dt>Domingo</dt>', $body);
+        $this->assertStringContainsString('Em agosto, só de manhã.', $body);
+        $this->assertMatchesRegularExpression('/(Aberto agora|Fechado (agora|hoje))/', $body);
+
+        // A special day tomorrow: refused without a name, then closed; shown in the footer.
+        $tomorrow = (new DateTimeImmutable('tomorrow', new DateTimeZone('Europe/Lisbon')))->format('Y-m-d');
+        $this->post(self::HOST, '/gestao/horario/dias-especiais', ['date' => $tomorrow, 'label' => '', 'closed' => '1']);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Diga o que é este dia', $this->body());
+        $this->post(self::HOST, '/gestao/horario/dias-especiais', ['date' => $tomorrow, 'label' => 'Formação do pessoal', 'closed' => '1']);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->get(self::HOST, '/');
+        $this->assertStringContainsString('Formação do pessoal, fechado', $this->body());
+
+        // The same date again: other hours, the same row.
+        $this->post(self::HOST, '/gestao/horario/dias-especiais', ['date' => $tomorrow, 'label' => 'Formação do pessoal', 'opens_0' => '14:00', 'closes_0' => '16:00']);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $days = $this->_inTenant(fn () => TableRegistry::get('Hours.SpecialDays')->find()->toArray());
+        $this->assertCount(1, $days);
+        $this->get(self::HOST, '/');
+        $this->assertStringContainsString('Formação do pessoal, <span class="whitespace-nowrap">14h00–16h00</span>', $this->body());
+
+        $this->get(self::HOST, '/gestao/horario');
+        $this->post(self::HOST, '/gestao/horario/dias-especiais/' . $days[0]->id . '/apagar');
+        $this->assertSame(303, $this->statusCode());
+        $this->assertSame(0, $this->_inTenant(fn () => TableRegistry::get('Hours.SpecialDays')->find()->count()));
+    }
+
 
 /**
  * The style of the site and the cover photo: chosen in /gestao/freguesia (a

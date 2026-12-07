@@ -41,14 +41,6 @@ class Main extends App {
             ],
             [
                 'type' => 'textarea',
-                'name' => 'opening_hours',
-                'label' => 'Horário',
-                'description' => 'Uma linha por período. Por exemplo: Todos os dias: 8h00–18h00 (no inverno até às 17h00).',
-                'maxLength' => 1000,
-                'rows' => 3,
-            ],
-            [
-                'type' => 'textarea',
                 'name' => 'description',
                 'label' => 'Informação',
                 'description' => 'Regras de visita, contactos do coveiro, como pedir uma inumação. Separe os parágrafos com uma linha em branco.',

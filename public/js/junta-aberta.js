@@ -530,3 +530,278 @@
         init();
     }
 }());
+
+/*
+ * Opening hours in the management (Admin/shared/_opening_hours.tpl, design
+ * copied from aobalcao). Everything here only MOVES values between the week's
+ * own time fields: «Mudar vários dias de uma vez» (phone), the «Aberto»
+ * switch, «Copiar para…», the × of a period; and redraws the summary. The
+ * server reads only the fields, so without this script the page is still the
+ * whole form. Also: «Fechado todo o dia» of a special day greys its times out
+ * (the server ignores them when it is checked).
+ */
+(function () {
+    'use strict';
+
+    var DEFAULT_RANGES = [['09:00', '12:30'], ['14:00', '17:30']];
+
+    function slotInputs(row, slot) {
+        var box = row.querySelector('[data-hours-slot="' + slot + '"]');
+        return box ? Array.prototype.slice.call(box.querySelectorAll('input[type="time"]')) : [];
+    }
+
+    function readRow(row) {
+        return [0, 1].map(function (slot) {
+            var inputs = slotInputs(row, slot);
+            var opens = inputs[0] ? inputs[0].value.slice(0, 5) : '';
+            var closes = inputs[1] ? inputs[1].value.slice(0, 5) : '';
+            // 00:00 to 00:00 is no period (HoursInput::ranges()).
+            if (!opens || !closes || (opens === '00:00' && closes === '00:00')) {
+                return null;
+            }
+            return [opens, closes];
+        });
+    }
+
+    function writeRow(row, ranges) {
+        [0, 1].forEach(function (slot) {
+            var inputs = slotInputs(row, slot);
+            var range = ranges[slot];
+            if (inputs[0]) {
+                inputs[0].value = range ? range[0] : '';
+            }
+            if (inputs[1]) {
+                inputs[1].value = range ? range[1] : '';
+            }
+        });
+    }
+
+    function describe(ranges) {
+        var parts = ranges.filter(function (range) {
+            return range !== null;
+        }).map(function (range) {
+            return range[0] + '–' + range[1];
+        });
+        return parts.length ? parts.join(' e ') : null;
+    }
+
+    function initHours(page) {
+        var grid = page.querySelector('[data-hours-grid]');
+        var rows = Array.prototype.slice.call(page.querySelectorAll('.hours-row'));
+        var summary = page.querySelector('#hours-summary');
+        var editor = page.querySelector('#hours-editor');
+        var wide = window.matchMedia ? window.matchMedia('(min-width: 48rem)') : null;
+
+        Array.prototype.forEach.call(page.querySelectorAll('[data-hours-js]'), function (element) {
+            element.hidden = false;
+        });
+
+        /* On a phone the days are folded under «Acertar dia a dia», unless one
+           has an error: a refusal is never hidden. */
+        if (grid && !(wide && wide.matches) && !grid.querySelector('[aria-invalid="true"]')) {
+            grid.open = false;
+        }
+        if (wide && wide.addEventListener && grid) {
+            wide.addEventListener('change', function () {
+                if (wide.matches) {
+                    grid.open = true;
+                }
+            });
+        }
+
+        function paintRow(row) {
+            var ranges = readRow(row);
+            var open = ranges[0] !== null || ranges[1] !== null;
+            var toggle = row.querySelector('[data-hours-open]');
+            var label = row.querySelector('[data-hours-open-label]');
+            if (toggle) {
+                toggle.checked = open;
+            }
+            if (label) {
+                label.textContent = open ? 'Sim' : 'Não';
+            }
+            row.classList.toggle('is-closed', !open);
+        }
+
+        /* «Segunda a sexta 09:00–12:30 e 14:00–17:30»: consecutive equal days together. */
+        function paintSummary() {
+            if (!summary) {
+                return;
+            }
+            var groups = [];
+            rows.forEach(function (row) {
+                var text = describe(readRow(row));
+                var last = groups[groups.length - 1];
+                if (last && last.text === text) {
+                    last.rows.push(row);
+                } else {
+                    groups.push({ text: text, rows: [row] });
+                }
+            });
+            summary.innerHTML = '';
+            groups.forEach(function (group) {
+                var first = group.rows[0];
+                var last = group.rows[group.rows.length - 1];
+                var name = first.getAttribute('data-day-name');
+                if (groups.length === 1) {
+                    name = 'Todos os dias';
+                } else if (group.rows.length === 2) {
+                    name += ' e ' + last.getAttribute('data-day-name').toLowerCase();
+                } else if (group.rows.length > 2) {
+                    name = first.getAttribute('data-day-name').replace('-feira', '') + ' a ' + last.getAttribute('data-day-name').replace('-feira', '').toLowerCase();
+                }
+                var item = document.createElement('li');
+                var day = document.createElement('span');
+                day.className = 'font-semibold';
+                day.textContent = name;
+                var value = document.createElement('span');
+                value.textContent = group.text === null ? 'Fechado' : group.text;
+                item.appendChild(day);
+                item.appendChild(document.createTextNode(' '));
+                item.appendChild(value);
+                summary.appendChild(item);
+            });
+        }
+
+        function paintAll() {
+            rows.forEach(paintRow);
+            paintSummary();
+        }
+
+        function editorRanges() {
+            if (!editor) {
+                return [null, null];
+            }
+            return [0, 1].map(function (slot) {
+                var box = editor.querySelector('[data-editor-slot="' + slot + '"]');
+                if (!box || box.querySelector('[data-editor-none]').checked) {
+                    return null;
+                }
+                var opens = box.querySelector('[data-editor-opens]').value;
+                var closes = box.querySelector('[data-editor-closes]').value;
+                return opens && closes && opens < closes ? [opens, closes] : null;
+            });
+        }
+
+        function chosenDays() {
+            return Array.prototype.slice.call(editor.querySelectorAll('[data-editor-day][aria-pressed="true"]')).map(function (chip) {
+                return chip.getAttribute('data-editor-day');
+            });
+        }
+
+        var DAY_NAMES = { 1: 'segunda', 2: 'terça', 3: 'quarta', 4: 'quinta', 5: 'sexta', 6: 'sábado', 7: 'domingo' };
+
+        function paintEditor() {
+            var days = chosenDays();
+            var apply = editor.querySelector('[data-editor-apply]');
+            Array.prototype.forEach.call(editor.querySelectorAll('[data-editor-slot]'), function (box) {
+                var none = box.querySelector('[data-editor-none]').checked;
+                Array.prototype.forEach.call(box.querySelectorAll('input[type="time"]'), function (input) {
+                    input.disabled = none;
+                });
+            });
+            apply.disabled = days.length === 0;
+            if (days.length === 0) {
+                apply.textContent = 'Escolha os dias';
+            } else if (days.length === 1) {
+                apply.textContent = 'Aplicar a ' + DAY_NAMES[days[0]];
+            } else {
+                apply.textContent = 'Aplicar aos ' + days.length + ' dias';
+            }
+        }
+
+        if (editor) {
+            editor.addEventListener('click', function (event) {
+                var chip = event.target.closest('[data-editor-day]');
+                if (chip) {
+                    chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+                    paintEditor();
+                    return;
+                }
+                if (event.target.closest('[data-editor-apply]')) {
+                    var ranges = editorRanges();
+                    chosenDays().forEach(function (weekday) {
+                        var row = page.querySelector('.hours-row[data-weekday="' + weekday + '"]');
+                        if (row) {
+                            writeRow(row, ranges);
+                        }
+                    });
+                    paintAll();
+                }
+            });
+            editor.addEventListener('change', paintEditor);
+            paintEditor();
+        }
+
+        page.addEventListener('click', function (event) {
+            var clear = event.target.closest('[data-hours-clear-slot]');
+            if (clear) {
+                Array.prototype.forEach.call(clear.closest('[data-hours-slot]').querySelectorAll('input[type="time"]'), function (input) {
+                    input.value = '';
+                });
+                paintAll();
+                return;
+            }
+            var copy = event.target.closest('[data-copy-apply]');
+            if (copy) {
+                var menu = copy.closest('[data-copy-menu]');
+                var source = readRow(copy.closest('.hours-row'));
+                Array.prototype.forEach.call(menu.querySelectorAll('[data-copy-target]:checked'), function (box) {
+                    var row = page.querySelector('.hours-row[data-weekday="' + box.value + '"]');
+                    if (row) {
+                        writeRow(row, source);
+                    }
+                    box.checked = false;
+                });
+                menu.open = false;
+                paintAll();
+            }
+        });
+
+        page.addEventListener('change', function (event) {
+            var toggle = event.target.closest('[data-hours-open]');
+            if (toggle) {
+                var row = toggle.closest('.hours-row');
+                if (toggle.checked) {
+                    var ranges = editorRanges();
+                    writeRow(row, ranges[0] || ranges[1] ? ranges : DEFAULT_RANGES);
+                } else {
+                    writeRow(row, [null, null]);
+                }
+                paintAll();
+                return;
+            }
+            if (event.target.closest('.hours-row') && event.target.matches('input[type="time"]')) {
+                paintAll();
+            }
+            var closed = event.target.closest('[data-special-closed]');
+            if (closed) {
+                paintSpecial(closed.closest('[data-special-form]'));
+            }
+        });
+
+        function paintSpecial(form) {
+            var closed = form.querySelector('[data-special-closed]');
+            var hours = form.querySelector('[data-special-hours]');
+            if (closed && hours) {
+                hours.classList.toggle('is-disabled', closed.checked);
+                Array.prototype.forEach.call(hours.querySelectorAll('input'), function (input) {
+                    input.disabled = closed.checked;
+                });
+            }
+        }
+
+        Array.prototype.forEach.call(page.querySelectorAll('[data-special-form]'), paintSpecial);
+        paintAll();
+    }
+
+    function init() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-hours-page]'), initHours);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+}());

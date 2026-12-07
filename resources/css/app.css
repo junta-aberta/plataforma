@@ -3957,3 +3957,381 @@
     border-bottom: 2px solid var(--tenant-primary-ui);
   }
 }
+
+/*
+ * Opening hours on the public pages (shared/_opening_hours.tpl): «Aberto
+ * agora» with a dot (the words say it; the colour only helps), the note and
+ * the days with other hours.
+ */
+.opening-status {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-8);
+  font-weight: 600;
+}
+
+.opening-status::before {
+  content: "";
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 9999px;
+  background-color: var(--color-neutral-500);
+}
+
+.opening-status.is-open::before {
+  background-color: var(--color-success-700);
+}
+
+.opening-exceptions ul {
+  margin-top: 4px;
+  padding-left: var(--spacing-24);
+  list-style: disc;
+}
+
+.site-footer .opening-status,
+.site-footer .opening-note,
+.site-footer .opening-exceptions {
+  margin-top: var(--spacing-8);
+  color: var(--color-neutral-200);
+}
+
+.site-footer .opening-status {
+  color: var(--color-white);
+}
+
+.site-footer .opening-status.is-open::before {
+  background-color: var(--color-success-300);
+}
+
+.site-footer .opening-status::before {
+  background-color: var(--color-neutral-400);
+}
+
+/*
+ * Opening hours in the management (Admin/shared/_opening_hours.tpl), design
+ * copied from aobalcao. The rows of the week are laid out by the width of
+ * THEIR box (container queries), not of the screen:
+ *
+ *   below 30rem  day and «Aberto» on one line, each period under it, named
+ *   from 30rem   the same, with «Copiar para…»; a closed day shows «Fechado
+ *                todo o dia» instead of its fields
+ *   from 53rem   a table: day, switch, 1.º período, 2.º período, copy
+ *
+ * Unlayered, so it wins over the utilities on the same elements. A closed day
+ * is .is-closed (set by junta-aberta.js; by the server when it has no hours).
+ * Without the script the switch and the copy are hidden and every field shows.
+ */
+.hours-editor {
+  margin-top: var(--spacing-24);
+}
+
+.hours-chips {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: var(--spacing-8);
+}
+
+.hours-chip {
+  min-height: 44px;
+  border-radius: var(--radius-8);
+  box-shadow: inset 0 0 0 2px var(--color-neutral-300);
+  background-color: var(--color-white);
+  font-weight: 600;
+}
+
+.hours-chip[aria-pressed="true"] {
+  background-color: var(--color-primary);
+  color: var(--color-primary-contrast);
+  box-shadow: none;
+}
+
+.hours-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--spacing-8);
+  margin-top: var(--spacing-8);
+}
+
+[data-special-slot].hours-pair {
+  grid-template-columns: 6rem minmax(0, 1fr) auto minmax(0, 1fr);
+  margin-top: 0;
+}
+
+.hours-summary li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--spacing-16);
+  padding: var(--spacing-8) 0;
+  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.hours-grid {
+  container-type: inline-size;
+  border: 2px solid var(--color-neutral-200);
+  border-radius: var(--radius-8);
+  background-color: var(--color-white);
+}
+
+.hours-grid-summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--spacing-16);
+  font-weight: 700;
+  color: var(--color-primary-text);
+  cursor: pointer;
+}
+
+.hours-grid[open] > .hours-grid-summary {
+  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.hours-colheads,
+.hours-closed-note {
+  display: none;
+}
+
+.hours-row {
+  display: grid;
+  gap: var(--spacing-8);
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--color-neutral-200);
+  padding: var(--spacing-12, 12px) var(--spacing-16);
+}
+
+.hours-colheads + .hours-row,
+.hours-grid-summary + .hours-colheads + .hours-row {
+  border-top: 0;
+}
+
+.hours-head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-16);
+}
+
+.hours-day {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.hours-open {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.hours-open[hidden],
+.hours-copy[hidden],
+.hours-icon-button[hidden] {
+  display: none;
+}
+
+/* The switch: a checkbox drawn as a track and a knob. */
+.hours-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 2.75rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background-color: var(--color-neutral-400);
+  cursor: pointer;
+  transition: background-color var(--duration-default);
+}
+
+.hours-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 9999px;
+  background-color: var(--color-white);
+  transition: transform var(--duration-default);
+}
+
+.hours-switch:checked {
+  background-color: var(--color-primary);
+}
+
+.hours-switch:checked::after {
+  transform: translateX(1.25rem);
+}
+
+.hours-switch:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.hours-open-text {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.hours-copy {
+  position: relative;
+}
+
+.hours-copy-menu {
+  position: absolute;
+  right: 0;
+  z-index: 30;
+  display: grid;
+  gap: 4px;
+  width: 14rem;
+  margin-top: 4px;
+  padding: var(--spacing-16);
+  border: 2px solid var(--color-neutral-200);
+  border-radius: var(--radius-8);
+  background-color: var(--color-white);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+
+.hours-copy-menu .button {
+  justify-content: center;
+  margin-top: var(--spacing-8);
+}
+
+.hours-icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-8);
+  color: var(--color-primary-text);
+  cursor: pointer;
+  list-style: none;
+}
+
+.hours-icon-button::-webkit-details-marker {
+  display: none;
+}
+
+.hours-icon-button:hover {
+  background-color: var(--color-neutral-100);
+}
+
+.hours-slot {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hours-slot .field {
+  min-width: 0;
+}
+
+.hours-slot-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-neutral-800);
+}
+
+.hours-error:empty {
+  display: none;
+}
+
+.hours-add-summary {
+  cursor: pointer;
+  color: var(--color-primary-text);
+}
+
+[data-special-hours].is-disabled {
+  opacity: 0.45;
+}
+
+@container (min-width: 30rem) {
+  /* Only when the script can open the day again: without it nothing hides. */
+  .js .hours-row.is-closed .hours-slot,
+  .js .hours-row.is-closed .hours-copy {
+    display: none;
+  }
+
+  .js .hours-row.is-closed .hours-closed-note {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    color: var(--color-neutral-700);
+    font-weight: 600;
+  }
+}
+
+@container (min-width: 53rem) {
+  .hours-colheads,
+  .hours-row {
+    grid-template-columns: 9rem 4.5rem minmax(0, 1fr) minmax(0, 1fr) 3rem;
+    column-gap: var(--spacing-16);
+    align-items: center;
+  }
+
+  .hours-colheads {
+    display: grid;
+    min-height: 44px;
+    padding: 0 var(--spacing-16);
+    background-color: var(--color-neutral-50);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .hours-head {
+    display: contents;
+  }
+
+  .hours-day {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .hours-open {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .hours-open-text,
+  .hours-slot-name {
+    display: none;
+  }
+
+  .hours-slot {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  }
+
+  .hours-slot[data-hours-slot="0"] {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .hours-slot[data-hours-slot="1"] {
+    grid-column: 4;
+    grid-row: 1;
+  }
+
+  .hours-closed-note {
+    grid-column: 3 / span 2;
+    grid-row: 1;
+  }
+
+  .hours-copy {
+    grid-column: 5;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .hours-error {
+    grid-column: 3 / span 3;
+  }
+}

@@ -7,6 +7,7 @@
 
 namespace App\Core\Tenancy\Model\Entity;
 
+use App\Core\Hours\OpeningHours;
 use Nata\ORM\Entity;
 
 /**
@@ -27,33 +28,19 @@ use Nata\ORM\Entity;
  * @property string|null $email
  * @property string|null $phone
  * @property string|null $address
- * @property string|array|null $opening_hours JSON: [{"days": "...", "hours": "..."}]
+ * @property string|array|null $opening_hours The week (App\Core\Hours\OpeningHours), JSON.
+ * @property string|null $opening_hours_note
  * @property bool $active
  */
 class Tenant extends Entity {
 
 /**
- * Lines of the opening hours.
+ * The opening hours of the junta.
  *
- * @return array<int, array{days: string, hours: string}>
+ * @return \App\Core\Hours\OpeningHours
  */
-    public function openingHoursLines(): array {
-        $openingHours = $this->get('opening_hours');
-        if (is_string($openingHours)) {
-            $openingHours = json_decode($openingHours, true);
-        }
-        if (!is_array($openingHours)) {
-            return [];
-        }
-
-        $lines = [];
-        foreach ($openingHours as $line) {
-            if (is_array($line) && isset($line['days'], $line['hours'])) {
-                $lines[] = ['days' => (string)$line['days'], 'hours' => (string)$line['hours']];
-            }
-        }
-
-        return $lines;
+    public function openingHours(): OpeningHours {
+        return new OpeningHours(OpeningHours::JUNTA, $this->get('opening_hours'), $this->get('opening_hours_note'));
     }
 
 }

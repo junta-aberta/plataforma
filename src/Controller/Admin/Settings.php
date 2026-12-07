@@ -22,7 +22,7 @@ use Nata\ORM\TableRegistry;
 
 /**
  * Identity and contacts of the tenant (/gestao/freguesia), for its junta admin:
- * name, contacts, opening hours, colours, coat of arms, the style of the site
+ * name, contacts, colours, coat of arms, the style of the site
  * (SiteThemes) and the cover photo.
  *
  * The coat of arms is a public file: only PNG, JPEG or WebP (an SVG sent by a
@@ -79,10 +79,6 @@ class Settings extends App {
     public function index() {
         $this->_title('Dados da freguesia');
         $tenant = TenantContext::current();
-        $lines = [];
-        foreach ($tenant->openingHoursLines() as $line) {
-            $lines[] = $line['days'] . ': ' . $line['hours'];
-        }
         $cover = self::coverEntity($tenant);
         $this->_imageForm($cover);
         $form = $this->Form->get('Tenant/Settings', ['action' => '/gestao/freguesia', 'data' => [
@@ -90,7 +86,6 @@ class Settings extends App {
             'email' => (string)$tenant->email,
             'phone' => (string)$tenant->phone,
             'address' => (string)$tenant->address,
-            'opening_hours' => implode("\n", $lines),
             'municipal_holiday_rule' => self::holidayRule((string)$tenant->municipal_holiday),
             'municipal_holiday_date' => self::holidayDate((string)$tenant->municipal_holiday),
             'primary_color' => (string)$tenant->primary_color,
@@ -160,7 +155,6 @@ class Settings extends App {
             'email' => trim((string)$data['email']) ?: null,
             'phone' => trim((string)$data['phone']) ?: null,
             'address' => trim((string)$data['address']) ?: null,
-            'opening_hours' => json_encode(self::parseOpeningHours((string)$data['opening_hours']), JSON_UNESCAPED_UNICODE),
             'municipal_holiday' => $municipalHoliday,
             'primary_color' => Contrast::normalize((string)$data['primary_color']),
             'secondary_color' => Contrast::normalize((string)$data['secondary_color']),
@@ -206,27 +200,6 @@ class Settings extends App {
  */
     private static function _scalar(mixed $value): mixed {
         return is_array($value) ? ($value === [] ? null : reset($value)) : $value;
-    }
-
-/**
- * Opening hours typed one period per line ("Segunda a sexta: 9h00–17h00"),
- * as stored (list of days/hours). A line without a colon is kept as days.
- *
- * @param string $text Text of the form.
- * @return array<int, array{days: string, hours: string}>
- */
-    public static function parseOpeningHours(string $text): array {
-        $lines = [];
-        foreach (preg_split('/\R/', $text) ?: [] as $line) {
-            $line = trim($line);
-            if ($line === '') {
-                continue;
-            }
-            [$days, $hours] = array_map('trim', explode(':', $line, 2) + [1 => '']);
-            $lines[] = ['days' => $days, 'hours' => $hours];
-        }
-
-        return $lines;
     }
 
 /**

@@ -89,6 +89,35 @@ class Holidays {
     }
 
 /**
+ * Name of a national holiday (pt-PT), or null for any other date (a
+ * municipal or regional holiday is named by whoever shows it).
+ *
+ * @param string $date Y-m-d.
+ * @return string|null
+ */
+    public static function nationalName(string $date): ?string {
+        $year = (int)substr($date, 0, 4);
+        $easter = self::easter($year);
+        $names = [
+            sprintf('%04d-01-01', $year) => 'Ano Novo',
+            self::_offset($easter, -2) => 'Sexta-feira Santa',
+            $easter => 'Páscoa',
+            sprintf('%04d-04-25', $year) => 'Dia da Liberdade',
+            sprintf('%04d-05-01', $year) => 'Dia do Trabalhador',
+            self::_offset($easter, 60) => 'Corpo de Deus',
+            sprintf('%04d-06-10', $year) => 'Dia de Portugal',
+            sprintf('%04d-08-15', $year) => 'Assunção de Nossa Senhora',
+            sprintf('%04d-10-05', $year) => 'Implantação da República',
+            sprintf('%04d-11-01', $year) => 'Dia de Todos os Santos',
+            sprintf('%04d-12-01', $year) => 'Restauração da Independência',
+            sprintf('%04d-12-08', $year) => 'Imaculada Conceição',
+            sprintf('%04d-12-25', $year) => 'Natal',
+        ];
+
+        return $names[$date] ?? null;
+    }
+
+/**
  * Whether a municipal holiday rule is valid.
  *
  * @param string $rule Rule.

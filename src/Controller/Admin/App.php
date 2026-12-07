@@ -88,7 +88,7 @@ class App extends BaseApp {
  * requests is on) at the top, then the groups (MENU_GROUPS) with one entry per
  * enabled feature whose module registered a management path
  * (Features.adminUrls.<feature>, in the module's bootstrap), in the order of
- * the features. A junta admin also gets the accounts, the tenant's data and
+ * the features. A junta admin also gets the accounts, the tenant's data, the opening hours and
  * the legal information. `current` marks the entry of the current path (the
  * home only on itself; a section also on its sub-pages) and its group; a
  * group without entries is left out.
@@ -118,6 +118,7 @@ class App extends BaseApp {
         }
         if ($isJuntaAdmin) {
             $entries['settings'][] = ['name' => 'Dados da freguesia', 'url' => '/gestao/freguesia'];
+            $entries['settings'][] = ['name' => 'Horário', 'url' => '/gestao/horario'];
             $entries['settings'][] = ['name' => 'Informação legal', 'url' => '/gestao/informacao'];
             $entries['settings'][] = ['name' => 'Utilizadores', 'url' => '/gestao/utilizadores'];
         }

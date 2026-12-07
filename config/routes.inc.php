@@ -80,6 +80,9 @@ use Nata\Routing\Router;
     Router::scope('/gestao', ['prefix' => 'admin'], function () {
         Router::connect('/', ['controller' => 'dashboard', 'action' => 'index']);
         Router::connect('/freguesia', ['controller' => 'settings', 'action' => 'index']);
+        Router::connect('/horario', ['controller' => 'hours', 'action' => 'index']);
+        Router::connect('/horario/dias-especiais', ['controller' => 'hours', 'action' => 'specialDay']);
+        Router::connect('/horario/dias-especiais/:id/apagar', ['controller' => 'hours', 'action' => 'deleteSpecialDay'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/informacao', ['controller' => 'information', 'action' => 'index']);
         Router::connect('/utilizadores', ['controller' => 'users', 'action' => 'index']);
         Router::connect('/utilizadores/nova', ['controller' => 'users', 'action' => 'add']);

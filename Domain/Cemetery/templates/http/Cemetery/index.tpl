@@ -40,16 +40,18 @@
     {foreach $cemeteries as $cemetery}
     <section aria-labelledby="cemetery-{$cemetery->id}" class="mt-48 max-w-prose">
         <h2 id="cemetery-{$cemetery->id}" class="text-xl-bold">{$cemetery->name|escape}</h2>
+        {if $cemetery->address}
         <dl class="mt-16 grid grid-cols-[auto_1fr] gap-x-24 gap-y-8 text-m-regular">
-            {if $cemetery->address}
             <dt class="font-semibold">Morada</dt>
             <dd>{$cemetery->address|escape}</dd>
-            {/if}
-            {if $cemetery->opening_hours}
-            <dt class="font-semibold">Horário</dt>
-            <dd>{$cemetery->opening_hours|escape|nl2br nofilter}</dd>
-            {/if}
         </dl>
+        {/if}
+        {if $cemetery_hours[$cemetery->id].set || $cemetery_hours[$cemetery->id].note}
+        <h3 class="mt-24 text-m-bold">Horário</h3>
+        <div class="mt-8 flex flex-col gap-8 text-m-regular">
+            {include file='shared/_opening_hours.tpl' hours=$cemetery_hours[$cemetery->id] list_class='grid grid-cols-[auto_1fr] gap-x-16 gap-y-8 [&_dt]:font-semibold'}
+        </div>
+        {/if}
         {if $cemetery->description}
         <div class="mt-16 text-m-regular">{Content->paragraphs text=$cemetery->description}</div>
         {/if}

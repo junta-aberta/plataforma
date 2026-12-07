@@ -165,7 +165,7 @@ class App extends Controller {
             'menu' => PublicMenu::forCurrentTenant($currentPath),
             'is_home' => $currentPath === '/',
             'current_path' => $currentPath,
-            'opening_hours' => $tenant->openingHoursLines(),
+            'opening_hours' => $tenant->openingHours()->display(7),
             'maintainer' => self::maintainer(),
             'css_version' => self::assetVersion('css/app.css'),
             'asset_versions' => self::scriptVersions(),
