@@ -44,7 +44,7 @@ class SearchHttpTest extends HttpTestCase {
         $this->setFeatures($this->_tenant, ['news' => true, 'pages' => true, 'directory' => true, 'events' => false]);
         $this->withTenant($this->_tenant, function () {
             $news = TableRegistry::get('News.NewsItems');
-            $news->save(['title' => 'Feira de Natal no largo', 'slug' => 'feira-natal', 'summary' => 'Bancas e música.', 'body' => 'Texto.', 'published_at' => '2026-11-01 10:00:00']);
+            $news->save(['title' => 'Feira de Natal no largo', 'slug' => 'feira-natal', 'summary' => 'Bancas e música.', 'body' => 'Texto.', 'status' => 'published', 'published_at' => '2026-11-01 10:00:00']);
             $news->save(['title' => 'Feira de Natal (rascunho)', 'slug' => 'feira-rascunho', 'body' => 'Texto.', 'published_at' => null]);
             TableRegistry::get('Pages.Pages')->save(['title' => 'História', 'slug' => 'historia', 'body' => 'A feira anual começou em 1900.', 'published' => 1]);
             TableRegistry::get('Directory.DirectoryEntries')->save(['category' => 'pharmacy', 'name' => 'Farmácia da Feira', 'phone' => '200 000 010', 'published' => 1]);
@@ -52,7 +52,7 @@ class SearchHttpTest extends HttpTestCase {
         });
         $other = $this->createTenant('pesquisa-outra');
         $this->setFeatures($other, ['news' => true]);
-        $this->withTenant($other, fn () => TableRegistry::get('News.NewsItems')->save(['title' => 'Feira da outra freguesia', 'slug' => 'feira-outra', 'body' => 'Texto.', 'published_at' => '2026-11-01 10:00:00']));
+        $this->withTenant($other, fn () => TableRegistry::get('News.NewsItems')->save(['title' => 'Feira da outra freguesia', 'slug' => 'feira-outra', 'body' => 'Texto.', 'status' => 'published', 'published_at' => '2026-11-01 10:00:00']));
     }
 
 /**

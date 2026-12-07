@@ -51,7 +51,8 @@ use Throwable;
  * {path, category, column} is stored as a public file, its path in `column`; an issue or a contact message without `token_hash` gets a random one; an office term's `members`
  * are the members of its orgaos; a record's `children` are rows of other
  * tables that point at it (_saveChildren()); a service's `fields` are the questions of its
- * form; a service request's `service_slug` becomes its `service_id`; a record's `inbox` {type, reference, title,
+ * form; a service request's `service_slug` becomes its `service_id`; a news item's `category_slug` becomes its
+ * `category_id` (the news_categories come first) and `author_email` its `author_id`; a record's `inbox` {type, reference, title,
  * name, email, status, response, ...} puts it in the inbox, without emails).
  */
 class Seed extends App {
@@ -69,6 +70,7 @@ class Seed extends App {
  * @var array<string, string>
  */
     private const CONTENT_TABLES = [
+        'news_categories' => 'News.NewsCategories',
         'news_items' => 'News.NewsItems',
         'notices' => 'Notices.Notices',
         'events' => 'Events.Events',
@@ -352,6 +354,22 @@ class Seed extends App {
                 }
                 if (in_array($type, ['issues', 'contact_requests'], true) && !isset($record['token_hash'])) {
                     $record['token_hash'] = hash('sha256', random_bytes(32));
+                }
+                if (isset($record['author_email'])) {
+                    $author = TableRegistry::get('Auth.Users')->find()->where(['Users.email' => Email::normalize((string)$record['author_email'])])->first();
+                    if ($author === null) {
+                        throw new InvalidArgumentException(sprintf('Seed: no account %s for a %s record.', $record['author_email'], $type));
+                    }
+                    $record['author_id'] = (int)$author->id;
+                    unset($record['author_email']);
+                }
+                if (isset($record['category_slug'])) {
+                    $category = TableRegistry::get('News.NewsCategories')->find()->where(['NewsCategories.slug' => (string)$record['category_slug']])->first();
+                    if ($category === null) {
+                        throw new InvalidArgumentException(sprintf('Seed: no news category %s for a %s record.', $record['category_slug'], $type));
+                    }
+                    $record['category_id'] = (int)$category->id;
+                    unset($record['category_slug']);
                 }
                 if (isset($record['service_slug'])) {
                     $service = TableRegistry::get('Services.Services')->find()->where(['Services.slug' => (string)$record['service_slug']])->first();

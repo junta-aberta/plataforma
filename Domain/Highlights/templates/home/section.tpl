@@ -7,6 +7,27 @@
    The link is the title. *}
 <section aria-labelledby="home-highlights" class="content home-highlights">
     <h2 id="home-highlights" class="section-title">Em destaque</h2>
+    {if $section.featured}
+    {* Content of another module marked to be shown large (App\Core\Home\FeaturedContent). *}
+    {$featured = $section.featured}
+    {if $featured.row && $featured.row->hasLargeImage()}
+    <article class="highlight-large">
+        {Images->img row=$featured.row sizes='(min-width: 768px) 600px, 100vw' class='highlight-large-image' eager=true}
+        <div class="highlight-large-text">
+            {if $featured.label}<p class="kicker">{$featured.label|escape}</p>{/if}
+            <h3 class="highlight-large-title"><a href="{$featured.url|escape}">{$featured.title|escape}</a></h3>
+            {if $featured.subtitle}<p class="highlight-large-subtitle">{$featured.subtitle|escape}</p>{/if}
+        </div>
+    </article>
+    {else}
+    <article class="highlight-large-text-only">
+        {if $featured.label}<p class="kicker">{$featured.label|escape}</p>{/if}
+        <h3 class="highlight-large-title"><a href="{$featured.url|escape}">{$featured.title|escape}</a></h3>
+        {if $featured.subtitle}<p class="highlight-large-subtitle">{$featured.subtitle|escape}</p>{/if}
+        <a href="{$featured.url|escape}" class="more-link">Ler mais<span class="sr-only">: {$featured.title|escape}</span></a>
+    </article>
+    {/if}
+    {/if}
     {if $section.large}
     {$item = $section.large}
     {if $item->hasLargeImage()}

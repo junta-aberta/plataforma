@@ -47,6 +47,13 @@ class NewsAdminHttpTest extends HttpTestCase {
     private const FORM = 'news_item__main';
 
 /**
+ * Field names of the form of the actions (trash, restore).
+ *
+ * @var string
+ */
+    private const ACTION = 'news_item__action';
+
+/**
  * Tenant of the test.
  *
  * @var \App\Core\Tenancy\Model\Entity\Tenant
@@ -108,86 +115,285 @@ class NewsAdminHttpTest extends HttpTestCase {
     }
 
 /**
- * Create a scheduled news item (Lisbon time stored in UTC), with a unique slug;
- * edit it (the slug stays); delete it after the confirmation.
+ * The workflow of an executivo: a draft (the editor stays open, the text is
+ * cleaned, the author is recorded), scheduled for a day and an hour in Lisbon
+ * time, published now (the date and the address stay), private (only by its
+ * link), to the trash and back, and deleted for good only from the trash.
  *
  * @return void
  */
-    public function testCreateEditAndDelete(): void {
+    public function testDraftSchedulePublishAndTrash(): void {
         $this->withTenant($this->_tenant, fn () => TableRegistry::get('News.NewsItems')->save(['title' => 'Outra notícia', 'slug' => 'feira-anual']));
-        $this->_login('funcionario@exemplo.pt');
+        $executivo = $this->_account('executivo@exemplo.pt', Roles::EXECUTIVO);
+        $this->_login('executivo@exemplo.pt');
 
         $this->get(self::HOST, '/gestao/noticias/nova');
         $this->assertSame(200, $this->statusCode());
-        $this->assertStringContainsString('name="' . self::FORM . '[title]"', $this->body());
-        $this->assertStringContainsString('type="datetime-local"', $this->body());
+        foreach (['name="' . self::FORM . '[title]"', 'form-text-editor', 'name="' . self::FORM . '[when]"', 'type="time"', 'formaction="?acao=rascunho"', 'formaction="/gestao/noticias/pre-visualizar" formtarget="_blank"', 'formaction="?acao=publicar"', '0 de 200 caracteres'] as $expected) {
+            $this->assertStringContainsString($expected, $this->body());
+        }
+        $this->assertStringNotContainsString('Mover para o lixo', $this->body(), 'A new news item cannot go to the trash.');
 
         // Required title.
-        $this->post(self::HOST, '/gestao/noticias/nova', [self::FORM => ['title' => '', 'summary' => '', 'body' => '', 'published_at' => '']]);
+        $this->post(self::HOST, '/gestao/noticias/nova?acao=rascunho', [self::FORM => ['title' => '', 'body' => '']]);
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('aria-invalid="true"', $this->body());
         $this->assertSame(1, $this->_count());
 
-        $this->post(self::HOST, '/gestao/noticias/nova', [self::FORM => [
+        $this->post(self::HOST, '/gestao/noticias/nova?acao=rascunho', [self::FORM => [
             'title' => 'Feira Anual',
             'summary' => 'Resumo.',
-            'body' => "Parágrafo um.\n\nParágrafo dois.",
-            'published_at' => '2099-07-15T10:30',
+            'body' => '<p>Parágrafo <strong>um</strong>.</p><p><br></p><script>alert(1)</script><p>Parágrafo dois.</p>',
+            'when' => 'now',
         ]]);
         $this->assertSame(303, $this->statusCode());
-        $this->assertStringEndsWith('/gestao/noticias', (string)$this->location());
-        $this->assertSame(2, $this->_count(), 'The existing news item with the same slug was not replaced.');
-
         $created = $this->_find('Feira Anual');
+        $this->assertStringEndsWith('/gestao/noticias/' . $created->id . '/editar', (string)$this->location(), 'The editor stays open.');
+        $this->assertSame(2, $this->_count(), 'The existing news item with the same slug was not replaced.');
         $this->assertSame('feira-anual-2', $created->slug);
-        $this->assertSame('2099-07-15 09:30:00', $this->_utcString($created->published_at), 'Lisbon summer time (UTC+1) stored in UTC.');
-
-        $this->get(self::HOST, '/gestao/noticias');
-        $this->assertStringContainsString('Notícia guardada.', $this->body());
-        $this->assertStringContainsString('Agendada', $this->body());
-        $this->get(self::HOST, '/gestao/noticias');
-        $this->assertStringNotContainsString('Notícia guardada.', $this->body(), 'The message is shown once.');
-
-        $this->get(self::HOST, '/noticias/feira-anual-2');
-        $this->assertSame(404, $this->statusCode(), 'Scheduled: not public yet.');
+        $this->assertSame('draft', $created->status);
+        $this->assertNull($created->published_at);
+        $this->assertSame('<p>Parágrafo <strong>um</strong>.</p><p>Parágrafo dois.</p>', $created->body);
+        $this->assertSame((int)$executivo->id, (int)$created->author_id);
 
         $this->get(self::HOST, '/gestao/noticias/' . $created->id . '/editar');
-        $this->assertStringContainsString('value="2099-07-15T10:30"', $this->body(), 'Shown in Lisbon time.');
-        $this->post(self::HOST, '/gestao/noticias/' . $created->id . '/editar', [self::FORM => [
-            'title' => 'Feira Anual renovada',
-            'summary' => 'Resumo.',
-            'body' => 'Texto.',
-            'published_at' => '2020-01-10T10:00',
+        $this->assertStringContainsString('Rascunho guardado.', $this->body());
+        $this->assertStringContainsString('Rascunho guardado às ', $this->body());
+        $this->assertStringContainsString('data-autosave-url="/gestao/noticias/' . $created->id . '/guardar-rascunho"', $this->body());
+        $this->assertStringContainsString('Criada por Conta executivo@exemplo.pt', $this->body());
+        $this->assertStringContainsString('Mover para o lixo', $this->body());
+
+        // Scheduled (Lisbon summer time, UTC+1).
+        $this->post(self::HOST, '/gestao/noticias/' . $created->id . '/editar?acao=publicar', [self::FORM => [
+            'title' => 'Feira Anual', 'body' => '<p>Texto.</p>', 'when' => 'schedule', 'publish_date' => '', 'publish_time' => '',
+        ]]);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Indique o dia e a hora da publicação.', $this->body());
+        $this->post(self::HOST, '/gestao/noticias/' . $created->id . '/editar?acao=publicar', [self::FORM => [
+            'title' => 'Feira Anual', 'body' => '<p>Texto.</p>', 'when' => 'schedule', 'publish_date' => '2099-07-15', 'publish_time' => '10:30', 'visibility' => 'public',
         ]]);
         $this->assertSame(303, $this->statusCode());
-        $edited = $this->_find('Feira Anual renovada');
-        $this->assertSame('feira-anual-2', $edited->slug, 'The public address does not change.');
+        $scheduled = $this->_find('Feira Anual');
+        $this->assertSame('published', $scheduled->status);
+        $this->assertSame('2099-07-15 09:30:00', $this->_utcString($scheduled->published_at));
+        $this->get(self::HOST, '/gestao/noticias/' . $created->id . '/editar');
+        $this->assertStringContainsString('Notícia agendada para 15 de julho de 2099, às 10:30.', $this->body());
+        $this->assertStringContainsString('value="2099-07-15"', $this->body());
+        $this->assertStringContainsString('value="10:30"', $this->body());
+        $this->assertMatchesRegularExpression('#data-publish-button[^>]*>Agendar</button>#', $this->body());
+        $this->get(self::HOST, '/noticias/feira-anual-2');
+        $this->assertSame(404, $this->statusCode(), 'Scheduled: not public yet.');
+        $this->get(self::HOST, '/gestao/noticias?estado=agendadas');
+        $this->assertStringContainsString('Feira Anual', $this->body());
+        $this->assertStringContainsString('admin-tab-count">(1)', $this->body());
+
+        // Published now.
+        $this->post(self::HOST, '/gestao/noticias/' . $created->id . '/editar?acao=publicar', [self::FORM => [
+            'title' => 'Feira Anual renovada', 'body' => '<p>Texto.</p>', 'when' => 'now', 'visibility' => 'public',
+        ]]);
+        $this->assertSame(303, $this->statusCode());
+        $published = $this->_find('Feira Anual renovada');
+        $this->assertSame('feira-anual-2', $published->slug, 'The public address does not change.');
+        $this->assertLessThan(60, abs(strtotime($this->_utcString($published->published_at) . ' UTC') - time()));
+        $this->get(self::HOST, '/noticias/feira-anual-2');
+        $this->assertSame(200, $this->statusCode());
+        $this->get(self::HOST, '/gestao/noticias/' . $created->id . '/editar');
+        $this->assertStringContainsString('Notícia publicada.', $this->body());
+        $this->assertStringContainsString('Manter a data de publicação', $this->body());
+        $this->assertStringContainsString('Mudar para rascunho', $this->body());
+
+        // Private: out of the list, open by its link.
+        $this->post(self::HOST, '/gestao/noticias/' . $created->id . '/editar?acao=publicar', [self::FORM => [
+            'title' => 'Feira Anual renovada', 'body' => '<p>Texto.</p>', 'when' => 'now', 'visibility' => 'private',
+        ]]);
+        $this->assertSame('private', $this->_find('Feira Anual renovada')->status);
+        $this->assertSame($this->_utcString($published->published_at), $this->_utcString($this->_find('Feira Anual renovada')->published_at), 'The date stays.');
+        $this->get(self::HOST, '/noticias');
+        $this->assertStringNotContainsString('Feira Anual renovada', $this->body());
         $this->get(self::HOST, '/noticias/feira-anual-2');
         $this->assertSame(200, $this->statusCode());
 
+        // Trash and back.
+        $this->post(self::HOST, '/gestao/noticias/' . $created->id . '/apagar');
+        $this->assertSame(404, $this->statusCode(), 'Deleted for good only from the trash.');
+        $this->post(self::HOST, '/gestao/noticias/' . $created->id . '/lixo', [self::ACTION => ['confirm' => 1]]);
+        $this->assertSame(303, $this->statusCode());
+        $this->assertNotNull($this->_find('Feira Anual renovada')->trashed_at);
+        $this->get(self::HOST, '/noticias/feira-anual-2');
+        $this->assertSame(404, $this->statusCode());
+        $this->get(self::HOST, '/gestao/noticias');
+        $this->assertStringContainsString('«Feira Anual renovada» foi para o lixo.', $this->body());
+        $this->assertStringContainsString('href="/gestao/noticias?estado=lixo"', $this->body());
+        $this->get(self::HOST, '/gestao/noticias/' . $created->id . '/editar');
+        $this->assertSame(303, $this->statusCode());
+        $this->get(self::HOST, '/gestao/noticias?estado=lixo');
+        $this->assertStringContainsString('formaction="/gestao/noticias/' . $created->id . '/repor"', $this->body());
+        $this->post(self::HOST, '/gestao/noticias/' . $created->id . '/repor', [self::ACTION => ['confirm' => 1]]);
+        $this->assertSame(303, $this->statusCode());
+        $restored = $this->_find('Feira Anual renovada');
+        $this->assertNull($restored->trashed_at);
+        $this->assertSame('private', $restored->status, 'Restored in the state it had.');
+
+        // Deleted for good, from the trash.
+        $this->post(self::HOST, '/gestao/noticias/' . $created->id . '/lixo', [self::ACTION => ['confirm' => 1]]);
         $this->get(self::HOST, '/gestao/noticias/' . $created->id . '/apagar');
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('«Feira Anual renovada»', $this->body());
-        $this->assertSame(2, $this->_count(), 'GET only confirms.');
-
         $this->post(self::HOST, '/gestao/noticias/' . $created->id . '/apagar', [], false);
         $this->assertSame(403, $this->statusCode(), 'Without the CSRF token.');
         $this->assertSame(2, $this->_count());
-
         $this->post(self::HOST, '/gestao/noticias/' . $created->id . '/apagar');
         $this->assertSame(303, $this->statusCode());
         $this->assertSame(1, $this->_count());
     }
 
 /**
+ * Staff sends for review (never publishes); the dashboard shows the news
+ * waiting; the executivo publishes; then staff cannot change it nor move it
+ * to the trash.
+ *
+ * @return void
+ */
+    public function testReviewByStaff(): void {
+        $this->_account('executivo@exemplo.pt', Roles::EXECUTIVO);
+        $this->_login('funcionario@exemplo.pt');
+        $this->get(self::HOST, '/gestao/noticias/nova');
+        $this->assertStringContainsString('formaction="?acao=rever"', $this->body());
+        $this->assertStringNotContainsString('formaction="?acao=publicar"', $this->body());
+        $this->assertStringNotContainsString('name="' . self::FORM . '[visibility]"', $this->body());
+
+        $this->post(self::HOST, '/gestao/noticias/nova?acao=publicar', [self::FORM => ['title' => 'Horário de verão', 'body' => '<p>Texto.</p>', 'when' => 'now']]);
+        $this->assertSame(303, $this->statusCode());
+        $item = $this->_find('Horário de verão');
+        $this->assertSame('pending', $item->status, 'Staff cannot publish: it goes for review.');
+        $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
+        $this->assertStringContainsString('Notícia enviada para revisão.', $this->body());
+        $this->assertStringContainsString('Pendente de revisão', $this->body());
+
+        $this->get(self::HOST, '/gestao');
+        $this->assertStringContainsString('1 notícia à espera de revisão', $this->body());
+
+        $this->_login('executivo@exemplo.pt');
+        $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/editar?acao=publicar', [self::FORM => ['title' => 'Horário de verão', 'body' => '<p>Texto.</p>', 'when' => 'now', 'visibility' => 'public']]);
+        $this->assertSame('published', $this->_find('Horário de verão')->status);
+
+        $this->_login('funcionario@exemplo.pt');
+        $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
+        $this->assertStringContainsString('Esta notícia está publicada: só o executivo ou o administrador da junta a pode alterar.', $this->body());
+        $this->assertStringNotContainsString('Mover para o lixo', $this->body());
+        $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/editar?acao=rascunho', [self::FORM => ['title' => 'Mudado', 'body' => '<p>Texto.</p>', 'when' => 'now']]);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertSame('published', $this->_find('Horário de verão')->status);
+        $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/lixo', [self::ACTION => ['confirm' => 1]]);
+        $this->assertNull($this->_find('Horário de verão')->trashed_at);
+    }
+
+/**
+ * Pré-visualizar: a POST shows what is in the form, as the site shows it,
+ * without saving; a GET shows what is saved.
+ *
+ * @return void
+ */
+    public function testPreview(): void {
+        $this->_login('funcionario@exemplo.pt');
+        $this->get(self::HOST, '/gestao/noticias/nova');
+        $this->post(self::HOST, '/gestao/noticias/pre-visualizar', [self::FORM => ['title' => 'Ainda por guardar', 'summary' => 'Um resumo.', 'body' => '<h2>Secção</h2><p>Texto <em>formatado</em>.</p>', 'when' => 'now']]);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Pré-visualização: rascunho.', $this->body());
+        $this->assertStringContainsString('Ainda por guardar', $this->body());
+        $this->assertStringContainsString('<h2>Secção</h2><p>Texto <em>formatado</em>.</p>', $this->body());
+        $this->assertStringContainsString('<body class="site', $this->body(), 'The layout of the site.');
+        $this->assertSame(0, $this->_count(), 'Nothing is saved.');
+
+        $this->post(self::HOST, '/gestao/noticias/nova?acao=rascunho', [self::FORM => ['title' => 'Guardada', 'body' => '<p>Texto guardado.</p>', 'when' => 'now']]);
+        $item = $this->_find('Guardada');
+        $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/pre-visualizar');
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('<p>Texto guardado.</p>', $this->body());
+        $this->assertStringContainsString('href="/gestao/noticias/' . $item->id . '/editar"', $this->body());
+    }
+
+/**
+ * The automatic save of a draft: the text only, as JSON; never a published
+ * news item.
+ *
+ * @return void
+ */
+    public function testAutosave(): void {
+        $this->_account('executivo@exemplo.pt', Roles::EXECUTIVO);
+        $this->_login('executivo@exemplo.pt');
+        $this->get(self::HOST, '/gestao/noticias/nova');
+        $this->post(self::HOST, '/gestao/noticias/nova?acao=rascunho', [self::FORM => ['title' => 'Rascunho automático', 'body' => '<p>Um.</p>', 'when' => 'now']]);
+        $item = $this->_find('Rascunho automático');
+
+        $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/guardar-rascunho', [self::FORM => ['title' => 'Rascunho automático', 'body' => '<p>Um e dois.</p>', 'summary' => 'Resumo novo.', 'when' => 'schedule']]);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertMatchesRegularExpression('/^\{"saved":"\d{2}:\d{2}"\}$/', trim($this->body()));
+        $saved = $this->_find('Rascunho automático');
+        $this->assertSame('<p>Um e dois.</p>', $saved->body);
+        $this->assertSame('Resumo novo.', $saved->summary);
+        $this->assertSame('draft', $saved->status);
+
+        $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/editar?acao=publicar', [self::FORM => ['title' => 'Rascunho automático', 'body' => '<p>Um e dois.</p>', 'when' => 'now', 'visibility' => 'public']]);
+        $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/guardar-rascunho', [self::FORM => ['title' => 'Mudado', 'body' => '<p>Outro.</p>']]);
+        $this->assertStringContainsString('"error"', $this->body());
+        $this->assertSame('<p>Um e dois.</p>', $this->_find('Rascunho automático')->body);
+    }
+
+/**
+ * The categories (managed in /gestao/noticias/categorias) and "Destacar na
+ * página inicial": the news item large at the top of the highlights, one at a
+ * time; deleting a category leaves its news without one.
+ *
+ * @return void
+ */
+    public function testCategoriesAndFeatured(): void {
+        $this->setFeatures($this->_tenant, ['news' => true, 'highlights' => true]);
+        $this->_account('executivo@exemplo.pt', Roles::EXECUTIVO);
+        $this->_login('executivo@exemplo.pt');
+
+        $this->get(self::HOST, '/gestao/noticias/categorias/nova');
+        $this->post(self::HOST, '/gestao/noticias/categorias/nova', ['news_category__main' => ['name' => 'Festas e tradições']]);
+        $this->assertSame(303, $this->statusCode());
+        $this->post(self::HOST, '/gestao/noticias/categorias/nova', ['news_category__main' => ['name' => 'Festas e tradições']]);
+        $this->assertStringContainsString('Já existe uma categoria com este nome.', $this->body());
+        $category = $this->withTenant($this->_tenant, fn () => TableRegistry::get('News.NewsCategories')->find()->first());
+        $this->assertSame('festas-e-tradicoes', $category->slug);
+
+        $this->get(self::HOST, '/gestao/noticias/nova');
+        $this->assertStringContainsString('Destacar na página inicial', $this->body());
+        $this->assertStringContainsString('<option value="' . $category->id . '">Festas e tradições</option>', $this->body());
+        foreach (['Primeira em destaque', 'Segunda em destaque'] as $title) {
+            $this->post(self::HOST, '/gestao/noticias/nova?acao=publicar', [self::FORM => ['title' => $title, 'summary' => 'Uma frase.', 'body' => '<p>Texto.</p>', 'when' => 'now', 'visibility' => 'public', 'featured' => '1', 'category_id' => (string)$category->id]]);
+            $this->assertSame(303, $this->statusCode(), $title);
+        }
+        $this->assertSame(0, (int)$this->_find('Primeira em destaque')->featured, 'One at a time.');
+        $this->assertSame(1, (int)$this->_find('Segunda em destaque')->featured);
+        $this->assertSame((int)$category->id, (int)$this->_find('Segunda em destaque')->category_id);
+
+        $this->get(self::HOST, '/');
+        $this->assertMatchesRegularExpression('#<article class="highlight-large-text-only">\s*<p class="kicker">Festas e tradições</p>\s*<h3 class="highlight-large-title"><a href="/noticias/segunda-em-destaque">Segunda em destaque</a></h3>#', $this->body());
+
+        $this->get(self::HOST, '/gestao/noticias?categoria=' . $category->id);
+        $this->assertStringContainsString('Segunda em destaque', $this->body());
+
+        $this->get(self::HOST, '/gestao/noticias/categorias/' . $category->id . '/apagar');
+        $this->assertStringContainsString('As 2 notícias que a têm ficam sem categoria.', $this->body());
+        $this->post(self::HOST, '/gestao/noticias/categorias/' . $category->id . '/apagar');
+        $this->assertSame(303, $this->statusCode());
+        $this->assertNull($this->_find('Segunda em destaque')->category_id);
+    }
+
+/**
  * The optional image: refused when it is not an image; stored, replaced (the
- * old file deleted), removed, and deleted with the news item.
+ * old file deleted), its preview with the point of interest, decorative,
+ * removed, kept in the trash and deleted with the news item.
  *
  * @return void
  */
     public function testImage(): void {
         $this->_login('funcionario@exemplo.pt');
-        $fields = ['title' => 'Com imagem', 'summary' => '', 'body' => 'Texto.', 'image_alt' => ' Uma praça ', 'published_at' => '2020-01-10T10:00'];
+        $fields = ['title' => 'Com imagem', 'summary' => '', 'body' => '<p>Texto.</p>', 'image_alt' => ' Uma praça ', 'when' => 'now'];
 
         $this->get(self::HOST, '/gestao/noticias/nova');
         $this->assertStringContainsString('enctype="multipart/form-data"', $this->body());
@@ -203,6 +409,19 @@ class NewsAdminHttpTest extends HttpTestCase {
         $firstImage = FileStorage::publicDir() . (string)$item->image_path;
         $this->assertFileExists($firstImage);
         $this->assertStringEndsWith('.png', $firstImage);
+
+        $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
+        $this->assertStringContainsString('<img src="/' . $item->image_path . '" alt="" class="focus-grid-image" data-focus-image>', $this->body(), 'The preview under the dots of the point of interest.');
+        $this->assertStringContainsString('Agora: <strong class="text-neutral-900" data-focus-current>ao centro</strong>', $this->body());
+        $this->assertStringContainsString('>Substituir<input type="file"', $this->body());
+        $this->assertStringContainsString('<span>Remover</span>', $this->body());
+
+        // Decorative: no description needed; the point of interest is kept.
+        $this->postMultipart(self::HOST, '/gestao/noticias/' . $item->id . '/editar', [self::FORM => ['image_alt' => '', 'image_decorative' => '1', 'image_focus' => '100-0'] + $fields]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $decorative = $this->_find('Com imagem');
+        $this->assertSame(1, (int)$decorative->image_decorative);
+        $this->assertSame([100, 0], [(int)$decorative->image_focus_x, (int)$decorative->image_focus_y]);
 
         $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
         $this->postMultipart(self::HOST, '/gestao/noticias/' . $item->id . '/editar', [self::FORM => $fields], $this->_image());
@@ -223,6 +442,8 @@ class NewsAdminHttpTest extends HttpTestCase {
         $this->postMultipart(self::HOST, '/gestao/noticias/' . $item->id . '/editar', [self::FORM => $fields], $this->_image());
         $thirdImage = FileStorage::publicDir() . (string)$this->_find('Com imagem')->image_path;
         $this->assertFileExists($thirdImage);
+        $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/lixo', [self::ACTION => ['confirm' => 1]]);
+        $this->assertFileExists($thirdImage, 'Kept in the trash.');
         $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/apagar');
         $this->assertSame(303, $this->statusCode());
         $this->assertFileDoesNotExist($thirdImage, 'Deleted with the news item.');

@@ -9,18 +9,23 @@ namespace Domain\News\Form\NewsItem;
 
 use App\Form\App;
 use App\Form\Traits\ImageFieldsTrait;
+use Nata\ORM\TableRegistry;
 
 /**
- * Create and edit a news item (management area).
+ * Create and edit a news item (management area), laid out as the editor of a
+ * CMS: the title, the formatted text (element 'editor') and the summary; the
+ * box "Publicar" (when: now or scheduled for a day and an hour, in Lisbon
+ * time; the visibility), the featured image (its point of interest, its
+ * description or "decorativa", replace and remove) and the options (shown
+ * large on the home page, category).
  *
- * The publication date is typed in Lisbon time and stored in UTC; empty means a
- * draft, a future date schedules the publication. The optional image is sent
- * with the form (not AJAX; the input is written in the template and checked by
- * the controller with App\Controller\Admin\Traits\ManagesImage).
+ * What the save does (draft, publish, send for review) comes from the button,
+ * not from a field: each submit button has its own formaction
+ * (?acao=rascunho|publicar|rever). The image is sent with the form (not AJAX;
+ * the file input is written in the template and checked by the controller
+ * with App\Controller\Admin\Traits\ManagesImage).
  */
 class Main extends App {
-
-    use ImageFieldsTrait;
 
 /**
  * Loads the elements.
@@ -32,40 +37,113 @@ class Main extends App {
         $this->ajax(false);
         $this->allowFiles(true);
 
-        $this->elements()->loadAll(array_merge([
+        $this->elements()->loadAll([
             $this->fieldFormError(),
             [
                 'type' => 'text',
                 'name' => 'title',
                 'label' => 'Título',
+                'description' => '',
                 'maxLength' => 200,
                 'required' => true,
+                'attrs' => ['class' => 'admin-title-field'],
+            ],
+            [
+                'type' => 'editor',
+                'name' => 'body',
+                'label' => 'Texto',
+                'description' => '',
             ],
             [
                 'type' => 'textarea',
                 'name' => 'summary',
                 'label' => 'Resumo',
-                'description' => 'Uma ou duas frases, mostradas na lista de notícias e na página inicial.',
-                'maxLength' => 500,
+                'description' => 'Aparece nas listas de notícias e quando a notícia é partilhada.',
+                'maxLength' => 200,
                 'rows' => 3,
+                'template' => 'textarea_counter',
+            ],
+            [
+                'type' => 'radio',
+                'name' => 'when',
+                'label' => 'Data de publicação',
+                'options' => ['now' => 'Publicar agora', 'schedule' => 'Agendar'],
+                'required' => false,
+            ],
+            [
+                'type' => 'date',
+                'name' => 'publish_date',
+                'label' => 'Dia',
+                'description' => '',
+                'prepend' => false,
+            ],
+            [
+                'type' => 'time',
+                'name' => 'publish_time',
+                'label' => 'Hora',
+                'description' => '',
+                'prepend' => false,
+            ],
+            [
+                'type' => 'radio',
+                'name' => 'visibility',
+                'label' => 'Visibilidade',
+                'options' => ['public' => 'Pública', 'private' => 'Só com a ligação'],
+                'required' => false,
             ],
             [
                 'type' => 'textarea',
-                'name' => 'body',
-                'label' => 'Texto',
-                'description' => 'Separe os parágrafos com uma linha em branco.',
-                'rows' => 12,
+                'name' => 'image_alt',
+                'label' => 'Descrição da imagem (obrigatória)',
+                'description' => 'Diga o que a imagem mostra a quem não a vê.',
+                'maxLength' => 255,
+                'rows' => 3,
             ],
             [
-                'type' => 'datetimelocal',
-                'name' => 'published_at',
-                'label' => 'Data de publicação',
-                'description' => 'Vazia: a notícia fica em rascunho. Uma data futura agenda a publicação.',
-                'timezone' => 'Europe/Lisbon',
-                'format' => 'Y-m-d\TH:i',
-                'prepend' => false,
+                'type' => 'checkbox',
+                'name' => 'image_decorative',
+                'label' => '',
+                'options' => [1 => 'É uma imagem decorativa e não precisa de descrição'],
+                'multiple' => false,
+                'required' => false,
             ],
-        ], $this->fieldsImage()));
+            [
+                // Drawn over the preview of the image (template focus_point).
+                'type' => 'radio',
+                'name' => 'image_focus',
+                'label' => 'Ponto de interesse da imagem',
+                'options' => ImageFieldsTrait::$imageFocusOptions,
+                'required' => false,
+                'template' => 'focus_point',
+            ],
+            [
+                'type' => 'checkbox',
+                'name' => 'remove_image',
+                'label' => '',
+                'options' => [1 => 'Remover'],
+                'multiple' => false,
+                'required' => false,
+                'template' => 'toggle_button',
+            ],
+            [
+                'type' => 'checkbox',
+                'name' => 'featured',
+                'label' => '',
+                'description' => 'Aparece em grande no topo dos destaques.',
+                'options' => [1 => 'Destacar na página inicial'],
+                'multiple' => false,
+                'required' => false,
+                'template' => 'checkbox_described',
+            ],
+            [
+                'type' => 'select',
+                'name' => 'category_id',
+                'label' => 'Categoria',
+                'description' => '',
+                'options' => ['' => 'Sem categoria'] + TableRegistry::get('News.NewsCategories')->options(),
+                'required' => false,
+            ],
+        ]);
     }
 
 }

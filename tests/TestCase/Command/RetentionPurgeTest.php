@@ -91,6 +91,65 @@ class RetentionPurgeTest extends DatabaseTestCase {
     }
 
 /**
+ * News in the trash for longer than News.trashDays are deleted with their
+ * image; the recent ones in the trash, the others and those of another
+ * tenant stay.
+ *
+ * @return void
+ */
+    public function testDeletesNewsLongInTheTrash(): void {
+        $tenant = $this->createTenant('lixo');
+        $other = $this->createTenant('lixo-outra');
+        $old = gmdate('Y-m-d H:i:s', time() - 31 * 86400);
+
+        $imagePath = $this->withTenant($tenant, function () use ($old) {
+            $source = tempnam(sys_get_temp_dir(), 'img');
+            file_put_contents($source, 'imagem');
+            $file = FileStorage::storePublic($source, 'imagem.jpg', 'news', 'image/jpeg');
+            unlink($source);
+            $this->_newsItem('antiga', $old, (string)$file->path);
+            $this->_newsItem('recente', gmdate('Y-m-d H:i:s', time() - 86400));
+            $this->_newsItem('publicada', null);
+
+            return FileStorage::absolutePath($file);
+        });
+        $this->withTenant($other, fn () => $this->_newsItem('antiga', $old));
+        $this->assertFileExists($imagePath);
+
+        $io = new Io(new Output('php://memory'), new Output('php://memory'));
+        $this->assertSame(0, (new RetentionPurge())->execute(new Arguments([], [], []), $io));
+
+        $this->withTenant($tenant, function () {
+            $slugs = array_map(fn ($item) => (string)$item->slug, TableRegistry::get('News.NewsItems')->find()->order(['NewsItems.slug' => 'ASC'])->toArray());
+            $this->assertSame(['publicada', 'recente'], $slugs);
+            $this->assertSame(0, TableRegistry::get('Files.Files')->find()->count());
+        });
+        $this->assertFileDoesNotExist($imagePath);
+        $this->assertSame(0, $this->withTenant($other, fn () => TableRegistry::get('News.NewsItems')->find()->count()));
+    }
+
+/**
+ * Creates a news item in the current tenant.
+ *
+ * @param string $slug Slug.
+ * @param string|null $trashedAt When it went to the trash (UTC).
+ * @param string|null $imagePath Public path of its image.
+ * @return void
+ */
+    private function _newsItem(string $slug, ?string $trashedAt, ?string $imagePath = null): void {
+        TableRegistry::get('News.NewsItems')->save([
+            'title' => 'Notícia ' . $slug,
+            'slug' => $slug,
+            'body' => '<p>Teste.</p>',
+            'status' => 'published',
+            'published_at' => gmdate('Y-m-d H:i:s', time() - 40 * 86400),
+            'trashed_at' => $trashedAt,
+            'image_path' => $imagePath,
+            'image_decorative' => $imagePath !== null ? 1 : 0,
+        ]);
+    }
+
+/**
  * Creates a service in the current tenant.
  *
  * @param string $title Title.

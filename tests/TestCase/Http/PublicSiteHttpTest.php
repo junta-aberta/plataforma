@@ -202,8 +202,8 @@ class PublicSiteHttpTest extends HttpTestCase {
     public function testNewsImages(): void {
         $this->setFeatures($this->_tenant, ['news' => true]);
         $this->_save('News.NewsItems', [
-            ['title' => 'Com imagem', 'slug' => 'com-imagem', 'image_path' => 'tenants/1/news/imagem.png', 'image_alt' => 'Uma praça', 'published_at' => $this->_utc('-2 days')],
-            ['title' => 'Sem imagem', 'slug' => 'sem-imagem', 'published_at' => $this->_utc('-1 day')],
+            ['title' => 'Com imagem', 'slug' => 'com-imagem', 'image_path' => 'tenants/1/news/imagem.png', 'image_alt' => 'Uma praça', 'status' => 'published', 'published_at' => $this->_utc('-2 days')],
+            ['title' => 'Sem imagem', 'slug' => 'sem-imagem', 'status' => 'published', 'published_at' => $this->_utc('-1 day')],
         ]);
 
         foreach (['/' => 'news-row-image', '/noticias' => 'news-item-image'] as $path => $class) {

@@ -1,8 +1,10 @@
 {block name='content'}
-<div class="content py-48">
-    <p class="text-s-regular"><a href="{$content_url}">← Notícias</a></p>
-    <h1 class="mt-16 text-2xl-bold">Apagar notícia</h1>
-    <p class="mt-16 max-w-prose text-m-regular">Vai apagar a notícia «{$entity->title|escape}». Deixa de aparecer no site e não é possível recuperá-la.</p>
+<div class="flex flex-col gap-16">
+    <div>
+        <p class="admin-breadcrumb"><a href="{$content_url}?estado=lixo">Lixo</a> <span aria-hidden="true" class="admin-muted">›</span></p>
+        <h1 class="admin-page-title">Apagar notícia de vez</h1>
+    </div>
+    <p class="max-w-prose">Vai apagar de vez a notícia «{$entity->title|escape}»{if $entity->image_path}, com a imagem{/if}. Não é possível recuperá-la.</p>
     {include file='Admin/shared/_delete_form.tpl'}
 </div>
 {/block}

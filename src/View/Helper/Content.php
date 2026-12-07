@@ -8,6 +8,7 @@
 namespace App\View\Helper;
 
 use App\Core\Content\PhoneNumbers;
+use App\Core\Content\RichText;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -50,6 +51,19 @@ class Content extends Helper {
  */
     public function paragraphs(array $params): string {
         return self::toParagraphs((string)($params['text'] ?? ''), (string)($params['class'] ?? ''));
+    }
+
+/**
+ * Formatted text (the text of the news, App\Core\Content\RichText), cleaned
+ * again before it is printed; plain text of before becomes paragraphs.
+ *
+ * Smarty: `{Content->richText html=$item->body}`.
+ *
+ * @param array $params `html`.
+ * @return string HTML.
+ */
+    public function richText(array $params): string {
+        return RichText::clean((string)($params['html'] ?? ''));
     }
 
 /**

@@ -47,34 +47,82 @@ class PublicContentHttpTest extends HttpTestCase {
     }
 
 /**
- * Only published news are listed and opened; drafts and future news give 404.
+ * Only published news are listed; a private one opens only by its address;
+ * drafts, news waiting for review, scheduled ones and the trash give 404. The
+ * formatted text is cleaned (no scripts nor event attributes).
  *
  * @return void
  */
     public function testNewsListAndDetail(): void {
         $this->_save('News.NewsItems', [
-            ['title' => 'Notícia publicada', 'slug' => 'publicada', 'summary' => 'Resumo <b>em</b> texto', 'body' => "Primeiro parágrafo.\n\nSegundo <script>parágrafo</script>.", 'published_at' => $this->_utc('-1 day')],
+            ['title' => 'Notícia publicada', 'slug' => 'publicada', 'summary' => 'Resumo <b>em</b> texto', 'body' => '<p>Primeiro parágrafo.</p><p onclick="x()">Segundo <script>alert(1)</script><em>parágrafo</em>.</p><h2>Um título</h2><ol><li data-list="bullet">Ponto</li></ol>', 'status' => 'published', 'published_at' => $this->_utc('-1 day')],
             ['title' => 'Rascunho', 'slug' => 'rascunho', 'published_at' => null],
-            ['title' => 'Notícia futura', 'slug' => 'futura', 'published_at' => $this->_utc('+1 day')],
+            ['title' => 'Por rever', 'slug' => 'por-rever', 'status' => 'pending', 'published_at' => $this->_utc('-1 day')],
+            ['title' => 'Notícia futura', 'slug' => 'futura', 'status' => 'published', 'published_at' => $this->_utc('+1 day')],
+            ['title' => 'Notícia privada', 'slug' => 'privada', 'status' => 'private', 'published_at' => $this->_utc('-1 day')],
+            ['title' => 'No lixo', 'slug' => 'no-lixo', 'status' => 'published', 'published_at' => $this->_utc('-1 day'), 'trashed_at' => $this->_utc('-1 hour')],
         ]);
 
         $this->get(self::HOST, '/noticias');
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('href="/noticias/publicada"', $this->body());
-        $this->assertStringNotContainsString('Rascunho', $this->body());
-        $this->assertStringNotContainsString('Notícia futura', $this->body());
+        foreach (['Rascunho', 'Por rever', 'Notícia futura', 'Notícia privada', 'No lixo'] as $title) {
+            $this->assertStringNotContainsString($title, $this->body(), $title);
+        }
         $this->assertStringContainsString('Resumo &lt;b&gt;em&lt;/b&gt; texto', $this->body());
 
         $this->get(self::HOST, '/noticias/publicada');
         $this->assertSame(200, $this->statusCode());
-        $this->assertStringContainsString('<p>Primeiro parágrafo.</p>', $this->body());
-        $this->assertStringContainsString('<p>Segundo &lt;script&gt;parágrafo&lt;/script&gt;.</p>', $this->body());
+        $this->assertStringContainsString('<p>Primeiro parágrafo.</p><p>Segundo <em>parágrafo</em>.</p><h2>Um título</h2><ul><li>Ponto</li></ul>', $this->body());
+        $this->assertStringNotContainsString('alert(1)', $this->body());
         $this->assertStringContainsString('<title>Notícia publicada · Freguesia de Conteúdo Teste</title>', $this->body());
 
-        foreach (['/noticias/rascunho', '/noticias/futura', '/noticias/nao-existe'] as $path) {
+        $this->get(self::HOST, '/noticias/privada');
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Notícia privada', $this->body());
+
+        foreach (['/noticias/rascunho', '/noticias/por-rever', '/noticias/futura', '/noticias/no-lixo', '/noticias/nao-existe'] as $path) {
             $this->get(self::HOST, $path);
             $this->assertSame(404, $this->statusCode(), $path);
         }
+    }
+
+/**
+ * The categories filter the list (?categoria=<slug>); an unknown one gives
+ * 404. The category of a news item is shown on its page.
+ *
+ * @return void
+ */
+    public function testNewsCategories(): void {
+        $categories = $this->withTenant($this->_tenant, function () {
+            $table = TableRegistry::get('News.NewsCategories');
+
+            return [
+                'obras' => (int)$table->save(['name' => 'Obras', 'slug' => 'obras', 'position' => 1])->id,
+                'ambiente' => (int)$table->save(['name' => 'Ambiente', 'slug' => 'ambiente', 'position' => 2])->id,
+            ];
+        });
+        $this->_save('News.NewsItems', [
+            ['title' => 'Passeio novo', 'slug' => 'passeio', 'status' => 'published', 'published_at' => $this->_utc('-1 day'), 'category_id' => $categories['obras']],
+            ['title' => 'Recolha de monos', 'slug' => 'monos', 'status' => 'published', 'published_at' => $this->_utc('-2 days'), 'category_id' => $categories['ambiente']],
+        ]);
+
+        $this->get(self::HOST, '/noticias');
+        $this->assertStringContainsString('href="/noticias?categoria=obras"', $this->body());
+        $this->assertStringContainsString('Passeio novo', $this->body());
+        $this->assertStringContainsString('Recolha de monos', $this->body());
+
+        $this->get(self::HOST, '/noticias?categoria=obras');
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Passeio novo', $this->body());
+        $this->assertStringNotContainsString('Recolha de monos', $this->body());
+        $this->assertStringContainsString('<h1 class="text-2xl-bold text-neutral-900">Notícias: Obras</h1>', $this->body());
+
+        $this->get(self::HOST, '/noticias?categoria=nao-existe');
+        $this->assertSame(404, $this->statusCode());
+
+        $this->get(self::HOST, '/noticias/passeio');
+        $this->assertStringContainsString('<a href="/noticias?categoria=obras">Obras</a>', $this->body());
     }
 
 /**
@@ -85,7 +133,7 @@ class PublicContentHttpTest extends HttpTestCase {
     public function testNewsPagination(): void {
         $items = [];
         for ($number = 1; $number <= 12; $number++) {
-            $items[] = ['title' => sprintf('Notícia %02d', $number), 'slug' => 'noticia-' . $number, 'published_at' => $this->_utc(sprintf('-%d hours', $number))];
+            $items[] = ['title' => sprintf('Notícia %02d', $number), 'slug' => 'noticia-' . $number, 'status' => 'published', 'published_at' => $this->_utc(sprintf('-%d hours', $number))];
         }
         $this->_save('News.NewsItems', $items);
 
@@ -203,7 +251,7 @@ class PublicContentHttpTest extends HttpTestCase {
         $other = $this->createTenant('outra-conteudo');
         $this->setFeatures($other, ['news' => true, 'events' => true]);
         $this->withTenant($other, function () {
-            TableRegistry::get('News.NewsItems')->save(['title' => 'Notícia de outra freguesia', 'slug' => 'de-outra', 'published_at' => $this->_utc('-1 day')]);
+            TableRegistry::get('News.NewsItems')->save(['title' => 'Notícia de outra freguesia', 'slug' => 'de-outra', 'status' => 'published', 'published_at' => $this->_utc('-1 day')]);
             TableRegistry::get('Events.Events')->save(['title' => 'Evento de outra freguesia', 'starts_at' => '2099-01-01 10:00:00']);
         });
         $otherEventId = $this->withTenant($other, fn () => TableRegistry::get('Events.Events')->find()->first()->id);

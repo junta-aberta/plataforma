@@ -331,3 +331,191 @@
         init();
     }
 }());
+
+/*
+ * Editor of a news item (Domain/News/templates/http/Admin/News/edit.tpl):
+ * - the counter of a textarea with a maximum length ([data-char-counter]);
+ * - the main button says "Agendar" while "Agendar" is chosen;
+ * - the image: the file just chosen is previewed under the dots of the point
+ *   of interest, the description and "decorativa" appear, "Agora: …" follows
+ *   the chosen point; a decorative image needs no description (disabled);
+ * - the automatic save of a draft ([data-autosave-url], every
+ *   [data-autosave-seconds] while something changed), shown in
+ *   [data-autosave-status] ("Rascunho guardado às 10:32").
+ * Without JavaScript every part of the form still works.
+ */
+(function () {
+    'use strict';
+
+    function counters(root) {
+        Array.prototype.forEach.call(root.querySelectorAll('[data-char-counter]'), function (field) {
+            var output = document.getElementById(field.getAttribute('data-char-counter'));
+            if (!output) {
+                return;
+            }
+            var max = output.getAttribute('data-max');
+            function update() {
+                output.textContent = field.value.length + ' de ' + max + ' caracteres';
+            }
+            field.addEventListener('input', update);
+            update();
+        });
+    }
+
+    function publishButton(root) {
+        var button = root.querySelector('[data-publish-button]');
+        var when = root.querySelector('[data-publish-when]');
+        if (!button || !when) {
+            return;
+        }
+        function update() {
+            var schedule = when.querySelector('input[value="schedule"]:checked');
+            button.textContent = button.getAttribute(schedule ? 'data-label-schedule' : 'data-label-now');
+        }
+        when.addEventListener('change', update);
+        update();
+    }
+
+    function image(root) {
+        var box = root.querySelector('[data-image-field]');
+        if (!box) {
+            return;
+        }
+        var grid = box.querySelector('[data-focus-grid]');
+        var preview = box.querySelector('[data-focus-image]');
+        var help = box.querySelector('[data-focus-help]');
+        var current = box.querySelector('[data-focus-current]');
+        var details = box.querySelector('[data-image-details]');
+        var input = box.querySelector('input[type="file"]');
+        var hasImage = box.hasAttribute('data-has-image');
+
+        if (details && !hasImage) {
+            details.hidden = true;
+        }
+        if (grid && current) {
+            grid.addEventListener('change', function (event) {
+                if (event.target.getAttribute('data-focus-label')) {
+                    current.textContent = event.target.getAttribute('data-focus-label').toLowerCase();
+                }
+            });
+        }
+        if (input && preview && window.URL && URL.createObjectURL) {
+            input.addEventListener('change', function () {
+                var file = input.files && input.files[0];
+                if (!file) {
+                    return;
+                }
+                if (preview.getAttribute('data-object-url')) {
+                    URL.revokeObjectURL(preview.getAttribute('data-object-url'));
+                }
+                var url = URL.createObjectURL(file);
+                preview.setAttribute('data-object-url', url);
+                preview.src = url;
+                preview.hidden = false;
+                if (grid) {
+                    grid.removeAttribute('data-empty');
+                }
+                if (help) {
+                    help.hidden = false;
+                }
+                if (details) {
+                    details.hidden = false;
+                }
+                var chooser = box.querySelector('[data-image-chooser] .text-m-semibold');
+                if (chooser) {
+                    chooser.textContent = 'Escolher outra imagem';
+                }
+            });
+        }
+
+        var decorative = box.querySelector('input[type="checkbox"][name$="[image_decorative]"]');
+        var alt = box.querySelector('textarea[name$="[image_alt]"]');
+        if (decorative && alt) {
+            var label = alt.id ? box.querySelector('label[for="' + alt.id + '"]') : null;
+            function update() {
+                alt.disabled = decorative.checked;
+                if (label) {
+                    label.firstChild.textContent = decorative.checked ? 'Descrição da imagem (não é precisa)' : 'Descrição da imagem (obrigatória)';
+                }
+            }
+            decorative.addEventListener('change', update);
+            update();
+            // A disabled field is not sent: enable it before the form goes.
+            alt.form.addEventListener('submit', function () {
+                alt.disabled = false;
+            });
+        }
+    }
+
+    function autosave(root) {
+        var url = root.getAttribute('data-autosave-url');
+        var form = root.querySelector('form.nata[enctype], form.nata');
+        var status = root.querySelector('[data-autosave-status]');
+        if (!url || !form || !window.fetch || !window.FormData) {
+            return;
+        }
+        var seconds = parseInt(root.getAttribute('data-autosave-seconds'), 10) || 30;
+        var changed = false;
+        var saving = false;
+        form.addEventListener('input', function () {
+            changed = true;
+        });
+        // Quill writes into the hidden textarea without an input event.
+        var observer = root.querySelector('.ql-editor');
+        if (observer && window.MutationObserver) {
+            new MutationObserver(function () {
+                changed = true;
+            }).observe(observer, { childList: true, subtree: true, characterData: true });
+        }
+        form.addEventListener('submit', function () {
+            changed = false;
+        });
+        window.setInterval(function () {
+            if (!changed || saving) {
+                return;
+            }
+            var editor = root.querySelector('textarea.form-text-editor');
+            if (editor && editor._quillInstance) {
+                var html = editor._quillInstance.root.innerHTML;
+                editor.value = html === '<p><br></p>' ? '' : html;
+            }
+            var data = new FormData(form);
+            data.delete('image[]');
+            saving = true;
+            changed = false;
+            fetch(url, { method: 'POST', body: data, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(function (response) {
+                    return response.json();
+                })
+                .then(function (result) {
+                    if (status && result.saved) {
+                        status.textContent = 'Rascunho guardado às ' + result.saved;
+                    } else if (status && result.error) {
+                        status.textContent = result.error;
+                        changed = true;
+                    }
+                })
+                .catch(function () {
+                    changed = true;
+                })
+                .then(function () {
+                    saving = false;
+                });
+        }, seconds * 1000);
+    }
+
+    function init() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-news-editor]'), function (root) {
+            counters(root);
+            publishButton(root);
+            image(root);
+            autosave(root);
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+}());

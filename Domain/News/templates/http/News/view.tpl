@@ -1,19 +1,32 @@
 {* A news item. Its image, when it has one, with its description (or alt=""
    when decorative), never larger than the image itself: a small image is shown
-   in its own size, not stretched. *}
+   in its own size, not stretched. The text is formatted (cleaned again by
+   {Content->richText}). In the preview of the management area ($preview), a
+   banner says so, with the way back to the editor; a draft has no date yet. *}
 {block name='content'}
+{if $preview}
+<div class="preview-banner" role="note">
+    <div class="content flex flex-wrap items-center justify-between gap-16 py-16">
+        <p class="text-m-semibold">Pré-visualização: {$item->statusLabel()|lower|escape}. Ainda não é o que está no site{if $item->isOut()}, até guardar{/if}.</p>
+        <a href="{$edit_url|escape}" class="button button-secondary">Voltar ao editor</a>
+    </div>
+</div>
+{/if}
 <article class="content py-48">
     <p class="text-s-regular"><a href="/noticias">← Notícias</a></p>
-    <h1 class="mt-16 text-2xl-bold md:text-3xl-bold text-neutral-900">{$item->title|escape}</h1>
-    <p class="mt-8 text-s-regular text-neutral-700">Publicada a <time datetime="{Content->isoDate value=$item->published_at}">{Content->date value=$item->published_at}</time></p>
+    {if $category}<p class="kicker mt-16"><a href="/noticias?categoria={$category->slug|escape}">{$category->name|escape}</a></p>{/if}
+    <h1 class="mt-16 text-2xl-bold md:text-3xl-bold text-neutral-900">{if $item->title}{$item->title|escape}{else}Notícia sem título{/if}</h1>
+    {if $item->published_at}
+    <p class="mt-8 text-s-regular text-neutral-700">{if $preview && $item->isFuture()}Agendada para{else}Publicada a{/if} <time datetime="{Content->isoDate value=$item->published_at}">{Content->date value=$item->published_at}</time></p>
+    {/if}
     {if $item->summary}<p class="mt-24 max-w-prose text-l-regular text-neutral-900">{$item->summary|escape}</p>{/if}
     {if $item->image_path}
     <div class="news-hero"{if $item->image_width && $item->image_width < 800} style="max-width: {$item->image_width|string_format:'%d'}px"{/if}>
         {Images->img row=$item sizes='(min-width: 864px) 800px, 100vw' class='news-hero-image' eager=true}
     </div>
     {/if}
-    <div class="mt-24 flex max-w-prose flex-col gap-16 text-m-regular text-neutral-900">
-        {Content->paragraphs text=$item->body}
+    <div class="mt-24 max-w-prose rich-text text-m-regular text-neutral-900">
+        {Content->richText html=$item->body}
     </div>
 </article>
 {/block}

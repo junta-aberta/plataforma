@@ -58,66 +58,125 @@
     },
     "features": "all",
     "content": {
+        "news_categories": [
+            {
+                "name": "Obras",
+                "slug": "obras",
+                "position": 1
+            },
+            {
+                "name": "Ambiente",
+                "slug": "ambiente",
+                "position": 2
+            },
+            {
+                "name": "A junta informa",
+                "slug": "a-junta-informa",
+                "position": 3
+            },
+            {
+                "name": "Festas e tradições",
+                "slug": "festas-e-tradicoes",
+                "position": 4
+            }
+        ],
         "news_items": [
             {
                 "title": "Parque infantil novo no Largo da Feira abre no sábado",
                 "slug": "parque-infantil-largo-da-feira",
                 "summary": "O equipamento tem piso amortecedor, um baloiço adaptado e bancos à sombra para quem acompanha as crianças.",
-                "body": "O novo parque infantil do Largo da Feira abre ao público no sábado de manhã, depois de três meses de obra. Substitui os equipamentos antigos, que já não cumpriam as regras de segurança.\n\nO espaço tem um escorrega, baloiços, um deles adaptado a crianças com mobilidade reduzida, e piso amortecedor em toda a área de jogo. Foram plantadas quatro árvores e instalados bancos e um bebedouro.\n\nA obra foi paga pelo orçamento da junta, com o apoio da câmara municipal. Pedimos a todos que ajudem a manter o parque limpo e que comuniquem qualquer avaria em Ocorrências.",
+                "body": "<p>O novo parque infantil do Largo da Feira abre ao público no sábado de manhã, depois de três meses de obra. Substitui os equipamentos antigos, que já não cumpriam as regras de segurança.</p><p>O espaço tem um escorrega, baloiços, um deles adaptado a crianças com mobilidade reduzida, e piso amortecedor em toda a área de jogo. Foram plantadas quatro árvores e instalados bancos e um bebedouro.</p><p>A obra foi paga pelo orçamento da junta, com o apoio da câmara municipal. Pedimos a todos que ajudem a manter o parque limpo e que comuniquem qualquer avaria em Ocorrências.</p>",
+                "status": "published",
                 "published_at": "@-1 day 10:00",
                 "image_alt": "Ilustração de um parque infantil com escorrega, baloiço e piso vermelho.",
                 "public_file": {
                     "path": "assets/parque-infantil.png",
                     "category": "news",
                     "column": "image_path"
-                }
+                },
+                "category_slug": "obras",
+                "author_email": "presidente@vale-exemplo.example",
+                "featured": 1
             },
             {
                 "title": "Recolha de monos passa a ser feita por marcação",
                 "slug": "recolha-de-monos-por-marcacao",
                 "summary": "Marque até à quinta-feira anterior e deixe os objetos à porta na manhã da recolha.",
-                "body": "A partir deste mês, a recolha de monos (móveis, colchões e eletrodomésticos velhos) passa a ser feita por marcação, uma vez por mês, ao sábado de manhã.\n\nPara marcar, ligue para a junta ou peça no balcão de atendimento até à quinta-feira anterior. Indique a morada e o que vai deixar. Na manhã da recolha, coloque os objetos junto à porta até às 8h00.\n\nOs resíduos de obras, os pneus e os restos de jardim não são recolhidos neste serviço: leve-os ao ecocentro municipal.",
-                "published_at": "@-3 days 15:00"
+                "body": "<p>A partir deste mês, a recolha de monos (móveis, colchões e eletrodomésticos velhos) passa a ser feita por marcação, uma vez por mês, ao sábado de manhã.</p><h2>Como marcar</h2><ol><li>Ligue para a junta ou peça no balcão de atendimento até à quinta-feira anterior.</li><li>Indique a morada e o que vai deixar.</li><li>Na manhã da recolha, coloque os objetos junto à porta até às 8h00.</li></ol><h2>O que não é recolhido</h2><ul><li>Resíduos de obras</li><li>Pneus</li><li>Restos de jardim</li></ul><p>Leve-os ao <strong>ecocentro municipal</strong>.</p>",
+                "status": "published",
+                "published_at": "@-3 days 15:00",
+                "category_slug": "ambiente",
+                "author_email": "presidente@vale-exemplo.example"
             },
             {
                 "title": "Limpeza dos caminhos florestais do Outeiro concluída antes do inverno",
                 "slug": "limpeza-caminhos-florestais-outeiro",
                 "summary": "Foram limpos sete quilómetros de caminhos e faixas de gestão de combustível junto às casas.",
-                "body": "A equipa da junta concluiu a limpeza dos caminhos florestais do lugar do Outeiro, num total de sete quilómetros. Os trabalhos incluíram o corte de mato, a desobstrução das valetas e a reparação dos troços mais degradados.\n\nFoi também limpa a faixa de gestão de combustível à volta das casas mais próximas da mancha florestal, como manda a lei.\n\nLembramos os proprietários de terrenos que a limpeza dos terrenos junto às habitações é da sua responsabilidade. Em caso de dúvida, contacte a junta.",
+                "body": "<p>A equipa da junta concluiu a limpeza dos caminhos florestais do lugar do Outeiro, num total de sete quilómetros. Os trabalhos incluíram o corte de mato, a desobstrução das valetas e a reparação dos troços mais degradados.</p><p>Foi também limpa a faixa de gestão de combustível à volta das casas mais próximas da mancha florestal, como manda a lei.</p><p>Lembramos os proprietários de terrenos que a limpeza dos terrenos junto às habitações é da sua responsabilidade. Em caso de dúvida, contacte a junta.</p>",
+                "status": "published",
                 "published_at": "@-6 days 11:00",
                 "image_alt": "Ilustração de um caminho de terra entre pinheiros e colinas.",
                 "public_file": {
                     "path": "assets/caminho-florestal.png",
                     "category": "news",
                     "column": "image_path"
-                }
+                },
+                "category_slug": "ambiente",
+                "author_email": "presidente@vale-exemplo.example"
             },
             {
                 "title": "Assembleia de Freguesia reúne para aprovar o orçamento de 2027",
                 "slug": "assembleia-orcamento-2027",
                 "summary": "A sessão ordinária é pública e os fregueses podem intervir no período reservado ao público.",
-                "body": "A Assembleia de Freguesia reúne em sessão ordinária no salão nobre da junta. Na ordem de trabalhos estão o plano de atividades e o orçamento para 2027 e o mapa de pessoal.\n\nA sessão é pública. Quem quiser intervir no período reservado ao público deve inscrever-se no início da sessão.\n\nOs documentos em discussão estão disponíveis em Documentos e no balcão de atendimento.",
-                "published_at": "@-9 days 09:30"
+                "body": "<p>A Assembleia de Freguesia reúne em sessão ordinária no salão nobre da junta. Na ordem de trabalhos estão o plano de atividades e o orçamento para 2027 e o mapa de pessoal.</p><p>A sessão é pública. Quem quiser intervir no período reservado ao público deve inscrever-se no início da sessão.</p><p>Os documentos em discussão estão disponíveis em Documentos e no balcão de atendimento.</p>",
+                "status": "published",
+                "published_at": "@-9 days 09:30",
+                "category_slug": "a-junta-informa",
+                "author_email": "presidente@vale-exemplo.example"
             },
             {
                 "title": "Jardim do Largo da Junta reabre com árvores novas e rega gota a gota",
                 "slug": "jardim-largo-da-junta-reabre",
                 "summary": "A requalificação trouxe sombra, menos relva e um sistema de rega que gasta menos água.",
-                "body": "O jardim do Largo da Junta já está aberto, depois da requalificação feita durante o outono. Foram plantadas doze árvores de espécies autóctones, como o carvalho-alvarinho e o medronheiro.\n\nParte da relva deu lugar a canteiros com plantas que precisam de pouca água, regadas por um sistema gota a gota.\n\nOs bancos foram restaurados e há um novo bebedouro junto à entrada.",
+                "body": "<p>O jardim do Largo da Junta já está aberto, depois da requalificação feita durante o outono. Foram plantadas doze árvores de espécies autóctones, como o carvalho-alvarinho e o medronheiro.</p><p>Parte da relva deu lugar a canteiros com plantas que precisam de pouca água, regadas por um sistema gota a gota.</p><p>Os bancos foram restaurados e há um novo bebedouro junto à entrada.</p>",
+                "status": "published",
                 "published_at": "@-14 days 10:00",
                 "image_alt": "Ilustração de um jardim com quatro árvores sobre a relva.",
                 "public_file": {
                     "path": "assets/jardim.png",
                     "category": "news",
                     "column": "image_path"
-                }
+                },
+                "category_slug": "obras",
+                "author_email": "presidente@vale-exemplo.example"
             },
             {
                 "title": "Inscrições abertas para as tasquinhas das Festas de São Bento",
                 "slug": "tasquinhas-festas-sao-bento",
                 "summary": "As associações da freguesia podem inscrever-se até ao fim do mês.",
-                "body": "Estão abertas as inscrições para as tasquinhas das Festas de São Bento, que se realizam no Largo da Feira no início do verão.\n\nPodem inscrever-se as associações culturais, desportivas e sociais da freguesia. Cada associação pode ocupar uma tasquinha durante os três dias da festa.\n\nO regulamento e a ficha de inscrição estão no balcão de atendimento da junta.",
-                "published_at": "@-20 days 16:00"
+                "body": "<p>Estão abertas as inscrições para as tasquinhas das Festas de São Bento, que se realizam no Largo da Feira no início do verão.</p><p>Podem inscrever-se as associações culturais, desportivas e sociais da freguesia. Cada associação pode ocupar uma tasquinha durante os três dias da festa.</p><p>O regulamento e a ficha de inscrição estão no balcão de atendimento da junta.</p>",
+                "status": "published",
+                "published_at": "@-20 days 16:00",
+                "category_slug": "festas-e-tradicoes",
+                "author_email": "presidente@vale-exemplo.example"
+            },
+            {
+                "title": "Feira de Natal com presépio ao vivo no Largo do Cruzeiro",
+                "slug": "feira-de-natal-presepio-ao-vivo",
+                "summary": "Artesanato, doçaria e um presépio ao vivo com as crianças da escola, no Largo do Cruzeiro.",
+                "body": "<p>A Feira de Natal regressa ao Largo do Cruzeiro, das 10h00 às 19h00. Este ano há mais bancas de artesanato e doçaria e, pela primeira vez, um presépio ao vivo com crianças da Escola Básica de Vale Exemplo.</p><h2>O que pode encontrar</h2><ul><li>Artesanato e produtos da terra de produtores da freguesia</li><li>Presépio ao vivo às 11h00 e às 16h00</li><li>Cantar das Janeiras com o rancho, a partir das 17h00</li></ul><blockquote>Queremos que a feira seja um ponto de encontro para quem vive cá e para quem nos visita.</blockquote><p>As inscrições para as bancas estão abertas na secretaria da junta.</p>",
+                "status": "draft",
+                "category_slug": "festas-e-tradicoes",
+                "author_email": "presidente@vale-exemplo.example"
+            },
+            {
+                "title": "Novo horário de verão do cemitério",
+                "slug": "novo-horario-de-verao-do-cemiterio",
+                "summary": "De abril a setembro, o cemitério abre mais cedo e fecha mais tarde.",
+                "body": "<p>De abril a setembro, o cemitério da freguesia está aberto todos os dias das 8h00 às 20h00.</p><p>No resto do ano mantém-se o horário das 9h00 às 17h30.</p>",
+                "status": "pending",
+                "category_slug": "a-junta-informa",
+                "author_email": "balcao@vale-exemplo.example"
             }
         ],
         "notices": [

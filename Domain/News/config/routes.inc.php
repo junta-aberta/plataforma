@@ -17,10 +17,22 @@ use Nata\Routing\Router;
         'feature' => 'news',
     ]);
 
-    Router::scope('/gestao/noticias', ['prefix' => 'admin', 'plugin' => 'News', 'controller' => 'news', 'feature' => 'news'], function () {
+    Router::scope('/gestao/noticias/categorias', ['prefix' => 'admin', 'plugin' => 'News', 'controller' => 'news_categories', 'feature' => 'news'], function () {
         Router::connect('/', ['action' => 'index']);
         Router::connect('/nova', ['action' => 'add']);
         Router::connect('/:id/editar', ['action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/:id/apagar', ['action' => 'delete'], ['pass' => ['id'], 'id' => '[0-9]+']);
+    });
+
+    Router::scope('/gestao/noticias', ['prefix' => 'admin', 'plugin' => 'News', 'controller' => 'news', 'feature' => 'news'], function () {
+        Router::connect('/', ['action' => 'index']);
+        Router::connect('/nova', ['action' => 'add']);
+        Router::connect('/pre-visualizar', ['action' => 'preview']);
+        Router::connect('/:id/editar', ['action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/:id/pre-visualizar', ['action' => 'preview'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/:id/guardar-rascunho', ['action' => 'autosave'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/:id/lixo', ['action' => 'trash'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/:id/repor', ['action' => 'restore'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/:id/apagar', ['action' => 'delete'], ['pass' => ['id'], 'id' => '[0-9]+']);
     });
 
