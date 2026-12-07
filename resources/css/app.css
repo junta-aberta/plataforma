@@ -3497,8 +3497,10 @@
     border-color: var(--color-neutral-900);
   }
 
+  /* A <select> always matches :read-only (it is not a text control): only a
+     disabled one looks blocked. */
   .field:disabled,
-  .field:read-only {
+  .field:read-only:not(select) {
     cursor: not-allowed;
     border-color: var(--color-neutral-100);
     background-color: var(--color-neutral-100);
