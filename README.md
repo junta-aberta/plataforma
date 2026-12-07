@@ -99,7 +99,7 @@ A freguesia fictícia de demonstração cria-se com `php bin/nata.php seed`: con
 php bin/nata.php seed --domain=demo.junta-aberta.pt --replace
 ```
 
-A Vale Exemplo está marcada como demonstração (`"demo": true` no seed, coluna `tenants.demo`): todas as páginas mostram a faixa «Site de demonstração — freguesia fictícia», o site fica fora dos motores de pesquisa (`noindex` e `robots.txt`) e só as contas de gestão recebem emails. O `--replace` apaga o conteúdo e os ficheiros da freguesia e cria-os de novo, mantendo as palavras-passe já definidas; uma freguesia que não seja de demonstração é recusada. As imagens estão em `seeds/assets/`, com a origem e a licença em `seeds/assets/ORIGEM.md`.
+A Vale Exemplo está marcada como demonstração (`"demo": true` no seed, coluna `tenants.demo`): todas as páginas mostram a faixa «Site de demonstração», o site fica fora dos motores de pesquisa (`noindex` e `robots.txt`) e só as contas de gestão recebem emails. O `--replace` apaga o conteúdo e os ficheiros da freguesia e cria-os de novo, mantendo as palavras-passe já definidas; uma freguesia que não seja de demonstração é recusada. As imagens estão em `seeds/assets/`, com a origem e a licença em `seeds/assets/ORIGEM.md`.
 
 Para uma freguesia de demonstração com conteúdo, crie `seeds/private/<nome>/seed.json` com o formato de `seeds/vale-exemplo/seed.json` e corra `php bin/nata.php seed seeds/private/<nome>/seed.json`. A pasta `seeds/private/` não vai para o repositório: nomes, brasões e dados de freguesias reais nunca entram no git.
 

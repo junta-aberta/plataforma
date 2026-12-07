@@ -113,3 +113,59 @@ foreach ([[120, 470], [250, 430], [380, 480], [860, 420], [990, 460], [1110, 430
 imagepng($image, $directory . 'caminho-florestal.png', 9);
 
 echo "Ilustrações geradas em {$directory}\n";
+
+// Cover of the demonstration (style "photo"): a village of white houses with
+// red roofs and a church on a hill, a river through the fields; the village on
+// the right, beside the panel of the title and the search (16:9, 1920 wide).
+$width = 1920;
+$height = 1080;
+$image = canvas($width, $height, '#76aade');
+$rgb = fn (int $r, int $g, int $b): int => imagecolorallocate($image, $r, $g, $b);
+$mix = fn (array $a, array $b, float $t): array => [(int)($a[0] + ($b[0] - $a[0]) * $t), (int)($a[1] + ($b[1] - $a[1]) * $t), (int)($a[2] + ($b[2] - $a[2]) * $t)];
+for ($y = 0; $y < $height; $y++) {
+    imageline($image, 0, $y, $width, $y, $rgb(...$mix([118, 170, 222], [246, 222, 186], min(1, $y / 700))));
+}
+for ($r = 150; $r > 0; $r -= 3) {
+    imagefilledellipse($image, 620, 300, $r * 2, $r * 2, $rgb(...$mix([255, 244, 214], [246, 222, 186], $r / 150)));
+}
+imagefilledellipse($image, 620, 300, 120, 120, $rgb(255, 250, 232));
+foreach ([[1500, 170], [1620, 190], [1560, 150], [1000, 110], [1110, 130], [1060, 90]] as [$x, $y]) {
+    imagefilledellipse($image, $x, $y, 220, 80, $rgb(250, 250, 248));
+}
+$hill = function (int $base, int $amplitude, float $frequency, float $phase, array $top, array $bottom) use ($image, $width, $height, $rgb, $mix): void {
+    for ($x = 0; $x < $width; $x++) {
+        $crest = (int)($base + $amplitude * sin($x * $frequency + $phase) + $amplitude * 0.4 * sin($x * $frequency * 2.3 + $phase * 1.7));
+        for ($y = $crest; $y < $height; $y += 2) {
+            imageline($image, $x, $y, $x, $y + 1, $rgb(...$mix($top, $bottom, min(1, ($y - $crest) / 400))));
+        }
+    }
+};
+$hill(560, 40, 0.004, 0.5, [150, 176, 160], [120, 150, 130]);
+$hill(640, 55, 0.003, 2.1, [112, 156, 96], [82, 128, 70]);
+foreach ([[940, 650], [1020, 640], [1100, 655], [1180, 648], [1440, 660], [1520, 650], [1600, 664], [1680, 672], [1240, 648]] as $i => [$x, $y]) {
+    $w = 64 + ($i % 3) * 10;
+    $h = 46 + ($i % 2) * 10;
+    imagefilledrectangle($image, $x, $y - $h, $x + $w, $y, $rgb(246, 242, 232));
+    imagefilledpolygon($image, [$x - 6, $y - $h, $x + intdiv($w, 2), $y - $h - 28, $x + $w + 6, $y - $h], $rgb(184, 84, 52));
+    imagefilledrectangle($image, $x + 12, $y - $h + 14, $x + 24, $y - $h + 28, $rgb(70, 90, 110));
+    imagefilledrectangle($image, $x + $w - 26, $y - 18, $x + $w - 14, $y, $rgb(120, 80, 50));
+}
+imagefilledrectangle($image, 1320, 560, 1420, 660, $rgb(250, 248, 240));
+imagefilledpolygon($image, [1310, 560, 1370, 520, 1430, 560], $rgb(176, 78, 48));
+imagefilledrectangle($image, 1340, 470, 1380, 560, $rgb(250, 248, 240));
+imagefilledpolygon($image, [1334, 470, 1360, 430, 1386, 470], $rgb(176, 78, 48));
+imagefilledrectangle($image, 1354, 488, 1366, 506, $rgb(70, 80, 90));
+imagefilledrectangle($image, 1358, 618, 1382, 660, $rgb(110, 74, 46));
+$hill(760, 50, 0.0025, 4.0, [96, 146, 74], [62, 110, 54]);
+for ($y = 800; $y < $height; $y++) {
+    $t = ($y - 800) / 280;
+    $centre = (int)(960 + 260 * sin($y * 0.012));
+    $half = (int)(30 + 220 * $t);
+    imageline($image, $centre - $half, $y, $centre + $half, $y, $rgb(...$mix([150, 196, 222], [96, 150, 190], $t)));
+}
+foreach ([[180, 820, 90], [260, 860, 100], [1620, 830, 80], [1720, 870, 85], [1820, 840, 105], [420, 760, 105], [1480, 760, 107], [120, 900, 97], [1560, 920, 73]] as [$x, $y, $s]) {
+    imagefilledrectangle($image, $x - 6, $y, $x + 6, $y + intdiv($s, 2), $rgb(96, 70, 46));
+    imagefilledellipse($image, $x, $y, $s, (int)($s * 1.2), $rgb(54, 104, 52));
+    imagefilledellipse($image, $x - intdiv($s, 5), $y - intdiv($s, 5), (int)($s * 0.6), (int)($s * 0.6), $rgb(70, 124, 62));
+}
+imagejpeg($image, $directory . 'capa.jpg', 86);

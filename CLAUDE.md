@@ -90,7 +90,7 @@ Contornos em vigor:
 
 ## Freguesias de demonstração
 
-- `tenants.demo` (no seed, `"demo": true`; a Vale Exemplo é uma): faixa «Site de demonstração — freguesia fictícia» em todas as páginas, `noindex` (meta e `X-Robots-Tag`), `/robots.txt` com `Disallow: /`, e o `TenantMail` só envia para contas de gestão ativas (quem experimenta os formulários públicos não recebe nada). É uma opção de qualquer freguesia, nunca código para uma em particular.
+- `tenants.demo` (no seed, `"demo": true`; a Vale Exemplo é uma): faixa «Site de demonstração. Os conteúdos são de exemplo…» em todas as páginas, `noindex` (meta e `X-Robots-Tag`), `/robots.txt` com `Disallow: /`, e o `TenantMail` só envia para contas de gestão ativas (quem experimenta os formulários públicos não recebe nada). É uma opção de qualquer freguesia, nunca código para uma em particular.
 
 ## Site do produto (junta-aberta.pt)
 

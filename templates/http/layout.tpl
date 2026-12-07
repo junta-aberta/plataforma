@@ -53,7 +53,7 @@
         <a href="#content" class="skip-link">Saltar para o conteúdo</a>
         {if $tenant->demo}
         {* Demonstration freguesia (tenants.demo): said on every page, before the identity. *}
-        <p class="demo-banner"><strong>Site de demonstração — freguesia fictícia.</strong> <span>Os conteúdos são inventados e os pedidos feitos aqui não são tratados.</span></p>
+        <p class="demo-banner"><strong>Site de demonstração.</strong> <span>Os conteúdos são de exemplo e os pedidos feitos aqui não são tratados.</span></p>
         {/if}
 
         {if $theme_preview}

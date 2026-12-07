@@ -40,8 +40,9 @@ use Throwable;
  * Private demo tenants live in seeds/private/<name>/seed.json, outside git:
  * no real names, coats of arms or data in the repository.
  *
- * Besides the tenant: `coat_of_arms` (file), `cover` {file, alt, focus_x, focus_y}
- * (the cover photo, shown by the style "photo" of tenant.site_theme), `users` (accounts without a password, with roles and
+ * Besides the tenant: `coat_of_arms` (file), `cover` {file (like a `public_file`: `assets/…`
+ * is seeds/assets/), alt, focus_x, focus_y} (the cover photo, shown by the style "photo" of
+ * tenant.site_theme), `users` (accounts without a password, with roles and
  * module permissions "module/permission"; the command prints the link to set
  * each password), `feature_config` (feature => config, e.g. the signatory of
  * the documents of the services) and `content` (type => records; a record's `user_email` becomes
@@ -159,7 +160,7 @@ class Seed extends App {
             }
             if (!empty($seed['cover']['file'])) {
                 $cover = (array)$seed['cover'];
-                TenantCreator::setCover($tenant, dirname($file) . DS . basename((string)$cover['file']), isset($cover['alt']) ? (string)$cover['alt'] : null, (int)($cover['focus_x'] ?? 50), (int)($cover['focus_y'] ?? 50));
+                TenantCreator::setCover($tenant, self::seedFile(dirname($file), (string)$cover['file']), isset($cover['alt']) ? (string)$cover['alt'] : null, (int)($cover['focus_x'] ?? 50), (int)($cover['focus_y'] ?? 50));
             }
             [$links, $counts] = TenantRunner::run($tenant, function () use ($seed, $file, $keptPasswords) {
                 $links = $this->_createUsers((array)($seed['users'] ?? []), $keptPasswords);

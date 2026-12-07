@@ -28,7 +28,7 @@ class DemoTenantHttpTest extends HttpTestCase {
 
         $this->get('demo.localhost', '/');
         $this->assertSame(200, $this->statusCode());
-        $this->assertStringContainsString('<p class="demo-banner"><strong>Site de demonstração — freguesia fictícia.</strong>', $this->body());
+        $this->assertStringContainsString('<p class="demo-banner"><strong>Site de demonstração.</strong> <span>Os conteúdos são de exemplo', $this->body());
         $this->assertStringContainsString('<meta name="robots" content="noindex, nofollow">', $this->body());
         $this->assertSame('noindex, nofollow', $this->header('X-Robots-Tag'));
         $this->get('demo.localhost', '/robots.txt');
