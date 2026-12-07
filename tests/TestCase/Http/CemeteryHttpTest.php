@@ -101,6 +101,8 @@ class CemeteryHttpTest extends HttpTestCase {
         // A burial makes the free plot occupied.
         $burialUrl = '/gestao/cemiterio/sepulturas/' . $plot->id . '/inumacoes/nova';
         $this->get(self::HOST, $burialUrl);
+        // A new burial starts as still buried (the empty choice is the select's placeholder: the core drops an option with an empty value).
+        $this->assertMatchesRegularExpression('#<select[^>]*removal_kind[^>]*>\s*<option value="">Continua sepultada</option>#', $this->body());
         $this->post(self::HOST, $burialUrl, ['burial__main' => $this->_burial(['buried_on' => '2010-01-01'])]);
         $this->assertStringContainsString('A inumação tem de ser depois do óbito.', $this->body());
         $this->post(self::HOST, $burialUrl, ['burial__main' => $this->_burial()]);

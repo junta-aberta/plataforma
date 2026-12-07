@@ -90,7 +90,7 @@
                         {/if}
                     </td>
                     <td class="admin-cell-first">
-                        <span class="admin-tag admin-tag-{$deadline.state}">{$deadline.label|escape}</span>
+                        {include file='Admin/Inbox/_deadline_tag.tpl' item=$row}
                         {if $row->dueDate()}<span class="admin-list-meta">{if $deadline.state === 'closed'}prazo era {/if}{Content->date value=$row->dueDate() format='date'}</span>{/if}
                     </td>
                 </tr>

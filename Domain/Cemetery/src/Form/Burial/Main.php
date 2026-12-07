@@ -63,7 +63,8 @@ class Main extends App {
                 'name' => 'removal_kind',
                 'label' => 'Saída da sepultura',
                 'description' => 'Só depois de uma exumação ou de uma trasladação.',
-                'options' => ['' => 'Continua sepultada'] + CemeteryBurials::REMOVALS,
+                'placeholder' => 'Continua sepultada',
+                'options' => CemeteryBurials::REMOVALS,
             ],
             [
                 'type' => 'date',

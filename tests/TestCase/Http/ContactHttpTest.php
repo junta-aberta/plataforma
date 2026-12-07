@@ -103,16 +103,27 @@ class ContactHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Horário do cemitério', $this->body());
         $this->get(self::HOST, '/gestao/contacto/' . $request->id);
         $this->assertSame(200, $this->statusCode());
-        $this->post(self::HOST, '/gestao/contacto/' . $request->id, ['inbox__update' => $this->_followUp('done', 'O cemitério abre às 8h00.', 'Ligar também.')]);
+        // A message goes by email at once; a note only to the history.
+        $count = count($this->sentEmails());
+        $this->post(self::HOST, '/gestao/contacto/' . $request->id, ['inbox__note' => ['body' => 'Ligar também.']]);
         $this->assertSame(303, $this->statusCode(), $this->body());
-        $this->assertSame('done', $this->_inboxItem()->status);
+        $this->assertCount($count, $this->sentEmails());
+        $this->post(self::HOST, '/gestao/contacto/' . $request->id, ['inbox__message' => ['body' => 'O cemitério abre às 8h00.']]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
         $emails = $this->sentEmails();
         $this->assertSame('ana@exemplo.test', end($emails)['to']);
         $this->assertStringContainsString('O cemitério abre às 8h00.', end($emails)['body']);
+        $this->post(self::HOST, '/gestao/contacto/' . $request->id, ['inbox__message' => ['body' => '']]);
+        $this->assertSame(200, $this->statusCode());
 
-        // Saving again without changing the answer sends nothing.
+        // The status: an email; saving again without changing it sends nothing.
+        $this->post(self::HOST, '/gestao/contacto/' . $request->id, ['inbox__update' => $this->_followUp('done')]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->assertSame('done', $this->_inboxItem()->status);
+        $emails = $this->sentEmails();
+        $this->assertStringContainsString('Concluído', end($emails)['subject']);
         $count = count($this->sentEmails());
-        $this->post(self::HOST, '/gestao/contacto/' . $request->id, ['inbox__update' => $this->_followUp('done', 'O cemitério abre às 8h00.', 'Ligar também. Feito.')]);
+        $this->post(self::HOST, '/gestao/contacto/' . $request->id, ['inbox__update' => $this->_followUp('done')]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->assertCount($count, $this->sentEmails());
 
@@ -193,18 +204,14 @@ class ContactHttpTest extends HttpTestCase {
  * Fields of the inbox's follow-up form.
  *
  * @param string $status Status.
- * @param string $response Answer.
- * @param string $notes Internal notes.
  * @return array<string, string>
  */
-    private function _followUp(string $status, string $response, string $notes): array {
+    private function _followUp(string $status): array {
         return [
             'status' => $status,
             'assignee_id' => '',
             'due_on' => '',
             'external_reference' => '',
-            'response' => $response,
-            'internal_notes' => $notes,
         ];
     }
 

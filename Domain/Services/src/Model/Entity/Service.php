@@ -108,6 +108,20 @@ class Service extends Entity {
     }
 
 /**
+ * What its document is, for the buttons: the first word of its title, in lower
+ * case ("Atestado de residência" → "atestado", "Declaração de …" →
+ * "declaração").
+ *
+ * @return string
+ */
+    public function documentKind(): string {
+        $title = trim((string)($this->document_title ?: $this->title));
+        $firstWord = (string)(preg_split('/\s+/u', $title)[0] ?? '');
+
+        return $firstWord === '' ? 'documento' : mb_strtolower($firstWord);
+    }
+
+/**
  * Placeholders of the document's text ({nome}, {nif}...), without braces.
  *
  * @return array<int, string>

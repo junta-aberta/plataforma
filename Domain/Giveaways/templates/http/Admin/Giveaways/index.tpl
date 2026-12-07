@@ -2,9 +2,11 @@
 <div class="content">
     <h1 class="admin-page-title">Dar e receber</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Os objetos que os fregueses oferecem uns aos outros. Retire do site um anúncio que não cumpra as regras (venda, animais, medicamentos, conteúdo ofensivo): quem o pôs recebe um email com o motivo.</p>
-    <nav aria-label="Filtro" class="mt-24 flex flex-wrap gap-16 text-m-regular">
-        <a href="/gestao/dar-e-receber"{if !$hidden} aria-current="page" class="font-semibold"{/if}>No site e antigos</a>
-        <a href="/gestao/dar-e-receber?estado=escondidos"{if $hidden} aria-current="page" class="font-semibold"{/if}>Retirados</a>
+    <nav aria-label="Estado dos anúncios" class="mt-24">
+        <ul class="admin-tabs">
+            <li><a href="/gestao/dar-e-receber" class="admin-tab"{if !$hidden} aria-current="true"{/if}>No site e antigos</a></li>
+            <li><a href="/gestao/dar-e-receber?estado=escondidos" class="admin-tab"{if $hidden} aria-current="true"{/if}>Retirados</a></li>
+        </ul>
     </nav>
     {include file='shared/_flash.tpl'}
     {if $items}

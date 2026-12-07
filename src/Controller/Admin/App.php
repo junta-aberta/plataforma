@@ -47,6 +47,14 @@ class App extends BaseApp {
     }
 
 /**
+ * Path whose menu entry is the current one, when it is not the page's own
+ * (e.g. the page of a request, under "Pedidos"); null: the page's path.
+ *
+ * @var string|null
+ */
+    protected ?string $_menuPath = null;
+
+/**
  * The layout's variables: the user (and the initials of the avatar), the
  * management menu and the number of open requests the user may see (the
  * badge of "Pedidos"); the logout form comes from the base App.
@@ -60,7 +68,7 @@ class App extends BaseApp {
                 $this->set([
                     'admin_user' => $user,
                     'admin_initials' => self::initials((string)$user->name),
-                    'admin_menu' => self::menu((string)parse_url((string)$this->request->here(), PHP_URL_PATH), $this->_isJuntaAdmin()),
+                    'admin_menu' => self::menu($this->_menuPath ?? (string)parse_url((string)$this->request->here(), PHP_URL_PATH), $this->_isJuntaAdmin()),
                     'admin_open_requests' => InboxTypes::enabled() === [] ? 0 : InboxService::visibleTo((int)$user->id)->andWhere(['InboxItems.status IN' => InboxItems::OPEN])->count(),
                 ]);
             }
@@ -87,7 +95,8 @@ class App extends BaseApp {
  * Management menu: the home of the area and the inbox (when a module with
  * requests is on) at the top, then the groups (MENU_GROUPS) with one entry per
  * enabled feature whose module registered a management path
- * (Features.adminUrls.<feature>, in the module's bootstrap), in the order of
+ * (Features.adminUrls.<feature>, in the module's bootstrap; named as the
+ * feature or as Features.adminNames.<feature>), in the order of
  * the features. A junta admin also gets the accounts, the tenant's data, the opening hours and
  * the legal information. `current` marks the entry of the current path (the
  * home only on itself; a section also on its sub-pages) and its group; a
@@ -113,7 +122,7 @@ class App extends BaseApp {
         foreach (Features::available() as $feature => $name) {
             if (isset($urls[$feature]) && Features::enabled($feature)) {
                 $group = (string)(Configure::read('Features.adminGroups.' . $feature) ?? 'content');
-                $entries[isset($entries[$group]) ? $group : 'content'][] = ['name' => $name, 'url' => (string)$urls[$feature]];
+                $entries[isset($entries[$group]) ? $group : 'content'][] = ['name' => (string)(Configure::read('Features.adminNames.' . $feature) ?? $name), 'url' => (string)$urls[$feature]];
             }
         }
         if ($isJuntaAdmin) {

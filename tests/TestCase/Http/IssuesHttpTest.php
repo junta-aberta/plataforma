@@ -140,20 +140,23 @@ class IssuesHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/ficheiros/' . $photos[0]->uuid);
         $this->assertSame(200, $this->statusCode());
 
-        $this->post(self::HOST, '/gestao/ocorrencias/' . $issue->id, ['inbox__update' => [
-            'status' => 'done',
-            'assignee_id' => '',
-            'due_on' => '',
-            'external_reference' => '',
-            'response' => 'O buraco foi tapado.',
-            'internal_notes' => 'Equipa da manhã.',
-        ]]);
+        $this->post(self::HOST, '/gestao/ocorrencias/' . $issue->id, ['inbox__note' => ['body' => 'Equipa da manhã.']]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->post(self::HOST, '/gestao/ocorrencias/' . $issue->id, ['inbox__message' => ['body' => 'O buraco foi tapado.']]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $emails = $this->sentEmails();
+        $this->assertSame('ana@exemplo.test', end($emails)['to']);
+        $this->assertStringContainsString('O buraco foi tapado.', end($emails)['body']);
+        $this->post(self::HOST, '/gestao/pedidos/' . $this->_inboxItem()->id . '/concluir');
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->assertSame('done', $this->_inboxItem()->status);
         $this->assertNotNull($this->_inboxItem()->closed_at);
         $emails = $this->sentEmails();
-        $this->assertSame('ana@exemplo.test', end($emails)['to']);
-        $this->assertStringContainsString('O buraco foi tapado.', end($emails)['body']);
+        $this->assertStringContainsString('Concluído', end($emails)['subject']);
+        $this->get(self::HOST, '/gestao/ocorrencias/' . $issue->id);
+        $this->assertStringContainsString('Equipa da manhã.', $this->body());
+        $this->assertStringContainsString('Enviou uma mensagem ao freguês', $this->body());
+        $this->assertStringContainsString('Mudou o estado para «Concluído»', $this->body());
 
         // The reporter sees the answer, never the internal notes; nobody else gets the photo.
         $this->post(self::HOST, '/sair', ['auth__logout' => ['logout' => '1']]);

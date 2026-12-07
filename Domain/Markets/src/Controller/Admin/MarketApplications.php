@@ -42,7 +42,6 @@ class MarketApplications extends App {
  */
     public function view($id = null) {
         $application = $this->_application((int)$id);
-        $this->_title($application->reference());
         $stalls = TableRegistry::get('Markets.MarketStalls')->ofMarket((int)$application->market_id);
         $taken = [];
         foreach (TableRegistry::get('Markets.MarketApplications')->find('confirmed', ['market_id' => (int)$application->market_id])->andWhere(['MarketApplications.stall_id IS NOT' => null])->toArray() as $other) {
@@ -77,7 +76,7 @@ class MarketApplications extends App {
         $url = '/gestao/feiras/candidaturas/' . $application->id;
         $stallId = (int)$this->request->data('stall_id');
         if ($stallId === 0) {
-            (new VendorApplications())->assignStall($application, null);
+            (new VendorApplications())->assignStall($application, null, (int)$this->getAuthUser()->id);
             $this->_putFlash('A candidatura ficou sem banca.');
 
             return $this->_redirectTo($url);
@@ -99,7 +98,7 @@ class MarketApplications extends App {
 
             return $this->_redirectTo($url);
         }
-        (new VendorApplications())->assignStall($application, $stallId);
+        (new VendorApplications())->assignStall($application, $stallId, (int)$this->getAuthUser()->id);
         $this->_putFlash(sprintf('Banca %s atribuída. A candidatura ficou concluída e o feirante recebeu um email.', $stall->code));
 
         return $this->_redirectTo($url);

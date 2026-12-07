@@ -90,7 +90,7 @@ use Nata\ORM\TableRegistry;
  */
     PrivacyNotices::register('markets', 'markets', 50, fn (): array => [
         'title' => 'Candidaturas às feiras e mercados',
-        'data' => 'Nome, nome comercial (opcional), email, telefone e NIF (opcionais), o que vende e a descrição; a banca atribuída e a resposta da junta.',
+        'data' => 'Nome, nome comercial (opcional), email, telefone e NIF (opcionais), o que vende e a descrição; a banca atribuída, as mensagens da junta e o histórico do tratamento (estado, quem o tratou e quando).',
         'purpose' => 'Decidir a candidatura, atribuir a banca e avisar os feirantes de mudanças na feira.',
         'basis' => 'Exercício de funções de interesse público da junta (artigo 6.º, n.º 1, alínea e), do RGPD).',
         'retention' => sprintf('Uma candidatura que não seja confirmada pelo link enviado por email é apagada ao fim de %d dias. As confirmadas são guardadas enquanto a feira se realizar e pelo prazo de arquivo a que a junta está obrigada.', (int)Configure::read('Markets.unconfirmedDays')),

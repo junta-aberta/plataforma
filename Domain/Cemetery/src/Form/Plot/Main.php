@@ -32,7 +32,8 @@ class Main extends App {
                 'name' => 'cemetery_id',
                 'label' => 'Cemitério',
                 'required' => true,
-                'options' => ['' => 'Escolha…'] + TableRegistry::get('Cemetery.Cemeteries')->names(),
+                'placeholder' => 'Escolha…',
+                'options' => TableRegistry::get('Cemetery.Cemeteries')->names(),
             ],
             [
                 'type' => 'text',

@@ -1,24 +1,29 @@
 {block name='content'}
 <div class="content">
-    <p class="admin-breadcrumb"><a href="/gestao/pedidos?tipo=contacto">← Pedidos</a></p>
-    <h1 class="admin-page-title">Pedido n.º {$contact_request->number}: {$contact_request->subject|escape}</h1>
-    {include file='shared/_flash.tpl'}
+    {include file='Admin/Inbox/_request_head.tpl'}
 
-    <div class="mt-32 grid gap-48 lg:grid-cols-2">
-        <section aria-labelledby="request-message">
-            <h2 id="request-message" class="text-l-bold">Mensagem</h2>
-            <dl class="mt-16 grid grid-cols-[auto_1fr] gap-x-24 gap-y-16 text-m-regular">
-                <dt class="font-semibold">Assunto</dt>
-                <dd>{$contact_request->typeLabel()|escape}</dd>
-                <dt class="font-semibold">De</dt>
-                <dd>{$contact_request->name|escape}<br><a href="mailto:{$contact_request->email|escape}">{$contact_request->email|escape}</a>{if $contact_request->phone}<br>{$contact_request->phone|escape}{/if}</dd>
-                <dt class="font-semibold">Recebido</dt>
-                <dd>{Content->date value=$contact_request->confirmed_at format='datetime'}</dd>
-            </dl>
-            <div class="mt-24 text-m-regular">{Content->paragraphs text=$contact_request->message}</div>
-        </section>
+    <div class="inbox-request">
+        <div class="inbox-request-main">
+            <section class="admin-box" aria-labelledby="request-message">
+                <h2 id="request-message" class="admin-box-title">Mensagem</h2>
+                <div class="admin-box-body">
+                    <dl class="admin-dl">
+                        <dt>Assunto</dt>
+                        <dd>{$contact_request->typeLabel()|escape}</dd>
+                        <dt>De</dt>
+                        <dd>{$contact_request->name|escape}<br><a href="mailto:{$contact_request->email|escape}">{$contact_request->email|escape}</a>{if $contact_request->phone}<br>{$contact_request->phone|escape}{/if}</dd>
+                    </dl>
+                    <div class="text-m-regular">{Content->paragraphs text=$contact_request->message}</div>
+                </div>
+            </section>
 
-        {include file='Admin/Inbox/_follow_up.tpl'}
+            {include file='Admin/Inbox/_history.tpl'}
+        </div>
+
+        <aside class="inbox-request-side" aria-label="Tratar do pedido">
+            {include file='Admin/Inbox/_next_step_conclude.tpl'}
+            {include file='Admin/Inbox/_follow_up.tpl'}
+        </aside>
     </div>
 </div>
 {/block}

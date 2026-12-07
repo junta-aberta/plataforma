@@ -38,6 +38,9 @@ class Content extends Helper {
         'weekdayOnly' => 'EEEE',
         'day' => 'd',
         'month' => 'MMM',
+        // "5 dez., 10h20" (the year only when it is not the current one: 'shortYear').
+        'short' => "d MMM, HH'h'mm",
+        'shortYear' => "d MMM y, HH'h'mm",
     ];
 
 /**
@@ -260,6 +263,9 @@ class Content extends Helper {
         $date = self::toDisplayTimezone($value);
         if ($date === null) {
             return '';
+        }
+        if ($format === 'short' && $date->format('Y') !== (new DateTimeImmutable('now', $date->getTimezone()))->format('Y')) {
+            $format = 'shortYear';
         }
         $formatter = new IntlDateFormatter('pt_PT', IntlDateFormatter::NONE, IntlDateFormatter::NONE, $date->getTimezone(), IntlDateFormatter::GREGORIAN, self::PATTERNS[$format] ?? self::PATTERNS['date']);
 

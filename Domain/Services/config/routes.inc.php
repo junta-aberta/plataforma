@@ -40,5 +40,7 @@ use Nata\Routing\Router;
         Router::connect('/', ['action' => 'index']);
         Router::connect('/:id', ['action' => 'view'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/:id/:check', ['action' => 'check'], ['pass' => ['id', 'check'], 'id' => '[0-9]+', 'check' => 'identidade|testemunhas']);
+        Router::connect('/:id/:check/anular', ['action' => 'undoCheck'], ['pass' => ['id', 'check'], 'id' => '[0-9]+', 'check' => 'identidade|testemunhas']);
         Router::connect('/:id/emitir', ['action' => 'issue'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/:id/concluir', ['action' => 'conclude'], ['pass' => ['id'], 'id' => '[0-9]+']);
     });

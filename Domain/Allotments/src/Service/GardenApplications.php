@@ -11,6 +11,7 @@ use App\Core\Auth\Email;
 use App\Core\Calendar\BusinessDays;
 use App\Core\Content\Sequence;
 use App\Core\Inbox\Inbox;
+use App\Core\Inbox\Model\Table\InboxEvents;
 use App\Core\Inbox\Model\Table\InboxItems;
 use App\Core\Mail\TenantMail;
 use App\Core\Tenancy\TenantContext;
@@ -137,17 +138,19 @@ class GardenApplications {
  *
  * @param \Nata\ORM\Entity $application Application (confirmed, without a plot).
  * @param \Nata\ORM\Entity $plot Free plot of the same garden.
+ * @param int|null $userId Who assigns it (the history of the request).
  * @return void
  */
-    public function assignPlot(Entity $application, Entity $plot): void {
+    public function assignPlot(Entity $application, Entity $plot, ?int $userId = null): void {
         $today = BusinessDays::today();
         TableRegistry::get('Allotments.AllotmentApplications')->updateAll(['plot_id' => (int)$plot->id, 'assigned_on' => $today, 'released_on' => null], ['id' => (int)$application->id]);
         $application->set(['plot_id' => (int)$plot->id, 'assigned_on' => $today, 'released_on' => null]);
         $item = Inbox::forSource(AllotmentApplications::INBOX_TYPE, (int)$application->id);
         if ($item !== null) {
+            Inbox::record($item, InboxEvents::ACTION, $userId, ['body' => sprintf('Atribuiu o talhão %s', $plot->code)]);
             Inbox::setStatus($item, InboxItems::DONE, [
                 sprintf('Foi-lhe atribuído o talhão %s. A junta vai contactá-lo para combinar a entrega da chave e explicar as regras.', $plot->code),
-            ]);
+            ], $userId);
         }
     }
 
@@ -156,12 +159,17 @@ class GardenApplications {
  * the plot becomes free and the history stays.
  *
  * @param \Nata\ORM\Entity $application Assignment.
+ * @param int|null $userId Who releases it (the history of the request).
  * @return void
  */
-    public function release(Entity $application): void {
+    public function release(Entity $application, ?int $userId = null): void {
         $today = BusinessDays::today();
         TableRegistry::get('Allotments.AllotmentApplications')->updateAll(['released_on' => $today], ['id' => (int)$application->id]);
         $application->released_on = $today;
+        $item = Inbox::forSource(AllotmentApplications::INBOX_TYPE, (int)$application->id);
+        if ($item !== null) {
+            Inbox::record($item, InboxEvents::ACTION, $userId, ['body' => 'Libertou o talhão']);
+        }
     }
 
 /**

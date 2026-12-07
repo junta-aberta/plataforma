@@ -69,7 +69,7 @@ use Nata\ORM\TableRegistry;
  */
     PrivacyNotices::register('allotments', 'allotments', 55, fn (): array => [
         'title' => 'Hortas comunitárias',
-        'data' => 'Nome, email, telefone (opcional), morada e a mensagem da candidatura; o talhão atribuído e as datas da atribuição e da saída.',
+        'data' => 'Nome, email, telefone (opcional), morada e a mensagem da candidatura; o talhão atribuído e as datas da atribuição e da saída; as mensagens da junta e o histórico do tratamento (estado, quem o tratou e quando).',
         'purpose' => 'Gerir a lista de espera, atribuir os talhões e avisar quem os tem de assuntos da horta.',
         'basis' => 'Exercício de funções de interesse público da junta (artigo 6.º, n.º 1, alínea e), do RGPD).',
         'retention' => sprintf('Uma candidatura que não seja confirmada pelo link enviado por email é apagada ao fim de %d dias. As confirmadas são guardadas enquanto a pessoa estiver na lista ou tiver o talhão, e pelo prazo de arquivo a que a junta está obrigada.', (int)Configure::read('Allotments.unconfirmedDays')),

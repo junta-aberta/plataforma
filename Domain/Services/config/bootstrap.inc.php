@@ -46,6 +46,7 @@ use Nata\ORM\TableRegistry;
     HomeTasks::register('services.catalog', 'services', 30, 'Serviços da junta', 'Todos os pedidos que a junta trata, com prazos e documentos.', '/servicos', 'grid');
     Configure::write('Features.adminUrls.services', '/gestao/servicos');
     Configure::write('Features.adminGroups.services', 'services');
+    Configure::write('Features.adminNames.services', 'Catálogo de serviços');
     Configure::write('Permissions.available.services/restricted', 'Tratar pedidos com dados sensíveis (atestados e outros serviços marcados como sensíveis)');
 
     Configure::write('Services', [
@@ -144,7 +145,7 @@ use Nata\ORM\TableRegistry;
  */
     PrivacyNotices::register('services', 'services', 20, fn (): array => [
         'title' => 'Pedidos de serviços (atestados, declarações e outros)',
-        'data' => 'Os dados que cada serviço pede no formulário (por exemplo, nome, morada, número de identificação fiscal, agregado familiar ou testemunhas), os documentos anexados, os documentos emitidos pela junta e o estado do pedido.',
+        'data' => 'Os dados que cada serviço pede no formulário (por exemplo, nome, morada, número de identificação fiscal, agregado familiar ou testemunhas), os documentos anexados, os documentos emitidos pela junta, o estado do pedido, as mensagens da junta e o histórico do tratamento (verificações ao balcão, quem o tratou e quando).',
         'purpose' => 'Tratar o pedido, emitir o documento pedido e permitir que quem o recebe confirme que é verdadeiro (código de verificação). Os pedidos com dados sensíveis só são vistos pelos trabalhadores com permissão para isso.',
         'basis' => 'Exercício de funções de interesse público e cumprimento de obrigações legais da junta (artigo 6.º, n.º 1, alíneas c) e e), do RGPD).',
         'retention' => sprintf('Um pedido sem conta que não seja confirmado pelo link enviado por email é apagado ao fim de %d dias, com os documentos. Os restantes são guardados pelo prazo de cada serviço, indicado na sua página, ou, sem prazo, pelo prazo de arquivo a que a junta está obrigada.', (int)Configure::read('Services.unconfirmedDays')),

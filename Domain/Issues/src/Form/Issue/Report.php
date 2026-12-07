@@ -38,7 +38,8 @@ class Report extends App {
                 'name' => 'category',
                 'label' => 'Tipo de problema',
                 'required' => true,
-                'options' => ['' => 'Escolha…'] + (array)Configure::read('Issues.categories'),
+                'placeholder' => 'Escolha…',
+                'options' => (array)Configure::read('Issues.categories'),
             ],
             [
                 'type' => 'textarea',

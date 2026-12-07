@@ -42,7 +42,8 @@ class Main extends App {
                 'name' => 'category',
                 'label' => 'Categoria',
                 'required' => true,
-                'options' => ['' => 'Escolha…'] + GiveawayItems::CATEGORIES,
+                'placeholder' => 'Escolha…',
+                'options' => GiveawayItems::CATEGORIES,
             ],
             [
                 'type' => 'textarea',

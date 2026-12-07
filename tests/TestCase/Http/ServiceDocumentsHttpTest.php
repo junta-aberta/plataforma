@@ -131,13 +131,16 @@ class ServiceDocumentsHttpTest extends HttpTestCase {
         $path = '/gestao/servicos/pedidos/' . $requestId;
         $this->get(self::HOST, $path);
         $this->assertStringContainsString('ainda não definiu quem assina', $this->body());
-        $this->assertStringContainsString('registe que confirmou a identidade', $this->body());
-        $this->assertStringNotContainsString('Emitir o documento</button>', $this->body());
+        $this->assertStringContainsString('<p class="inbox-next-step-progress">0 de 1</p>', $this->body());
+        $this->assertStringContainsString('disabled aria-describedby="request-issue-help">Emitir atestado</button>', $this->body());
+        $this->assertStringContainsString('Registe as verificações ao balcão para poder emitir o atestado.', $this->body());
         $this->post(self::HOST, $path . '/emitir');
         $this->assertSame(303, $this->statusCode());
         $this->assertNull($this->_document($requestId));
-        $this->post(self::HOST, $path, ['inbox__update' => ['status' => 'done', 'assignee_id' => '', 'due_on' => '', 'external_reference' => '', 'response' => '', 'internal_notes' => '']]);
-        $this->assertStringContainsString('conclui-se ao emitir o documento', $this->body());
+        $this->post(self::HOST, $path, ['inbox__update' => ['status' => 'done', 'assignee_id' => '', 'due_on' => '', 'external_reference' => '']]);
+        $this->assertStringContainsString('Antes de concluir, emita o atestado de residência', $this->body());
+        $this->post(self::HOST, $path . '/concluir');
+        $this->assertSame('new', $this->withTenant($this->_tenant, fn () => Inbox::forSource('services', $requestId))->status);
 
         $this->get(self::HOST, '/gestao/servicos/assinatura');
         $this->postMultipart(self::HOST, '/gestao/servicos/assinatura', ['signature__main' => ['signatory_name' => 'Maria Exemplo', 'signatory_role' => '']], [
@@ -146,9 +149,27 @@ class ServiceDocumentsHttpTest extends HttpTestCase {
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->post(self::HOST, $path . '/identidade');
 
+        // A check registered by mistake is undone (and registered again); the history keeps both.
+        $this->post(self::HOST, $path . '/identidade/anular');
+        $this->assertSame(303, $this->statusCode());
+        $this->assertNull($this->withTenant($this->_tenant, fn () => TableRegistry::get('Services.ServiceRequests')->find()->where(['ServiceRequests.id' => $requestId])->first())->identity_checked_at);
+        $this->post(self::HOST, $path . '/identidade');
+
         $this->get(self::HOST, $path);
-        $this->assertStringContainsString('Emitir o documento</button>', $this->body());
+        $this->assertStringContainsString('<button type="submit" class="button button-block">Emitir atestado</button>', $this->body());
+        $this->assertStringContainsString('Anulou o registo da identidade do freguês', $this->body());
+        $emailsBefore = count($this->sentEmails());
         $this->post(self::HOST, $path . '/emitir');
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        // Issuing does not close the request nor tell the fregues: concluding does.
+        $this->assertSame('new', $this->withTenant($this->_tenant, fn () => Inbox::forSource('services', $requestId))->status);
+        $this->assertCount($emailsBefore, $this->sentEmails());
+        $this->post(self::HOST, $path . '/identidade/anular');
+        $this->assertNotNull($this->withTenant($this->_tenant, fn () => TableRegistry::get('Services.ServiceRequests')->find()->where(['ServiceRequests.id' => $requestId])->first())->identity_checked_at);
+        $this->get(self::HOST, $path);
+        $this->assertStringContainsString('Concluir pedido</button>', $this->body());
+        $this->assertStringContainsString('Emitiu o atestado de residência n.º 1/' . gmdate('Y'), $this->body());
+        $this->post(self::HOST, $path . '/concluir');
         $this->assertSame(303, $this->statusCode(), $this->body());
         $document = $this->_document($requestId);
         $this->assertNotNull($document);

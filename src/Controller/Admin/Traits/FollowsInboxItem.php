@@ -8,21 +8,26 @@
 namespace App\Controller\Admin\Traits;
 
 use App\Core\Inbox\Inbox;
+use App\Core\Inbox\InboxTypes;
 use DateTimeInterface;
 use ForbiddenException;
 use Nata\ORM\Entity;
 use NotFoundException;
 
 /**
- * The follow-up form of the inbox (status, assignee, deadline, answer) on the
- * management page of a request of a module: the module's action calls
- * _followInboxItem() and its template includes Admin/Inbox/_follow_up.tpl.
+ * The common parts of the management page of a request of a module (its
+ * heading, the follow-up form, the history with the messages to the person
+ * and the internal notes): the module's action calls _followInboxItem() and
+ * its template is laid out as Admin/Inbox/_request_head.tpl,
+ * _history.tpl and _follow_up.tpl say. The menu marks "Pedidos".
  */
 trait FollowsInboxItem {
 
 /**
- * Loads the request of the inbox of a module's row and handles its follow-up
- * form. Sets `inbox_item` in the view.
+ * Loads the request of the inbox of a module's row and handles its forms: a
+ * message to the person (emailed now), an internal note and the follow-up
+ * (status, assignee, deadline). Sets `inbox_item`, `inbox_history` and
+ * `inbox_assignees` in the view and the page's title (the request's).
  *
  * @param string $type Type (InboxTypes).
  * @param int $sourceId Module's row.
@@ -33,28 +38,50 @@ trait FollowsInboxItem {
  */
     protected function _followInboxItem(string $type, int $sourceId, string $returnPath) {
         $item = $this->_inboxItem($type, $sourceId);
+        $userId = (int)$this->getAuthUser()->id;
+        $this->_menuPath = '/gestao/pedidos';
+        $this->_title((string)$item->title);
+        $this->set([
+            'inbox_item' => $item,
+            'inbox_history' => Inbox::history($item),
+            'inbox_assignees' => Inbox::assignees(),
+            'inbox_back_url' => '/gestao/pedidos?tipo=' . InboxTypes::filter($type),
+        ]);
+
+        $message = $this->Form->get('Inbox/Message', ['action' => $returnPath]);
+        if ($message->isValid()) {
+            Inbox::reply($item, (string)(((array)$message->data())['body'] ?? ''), $userId);
+            $this->_putFlash('Mensagem enviada ao freguês por email.');
+
+            return $this->_redirectTo($returnPath . '#inbox-history');
+        }
+        $note = $this->Form->get('Inbox/Note', ['action' => $returnPath]);
+        if ($note->isValid()) {
+            Inbox::addNote($item, (string)(((array)$note->data())['body'] ?? ''), $userId);
+            $this->_putFlash('Nota guardada.');
+
+            return $this->_redirectTo($returnPath . '#inbox-history');
+        }
+
         $form = $this->Form->get('Inbox/Update', ['action' => $returnPath, 'data' => [
             'status' => (string)$item->status,
             'assignee_id' => (string)$item->assignee_id,
             'due_on' => (string)$item->dueDate(),
             'external_reference' => (string)$item->external_reference,
-            'response' => (string)$item->response,
-            'internal_notes' => (string)$item->internal_notes,
         ]]);
-        $this->set('inbox_item', $item);
         if (!$form->isValid()) {
             return null;
         }
         $data = (array)$form->data();
         $data['due_on'] = self::_ymd($data['due_on'] ?? '');
-        $errors = Inbox::update($item, $data);
-        foreach ($errors as $field => $message) {
-            $form->fieldError($field, $message);
+        $errors = Inbox::update($item, $data, $userId);
+        foreach ($errors as $field => $error) {
+            $form->fieldError($field, $error);
         }
         if ($errors !== []) {
             return null;
         }
-        $this->_putFlash('Pedido guardado.');
+        $this->_putFlash('Alterações guardadas.');
 
         return $this->_redirectTo($returnPath);
     }

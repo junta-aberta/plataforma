@@ -18,6 +18,8 @@ use App\Core\Features\Features;
 use App\Core\Files\FileStorage;
 use App\Core\Files\ResponsiveImages;
 use App\Core\Inbox\Inbox;
+use App\Core\Inbox\Model\Table\InboxEvents;
+use App\Core\Inbox\Model\Table\InboxItems;
 use App\Core\Tenancy\DemoReset;
 use App\Core\Tenancy\TenantContext;
 use App\Core\Tenancy\TenantCreator;
@@ -30,6 +32,7 @@ use Nata\Console\Arguments;
 use Nata\Console\Command;
 use Nata\Console\Io;
 use Nata\Console\OptionParser;
+use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
 use Throwable;
 
@@ -476,8 +479,9 @@ class Seed extends App {
     }
 
 /**
- * Puts a seed record in the inbox with its status and answer (no email: it is
- * sample data).
+ * Puts a seed record in the inbox with its status, its answer and its
+ * history (no email: it is sample data). The answer and the internal notes
+ * become entries of the history.
  *
  * @param array $inbox type, reference, title, name, email and, optionally,
  *   user_email, assignee_email (an account of the seed), follow_path ({id}: the row's id),
@@ -502,12 +506,59 @@ class Seed extends App {
             $inbox['follow_path'] = str_replace('{id}', (string)$sourceId, (string)$inbox['follow_path']);
         }
         $item = Inbox::open((string)$inbox['type'], $sourceId, $inbox);
-        $item->set(array_intersect_key($inbox, array_flip(['status', 'assignee_id', 'response', 'internal_notes', 'external_reference', 'due_on', 'closed_at'])));
+        $item->set(array_intersect_key($inbox, array_flip(['status', 'assignee_id', 'response', 'external_reference', 'due_on', 'closed_at'])));
         $inboxItems = TableRegistry::get('Inbox.InboxItems');
         $inboxItems->save($item);
         if (isset($inbox['received_at'])) {
             // save() always writes its own `created`.
             $inboxItems->updateAll(['created' => $inbox['received_at']], ['id' => (int)$item->id]);
+        }
+        $this->_seedHistory($item, $inbox);
+    }
+
+/**
+ * The history of a seed request, as the junta would have made it: the
+ * assignee took it, wrote the note, sent the answer and changed the status,
+ * an hour apart after it arrived (never after it closed nor in the future; a
+ * closed request's last change is at its closing).
+ *
+ * @param \Nata\ORM\Entity $item Request of the inbox.
+ * @param array $inbox Its seed data (resolved dates).
+ * @return void
+ */
+    private function _seedHistory(Entity $item, array $inbox): void {
+        $assigneeId = isset($inbox['assignee_id']) ? (int)$inbox['assignee_id'] : null;
+        $entries = [];
+        if ($assigneeId) {
+            $entries[] = ['kind' => InboxEvents::ASSIGNEE, 'assignee_id' => $assigneeId];
+        }
+        if (!empty($inbox['internal_notes'])) {
+            $entries[] = ['kind' => InboxEvents::NOTE, 'body' => (string)$inbox['internal_notes']];
+        }
+        if (!empty($inbox['response'])) {
+            $entries[] = ['kind' => InboxEvents::MESSAGE, 'body' => (string)$inbox['response'], 'emailed' => 1];
+        }
+        $status = (string)($inbox['status'] ?? InboxItems::NEW);
+        if ($status !== InboxItems::NEW) {
+            $entries[] = ['kind' => InboxEvents::STATUS, 'status' => $status, 'emailed' => 1];
+        }
+        if ($entries === []) {
+            return;
+        }
+
+        $utc = new DateTimeZone('UTC');
+        $received = new DateTimeImmutable((string)($inbox['received_at'] ?? 'now'), $utc);
+        $latest = new DateTimeImmutable(isset($inbox['closed_at']) ? (string)$inbox['closed_at'] : 'now', $utc);
+        $events = TableRegistry::get('Inbox.InboxEvents');
+        $last = count($entries) - 1;
+        foreach ($entries as $index => $entry) {
+            $at = $received->modify(sprintf('+%d hours', $index + 1));
+            if ($at > $latest || ($index === $last && isset($inbox['closed_at']))) {
+                // A closed request: its last change is the closing.
+                $at = $latest;
+            }
+            $event = $events->save($entry + ['inbox_item_id' => (int)$item->id, 'user_id' => $assigneeId]);
+            $events->updateAll(['created' => $at->format('Y-m-d H:i:s')], ['id' => (int)$event->id]);
         }
     }
 

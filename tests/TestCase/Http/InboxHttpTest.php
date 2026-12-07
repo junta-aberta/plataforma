@@ -128,13 +128,27 @@ class InboxHttpTest extends HttpTestCase {
         $this->assertNotNull($request->witnesses_checked_at);
 
         // Waiting for the fregues: an email with the link of the request.
-        $this->post(self::HOST, $path, ['inbox__update' => $this->_followUp('waiting', 'Traga o cartão de pensionista.', (string)$this->_accounts['staff@caixa.example']->id)]);
+        $this->post(self::HOST, $path, ['inbox__update' => $this->_followUp('waiting', (string)$this->_accounts['staff@caixa.example']->id)]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $emails = $this->sentEmails();
         $this->assertSame('ana@exemplo.test', end($emails)['to']);
         $this->assertStringContainsString('A aguardar a sua resposta', end($emails)['subject']);
+        $this->assertStringContainsString('/servicos/pedidos/' . $requestId, end($emails)['body']);
+        // A message to the fregues: emailed now, with the link; a note stays with the junta.
+        $this->post(self::HOST, $path, ['inbox__message' => ['body' => 'Traga o cartão de pensionista.']]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $emails = $this->sentEmails();
+        $this->assertSame('ana@exemplo.test', end($emails)['to']);
+        $this->assertStringContainsString('mensagem da junta', end($emails)['subject']);
         $this->assertStringContainsString('Traga o cartão de pensionista.', end($emails)['body']);
         $this->assertStringContainsString('/servicos/pedidos/' . $requestId, end($emails)['body']);
+        $this->post(self::HOST, $path, ['inbox__note' => ['body' => 'Ligou a perguntar o horário.']]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->get(self::HOST, $path);
+        $this->assertMatchesRegularExpression('#<a href="/gestao/pedidos" class="admin-nav-link" aria-current="page">#', $this->body());
+        $this->assertStringContainsString('Ficou responsável pelo pedido', $this->body());
+        $this->assertStringContainsString('Mudou o estado para «A aguardar o freguês»', $this->body());
+        $this->assertStringContainsString('Ligou a perguntar o horário.', $this->body());
         $this->get(self::HOST, '/gestao/pedidos?responsavel=meus');
         $this->assertStringContainsString('/gestao/servicos/pedidos/' . $requestId, $this->body());
         $this->get(self::HOST, '/gestao/pedidos?responsavel=ninguem');
@@ -142,9 +156,9 @@ class InboxHttpTest extends HttpTestCase {
 
         // Saving without changes sends nothing; done closes it.
         $count = count($this->sentEmails());
-        $this->post(self::HOST, $path, ['inbox__update' => $this->_followUp('waiting', 'Traga o cartão de pensionista.', (string)$this->_accounts['staff@caixa.example']->id)]);
+        $this->post(self::HOST, $path, ['inbox__update' => $this->_followUp('waiting', (string)$this->_accounts['staff@caixa.example']->id)]);
         $this->assertCount($count, $this->sentEmails());
-        $this->post(self::HOST, $path, ['inbox__update' => $this->_followUp('done', 'Traga o cartão de pensionista.')]);
+        $this->post(self::HOST, $path, ['inbox__update' => $this->_followUp('done')]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->assertNotNull($this->_inboxItem('services', $requestId)->closed_at);
         $this->get(self::HOST, '/gestao/pedidos');
@@ -157,7 +171,7 @@ class InboxHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/servicos/pedidos/' . $requestId);
         $this->assertStringContainsString('Concluído', $this->body());
         $this->assertStringContainsString('Traga o cartão de pensionista.', $this->body());
-        $this->assertStringNotContainsString('Notas', $this->body());
+        $this->assertStringNotContainsString('Ligou a perguntar o horário.', $this->body());
     }
 
 /**
@@ -260,7 +274,7 @@ class InboxHttpTest extends HttpTestCase {
         $this->_login('staff@caixa.example');
         $this->get(self::HOST, '/gestao/pedidos');
         $this->assertStringContainsString('1 pedido atrasado</span>', $this->body());
-        $this->assertStringContainsString('<span class="admin-tag admin-tag-late">Atrasado 3 dias</span>', $this->body());
+        $this->assertMatchesRegularExpression('#<span class="admin-tag admin-tag-late"><svg[^>]*aria-hidden="true"[^>]*>.*?</svg>\s*Atrasado 3 dias</span>#s', $this->body());
         $this->assertStringContainsString('<tr class="is-late">', $this->body());
         $this->assertStringContainsString('aria-current="true">Todos (1)</a>', $this->body());
         $this->assertStringContainsString('>Contacto (0)</a>', $this->body());
@@ -334,18 +348,15 @@ class InboxHttpTest extends HttpTestCase {
  * Fields of the inbox's follow-up form.
  *
  * @param string $status Status.
- * @param string $response Answer.
  * @param string $assigneeId Assignee ('' for nobody).
  * @return array<string, string>
  */
-    private function _followUp(string $status, string $response = '', string $assigneeId = ''): array {
+    private function _followUp(string $status, string $assigneeId = ''): array {
         return [
             'status' => $status,
             'assignee_id' => $assigneeId,
             'due_on' => '',
             'external_reference' => '',
-            'response' => $response,
-            'internal_notes' => 'Nota interna.',
         ];
     }
 

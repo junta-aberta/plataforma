@@ -32,7 +32,8 @@ class Main extends App {
                 'name' => 'garden_id',
                 'label' => 'Horta',
                 'required' => true,
-                'options' => count($gardens) === 1 ? $gardens : ['' => 'Escolha…'] + $gardens,
+                'placeholder' => count($gardens) === 1 ? null : 'Escolha…',
+                'options' => $gardens,
             ],
             [
                 'type' => 'text',

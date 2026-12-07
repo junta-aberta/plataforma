@@ -1,114 +1,143 @@
 {block name='content'}
 <div class="content">
-    <p class="admin-breadcrumb"><a href="/gestao/pedidos?tipo=servicos">← Pedidos</a></p>
-    <h1 class="admin-page-title">{$service_request->reference()|escape}</h1>
-    {if $service}<p class="mt-8 text-l-regular text-neutral-800"><a href="/gestao/servicos/{$service->id}">{$service->title|escape}</a></p>{/if}
-    {include file='shared/_flash.tpl'}
+    {include file='Admin/Inbox/_request_head.tpl'}
 
-    <div class="mt-32 grid gap-48 lg:grid-cols-2">
-        <div class="flex flex-col gap-48">
-            <section aria-labelledby="request-details">
-                <h2 id="request-details" class="text-l-bold">Pedido</h2>
-                <dl class="mt-16 grid grid-cols-[auto_1fr] gap-x-24 gap-y-16 text-m-regular">
-                    <dt class="font-semibold">Nome</dt>
-                    <dd>{$service_request->name|escape}</dd>
-                    <dt class="font-semibold">Contacto</dt>
-                    <dd>
-                        <a href="mailto:{$service_request->email|escape}">{$service_request->email|escape}</a>
-                        {if $service_request->phone}<br>{$service_request->phone|escape}{/if}
-                        <br><span class="text-s-regular text-neutral-800">{if $service_request->user_id}Conta de freguês{else}Sem conta (email confirmado){/if}</span>
-                    </dd>
-                    <dt class="font-semibold">Recebido</dt>
-                    <dd>{Content->date value=$service_request->confirmed_at format='datetime'}</dd>
-                    {foreach $service_request->answerList() as $answer}
-                    <dt class="font-semibold">{$answer.label|escape}</dt>
-                    <dd>{Content->paragraphs text=$answer.value}</dd>
-                    {/foreach}
-                </dl>
-
-                {foreach $service_request->witnessList() as $witness}
-                <h3 class="mt-32 text-m-bold">Testemunha {$witness@iteration}</h3>
-                <dl class="mt-8 grid grid-cols-[auto_1fr] gap-x-24 gap-y-8 text-m-regular">
-                    {foreach $witness as $label => $value}
-                    <dt class="font-semibold">{$label|escape}</dt>
-                    <dd>{$value|escape}</dd>
-                    {/foreach}
-                </dl>
-                {/foreach}
-
-                <h3 class="mt-32 text-m-bold">Documentos</h3>
-                {if $attachments}
-                <ul class="mt-8 list-disc pl-24 text-m-regular">
-                    {foreach $attachments as $file}
-                    <li><a href="/ficheiros/{$file->uuid|escape}">{$file->original_name|escape}</a> <span class="text-s-regular text-neutral-800">({Content->fileInfo name=$file->original_name bytes=$file->size})</span></li>
-                    {/foreach}
-                </ul>
-                {else}
-                <p class="mt-8 text-m-regular text-neutral-800">Sem documentos.</p>
-                {/if}
+    <div class="inbox-request">
+        <div class="inbox-request-main">
+            <section class="admin-box" aria-labelledby="request-person">
+                <h2 id="request-person" class="admin-box-title">Quem pede</h2>
+                <div class="admin-box-body">
+                    <dl class="admin-dl">
+                        <dt>Nome</dt>
+                        <dd>{$service_request->name|escape}</dd>
+                        <dt>Contacto</dt>
+                        <dd>
+                            <a href="mailto:{$service_request->email|escape}">{$service_request->email|escape}</a>
+                            {if $service_request->phone}<br>{$service_request->phone|escape}{/if}
+                            <span class="admin-muted"> · {if $service_request->user_id}Conta de freguês{else}Sem conta (email confirmado){/if}</span>
+                        </dd>
+                        {foreach $answers as $answer}
+                        <dt>{$answer.label|escape}</dt>
+                        <dd>{Content->paragraphs text=$answer.value}</dd>
+                        {/foreach}
+                    </dl>
+                </div>
             </section>
 
-            {if $service && $service->issuesDocument()}
-            <section aria-labelledby="request-document">
-                <h2 id="request-document" class="text-l-bold">Documento</h2>
-                {if $document}
-                <p class="mt-16 text-m-regular">{$document->title|escape} n.º {$document->reference()|escape}, emitido em {Content->date value=$document->issued_at format='date'}. Código de verificação: <strong>{$document->formattedCode()|escape}</strong>.</p>
-                {if $document_file}<p class="mt-8"><a href="/ficheiros/{$document_file->uuid|escape}">Descarregar o PDF<span class="sr-only"> do {$document->title|escape} n.º {$document->reference()|escape}</span></a></p>{/if}
-                {else}
-                {if $document_problems}
-                <ul class="mt-16 flex flex-col gap-8 list-disc pl-24 text-m-regular">
-                    {foreach $document_problems as $problem}<li>{$problem|escape}</li>{/foreach}
+            {$witnesses = $service_request->witnessList()}
+            {if $witnesses}
+            <section aria-labelledby="request-witnesses">
+                <h2 id="request-witnesses" class="inbox-section-title">Testemunhas</h2>
+                <ul class="inbox-cards">
+                    {foreach $witnesses as $witness}
+                    <li class="admin-box inbox-card">
+                        <h3 class="inbox-card-title">Testemunha {$witness@iteration}</h3>
+                        <dl class="admin-dl admin-dl-stacked">
+                            {foreach $witness as $label => $value}
+                            <dt>{$label|escape}</dt>
+                            <dd>{$value|escape}</dd>
+                            {/foreach}
+                        </dl>
+                    </li>
+                    {/foreach}
                 </ul>
-                {else}
-                <p class="mt-16 text-m-regular text-neutral-800">Confira os dados do pedido. Ao emitir, o documento fica numerado, o pedido fica concluído e o freguês recebe um email.</p>
-                <form method="post" action="/gestao/servicos/pedidos/{$service_request->id}/emitir" class="mt-16">
-                    <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
-                    <button type="submit" class="button">Emitir o documento</button>
-                </form>
-                {/if}
-                {/if}
             </section>
             {/if}
 
-            {if $service && ($service->checksIdentityInPerson() || $service->witnesses > 0)}
-            <section aria-labelledby="request-checks">
-                <h2 id="request-checks" class="text-l-bold">Verificações ao balcão</h2>
-                <p class="mt-8 text-s-regular text-neutral-800">O pedido só pode ser concluído depois de registadas.</p>
-                <ul class="mt-16 flex flex-col gap-16 list-none">
-                    {if $service->checksIdentityInPerson()}
-                    <li class="panel">
-                        <p class="text-m-semibold">Identidade do freguês</p>
-                        {if $service_request->identity_checked_at}
-                        <p class="mt-8 text-m-regular">Confirmada em {Content->date value=$service_request->identity_checked_at format='datetime'}{if isset($checked_by[$service_request->identity_checked_by])} por {$checked_by[$service_request->identity_checked_by]|escape}{/if}.</p>
-                        {else}
-                        <p class="mt-8 text-m-regular text-neutral-800">Veja o documento de identificação do freguês ao balcão.</p>
-                        <form method="post" action="/gestao/servicos/pedidos/{$service_request->id}/identidade" class="mt-16">
-                            <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
-                            <button type="submit" class="button button-secondary">Registar que confirmei a identidade</button>
-                        </form>
-                        {/if}
-                    </li>
+            <section class="admin-box" aria-labelledby="request-attachments">
+                <h2 id="request-attachments" class="admin-box-title">Anexos</h2>
+                <div class="admin-box-body">
+                    {if $attachments}
+                    <ul class="inbox-files">
+                        {foreach $attachments as $file}
+                        <li>{include file='shared/_icon.tpl' name='document' size=18}<a href="/ficheiros/{$file->uuid|escape}">{$file->original_name|escape}</a> <span class="admin-muted">({Content->fileInfo name=$file->original_name bytes=$file->size})</span></li>
+                        {/foreach}
+                    </ul>
+                    {else}
+                    <p class="admin-muted">O freguês não juntou anexos.</p>
                     {/if}
-                    {if $service->witnesses > 0}
-                    <li class="panel">
-                        <p class="text-m-semibold">Testemunhas</p>
-                        {if $service_request->witnesses_checked_at}
-                        <p class="mt-8 text-m-regular">Confirmadas em {Content->date value=$service_request->witnesses_checked_at format='datetime'}{if isset($checked_by[$service_request->witnesses_checked_by])} por {$checked_by[$service_request->witnesses_checked_by]|escape}{/if}.</p>
-                        {else}
-                        <p class="mt-8 text-m-regular text-neutral-800">Confirme presencialmente a identidade das testemunhas{if $service->witnesses_registered} e que estão recenseadas na freguesia{/if}.</p>
-                        <form method="post" action="/gestao/servicos/pedidos/{$service_request->id}/testemunhas" class="mt-16">
-                            <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
-                            <button type="submit" class="button button-secondary">Registar que confirmei as testemunhas</button>
-                        </form>
-                        {/if}
-                    </li>
-                    {/if}
-                </ul>
+                </div>
             </section>
-            {/if}
+
+            {include file='Admin/Inbox/_history.tpl'}
         </div>
 
-        {include file='Admin/Inbox/_follow_up.tpl'}
+        <aside class="inbox-request-side" aria-label="Tratar do pedido">
+            <section class="admin-box inbox-next-step" aria-labelledby="request-next-step">
+                <div class="inbox-next-step-head">
+                    <h2 id="request-next-step">Próximo passo</h2>
+                    {if $checks}<p class="inbox-next-step-progress">{$checks_done} de {count($checks)}</p>{/if}
+                </div>
+
+                {if $checks}
+                <div class="inbox-next-step-section">
+                    <h3 class="inbox-next-step-subtitle">Verificações ao balcão</h3>
+                    <p class="admin-muted">{if $service && $service->issuesDocument()}Antes de emitir o {$service->documentKind()|escape}, registe o que confirmou ao balcão.{else}O pedido só pode ser concluído depois de registadas.{/if}</p>
+                    <ul class="inbox-checks">
+                        {foreach $checks as $check}
+                        <li class="inbox-check{if $check.done_at} is-done{/if}">
+                            <span class="inbox-check-mark" aria-hidden="true">{if $check.done_at}{include file='shared/_icon.tpl' name='check' size=15}{/if}</span>
+                            <div class="inbox-check-body">
+                                <p class="inbox-check-title">{$check.title|escape}<span class="sr-only">: {if $check.done_at}registada{else}por registar{/if}</span></p>
+                                {if $check.done_at}
+                                <p class="admin-muted">Confirmado{if $check.done_by} por {$check.done_by|escape}{/if} a {Content->date value=$check.done_at format='short'}.</p>
+                                {if $checks_undoable}
+                                <form method="post" action="/gestao/servicos/pedidos/{$service_request->id}/{$check.key}/anular">
+                                    <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
+                                    <button type="submit" class="admin-link-button">Anular<span class="sr-only"> o registo: {$check.title|escape}</span></button>
+                                </form>
+                                {/if}
+                                {else}
+                                <p class="admin-muted">{$check.help|escape}</p>
+                                {if $inbox_item->isOpen()}
+                                <form method="post" action="/gestao/servicos/pedidos/{$service_request->id}/{$check.key}">
+                                    <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
+                                    <button type="submit" class="button button-secondary button-small">Registar<span class="sr-only">: {$check.title|escape}</span></button>
+                                </form>
+                                {/if}
+                                {/if}
+                            </div>
+                        </li>
+                        {/foreach}
+                    </ul>
+                </div>
+                {/if}
+
+                <div class="inbox-next-step-action">
+                    {if !$inbox_item->isOpen()}
+                    <p class="inbox-next-step-done">{include file='shared/_icon.tpl' name='check' size=20}Pedido {$inbox_item->statusLabel()|lower|escape}.</p>
+                    {if $document}<p class="inbox-next-step-document">{include file='shared/_icon.tpl' name='document' size=18}{if $document_file}<a href="/ficheiros/{$document_file->uuid|escape}">{$document->title|escape} n.º {$document->reference()|escape} (PDF)</a>{else}{$document->title|escape} n.º {$document->reference()|escape}{/if}</p>{/if}
+                    {elseif $service && $service->issuesDocument() && !$document}
+                    <form method="post" action="/gestao/servicos/pedidos/{$service_request->id}/emitir">
+                        <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
+                        <button type="submit" class="button button-block"{if $issue_blocked} disabled aria-describedby="request-issue-help"{/if}>Emitir {$service->documentKind()|escape}</button>
+                    </form>
+                    {if $issue_blocked}
+                    <div id="request-issue-help" class="inbox-next-step-help">
+                        {if $checks_done < count($checks)}<p>Registe as verificações ao balcão para poder emitir o {$service->documentKind()|escape}.</p>{/if}
+                        {foreach $document_problems as $problem}<p>{$problem|escape}</p>{/foreach}
+                    </div>
+                    {else}
+                    <p class="admin-muted">Ao emitir, o {$service->documentKind()|escape} fica numerado, com código de verificação. Depois, conclua o pedido para avisar o freguês.</p>
+                    {/if}
+                    {else}
+                    {if $document}<p class="inbox-next-step-document">{include file='shared/_icon.tpl' name='document' size=18}{if $document_file}<a href="/ficheiros/{$document_file->uuid|escape}">{$document->title|escape} n.º {$document->reference()|escape} (PDF)</a>{else}{$document->title|escape} n.º {$document->reference()|escape}{/if}</p>{/if}
+                    {$can_conclude = $checks_done == count($checks)}
+                    <form method="post" action="/gestao/servicos/pedidos/{$service_request->id}/concluir">
+                        <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
+                        <button type="submit" class="button button-block"{if !$can_conclude} disabled aria-describedby="request-conclude-help"{/if}>Concluir pedido</button>
+                    </form>
+                    {if !$can_conclude}
+                    <p id="request-conclude-help" class="inbox-next-step-help">Registe as verificações ao balcão para poder concluir o pedido.</p>
+                    {else}
+                    <p class="admin-muted">{if $document}O freguês recebe um email a dizer que o {$service->documentKind()|escape} está pronto.{else}O freguês recebe um email com o novo estado.{/if}</p>
+                    {/if}
+                    {/if}
+                </div>
+            </section>
+
+            {include file='Admin/Inbox/_follow_up.tpl'}
+        </aside>
     </div>
 </div>
 {/block}

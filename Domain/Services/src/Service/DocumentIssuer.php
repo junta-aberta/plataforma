@@ -12,6 +12,7 @@ use App\Core\Auth\Actor;
 use App\Core\Content\Sequence;
 use App\Core\Files\FileStorage;
 use App\Core\Inbox\Inbox;
+use App\Core\Inbox\Model\Table\InboxEvents;
 use App\Core\Inbox\Model\Table\InboxItems;
 use App\Core\Tenancy\TenantContext;
 use Domain\Services\Model\Table\ServiceDocuments;
@@ -23,7 +24,7 @@ use RuntimeException;
 /**
  * The document of a request of a service that issues one (atestados,
  * declarações): number n/year per tenant, verification code, PDF stored as a
- * private file. Issuing it closes the request in the inbox (done), which tells
+ * private file. The request is concluded afterwards (conclude()), which tells
  * the fregues; it is audited.
  */
 class DocumentIssuer {
@@ -66,7 +67,7 @@ class DocumentIssuer {
     }
 
 /**
- * Issues the document of a request and closes it.
+ * Issues the document of a request (it stays open: conclude() closes it).
  *
  * @param \Nata\ORM\Entity $request Request.
  * @param \Nata\ORM\Entity $service Its service.
@@ -113,13 +114,41 @@ class DocumentIssuer {
         ]);
         $item = Inbox::forSource(ServiceRequests::INBOX_TYPE, (int)$request->id);
         if ($item !== null) {
-            Inbox::setStatus($item, InboxItems::DONE, [
-                sprintf('O documento (%s n.º %s) está pronto: pode descarregá-lo na página do pedido.', $document->title, $document->reference()),
-                sprintf('Quem o receber pode confirmar que é verdadeiro com o código %s, na página de verificação de documentos da junta.', $document->formattedCode()),
-            ]);
+            Inbox::record($item, InboxEvents::ACTION, (int)$staff->id, ['body' => sprintf('Emitiu o %s n.º %s', self::lowerFirst((string)$document->title), $document->reference())]);
         }
 
         return $document;
+    }
+
+/**
+ * Concludes a request whose document was issued: the fregues gets the email
+ * of the new status with the document's number and verification code.
+ *
+ * @param \Nata\ORM\Entity $request Request.
+ * @param \Nata\ORM\Entity $document Its document.
+ * @param \Nata\ORM\Entity $staff Who concludes it.
+ * @return void
+ */
+    public function conclude(Entity $request, Entity $document, Entity $staff): void {
+        $item = Inbox::forSource(ServiceRequests::INBOX_TYPE, (int)$request->id);
+        if ($item === null) {
+            return;
+        }
+        Inbox::setStatus($item, InboxItems::DONE, [
+            sprintf('O documento (%s n.º %s) está pronto: pode descarregá-lo na página do pedido.', $document->title, $document->reference()),
+            sprintf('Quem o receber pode confirmar que é verdadeiro com o código %s, na página de verificação de documentos da junta.', $document->formattedCode()),
+        ], (int)$staff->id);
+    }
+
+/**
+ * A title with its first letter in lower case ("Atestado de residência" →
+ * "atestado de residência"), for the middle of a sentence.
+ *
+ * @param string $title Title.
+ * @return string
+ */
+    public static function lowerFirst(string $title): string {
+        return mb_strtolower(mb_substr($title, 0, 1)) . mb_substr($title, 1);
     }
 
 }

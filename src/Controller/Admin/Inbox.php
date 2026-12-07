@@ -186,13 +186,45 @@ class Inbox extends App {
             $this->_putFlash('Este pedido já tem responsável: ' . (InboxService::assignees()[(int)$item->assignee_id] ?? 'outra pessoa') . '.');
         } elseif (!in_array((string)$item->status, InboxItems::OPEN, true)) {
             $this->_putFlash('Este pedido já está fechado.');
-        } else {
-            TableRegistry::get('Inbox.InboxItems')->updateAll(['assignee_id' => (int)$user->id], ['id' => (int)$item->id, 'assignee_id IS' => null]);
+        } elseif (InboxService::assignTo($item, (int)$user->id)) {
             $this->_putFlash('Ficou responsável pelo pedido «' . $item->title . '».');
+        } else {
+            $this->_putFlash('Este pedido já tem responsável.');
         }
         $query = (string)$this->request->data('voltar');
 
         return $this->_redirectTo('/gestao/pedidos' . (preg_match('/^[A-Za-z0-9_=&%.+-]*$/', $query) === 1 && $query !== '' ? '?' . $query : ''));
+    }
+
+/**
+ * Concludes a request (POST with CSRF): the main action of the "Próximo passo"
+ * box of the types without one of their own. The type's guard may refuse it
+ * (e.g. a check at the counter still missing); the person gets the email of
+ * the new status.
+ *
+ * @param string|null $id Id.
+ * @return \Nata\Http\Response
+ * @throws \MethodNotAllowedException Outside POST.
+ * @throws \NotFoundException Missing, or a request the user may not see.
+ */
+    public function conclude($id = null) {
+        if (!$this->request->is('post')) {
+            throw new MethodNotAllowedException('Use o botão «Concluir pedido».');
+        }
+        $user = $this->getAuthUser();
+        $item = TableRegistry::get('Inbox.InboxItems')->find()->where(['InboxItems.id' => (int)$id])->first();
+        if ($item === null || !InboxService::canSee($item, (int)$user->id)) {
+            throw new NotFoundException('Pedido não encontrado.');
+        }
+        $refusal = $item->isOpen() ? InboxTypes::refusal($item, InboxItems::DONE) : 'Este pedido já está fechado.';
+        if ($refusal !== null) {
+            $this->_putFlash($refusal);
+        } else {
+            InboxService::setStatus($item, InboxItems::DONE, [], (int)$user->id);
+            $this->_putFlash('Pedido concluído. O freguês recebeu um email com o novo estado.');
+        }
+
+        return $this->_redirectTo($item->adminPath());
     }
 
 }

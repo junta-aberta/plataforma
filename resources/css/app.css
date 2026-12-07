@@ -1194,6 +1194,459 @@
     font-size: 1rem;
   }
 
+  /* Definition list of the management pages: the labels in a column of the
+     same width in every list of a page; one above the other on a phone (and
+     always in .admin-dl-stacked, for narrow cards). */
+  .admin-dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+  }
+
+  .admin-dl dt {
+    padding-top: 10px;
+    border-top: 1px solid #eef1f1;
+    font-weight: 600;
+  }
+
+  .admin-dl dd {
+    margin: 0;
+    padding-bottom: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-dl > dt:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  @container (min-width: 560px) {
+    .admin-dl:not(.admin-dl-stacked) {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      column-gap: 16px;
+    }
+
+    .admin-dl:not(.admin-dl-stacked) dd {
+      padding-top: 10px;
+      border-top: 1px solid #eef1f1;
+    }
+
+    .admin-dl:not(.admin-dl-stacked) > dd:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+    }
+  }
+
+  /* ----- Page of a request of the inbox (Admin/Inbox/_request_head.tpl,
+     _history.tpl, _follow_up.tpl): the request's data, the history and the
+     box to write on the left (2/3); "Próximo passo" and "Acompanhamento" on
+     the right (1/3), sticky. On a phone one column, with "Próximo passo" right
+     after the heading. */
+  .inbox-request-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+
+  .inbox-request-meta {
+    margin-top: 4px;
+    color: #4f5b62;
+  }
+
+  .inbox-request-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .inbox-request-tags .status-badge,
+  .inbox-request-tags .admin-tag {
+    padding: 4px 12px;
+    font-size: 0.9375rem;
+  }
+
+  .inbox-request {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 24px;
+  }
+
+  .inbox-request-main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .inbox-request-side {
+    display: contents;
+  }
+
+  .inbox-request-side > .inbox-next-step {
+    order: -1;
+  }
+
+  @container (min-width: 880px) {
+    .inbox-request {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+      align-items: start;
+      gap: 24px;
+    }
+
+    .inbox-request-side {
+      position: sticky;
+      top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .inbox-request-side > .inbox-next-step {
+      order: 0;
+    }
+  }
+
+  .inbox-section-title {
+    margin-bottom: 10px;
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+
+  /* Cards side by side (the witnesses). */
+  .inbox-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .inbox-card {
+    padding: 14px 18px;
+  }
+
+  .inbox-card-title {
+    margin-bottom: 6px;
+    color: #4f5b62;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .inbox-files {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .inbox-files li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .inbox-photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .inbox-photos img {
+    width: 100%;
+    height: auto;
+    border: 1px solid #d5dcdc;
+    border-radius: var(--radius-4);
+  }
+
+  /* Timeline of the history: a line on the left, a dot per entry. */
+  .inbox-timeline {
+    margin: 0 0 0 6px;
+    padding: 0;
+    border-left: 2px solid #d5dcdc;
+    list-style: none;
+  }
+
+  .inbox-timeline-entry {
+    position: relative;
+    padding: 0 0 16px 20px;
+  }
+
+  .inbox-timeline-entry::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: -7px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--color-white);
+    border-radius: 50%;
+    background-color: #8c9898;
+  }
+
+  .inbox-timeline-action::before,
+  .inbox-timeline-status::before {
+    background-color: #1a8273;
+  }
+
+  .inbox-timeline-message::before {
+    background-color: #1d4f91;
+  }
+
+  .inbox-timeline-when {
+    color: #4f5b62;
+    font-size: 0.875rem;
+  }
+
+  .inbox-timeline-action .inbox-timeline-text,
+  .inbox-timeline-status .inbox-timeline-text {
+    font-weight: 600;
+  }
+
+  .inbox-timeline-emailed {
+    color: #4f5b62;
+    font-weight: 400;
+  }
+
+  .inbox-timeline-body {
+    margin-top: 6px;
+    padding: 10px 14px;
+    border-radius: var(--radius-4);
+    background-color: #f4f6f6;
+    font-size: 0.9375rem;
+  }
+
+  /* An internal note: never mistaken for a message to the person. */
+  .inbox-timeline-body-note {
+    border-left: 4px solid #b58a00;
+    background-color: #fdf6e3;
+  }
+
+  /* Box to write: a message or a note (tabs with JavaScript). */
+  .inbox-compose {
+    border: 1px solid #c9d1d1;
+    border-radius: var(--radius-8);
+    overflow: hidden;
+  }
+
+  .inbox-compose-panel {
+    padding: 14px 16px 16px;
+  }
+
+  .inbox-compose-panel + .inbox-compose-panel {
+    border-top: 1px solid #c9d1d1;
+  }
+
+  .inbox-compose-heading {
+    margin-bottom: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .inbox-compose-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .inbox-compose-tabs {
+    display: flex;
+    border-bottom: 1px solid #c9d1d1;
+    background-color: #f4f6f6;
+  }
+
+  .inbox-compose-tab {
+    min-height: 46px;
+    padding: 0 18px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: #2c383d;
+    font: inherit;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+
+  .inbox-compose-tab[aria-selected="true"] {
+    border-bottom-color: #1a8273;
+    background-color: var(--color-white);
+    color: #0c302d;
+    font-weight: 700;
+  }
+
+  .inbox-compose.is-tabbed .inbox-compose-panel + .inbox-compose-panel {
+    border-top: 0;
+  }
+
+  .inbox-compose.is-tabbed .inbox-compose-heading {
+    display: none;
+  }
+
+  /* "Próximo passo": the next thing to do, with the main action. */
+  .inbox-next-step {
+    border: 2px solid var(--color-primary-ui);
+  }
+
+  .inbox-next-step-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 16px 18px 8px;
+  }
+
+  .inbox-next-step-head h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .inbox-next-step-progress {
+    color: #2c383d;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .inbox-next-step-section {
+    padding: 0 18px;
+  }
+
+  .inbox-next-step-subtitle {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .inbox-next-step .admin-muted,
+  .inbox-next-step-help {
+    font-size: 0.875rem;
+  }
+
+  .inbox-checks {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .inbox-check {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid #eef1f1;
+  }
+
+  .inbox-check-mark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin-top: 1px;
+    border: 2px solid #6b7878;
+    border-radius: 50%;
+    background-color: var(--color-white);
+    color: var(--color-white);
+  }
+
+  .inbox-check.is-done .inbox-check-mark {
+    border-color: #1a8273;
+    background-color: #1a8273;
+  }
+
+  .inbox-check-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .inbox-check-title {
+    font-weight: 600;
+  }
+
+  .inbox-next-step-action {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 18px 18px;
+  }
+
+  .inbox-next-step-section + .inbox-next-step-action {
+    border-top: 1px solid #eef1f1;
+  }
+
+  .inbox-next-step-help {
+    color: #2c383d;
+  }
+
+  .inbox-next-step-done,
+  .inbox-next-step-document {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .inbox-next-step-done {
+    color: #0c302d;
+    font-weight: 600;
+  }
+
+  .button-block {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .button-small {
+    min-height: 40px;
+    padding: 6px 14px;
+    font-size: 0.9375rem;
+  }
+
+  .inbox-next-step .button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  /* "Acompanhamento": one column; "Encaminhado para" only for the status
+     «Encaminhado». */
+  .inbox-follow-up-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .inbox-follow-up-fields .field {
+    width: 100%;
+    max-width: none;
+  }
+
+  .inbox-forwarded {
+    display: none;
+  }
+
+  .inbox-follow-up:has(select option[value="forwarded"]:checked) .inbox-forwarded,
+  .inbox-forwarded:has(.nata-field--invalid) {
+    display: block;
+  }
+
+  .inbox-due-date {
+    margin-top: -8px;
+    font-size: 0.875rem;
+  }
+
   /* Filters of a list, in a white box. */
   .admin-filters {
     display: flex;
@@ -1373,6 +1826,16 @@
   .admin-danger-link,
   .admin-row-actions .admin-danger-link {
     color: #a32020;
+  }
+
+  /* An outlined button that deletes: red outline and text. */
+  .button-secondary.admin-danger-link {
+    box-shadow: inset 0 0 0 2px #a32020;
+  }
+
+  .button-secondary.admin-danger-link:hover {
+    color: #a32020;
+    background-color: #fbe3e3;
   }
 
   @media (max-width: 767.98px) {

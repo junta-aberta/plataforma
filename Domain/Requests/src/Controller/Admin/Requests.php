@@ -41,7 +41,6 @@ class Requests extends App {
  */
     public function view($id = null) {
         $request = $this->_message((int)$id);
-        $this->_title(sprintf('Pedido n.º %d', $request->number));
         $this->set([
             'contact_request' => $request,
             'flash' => $this->_takeFlash(),

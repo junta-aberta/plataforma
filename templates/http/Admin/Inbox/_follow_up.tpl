@@ -1,31 +1,21 @@
-{* Follow-up of a request of the inbox (form Inbox/Update), on the module's page
-   of the request. Needs `inbox_item` (FollowsInboxItem::_followInboxItem()). *}
-<section aria-labelledby="inbox-follow-up">
-    <h2 id="inbox-follow-up" class="text-l-bold">Acompanhamento</h2>
-    <dl class="mt-16 grid grid-cols-[auto_1fr] gap-x-24 gap-y-8 text-m-regular">
-        <dt class="font-semibold">Estado</dt>
-        <dd><span class="status-badge status-{$inbox_item->status|escape}">{$inbox_item->statusLabel()|escape}</span></dd>
-        <dt class="font-semibold">Prazo</dt>
-        <dd>{if $inbox_item->dueDate()}{Content->date value=$inbox_item->dueDate() format='date'}{if $inbox_item->isOverdue()} <strong>(passou)</strong>{/if}{else}—{/if}</dd>
-        {if $inbox_item->closed_at}
-        <dt class="font-semibold">Fechado</dt>
-        <dd>{Content->date value=$inbox_item->closed_at format='datetime'}</dd>
-        {/if}
-    </dl>
-    <div class="mt-24">
+{* "Acompanhamento" of the page of a request (form Inbox/Update), in the side
+   column: status, who deals with it, deadline and, only for the status
+   «Encaminhado», where it was forwarded (shown by CSS, :has()). Needs
+   `inbox_item` (FollowsInboxItem::_followInboxItem()). *}
+<section class="admin-box inbox-follow-up" aria-labelledby="inbox-follow-up-title">
+    <h2 id="inbox-follow-up-title" class="admin-box-title">Acompanhamento</h2>
+    <div class="admin-box-body">
         {Form->open form='Inbox/Update'}
-            <div class="admin-form-fields">
+            <div class="inbox-follow-up-fields">
                 {Form->render field='form_error'}
                 {Form->render field='status'}
+                <div class="inbox-forwarded">{Form->render field='external_reference'}</div>
                 {Form->render field='assignee_id'}
                 {Form->render field='due_on'}
-                {Form->render field='external_reference'}
-                {Form->render field='response'}
-                {Form->render field='internal_notes'}
-                <div>
-                    <button type="submit" class="button">Guardar</button>
-                </div>
+                {if $inbox_item->dueDate()}<p class="admin-muted inbox-due-date">Prazo: {Content->date value=$inbox_item->dueDate() format='date'}</p>{/if}
+                <div><button type="submit" class="button button-secondary">Guardar alterações</button></div>
             </div>
         {Form->close}
+        {if $inbox_item->closed_at}<p class="admin-muted">Fechado a {Content->date value=$inbox_item->closed_at format='datetime'}.</p>{/if}
     </div>
 </section>

@@ -12,6 +12,7 @@ use App\Core\Content\Sequence;
 use App\Core\Files\FileStorage;
 use App\Core\Files\Uploads;
 use App\Core\Inbox\Inbox;
+use App\Core\Inbox\Model\Table\InboxEvents;
 use App\Core\Inbox\Model\Table\InboxItems;
 use App\Core\Mail\TenantMail;
 use App\Core\Tenancy\TenantContext;
@@ -173,12 +174,55 @@ class OnlineRequests {
         $values = [$check . '_checked_at' => gmdate('Y-m-d H:i:s'), $check . '_checked_by' => (int)$staff->id];
         TableRegistry::get('Services.ServiceRequests')->updateAll($values, ['id' => (int)$request->id]);
         $request->set($values);
+        $item = Inbox::forSource(ServiceRequests::INBOX_TYPE, (int)$request->id);
+        if ($item !== null) {
+            Inbox::record($item, InboxEvents::ACTION, (int)$staff->id, ['body' => $check === 'identity' ? 'Confirmou a identidade do freguês ao balcão' : 'Confirmou as testemunhas ao balcão']);
+        }
+    }
+
+/**
+ * Why a check at the counter cannot be undone, or null: only while the
+ * request is open and its document was not issued (the document relies on
+ * it).
+ *
+ * @param \Nata\ORM\Entity $request Request.
+ * @return string|null Message (pt-PT).
+ */
+    public function undoRefusal(Entity $request): ?string {
+        if (TableRegistry::get('Services.ServiceDocuments')->ofRequest((int)$request->id) !== null) {
+            return 'O documento deste pedido já foi emitido: o registo das verificações já não pode ser anulado.';
+        }
+        $item = Inbox::forSource(ServiceRequests::INBOX_TYPE, (int)$request->id);
+        if ($item !== null && !$item->isOpen()) {
+            return 'Este pedido já está fechado.';
+        }
+
+        return null;
+    }
+
+/**
+ * Undoes a check made at the counter (registered by mistake), while
+ * undoRefusal() allows it; the history keeps both.
+ *
+ * @param \Nata\ORM\Entity $request Request.
+ * @param string $check 'identity' or 'witnesses'.
+ * @param \Nata\ORM\Entity $staff Who undoes it.
+ * @return void
+ */
+    public function undoCheck(Entity $request, string $check, Entity $staff): void {
+        $values = [$check . '_checked_at' => null, $check . '_checked_by' => null];
+        TableRegistry::get('Services.ServiceRequests')->updateAll($values, ['id' => (int)$request->id]);
+        $request->set($values);
+        $item = Inbox::forSource(ServiceRequests::INBOX_TYPE, (int)$request->id);
+        if ($item !== null) {
+            Inbox::record($item, InboxEvents::ACTION, (int)$staff->id, ['body' => $check === 'identity' ? 'Anulou o registo da identidade do freguês' : 'Anulou o registo das testemunhas']);
+        }
     }
 
 /**
  * Why a request cannot get a status yet (the inbox's guard), or null: it is
  * done only after the checks its service asks for and, for a service that
- * issues a document, by issuing it (DocumentIssuer).
+ * issues a document, after issuing it (DocumentIssuer).
  *
  * @param \Nata\ORM\Entity $item Request of the inbox.
  * @param string $status New status.
@@ -193,8 +237,8 @@ class OnlineRequests {
         if ($service === null) {
             return null;
         }
-        if ($service->issuesDocument()) {
-            return 'Este pedido conclui-se ao emitir o documento (botão «Emitir o documento»).';
+        if ($service->issuesDocument() && TableRegistry::get('Services.ServiceDocuments')->ofRequest((int)$request->id) === null) {
+            return sprintf('Antes de concluir, emita o %s (botão «Emitir %s»).', DocumentIssuer::lowerFirst((string)($service->document_title ?: $service->title)), $service->documentKind());
         }
 
         return self::missingCheck($request, $service);

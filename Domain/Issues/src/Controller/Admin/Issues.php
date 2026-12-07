@@ -40,7 +40,6 @@ class Issues extends App {
  */
     public function view($id = null) {
         $issue = $this->_issue((int)$id);
-        $this->_title($issue->reference());
         $this->set([
             'issue' => $issue,
             'photos' => TableRegistry::get('Issues.IssuePhotos')->filesOf((int)$issue->id),

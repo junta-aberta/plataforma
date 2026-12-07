@@ -57,7 +57,7 @@ use Nata\Core\Configure;
  */
     PrivacyNotices::register('requests', 'requests', 30, fn (): array => [
         'title' => 'Mensagens de contacto',
-        'data' => 'Nome, email, telefone (opcional) e o texto da mensagem; a resposta da junta.',
+        'data' => 'Nome, email, telefone (opcional) e o texto da mensagem; as mensagens da junta e o histórico do tratamento (estado, quem o tratou e quando).',
         'purpose' => 'Responder à pergunta, sugestão ou reclamação e acompanhar o seu tratamento.',
         'basis' => 'Exercício de funções de interesse público da junta (artigo 6.º, n.º 1, alínea e), do RGPD).',
         'retention' => sprintf('Uma mensagem que não seja confirmada pelo link enviado por email é apagada ao fim de %d dias. As confirmadas são guardadas enquanto forem precisas para o tratamento e pelo prazo de arquivo a que a junta está obrigada.', (int)Configure::read('Requests.unconfirmedDays')),

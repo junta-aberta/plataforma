@@ -891,3 +891,93 @@
         init();
     }
 }());
+
+/*
+ * Tabs of panels written one below the other ([data-tabs], e.g. the box to
+ * write on the page of a request: "Responder ao freguês" and "Nota interna").
+ * Each [data-tab-panel] becomes a tab named by its [data-tab-heading]; the
+ * arrows, Home and End move between the tabs (WAI-ARIA tabs pattern). A panel
+ * with an error is the one shown. Without JavaScript the panels stay one
+ * below the other, each with its heading.
+ */
+(function () {
+    'use strict';
+
+    function setUp(box, boxIndex) {
+        var panels = Array.prototype.slice.call(box.querySelectorAll('[data-tab-panel]'));
+        if (panels.length < 2) {
+            return;
+        }
+        var list = document.createElement('div');
+        list.setAttribute('role', 'tablist');
+        list.setAttribute('aria-label', box.getAttribute('data-tabs') || '');
+        list.className = 'inbox-compose-tabs';
+        var tabs = panels.map(function (panel, index) {
+            var heading = panel.querySelector('[data-tab-heading]');
+            var tab = document.createElement('button');
+            var id = 'tabs-' + boxIndex + '-' + index;
+            tab.type = 'button';
+            tab.className = 'inbox-compose-tab';
+            tab.id = id + '-tab';
+            tab.setAttribute('role', 'tab');
+            tab.setAttribute('aria-controls', id + '-panel');
+            tab.textContent = heading ? heading.textContent : String(index + 1);
+            panel.id = id + '-panel';
+            panel.setAttribute('role', 'tabpanel');
+            panel.setAttribute('aria-labelledby', tab.id);
+            list.appendChild(tab);
+            return tab;
+        });
+
+        function select(index, focus) {
+            tabs.forEach(function (tab, tabIndex) {
+                var selected = tabIndex === index;
+                tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+                tab.tabIndex = selected ? 0 : -1;
+                panels[tabIndex].hidden = !selected;
+            });
+            if (focus) {
+                tabs[index].focus();
+            }
+        }
+
+        tabs.forEach(function (tab, index) {
+            tab.addEventListener('click', function () {
+                select(index, false);
+            });
+            tab.addEventListener('keydown', function (event) {
+                var next = null;
+                if (event.key === 'ArrowRight') {
+                    next = (index + 1) % tabs.length;
+                } else if (event.key === 'ArrowLeft') {
+                    next = (index - 1 + tabs.length) % tabs.length;
+                } else if (event.key === 'Home') {
+                    next = 0;
+                } else if (event.key === 'End') {
+                    next = tabs.length - 1;
+                }
+                if (next !== null) {
+                    event.preventDefault();
+                    select(next, true);
+                }
+            });
+        });
+
+        box.insertBefore(list, box.firstChild);
+        box.classList.add('is-tabbed');
+        var withError = panels.findIndex(function (panel) {
+            return panel.querySelector('.nata-field--invalid, [aria-invalid="true"]') !== null;
+        });
+        select(withError < 0 ? 0 : withError, false);
+    }
+
+    function init() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-tabs]'), setUp);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+}());

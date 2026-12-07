@@ -152,7 +152,8 @@ class Main extends App {
                 'name' => 'category_id',
                 'label' => 'Categoria',
                 'description' => '',
-                'options' => ['' => 'Sem categoria'] + TableRegistry::get('News.NewsCategories')->options(),
+                'placeholder' => 'Sem categoria',
+                'options' => TableRegistry::get('News.NewsCategories')->options(),
                 'required' => false,
             ],
         ]);

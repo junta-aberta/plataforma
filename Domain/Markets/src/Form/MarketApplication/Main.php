@@ -70,7 +70,8 @@ class Main extends App {
                 'name' => 'product',
                 'label' => 'O que vende',
                 'required' => true,
-                'options' => ['' => 'Escolha…'] + Markets::PRODUCTS,
+                'placeholder' => 'Escolha…',
+                'options' => Markets::PRODUCTS,
             ],
             [
                 'type' => 'textarea',

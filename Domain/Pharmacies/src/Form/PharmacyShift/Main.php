@@ -34,7 +34,8 @@ class Main extends App {
                 'name' => 'pharmacy_id',
                 'label' => 'Farmácia',
                 'required' => true,
-                'options' => ['' => 'Escolha…'] + $pharmacies,
+                'placeholder' => 'Escolha…',
+                'options' => $pharmacies,
             ],
             [
                 'type' => 'date',

@@ -43,7 +43,8 @@ class Main extends App {
                 'name' => 'category',
                 'label' => 'Categoria',
                 'required' => true,
-                'options' => ['' => 'Escolha…'] + (array)Configure::read('Documents.categories'),
+                'placeholder' => 'Escolha…',
+                'options' => (array)Configure::read('Documents.categories'),
             ],
             [
                 'type' => 'textarea',

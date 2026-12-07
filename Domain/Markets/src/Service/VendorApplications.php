@@ -10,6 +10,7 @@ namespace Domain\Markets\Service;
 use App\Core\Auth\Email;
 use App\Core\Content\Sequence;
 use App\Core\Inbox\Inbox;
+use App\Core\Inbox\Model\Table\InboxEvents;
 use App\Core\Inbox\Model\Table\InboxItems;
 use App\Core\Mail\TenantMail;
 use App\Core\Tenancy\TenantContext;
@@ -97,19 +98,31 @@ class VendorApplications {
  *
  * @param \Nata\ORM\Entity $application Application (confirmed).
  * @param int|null $stallId Stall of its market, or null.
+ * @param int|null $userId Who assigns it (the history of the request).
  * @return void
  */
-    public function assignStall(Entity $application, ?int $stallId): void {
+    public function assignStall(Entity $application, ?int $stallId, ?int $userId = null): void {
+        $previousStallId = $application->stall_id === null ? null : (int)$application->stall_id;
         TableRegistry::get('Markets.MarketApplications')->updateAll(['stall_id' => $stallId], ['id' => (int)$application->id]);
         $application->stall_id = $stallId;
         $item = Inbox::forSource(MarketApplications::INBOX_TYPE, (int)$application->id);
-        if ($item === null || $stallId === null) {
+        if ($item === null) {
+            return;
+        }
+        if ($stallId === null) {
+            if ($previousStallId !== null) {
+                Inbox::record($item, InboxEvents::ACTION, $userId, ['body' => 'Retirou a banca']);
+            }
+
             return;
         }
         $stall = TableRegistry::get('Markets.MarketStalls')->find()->where(['MarketStalls.id' => $stallId])->first();
+        if ($stallId !== $previousStallId) {
+            Inbox::record($item, InboxEvents::ACTION, $userId, ['body' => sprintf('Atribuiu a banca %s', $stall === null ? '' : $stall->code)]);
+        }
         Inbox::setStatus($item, InboxItems::DONE, [
             sprintf('A sua candidatura foi aceite. Ficou com a banca %s.', $stall === null ? '' : $stall->code),
-        ]);
+        ], $userId);
     }
 
 /**

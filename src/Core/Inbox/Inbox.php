@@ -10,6 +10,7 @@ namespace App\Core\Inbox;
 use App\Core\Auth\Roles;
 use App\Core\Auth\StaffAccounts;
 use App\Core\Calendar\BusinessDays;
+use App\Core\Inbox\Model\Table\InboxEvents;
 use App\Core\Inbox\Model\Table\InboxItems;
 use App\Core\Mail\TenantMail;
 use Nata\ORM\Entity;
@@ -18,10 +19,12 @@ use Nata\ORM\TableRegistry;
 
 /**
  * The inbox (caixa de pedidos) of the junta: every request that reached it,
- * whatever its module, with the same statuses, assignee, deadline and answer.
+ * whatever its module, with the same statuses, assignee, deadline and history.
  * A module opens the request when it reaches the junta (open()) and removes
  * it when it deletes its row (remove()); the staff follows it up with
- * update(), which tells the person when the status or the answer changes.
+ * update(), which tells the person when the status changes, writes to the
+ * person with reply() and adds internal notes with addNote(). Everything goes
+ * to the history (inbox_events, history()).
  */
 class Inbox {
 
@@ -83,14 +86,16 @@ class Inbox {
     }
 
 /**
- * Saves the follow-up of a request and tells the person when the status or
- * the answer changed.
+ * Saves the follow-up of a request (status, assignee, deadline, where it was
+ * forwarded) and tells the person when the status changed. The changes of
+ * status and of assignee go to the history.
  *
  * @param \Nata\ORM\Entity $item Request.
- * @param array $data status, assignee_id, due_on, response, internal_notes, external_reference.
+ * @param array $data status, assignee_id, due_on, external_reference.
+ * @param int|null $userId Who saves it (null: the platform).
  * @return array<string, string> Field => error (pt-PT); empty when saved.
  */
-    public static function update(Entity $item, array $data): array {
+    public static function update(Entity $item, array $data, ?int $userId = null): array {
         $status = (string)($data['status'] ?? '');
         if (!isset(InboxItems::LABELS[$status])) {
             return ['status' => 'Escolha um estado.'];
@@ -115,24 +120,23 @@ class Inbox {
         }
 
         $previousStatus = (string)$item->status;
-        $previousResponse = trim((string)$item->response);
-        $response = trim((string)($data['response'] ?? ''));
+        $previousAssigneeId = (int)$item->assignee_id;
         $isClosed = in_array($status, InboxItems::CLOSED, true);
-        $internalNotes = trim((string)($data['internal_notes'] ?? ''));
         $item->set([
             'status' => $status,
             'assignee_id' => $assigneeId > 0 ? $assigneeId : null,
             'due_on' => $dueOn === '' ? null : $dueOn,
-            'response' => $response === '' ? null : $response,
-            'internal_notes' => $internalNotes === '' ? null : $internalNotes,
             'external_reference' => $externalReference === '' ? null : $externalReference,
             'closed_at' => $isClosed ? ($item->closed_at ?? gmdate('Y-m-d H:i:s')) : null,
         ]);
         TableRegistry::get('Inbox.InboxItems')->save($item);
 
-        $responseChanged = $response !== '' && $response !== $previousResponse;
-        if ($status !== $previousStatus || $responseChanged) {
-            self::notify($item, $responseChanged);
+        if ($assigneeId !== $previousAssigneeId) {
+            self::record($item, InboxEvents::ASSIGNEE, $userId, ['assignee_id' => $assigneeId > 0 ? $assigneeId : null]);
+        }
+        if ($status !== $previousStatus) {
+            self::notify($item);
+            self::record($item, InboxEvents::STATUS, $userId, ['status' => $status, 'emailed' => true]);
         }
 
         return [];
@@ -140,15 +144,17 @@ class Inbox {
 
 /**
  * Changes only the status (e.g. a module's action that closes the request,
- * like issuing a document), with the same email to the person. The guard of
- * the type is not asked: the module's action is the check.
+ * like assigning a stall), with the same email to the person, and records it
+ * in the history. The guard of the type is not asked: the module's action is
+ * the check.
  *
  * @param \Nata\ORM\Entity $item Request.
  * @param string $status New status.
  * @param array<int, string> $paragraphs More paragraphs for the email (pt-PT).
+ * @param int|null $userId Who did it (null: the platform).
  * @return void
  */
-    public static function setStatus(Entity $item, string $status, array $paragraphs = []): void {
+    public static function setStatus(Entity $item, string $status, array $paragraphs = [], ?int $userId = null): void {
         if ((string)$item->status === $status) {
             return;
         }
@@ -157,28 +163,164 @@ class Inbox {
             'closed_at' => in_array($status, InboxItems::CLOSED, true) ? ($item->closed_at ?? gmdate('Y-m-d H:i:s')) : null,
         ]);
         TableRegistry::get('Inbox.InboxItems')->save($item);
-        self::notify($item, false, $paragraphs);
+        self::notify($item, $paragraphs);
+        self::record($item, InboxEvents::STATUS, $userId, ['status' => $status, 'emailed' => true]);
     }
 
 /**
- * Email to the person who asked: the new status and, when it changed, the
- * answer; the link of the request's page for an account.
+ * Takes a request that nobody deals with ("Atribuir a mim"), never over
+ * someone else: only while it has no assignee.
  *
  * @param \Nata\ORM\Entity $item Request.
- * @param bool $withResponse Whether to include the answer.
+ * @param int $userId Who takes it.
+ * @return bool Whether it is now theirs.
+ */
+    public static function assignTo(Entity $item, int $userId): bool {
+        $updated = TableRegistry::get('Inbox.InboxItems')->updateAll(['assignee_id' => $userId], ['id' => (int)$item->id, 'assignee_id IS' => null]);
+        if ($updated < 1) {
+            return false;
+        }
+        $item->set('assignee_id', $userId);
+        self::record($item, InboxEvents::ASSIGNEE, $userId, ['assignee_id' => $userId]);
+
+        return true;
+    }
+
+/**
+ * Emails a message of the junta to the person, now, and records it in the
+ * history. It is also the last answer, shown on the person's page of the
+ * request.
+ *
+ * @param \Nata\ORM\Entity $item Request.
+ * @param string $message Message (plain text).
+ * @param int $userId Who sends it.
+ * @return void
+ */
+    public static function reply(Entity $item, string $message, int $userId): void {
+        $message = trim($message);
+        $item->set('response', $message);
+        TableRegistry::get('Inbox.InboxItems')->save($item);
+
+        $paragraphs = [
+            sprintf('Olá %s,', $item->name),
+            sprintf('A junta escreveu-lhe sobre %s («%s»):', $item->reference, $item->title),
+            $message,
+        ];
+        $button = null;
+        if ($item->follow_path) {
+            $button = ['label' => 'Ver o pedido', 'url' => TenantMail::url((string)$item->follow_path)];
+        } else {
+            $paragraphs[] = 'Pode acompanhar o pedido no link do primeiro email que recebeu.';
+        }
+        TenantMail::send(self::recipient($item), sprintf('%s: mensagem da junta', $item->reference), $paragraphs, $button);
+        self::record($item, InboxEvents::MESSAGE, $userId, ['body' => $message, 'emailed' => true]);
+    }
+
+/**
+ * Adds an internal note (only for the junta) to the history.
+ *
+ * @param \Nata\ORM\Entity $item Request.
+ * @param string $note Note (plain text).
+ * @param int $userId Who writes it.
+ * @return void
+ */
+    public static function addNote(Entity $item, string $note, int $userId): void {
+        self::record($item, InboxEvents::NOTE, $userId, ['body' => trim($note)]);
+    }
+
+/**
+ * Adds an entry to the history of a request (no email: whoever calls it sends
+ * one, if any).
+ *
+ * @param \Nata\ORM\Entity $item Request.
+ * @param string $kind InboxEvents::STATUS, ASSIGNEE, MESSAGE, NOTE or ACTION.
+ * @param int|null $userId Who did it (null: the platform).
+ * @param array $data status, assignee_id, body (pt-PT for an action), emailed.
+ * @return void
+ */
+    public static function record(Entity $item, string $kind, ?int $userId, array $data = []): void {
+        TableRegistry::get('Inbox.InboxEvents')->save([
+            'inbox_item_id' => (int)$item->id,
+            'user_id' => $userId,
+            'kind' => $kind,
+            'status' => $data['status'] ?? null,
+            'assignee_id' => $data['assignee_id'] ?? null,
+            'body' => isset($data['body']) ? (string)$data['body'] : null,
+            'emailed' => empty($data['emailed']) ? 0 : 1,
+        ]);
+    }
+
+/**
+ * The history of a request, oldest first: its receipt, then each entry.
+ * Each one has `at` (UTC), `who`, `text` (pt-PT), `body` (a message or a note,
+ * or null), `kind` ('received' or an InboxEvents kind) and `emailed`.
+ *
+ * @param \Nata\ORM\Entity $item Request.
+ * @return array<int, array{at: mixed, who: string, text: string, body: string|null, kind: string, emailed: bool}>
+ */
+    public static function history(Entity $item): array {
+        $events = TableRegistry::get('Inbox.InboxEvents')->find()
+            ->where(['InboxEvents.inbox_item_id' => (int)$item->id])
+            ->order(['InboxEvents.created' => 'ASC', 'InboxEvents.id' => 'ASC'])
+            ->toArray();
+        $userIds = [];
+        foreach ($events as $event) {
+            $userIds[(int)$event->user_id] = true;
+            $userIds[(int)$event->assignee_id] = true;
+        }
+        unset($userIds[0]);
+        $names = [];
+        if ($userIds !== []) {
+            foreach (TableRegistry::get('Auth.Users')->find()->where(['Users.id IN' => array_keys($userIds)])->toArray() as $user) {
+                $names[(int)$user->id] = (string)$user->name;
+            }
+        }
+
+        $history = [[
+            'at' => $item->created,
+            'who' => (string)$item->name,
+            'text' => 'Pedido recebido',
+            'body' => null,
+            'kind' => 'received',
+            'emailed' => false,
+        ]];
+        foreach ($events as $event) {
+            $assignee = $names[(int)$event->assignee_id] ?? null;
+            $text = match ((string)$event->kind) {
+                InboxEvents::STATUS => sprintf('Mudou o estado para «%s»', InboxItems::LABELS[(string)$event->status] ?? (string)$event->status),
+                InboxEvents::ASSIGNEE => $assignee === null ? 'Deixou o pedido sem responsável' : ((int)$event->assignee_id === (int)$event->user_id ? 'Ficou responsável pelo pedido' : sprintf('Passou o pedido a %s', $assignee)),
+                InboxEvents::MESSAGE => 'Enviou uma mensagem ao freguês',
+                InboxEvents::NOTE => 'Escreveu uma nota interna',
+                default => (string)$event->body,
+            };
+            $history[] = [
+                'at' => $event->created,
+                'who' => $names[(int)$event->user_id] ?? 'Junta Aberta',
+                'text' => $text,
+                'body' => in_array((string)$event->kind, [InboxEvents::MESSAGE, InboxEvents::NOTE], true) ? (string)$event->body : null,
+                'kind' => (string)$event->kind,
+                'emailed' => (bool)$event->emailed,
+            ];
+        }
+
+        return $history;
+    }
+
+/**
+ * Email to the person who asked: the new status and, for an account, the link
+ * of the request's page.
+ *
+ * @param \Nata\ORM\Entity $item Request.
  * @param array<int, string> $extra More paragraphs (pt-PT).
  * @return void
  */
-    public static function notify(Entity $item, bool $withResponse, array $extra = []): void {
+    public static function notify(Entity $item, array $extra = []): void {
         $paragraphs = [
             sprintf('Olá %s,', $item->name),
             sprintf('%s («%s») está agora: %s.', $item->reference, $item->title, $item->publicStatusLabel()),
         ];
         if ((string)$item->status === InboxItems::FORWARDED && $item->external_reference) {
             $paragraphs[] = 'Foi encaminhado: ' . $item->external_reference . '.';
-        }
-        if ($withResponse && trim((string)$item->response) !== '') {
-            $paragraphs[] = 'Resposta da junta:' . "\n" . trim((string)$item->response);
         }
         array_push($paragraphs, ...$extra);
         $button = null;

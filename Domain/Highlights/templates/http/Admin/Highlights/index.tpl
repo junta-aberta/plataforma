@@ -30,7 +30,7 @@
                     <button type="submit" class="button button-secondary">Descer<span class="sr-only"> «{$row->title|escape}»</span></button>
                 </form>
                 {/if}
-                <a href="{$content_url}/{$row->id}/apagar" class="button button-secondary">Apagar<span class="sr-only"> «{$row->title|escape}»</span></a>
+                <a href="{$content_url}/{$row->id}/apagar" class="button button-secondary admin-danger-link">Apagar<span class="sr-only"> «{$row->title|escape}»</span></a>
             </div>
         </li>
         {/foreach}

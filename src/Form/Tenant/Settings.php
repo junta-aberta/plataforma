@@ -67,7 +67,8 @@ class Settings extends App {
                 'name' => 'municipal_holiday_rule',
                 'label' => 'Feriado municipal',
                 'description' => 'Conta para os prazos em dias úteis da caixa de pedidos quando a instalação não usa o Calendas.',
-                'options' => ['' => 'Não definido', 'fixed' => 'Numa data fixa'] + Holidays::MOVABLE_MUNICIPAL,
+                'placeholder' => 'Não definido',
+                'options' => ['fixed' => 'Numa data fixa'] + Holidays::MOVABLE_MUNICIPAL,
             ],
             [
                 'type' => 'text',

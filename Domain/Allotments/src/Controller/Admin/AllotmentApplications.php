@@ -43,7 +43,6 @@ class AllotmentApplications extends App {
  */
     public function view($id = null) {
         $application = $this->_application((int)$id);
-        $this->_title(sprintf('Candidatura n.º %d', $application->number));
         $applications = TableRegistry::get('Allotments.AllotmentApplications');
         $free = [];
         foreach (TableRegistry::get('Allotments.AllotmentPlots')->ofGarden((int)$application->garden_id) as $plot) {
@@ -98,7 +97,7 @@ class AllotmentApplications extends App {
 
             return $this->_redirectTo($url);
         }
-        (new GardenApplications())->assignPlot($application, $plot);
+        (new GardenApplications())->assignPlot($application, $plot, (int)$this->getAuthUser()->id);
         $this->_putFlash(sprintf('Talhão %s atribuído. A candidatura ficou concluída e a pessoa recebeu um email.', $plot->code));
 
         return $this->_redirectTo($url);
@@ -117,7 +116,7 @@ class AllotmentApplications extends App {
         }
         $application = $this->_application((int)$id);
         if ($application->isHolding()) {
-            (new GardenApplications())->release($application);
+            (new GardenApplications())->release($application, (int)$this->getAuthUser()->id);
             $this->_putFlash('O talhão ficou livre. Atribua-o à primeira pessoa da lista de espera.');
         }
 
