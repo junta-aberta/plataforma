@@ -1645,9 +1645,24 @@
   }
 
   .admin-publish-actions .button {
+    min-height: 40px;
     padding-right: var(--spacing-8);
     padding-left: var(--spacing-8);
     white-space: nowrap;
+  }
+
+  /* Side boxes of the editor: compact groups of options (each option still
+     at least 32px high to click). */
+  .admin-box .field-radios {
+    gap: 0;
+  }
+
+  .admin-box .field-radios .field-checkbox {
+    min-height: 32px;
+  }
+
+  .admin-box .field-radios-group .field-label {
+    margin-bottom: 4px;
   }
 
   .publish-schedule {
@@ -3427,6 +3442,11 @@
     width: 20px;
     height: 20px;
     accent-color: var(--color-primary-ui);
+  }
+
+  /* The options of a group are plain text: the legend is the bold label. */
+  .field-radios .field-checkbox {
+    font-weight: 400;
   }
 
 
