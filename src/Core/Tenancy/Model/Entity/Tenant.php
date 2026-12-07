@@ -21,6 +21,9 @@ use Nata\ORM\Entity;
  * @property string|null $coat_of_arms_path Path relative to public/ (e.g. tenants/1/coat_of_arms/<uuid>.svg).
  * @property string $primary_color #rrggbb
  * @property string $secondary_color #rrggbb
+ * @property string $site_theme Style of the public site (App\Core\Theme\SiteThemes).
+ * @property string|null $cover_path Cover photo (path relative to public/), with cover_alt,
+ *   cover_decorative, cover_focus_x, cover_focus_y, cover_width and cover_height.
  * @property string|null $email
  * @property string|null $phone
  * @property string|null $address

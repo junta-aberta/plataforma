@@ -7,6 +7,7 @@
 
 namespace App\Controller\Admin;
 
+use App\Controller\Admin\Traits\ManagesImage;
 use App\Core\Audit\AuditLogger;
 use App\Core\Auth\Actor;
 use App\Core\Calendar\Holidays;
@@ -14,17 +15,40 @@ use App\Core\Files\FileStorage;
 use App\Core\Files\Uploads;
 use App\Core\Tenancy\TenantContext;
 use App\Core\Theme\Contrast;
+use App\Core\Theme\SiteThemes;
 use App\Core\Theme\TenantColors;
+use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
 
 /**
  * Identity and contacts of the tenant (/gestao/freguesia), for its junta admin:
- * name, contacts, opening hours, colours and coat of arms.
+ * name, contacts, opening hours, colours, coat of arms, the style of the site
+ * (SiteThemes) and the cover photo.
  *
  * The coat of arms is a public file: only PNG, JPEG or WebP (an SVG sent by a
- * user could carry a script that runs on the tenant's site).
+ * user could carry a script that runs on the tenant's site). The cover photo
+ * is handled like the images of the news (ManagesImage: description or
+ * decorative, point of interest, copies in several widths), through an entity
+ * with the image_* names of the trait, mapped to the cover_* columns.
  */
 class Settings extends App {
+
+    use ManagesImage;
+
+/**
+ * Columns of the cover photo (tenants.cover_*) => names used by ManagesImage.
+ *
+ * @var array<string, string>
+ */
+    public const COVER_COLUMNS = [
+        'cover_path' => 'image_path',
+        'cover_alt' => 'image_alt',
+        'cover_decorative' => 'image_decorative',
+        'cover_focus_x' => 'image_focus_x',
+        'cover_focus_y' => 'image_focus_y',
+        'cover_width' => 'image_width',
+        'cover_height' => 'image_height',
+    ];
 
 /**
  * Types of the coat of arms.
@@ -59,6 +83,8 @@ class Settings extends App {
         foreach ($tenant->openingHoursLines() as $line) {
             $lines[] = $line['days'] . ': ' . $line['hours'];
         }
+        $cover = self::coverEntity($tenant);
+        $this->_imageForm($cover);
         $form = $this->Form->get('Tenant/Settings', ['action' => '/gestao/freguesia', 'data' => [
             'name' => (string)$tenant->name,
             'email' => (string)$tenant->email,
@@ -69,18 +95,34 @@ class Settings extends App {
             'municipal_holiday_date' => self::holidayDate((string)$tenant->municipal_holiday),
             'primary_color' => (string)$tenant->primary_color,
             'secondary_color' => (string)$tenant->secondary_color,
+            'site_theme' => SiteThemes::resolve($tenant->site_theme),
+            'image_alt' => (string)$cover->get('image_alt'),
+            'image_decorative' => $cover->get('image_decorative') ? 1 : 0,
+            'image_focus' => (string)$cover->get('image_focus'),
         ]]);
+        $this->_setImageVars($cover, 'o topo da página inicial no estilo «Fotografia»');
         $this->set([
             'flash' => $this->_takeFlash(),
             'color_warnings' => TenantColors::calculate($tenant->primary_color, $tenant->secondary_color)['warnings'],
             'coat_of_arms_error' => null,
             'coat_of_arms_accept' => Uploads::acceptAttribute(self::COAT_OF_ARMS_TYPES),
+            'site_themes' => SiteThemes::THEMES,
+            'current_theme' => SiteThemes::resolve($tenant->site_theme),
+            'image_legend' => 'Fotografia de capa',
         ]);
         if (!$form->isValid()) {
             return null;
         }
 
         $data = (array)$form->data();
+        // A form without the style (it is always sent by the radio buttons) keeps the current one.
+        $siteTheme = (string)($data['site_theme'] ?? '') ?: SiteThemes::resolve($tenant->site_theme);
+        $this->set('current_theme', SiteThemes::resolve($siteTheme));
+        if (!SiteThemes::isValid($siteTheme)) {
+            $form->formError('Escolha um estilo do site.');
+
+            return null;
+        }
         foreach (['primary_color', 'secondary_color'] as $field) {
             if (!Contrast::isValid((string)$data[$field])) {
                 $form->fieldError($field, 'Escolha uma cor.');
@@ -101,6 +143,17 @@ class Settings extends App {
 
             return null;
         }
+        foreach (['image_alt', 'image_decorative', 'image_focus', 'remove_image'] as $field) {
+            $cover->set($field, self::_scalar($data[$field] ?? null));
+        }
+        $coverErrors = $this->_imageErrors($cover);
+        foreach ($coverErrors as $field => $message) {
+            $field === 'form_error' ? $form->formError($message) : $form->fieldError($field, $message);
+        }
+        if ($coverErrors !== []) {
+            return null;
+        }
+        $this->_imageBeforeSave($cover, 'cover');
 
         $values = [
             'name' => trim((string)$data['name']),
@@ -111,18 +164,48 @@ class Settings extends App {
             'municipal_holiday' => $municipalHoliday,
             'primary_color' => Contrast::normalize((string)$data['primary_color']),
             'secondary_color' => Contrast::normalize((string)$data['secondary_color']),
+            'site_theme' => $siteTheme,
         ];
+        foreach (self::COVER_COLUMNS as $column => $name) {
+            $values[$column] = $cover->get($name);
+        }
         if ($coatOfArms->count() > 0) {
             $values['coat_of_arms_path'] = (string)$coatOfArms->storePublic('coat_of_arms')[0]->path;
         }
         // The tenants table is global: only the row of the current tenant.
         TableRegistry::get('Tenancy.Tenants')->updateAll($values, ['id' => TenantContext::id()]);
+        $this->_imageAfterSave();
         AuditLogger::event('tenant.settings_changed', Actor::user($this->getAuthUser()), TenantContext::id(), 'Tenant data changed', [
             'fields' => array_keys($values),
         ]);
         $this->_putFlash('Dados da freguesia guardados.');
 
         return $this->_redirectTo('/gestao/freguesia');
+    }
+
+/**
+ * The cover photo of a tenant as an entity with the names of ManagesImage.
+ *
+ * @param \Nata\ORM\Entity $tenant Tenant.
+ * @return \Nata\ORM\Entity
+ */
+    public static function coverEntity(Entity $tenant): Entity {
+        $properties = [];
+        foreach (self::COVER_COLUMNS as $column => $name) {
+            $properties[$name] = $tenant->get($column);
+        }
+
+        return new Entity($properties);
+    }
+
+/**
+ * A form value as a scalar (a single checkbox may come as a list).
+ *
+ * @param mixed $value Value.
+ * @return mixed
+ */
+    private static function _scalar(mixed $value): mixed {
+        return is_array($value) ? ($value === [] ? null : reset($value)) : $value;
     }
 
 /**

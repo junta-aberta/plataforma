@@ -11,7 +11,9 @@ use App\Command\App as ConsoleCommand;
 use App\Core\Auth\Actor;
 use App\Core\Auth\Permissions;
 use App\Core\Auth\Roles;
+use App\Core\Files\FileStorage;
 use App\Core\Tenancy\Model\Entity\Tenant;
+use App\Core\Theme\SiteThemes;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
 use TestCase\HttpTestCase;
@@ -196,6 +198,107 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Freguesia de Teste Nova', $this->body());
         // Each interval of the hours on one line (never broken in the middle).
         $this->assertStringContainsString('<span class="whitespace-nowrap">9h00–12h30</span> e <span class="whitespace-nowrap">14h00–17h30</span>', $this->body());
+    }
+
+/**
+ * The style of the site and the cover photo: chosen in /gestao/freguesia (a
+ * cover without a description is refused), shown on the home page, previewed
+ * only by the junta admin (?estilo=), and the cover removed with its file.
+ *
+ * @return void
+ */
+    public function testSiteStyleAndCover(): void {
+        $fields = [
+            'name' => 'Freguesia de Teste',
+            'primary_color' => '#1d5c4a',
+            'secondary_color' => '#b4632a',
+            'site_theme' => 'photo',
+        ];
+        $cover = ['image' => [['name' => 'capa.jpg', 'type' => 'image/jpeg', 'content' => self::_jpeg(1400, 788)]]];
+
+        $this->_login('admin@junta.example');
+        $this->get(self::HOST, '/gestao/freguesia');
+        foreach (array_keys(SiteThemes::THEMES) as $key) {
+            $this->assertStringContainsString('id="site-theme-' . $key . '" name="site_theme" value="' . $key . '"', $this->body());
+            $this->assertStringContainsString('href="/?estilo=' . $key . '"', $this->body());
+        }
+        $this->assertStringContainsString('<legend class="text-l-bold">Fotografia de capa</legend>', $this->body());
+
+        $this->postMultipart(self::HOST, '/gestao/freguesia', ['tenant__settings' => $fields], $cover);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Descreva a imagem ou marque-a como decorativa.', $this->body());
+        $this->assertSame('classic', $this->_tenantRow()->site_theme);
+
+        $this->postMultipart(self::HOST, '/gestao/freguesia', ['tenant__settings' => ['site_theme' => 'xpto'] + $fields + ['image_alt' => 'O largo da igreja']], $cover);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertSame('classic', $this->_tenantRow()->site_theme);
+
+        $this->postMultipart(self::HOST, '/gestao/freguesia', ['tenant__settings' => $fields + ['image_alt' => 'O largo da igreja', 'image_focus' => '50-100']], $cover);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $tenant = $this->_tenantRow();
+        $this->assertSame('photo', $tenant->site_theme);
+        $this->assertSame('O largo da igreja', $tenant->cover_alt);
+        $this->assertSame(1400, (int)$tenant->cover_width);
+        $this->assertSame(100, (int)$tenant->cover_focus_y);
+        $coverFile = FileStorage::publicDir() . str_replace('/', DS, (string)$tenant->cover_path);
+        $this->assertFileExists($coverFile);
+
+        $this->get(self::HOST, '/');
+        $this->assertStringContainsString('class="site site-theme-photo ', $this->body());
+        $this->assertStringContainsString('<div class="home-hero">', $this->body());
+        $this->assertStringContainsString('alt="O largo da igreja" class="home-hero-image" style="object-position: 50% 100%"', $this->body());
+        $this->assertStringNotContainsString('theme-preview-banner', $this->body());
+
+        // The junta admin previews another style; nobody else can.
+        $this->get(self::HOST, '/?estilo=sober');
+        $this->assertStringContainsString('class="site site-theme-sober ', $this->body());
+        $this->assertStringContainsString('Pré-visualização do estilo «Sóbrio».', $this->body());
+        $this->assertStringNotContainsString('home-hero', $this->body());
+        $this->get(self::HOST, '/?estilo=xpto');
+        $this->assertStringContainsString('class="site site-theme-photo ', $this->body());
+
+        $this->_cookies = [];
+        $this->_login('staff@junta.example');
+        $this->get(self::HOST, '/?estilo=sober');
+        $this->assertStringContainsString('class="site site-theme-photo ', $this->body());
+        $this->assertStringNotContainsString('theme-preview-banner', $this->body());
+
+        // Removing the cover: the photo style stays, on the primary colour.
+        $this->_cookies = [];
+        $this->_login('admin@junta.example');
+        $this->postMultipart(self::HOST, '/gestao/freguesia', ['tenant__settings' => $fields + ['remove_image' => 1]]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $tenant = $this->_tenantRow();
+        $this->assertNull($tenant->cover_path);
+        $this->assertNull($tenant->cover_alt);
+        $this->assertFileDoesNotExist($coverFile);
+        $this->get(self::HOST, '/');
+        $this->assertStringContainsString('<div class="home-hero has-no-cover">', $this->body());
+    }
+
+/**
+ * The row of the test tenant, read again.
+ *
+ * @return \App\Core\Tenancy\Model\Entity\Tenant
+ */
+    private function _tenantRow(): Tenant {
+        return TableRegistry::get('Tenancy.Tenants')->find()->where(['Tenants.id' => (int)$this->_tenant->id])->first();
+    }
+
+/**
+ * A JPEG of the given size.
+ *
+ * @param int $width Width.
+ * @param int $height Height.
+ * @return string
+ */
+    private static function _jpeg(int $width, int $height): string {
+        $image = imagecreatetruecolor($width, $height);
+        imagefill($image, 0, 0, (int)imagecolorallocate($image, 90, 140, 70));
+        ob_start();
+        imagejpeg($image, null, 80);
+
+        return (string)ob_get_clean();
     }
 
 /**

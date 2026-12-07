@@ -5,26 +5,49 @@
    next days in the freguesia ($upcoming_days, UpcomingDays), the highlights
    ($home_regions.wide), then news and documents ($home_regions.main) beside the
    useful contacts ($home_regions.aside). The name, coat of arms, opening hours
-   and contacts are in the header and footer of the layout, never repeated here. *}
+   and contacts are in the header and footer of the layout, never repeated here.
+
+   In the style "photo" ($site_theme) the title and the search go over the
+   cover photo of the freguesia (on the primary colour without one), in a panel
+   of the primary colour, so the contrast never depends on the photo; the rest
+   of the page is the same in every style. *}
 {block name='content'}
 {foreach $home_regions.alert as $section}
 {include file="file:`$section.template`" section=$section.vars}
 {/foreach}
 
+{capture name='home_head'}
+<h1 id="home-tasks" class="home-title">{if $home_tasks}O que precisa de tratar?{else}{$tenant->name|escape}{/if}</h1>
+{if $search_enabled}
+<form method="get" action="/pesquisa" role="search" class="site-search home-search">
+    <label for="home-search" class="site-search-label">Pesquisar no site</label>
+    <span class="site-search-row">
+        <input type="search" id="home-search" name="q" maxlength="200" class="site-search-input" placeholder="Ex.: atestado de residência">
+        <button type="submit" class="site-search-button">{include file='shared/_icon.tpl' name='search' size=22}<span class="home-search-text">Pesquisar</span></button>
+    </span>
+</form>
+{/if}
+{/capture}
+
+{if $site_theme === 'photo'}
+<div class="home-hero{if !$tenant->cover_path} has-no-cover{/if}">
+    {if $tenant->cover_path}{Images->img row=$tenant prefix='cover' sizes='100vw' class='home-hero-image' eager=true}{/if}
+    <div class="content home-hero-inner">
+        <div class="home-hero-panel">
+            {$smarty.capture.home_head nofilter}
+        </div>
+    </div>
+</div>
+{/if}
+
+{if $site_theme !== 'photo' || $home_tasks}
 <section aria-labelledby="home-tasks" class="home-tasks">
     <div class="content home-tasks-inner">
+        {if $site_theme !== 'photo'}
         <div class="home-tasks-head">
-            <h1 id="home-tasks" class="home-title">{if $home_tasks}O que precisa de tratar?{else}{$tenant->name|escape}{/if}</h1>
-            {if $search_enabled}
-            <form method="get" action="/pesquisa" role="search" class="site-search home-search">
-                <label for="home-search" class="site-search-label">Pesquisar no site</label>
-                <span class="site-search-row">
-                    <input type="search" id="home-search" name="q" maxlength="200" class="site-search-input" placeholder="Ex.: atestado de residência">
-                    <button type="submit" class="site-search-button">{include file='shared/_icon.tpl' name='search' size=22}<span class="home-search-text">Pesquisar</span></button>
-                </span>
-            </form>
-            {/if}
+            {$smarty.capture.home_head nofilter}
         </div>
+        {/if}
         {if $home_tasks}
         <ul class="task-grid">
             {foreach $home_tasks as $task}
@@ -42,6 +65,7 @@
         {/if}
     </div>
 </section>
+{/if}
 
 {if $upcoming_days}
 <section aria-labelledby="home-upcoming" class="home-upcoming">

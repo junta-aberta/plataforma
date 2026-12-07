@@ -12,8 +12,10 @@ use App\Core\Calendar\Holidays;
 use App\Core\Auth\GlobalAuthorization;
 use App\Core\Features\Features;
 use App\Core\Files\FileStorage;
+use App\Core\Files\ResponsiveImages;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use App\Core\Theme\Contrast;
+use App\Core\Theme\SiteThemes;
 use App\Core\Theme\TenantColors;
 use InvalidArgumentException;
 use Nata\ORM\TableRegistry;
@@ -27,7 +29,7 @@ class TenantCreator {
  * Creates the freguesia and enables the given features.
  *
  * @param array $data slug, name, domain and, optionally, concelho, distrito,
- *   concelho_code (INE code, 4 digits), municipal_holiday, primary_color, secondary_color, email, phone, address, opening_hours (array).
+ *   concelho_code (INE code, 4 digits), municipal_holiday, primary_color, secondary_color, site_theme, email, phone, address, opening_hours (array).
  * @param array<int, string> $features Features to enable.
  * @param \App\Core\Auth\GlobalAuthorization $authorization Who creates it.
  * @return array{tenant: \App\Core\Tenancy\Model\Entity\Tenant, warnings: array<int, string>}
@@ -89,7 +91,13 @@ class TenantCreator {
         if (isset($data['opening_hours']) && is_array($data['opening_hours'])) {
             $data['opening_hours'] = array_values($data['opening_hours']);
         }
-        $tenants->save(['id' => $tenant->id, 'coat_of_arms_path' => null] + $data + ['active' => 1, 'demo' => 1]);
+        // The coat of arms and the cover photo are sent again by the seed (the old files are deleted after the commit).
+        $reset = ['id' => $tenant->id, 'coat_of_arms_path' => null, 'site_theme' => SiteThemes::DEFAULT];
+        foreach (['cover_path', 'cover_alt', 'cover_width', 'cover_height'] as $column) {
+            $reset[$column] = null;
+        }
+        $reset += ['cover_decorative' => 0, 'cover_focus_x' => 50, 'cover_focus_y' => 50];
+        $tenants->save(['id' => $tenant->id] + array_merge($reset, $data) + ['active' => 1, 'demo' => 1]);
         $tenant = $tenants->get($tenant->id);
 
         $auditId = AuditLogger::record('tenancy.demo_replaced', $authorization, 'Demonstration recreated: ' . $data['slug'], (int)$tenant->id);
@@ -154,6 +162,10 @@ class TenantCreator {
             unset($data['municipal_holiday']);
         }
 
+        if (isset($data['site_theme']) && !SiteThemes::isValid((string)$data['site_theme'])) {
+            throw new InvalidArgumentException(sprintf('Estilo do site inválido: %s (%s).', $data['site_theme'], implode(', ', array_keys(SiteThemes::THEMES))));
+        }
+
         // Legal information (also edited by the junta in /gestao/informacao).
         if (isset($data['accessibility_status']) && !isset(LegalInformation::ACCESSIBILITY_STATUSES[$data['accessibility_status']])) {
             throw new InvalidArgumentException(sprintf('Estado de acessibilidade inválido: %s', $data['accessibility_status']));
@@ -163,7 +175,7 @@ class TenantCreator {
         }
 
         return array_intersect_key($data, array_flip([
-            'slug', 'name', 'domain', 'concelho', 'distrito', 'concelho_code', 'municipal_holiday', 'primary_color', 'secondary_color',
+            'slug', 'name', 'domain', 'concelho', 'distrito', 'concelho_code', 'municipal_holiday', 'primary_color', 'secondary_color', 'site_theme',
             'email', 'phone', 'address', 'opening_hours', 'active', 'demo',
             'complaints_book_url', 'accessibility_status', 'accessibility_evaluated_on', 'accessibility_evaluations', 'accessibility_seal', 'accessibility_evidence', 'accessibility_issues',
             'privacy_dpo_name', 'privacy_dpo_email', 'privacy_notes',
@@ -182,6 +194,37 @@ class TenantCreator {
         $storedFile = TenantRunner::run($tenant, fn () => FileStorage::storePublic($sourceFile, basename($sourceFile), 'coat_of_arms'));
         TableRegistry::get('Tenancy.Tenants')->updateAll(['coat_of_arms_path' => $storedFile->path], ['id' => $tenant->id]);
         $tenant->set('coat_of_arms_path', $storedFile->path);
+
+        return (string)$storedFile->path;
+    }
+
+/**
+ * Stores the cover photo (public file of the freguesia, with its copies in
+ * several widths) and updates tenants.cover_*.
+ *
+ * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Freguesia.
+ * @param string $sourceFile Path of the photo (JPEG, PNG or WebP).
+ * @param string|null $alt Description (null: decorative).
+ * @param int $focusX Point of interest, percent from the left.
+ * @param int $focusY Point of interest, percent from the top.
+ * @return string Path relative to public/.
+ */
+    public static function setCover(Tenant $tenant, string $sourceFile, ?string $alt, int $focusX = 50, int $focusY = 50): string {
+        $storedFile = TenantRunner::run($tenant, fn () => FileStorage::storePublic($sourceFile, basename($sourceFile), 'cover'));
+        $size = ResponsiveImages::generate((string)$storedFile->path);
+        $values = [
+            'cover_path' => (string)$storedFile->path,
+            'cover_alt' => $alt !== null && trim($alt) !== '' ? trim($alt) : null,
+            'cover_decorative' => $alt !== null && trim($alt) !== '' ? 0 : 1,
+            'cover_focus_x' => max(0, min(100, $focusX)),
+            'cover_focus_y' => max(0, min(100, $focusY)),
+            'cover_width' => $size['width'] ?? null,
+            'cover_height' => $size['height'] ?? null,
+        ];
+        TableRegistry::get('Tenancy.Tenants')->updateAll($values, ['id' => $tenant->id]);
+        foreach ($values as $column => $value) {
+            $tenant->set($column, $value);
+        }
 
         return (string)$storedFile->path;
     }

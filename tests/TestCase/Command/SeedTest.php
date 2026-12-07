@@ -12,6 +12,7 @@ use App\Core\Auth\Permissions;
 use App\Core\Auth\Roles;
 use App\Core\Calendar\BusinessDays;
 use App\Core\Features\Features;
+use App\Core\Files\FileStorage;
 use App\Core\Home\HomeTasks;
 use App\Core\Home\UpcomingDays;
 use App\Core\Inbox\Inbox;
@@ -121,6 +122,8 @@ class SeedTest extends DatabaseTestCase {
         $this->withTenant($tenant, function () use ($hash) {
             TableRegistry::get('Auth.Users')->updateAll(['password_hash' => $hash], ['email' => 'presidente@vale-exemplo.example']);
         });
+        // A style and a cover chosen in the management go back to those of the seed.
+        $tenants->updateAll(['site_theme' => 'sober', 'cover_path' => null, 'cover_alt' => 'Outra capa', 'cover_width' => 1400], ['id' => (int)$tenant->id]);
 
         $filesBefore = DemoReset::files((int)$tenant->id);
         $this->assertNotEmpty($filesBefore);
@@ -132,6 +135,12 @@ class SeedTest extends DatabaseTestCase {
         $this->assertSame((int)$tenant->id, (int)$replaced->id);
         $this->assertSame('demo.junta-aberta.test', $replaced->domain);
         $this->assertNotEmpty($replaced->coat_of_arms_path);
+        $this->assertSame('photo', $replaced->site_theme);
+        $this->assertStringStartsWith('tenants/' . $tenant->id . '/cover/', (string)$replaced->cover_path);
+        $this->assertFileExists(FileStorage::publicDir() . str_replace('/', DS, (string)$replaced->cover_path));
+        $this->assertStringStartsWith('Ilustração de Vale Exemplo', (string)$replaced->cover_alt);
+        $this->assertSame(1920, (int)$replaced->cover_width);
+        $this->assertSame(55, (int)$replaced->cover_focus_y);
         $filesAfter = DemoReset::files((int)$tenant->id);
         $this->assertNotEmpty($filesAfter, 'The new files.');
         $this->assertSame([], array_intersect($filesBefore, $filesAfter), 'The old files are deleted after the commit.');

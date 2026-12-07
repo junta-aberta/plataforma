@@ -36,6 +36,34 @@
                     </div>
                 </fieldset>
 
+                {* Style of the site (App\Core\Theme\SiteThemes): a card for each
+                   style, with a sketch in the freguesia's colours and a link to
+                   preview it on the site (?estilo=, only for the junta admin). *}
+                <fieldset class="flex flex-col gap-16" aria-describedby="site-theme-description">
+                    <legend class="text-l-bold">Estilo do site</legend>
+                    <p id="site-theme-description" class="field-description">Muda o cabeçalho, o menu e o topo da página inicial. Todas as páginas e secções aparecem em qualquer estilo, com as cores e o brasão da freguesia.</p>
+                    <div class="theme-options">
+                        {foreach $site_themes as $key => $theme}
+                        <div class="theme-option">
+                            <input type="radio" id="site-theme-{$key}" name="site_theme" value="{$key}" class="theme-option-input"{if $key === $current_theme} checked{/if} aria-describedby="site-theme-{$key}-description">
+                            <label for="site-theme-{$key}" class="theme-option-label">
+                                <span class="theme-sketch theme-sketch-{$key}" aria-hidden="true">
+                                    <span class="theme-sketch-header"></span>
+                                    <span class="theme-sketch-menu"></span>
+                                    <span class="theme-sketch-top"></span>
+                                    <span class="theme-sketch-cards"><span></span><span></span><span></span></span>
+                                </span>
+                                <span class="theme-option-name">{$theme.label|escape}</span>
+                            </label>
+                            <p id="site-theme-{$key}-description" class="theme-option-description">{$theme.description|escape}</p>
+                            <a href="/?estilo={$key}" target="_blank" class="theme-option-preview">Pré-visualizar «{$theme.label|escape}» <span class="sr-only">(abre noutro separador)</span></a>
+                        </div>
+                        {/foreach}
+                    </div>
+                </fieldset>
+
+                {include file='Admin/shared/_image_field.tpl'}
+
                 <div>
                     <button type="submit" class="button">Guardar</button>
                 </div>

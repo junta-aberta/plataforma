@@ -14,7 +14,12 @@
    link; a group with several is a <details> (keyboard and screen readers
    without JavaScript); public/js/junta-aberta.js closes the others when one
    opens, and on Escape or a click outside. Below md the menu is behind the
-   "Menu" button (only with JavaScript: without it the menu is always open). *}
+   "Menu" button (only with JavaScript: without it the menu is always open).
+
+   Style of the site ($site_theme, App\Core\Theme\SiteThemes): the class
+   site-theme-<key> on the <body> changes only the header and the menu (and the
+   top of the home page); the pages and the sections of the modules are the same
+   in every style. A junta admin can preview a style with ?estilo=<key>. *}
 <!DOCTYPE html>
 <html lang="pt-PT">
     <head>
@@ -44,11 +49,15 @@
         {/if}
         <script src="/js/htmx.min.js" defer></script>
     </head>
-    <body class="site min-h-screen flex flex-col bg-white text-neutral-900 antialiased">
+    <body class="site site-theme-{$site_theme|escape} min-h-screen flex flex-col bg-white text-neutral-900 antialiased">
         <a href="#content" class="skip-link">Saltar para o conteúdo</a>
         {if $tenant->demo}
         {* Demonstration freguesia (tenants.demo): said on every page, before the identity. *}
         <p class="demo-banner"><strong>Site de demonstração — freguesia fictícia.</strong> <span>Os conteúdos são inventados e os pedidos feitos aqui não são tratados.</span></p>
+        {/if}
+
+        {if $theme_preview}
+        <p class="theme-preview-banner" role="status"><strong>Pré-visualização do estilo «{$theme_preview|escape}».</strong> <span>Só o administrador da junta vê esta versão; o site continua com o estilo escolhido até guardar outro em <a href="/gestao/freguesia">Dados da freguesia</a>.</span></p>
         {/if}
 
         <header class="site-header">

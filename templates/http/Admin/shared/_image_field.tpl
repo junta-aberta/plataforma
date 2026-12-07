@@ -5,7 +5,7 @@
    public/js/junta-aberta.js as soon as a file is chosen), the description, the
    "decorative" mark and "retirar". *}
 <fieldset class="flex flex-col gap-24" data-image-field data-large-min-width="{$image_large_min.width}" data-large-min-height="{$image_large_min.height}">
-    <legend class="text-l-bold">Imagem</legend>
+    <legend class="text-l-bold">{if isset($image_legend)}{$image_legend|escape}{else}Imagem{/if}</legend>
     <div class="field-group">
         <label for="content-image" class="field-label">Ficheiro da imagem (opcional)</label>
         <p id="content-image-description" class="field-description">{$image_types|escape}, até 8 MB. Para {$image_large_use|escape}, pelo menos {$image_large_min.width} × {$image_large_min.height} píxeis, na horizontal; mais pequena, aparece só em tamanho pequeno.{if $current_image} Escolha outra só para a substituir.{/if}</p>

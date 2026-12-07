@@ -17,6 +17,8 @@ use Nata\View\Helper;
  * object-fit keep it), lazy loading below the fold.
  *
  * Smarty: `{Images->img row=$item sizes='(min-width: 768px) 160px, 88px' class='news-item-image'}`.
+ * The cover photo of a freguesia has the same columns with the prefix cover_:
+ * `{Images->img row=$tenant prefix='cover' sizes='100vw'}`.
  */
 class Images extends Helper {
 
@@ -29,19 +31,20 @@ class Images extends Helper {
  * is missing, which the management shows).
  *
  * @param array $params `row` (entity), `sizes`, `class`, `eager` (true for the
- *   first image of the page).
+ *   first image of the page), `prefix` of the columns (default 'image').
  * @return string HTML ('' without an image).
  */
     public function img(array $params): string {
         $row = $params['row'] ?? null;
-        $path = $row === null ? '' : (string)$row->get('image_path');
+        $prefix = (string)($params['prefix'] ?? 'image');
+        $path = $row === null ? '' : (string)$row->get($prefix . '_path');
         if ($path === '') {
             return '';
         }
-        $width = $row->get('image_width') ? (int)$row->get('image_width') : null;
-        $height = $row->get('image_height') ? (int)$row->get('image_height') : null;
-        $alt = $row->get('image_decorative') ? '' : (string)$row->get('image_alt');
-        $focus = sprintf('%d%% %d%%', (int)($row->get('image_focus_x') ?? 50), (int)($row->get('image_focus_y') ?? 50));
+        $width = $row->get($prefix . '_width') ? (int)$row->get($prefix . '_width') : null;
+        $height = $row->get($prefix . '_height') ? (int)$row->get($prefix . '_height') : null;
+        $alt = $row->get($prefix . '_decorative') ? '' : (string)$row->get($prefix . '_alt');
+        $focus = sprintf('%d%% %d%%', (int)($row->get($prefix . '_focus_x') ?? 50), (int)($row->get($prefix . '_focus_y') ?? 50));
 
         $attributes = [
             'src' => '/' . $this->_defaultSource($path, $width),

@@ -9,12 +9,14 @@ namespace App\Controller;
 
 use App\Controller\Traits\AuthUser;
 use App\Controller\Traits\FormRendering;
+use App\Core\Auth\Roles;
 use App\Core\Auth\UserSession;
 use App\Core\Features\Features;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Search\SearchProviders;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use App\Core\Tenancy\TenantContext;
+use App\Core\Theme\SiteThemes;
 use App\Core\Theme\TenantColors;
 use Nata\Controller\Controller;
 use Nata\Core\Configure;
@@ -24,8 +26,8 @@ use Nata\ORM\Query;
  * Base controller of every page (of the application and of the modules).
  *
  * Gives the views the tenant of the request ($tenant), the enabled features
- * ($features), the CSS variables of the tenant's colours ($tenant_css) and the
- * opening hours.
+ * ($features), the CSS variables of the tenant's colours ($tenant_css), the
+ * style of the site ($site_theme, SiteThemes) and the opening hours.
  *
  * Authentication is NataPHP's Auth component: every action requires a
  * logged-in user unless its controller lists it in $this->Auth->allow() (in its
@@ -104,6 +106,11 @@ class App extends Controller {
         $this->set('csrf_token', (string)($this->request->params['_csrfToken'] ?? ''));
         $user = $this->getAuthUser();
         $this->set('auth_user', $user);
+        $preview = self::themePreview((string)$this->request->query('estilo'), $user === null ? [] : Roles::forUser((int)$user->id));
+        if ($preview !== null) {
+            $this->set('site_theme', $preview);
+            $this->set('theme_preview', SiteThemes::THEMES[$preview]['label']);
+        }
         if ($user !== null) {
             $this->Form->get('Auth/Logout', ['action' => '/sair']);
         }
@@ -152,6 +159,8 @@ class App extends Controller {
             'tenant' => $tenant,
             'search_enabled' => SearchProviders::types() !== [],
             'tenant_css' => TenantColors::css($colors['variables']),
+            'site_theme' => SiteThemes::resolve($tenant->site_theme),
+            'theme_preview' => null,
             'features' => Features::map(),
             'menu' => PublicMenu::forCurrentTenant($currentPath),
             'is_home' => $currentPath === '/',
@@ -161,6 +170,23 @@ class App extends Controller {
             'css_version' => self::assetVersion('css/app.css'),
             'asset_versions' => self::scriptVersions(),
         ];
+    }
+
+/**
+ * The style to preview (?estilo=<key>, from the list of styles in the
+ * management): only for a junta admin, who can choose it, and only a style of
+ * the list; anyone else always sees the style chosen.
+ *
+ * @param string $requested Value of ?estilo.
+ * @param array<int, string> $roles Roles of the logged-in user (none: [] ).
+ * @return string|null The style, or null for no preview.
+ */
+    public static function themePreview(string $requested, array $roles): ?string {
+        if (!SiteThemes::isValid($requested) || !in_array(Roles::JUNTA_ADMIN, $roles, true)) {
+            return null;
+        }
+
+        return $requested;
     }
 
 /**

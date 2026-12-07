@@ -8,15 +8,20 @@
 namespace App\Form\Tenant;
 
 use App\Core\Calendar\Holidays;
+use App\Core\Theme\SiteThemes;
 use App\Form\App;
+use App\Form\Traits\ImageFieldsTrait;
 
 /**
  * Identity and contacts of the tenant, edited by its junta admin
  * (/gestao/freguesia). The slug, the domain, the concelho and the distrito
- * belong to the platform. A plain multipart POST: the coat of arms is a file
- * input in the template.
+ * belong to the platform. A plain multipart POST: the coat of arms and the
+ * cover photo are file inputs in the template. The style of the site is a radio
+ * group written by the template (a card for each style, with its preview).
  */
 class Settings extends App {
+
+    use ImageFieldsTrait;
 
 /**
  * Loads the elements.
@@ -28,7 +33,7 @@ class Settings extends App {
         $this->ajax(false);
         $this->allowFiles(true);
 
-        $this->elements()->loadAll([
+        $this->elements()->loadAll(array_merge([
             $this->fieldFormError(),
             [
                 'type' => 'text',
@@ -94,7 +99,15 @@ class Settings extends App {
                 'description' => 'Linha por baixo do menu e pormenores.',
                 'required' => true,
             ],
-        ]);
+            [
+                // The cards of the styles are written by the template (Admin/Settings/index.tpl).
+                'type' => 'radio',
+                'name' => 'site_theme',
+                'label' => '',
+                'options' => SiteThemes::options(),
+                'required' => false,
+            ],
+        ], $this->fieldsImage()));
     }
 
 }
