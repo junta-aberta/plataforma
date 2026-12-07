@@ -140,16 +140,18 @@ class Seed extends App {
         $tenant = null;
         $connection->beginTransaction();
         try {
-            $keptPasswords = [];
+            $keptAccounts = [];
             if ($existing !== null) {
-                // The passwords already set survive the reset (the presenter keeps logging in).
-                $keptPasswords = TenantRunner::run($existing, function () {
-                    $passwords = [];
-                    foreach (TableRegistry::get('Auth.Users')->find()->select(['Users.email', 'Users.password_hash'])->where(['Users.password_hash IS NOT' => null]) as $user) {
-                        $passwords[(string)$user->email] = (string)$user->password_hash;
+                // The accounts survive the reset with their id and the password already
+                // set: whoever is logged in stays logged in (the session keeps the id),
+                // and the presenter keeps the password.
+                $keptAccounts = TenantRunner::run($existing, function () {
+                    $accounts = [];
+                    foreach (TableRegistry::get('Auth.Users')->find()->select(['Users.id', 'Users.email', 'Users.password_hash']) as $user) {
+                        $accounts[(string)$user->email] = ['id' => (int)$user->id, 'password_hash' => $user->password_hash !== null ? (string)$user->password_hash : null];
                     }
 
-                    return $passwords;
+                    return $accounts;
                 });
                 DemoReset::wipe($existing, $authorization);
                 $created = TenantCreator::replaceDemo($existing, $seed['tenant'], $features, $authorization);
@@ -164,8 +166,8 @@ class Seed extends App {
                 $cover = (array)$seed['cover'];
                 TenantCreator::setCover($tenant, self::seedFile(dirname($file), (string)$cover['file']), isset($cover['alt']) ? (string)$cover['alt'] : null, (int)($cover['focus_x'] ?? 50), (int)($cover['focus_y'] ?? 50));
             }
-            [$links, $counts] = TenantRunner::run($tenant, function () use ($seed, $file, $keptPasswords) {
-                $links = $this->_createUsers((array)($seed['users'] ?? []), $keptPasswords);
+            [$links, $counts] = TenantRunner::run($tenant, function () use ($seed, $file, $keptAccounts) {
+                $links = $this->_createUsers((array)($seed['users'] ?? []), $keptAccounts);
                 foreach ((array)($seed['feature_config'] ?? []) as $feature => $config) {
                     Features::set((string)$feature, Features::enabled((string)$feature), (array)$config);
                 }
@@ -207,18 +209,23 @@ class Seed extends App {
  * module permissions, in the current tenant.
  *
  * @param array $users List of {email, name, role, permissions}.
- * @param array<string, string> $keptPasswords Email => password hash kept from before a --replace.
+ * @param array<string, array{id: int, password_hash: string|null}> $keptAccounts Email => id and
+ *   password hash kept from before a --replace: the account is created again with the same id.
  * @return array<string, string> Email => token of the link to set the password (accounts still without one).
  */
-    private function _createUsers(array $users, array $keptPasswords = []): array {
+    private function _createUsers(array $users, array $keptAccounts = []): array {
         $actor = Actor::console($this);
         $links = [];
         $developmentPassword = self::developmentPassword();
         foreach ($users as $definition) {
             $email = Email::normalize((string)($definition['email'] ?? ''));
             $account = ['email' => $email, 'name' => (string)$definition['name'], 'active' => 1];
-            if (isset($keptPasswords[$email])) {
-                $account['password_hash'] = $keptPasswords[$email];
+            if (isset($keptAccounts[$email])) {
+                $account['id'] = $keptAccounts[$email]['id'];
+            }
+            $keptPassword = $keptAccounts[$email]['password_hash'] ?? null;
+            if ($keptPassword !== null) {
+                $account['password_hash'] = $keptPassword;
             } elseif ($developmentPassword !== null) {
                 $account['password_hash'] = password_hash($developmentPassword, PASSWORD_DEFAULT);
             }
@@ -231,7 +238,7 @@ class Seed extends App {
                 [$module, $name] = explode('/', (string)$permission, 2) + [1 => ''];
                 Permissions::grant((int)$user->id, $module, $name, $actor);
             }
-            if (!isset($keptPasswords[$email])) {
+            if ($keptPassword === null) {
                 $links[$email] = PasswordSetup::createToken((int)$user->id, $actor);
             }
         }

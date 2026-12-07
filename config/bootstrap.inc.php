@@ -309,13 +309,19 @@ use Nata\I18n\I18n;
  * Session: host-only cookie (no cookieDomain: never shared between tenants),
  * Secure, HttpOnly and SameSite=Lax. The session is bound to the tenant where
  * it was created (App\Core\Auth\Middleware\TenantSession).
+ *
+ * How long a login lasts is decided by Login.idleSeconds and
+ * Login.maxDurationSeconds (App\Core\Auth\UserSession). The cookie lasts until
+ * the browser is closed: PHP never renews a cookie lifetime, so any fixed one
+ * would end a working day at a set hour after the login. The core's own idle
+ * limit (timeout, in minutes) only has to outlast Login.maxDurationSeconds.
  */
     Configure::write('Session', [
         'defaults' => 'php',
         'cookie' => 'junta_aberta',
-        'cookieTimeout' => 60 * 8,
-        'timeout' => 60 * 8,
+        'timeout' => 60 * 12,
         'ini' => [
+            'session.cookie_lifetime' => 0,
             'session.cookie_secure' => 1,
             'session.cookie_httponly' => 1,
             'session.cookie_samesite' => 'Lax',

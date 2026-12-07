@@ -107,8 +107,9 @@ class SeedTest extends DatabaseTestCase {
     }
 
 /**
- * --replace recreates the demonstration (same id, new domain, the passwords
- * already set kept, no duplicated content) and refuses a real freguesia.
+ * --replace recreates the demonstration (same id, new domain, the accounts
+ * with their ids and the passwords already set, so that a logged-in session
+ * survives, no duplicated content) and refuses a real freguesia.
  *
  * @return void
  */
@@ -119,9 +120,12 @@ class SeedTest extends DatabaseTestCase {
         $tenant = $tenants->activeBySlug('vale-exemplo');
         $this->assertTrue((bool)$tenant->demo);
         $hash = password_hash('palavra-passe-de-teste', PASSWORD_DEFAULT);
-        $this->withTenant($tenant, function () use ($hash) {
+        $accountIds = $this->withTenant($tenant, function () use ($hash) {
             TableRegistry::get('Auth.Users')->updateAll(['password_hash' => $hash], ['email' => 'presidente@vale-exemplo.example']);
+
+            return $this->_accountIds();
         });
+        $this->assertNotEmpty($accountIds);
         // A style and a cover chosen in the management go back to those of the seed.
         $tenants->updateAll(['site_theme' => 'sober', 'cover_path' => null, 'cover_alt' => 'Outra capa', 'cover_width' => 1400], ['id' => (int)$tenant->id]);
 
@@ -144,7 +148,8 @@ class SeedTest extends DatabaseTestCase {
         $filesAfter = DemoReset::files((int)$tenant->id);
         $this->assertNotEmpty($filesAfter, 'The new files.');
         $this->assertSame([], array_intersect($filesBefore, $filesAfter), 'The old files are deleted after the commit.');
-        $this->withTenant($replaced, function () use ($hash) {
+        $this->withTenant($replaced, function () use ($hash, $accountIds) {
+            $this->assertSame($accountIds, $this->_accountIds(), 'The accounts keep their ids.');
             $this->assertSame(4, TableRegistry::get('Issues.Issues')->find()->count());
             $this->assertSame(9, TableRegistry::get('Inbox.InboxItems')->find()->count());
             $president = TableRegistry::get('Auth.Users')->find()->where(['Users.email' => 'presidente@vale-exemplo.example'])->first();
@@ -223,6 +228,21 @@ class SeedTest extends DatabaseTestCase {
         $this->assertSame($expected, $record['starts_at']);
         $this->assertSame('@junta no evento', $record['title'], 'Only the date columns.');
         $this->assertSame('2026-01-01 10:00:00', $record['ends_at']);
+    }
+
+/**
+ * Ids of the accounts of the current tenant, by email.
+ *
+ * @return array<string, int>
+ */
+    private function _accountIds(): array {
+        $ids = [];
+        foreach (TableRegistry::get('Auth.Users')->find()->select(['Users.id', 'Users.email']) as $user) {
+            $ids[(string)$user->email] = (int)$user->id;
+        }
+        ksort($ids);
+
+        return $ids;
     }
 
 }

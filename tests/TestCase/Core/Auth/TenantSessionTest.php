@@ -93,4 +93,21 @@ class TenantSessionTest extends DatabaseTestCase {
         $this->assertSame('Lax', $configuration['ini']['session.cookie_samesite']);
     }
 
+/**
+ * Session length: the cookie lasts until the browser is closed (PHP never
+ * renews a fixed lifetime, which would end the session at a set hour after
+ * the login) and the core's idle limit outlasts the longest login, so only
+ * Login.idleSeconds and Login.maxDurationSeconds decide.
+ *
+ * @return void
+ */
+    public function testSessionLength(): void {
+        $configuration = Configure::read('Session');
+
+        $this->assertSame(0, $configuration['ini']['session.cookie_lifetime']);
+        $this->assertArrayNotHasKey('cookieTimeout', $configuration);
+        $this->assertGreaterThanOrEqual((int)Configure::read('Login.maxDurationSeconds'), $configuration['timeout'] * 60);
+        $this->assertGreaterThan((int)Configure::read('Login.idleSeconds'), $configuration['timeout'] * 60);
+    }
+
 }
