@@ -645,16 +645,16 @@
         },
         {
             "name": "nataphp/core",
-            "version": "v2.2.1",
+            "version": "v2.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nataphp/core.git",
-                "reference": "0a507d0f978aff83380b77ff0facdc46af3532f5"
+                "reference": "03115f8d0e732dcdbfd95852280a468e1154bdd6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nataphp/core/zipball/0a507d0f978aff83380b77ff0facdc46af3532f5",
-                "reference": "0a507d0f978aff83380b77ff0facdc46af3532f5",
+                "url": "https://api.github.com/repos/nataphp/core/zipball/03115f8d0e732dcdbfd95852280a468e1154bdd6",
+                "reference": "03115f8d0e732dcdbfd95852280a468e1154bdd6",
                 "shasum": ""
             },
             "require": {
@@ -713,7 +713,7 @@
                 "issues": "https://github.com/nataphp/core/issues",
                 "source": "https://github.com/nataphp/core"
             },
-            "time": "2026-12-07T14:36:00+00:00"
+            "time": "2026-12-07T23:41:01+00:00"
         },
         {
             "name": "paragonie/constant_time_encoding",
