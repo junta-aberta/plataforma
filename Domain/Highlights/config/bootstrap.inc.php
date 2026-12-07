@@ -15,6 +15,7 @@ use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
     Configure::write('Features.adminUrls.highlights', '/gestao/destaques');
+    Configure::write('Features.adminGroups.highlights', 'content');
 
     HomeSections::register('highlights', 'highlights', 15, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
         $items = TableRegistry::get('Highlights.Highlights')->find('published')->limit(7)->toArray();

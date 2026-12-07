@@ -168,12 +168,15 @@ use Nata\I18n\I18n;
 /**
  * Features (modules) a tenant can enable: key => name. Each module adds its
  * entries to the public menu (PublicMenu, grouped by subject) and the path of
- * its management in Features.adminUrls.<key>, in its config/bootstrap.inc.php.
+ * its management in Features.adminUrls.<key> and the group of the management
+ * menu in Features.adminGroups.<key> (App\Controller\Admin\App::MENU_GROUPS), in its
+ * config/bootstrap.inc.php.
  */
     Configure::write('Features.available', require __DIR__ . DS . 'features.php');
     // The streets are core (other modules suggest them in their addresses).
     PublicMenu::add('freguesia', 'streets', 40, 'Ruas', '/ruas');
     Configure::write('Features.adminUrls.streets', '/gestao/ruas');
+    Configure::write('Features.adminGroups.streets', 'freguesia');
 
 /**
  * Files: private ones outside public/, public ones in public/tenants/.

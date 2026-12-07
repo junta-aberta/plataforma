@@ -252,3 +252,82 @@
         init();
     }
 }());
+
+/*
+ * Menu of the management area (Admin/layout.tpl). On a phone, the "Menu"
+ * button opens and closes it (Escape closes it and returns to the button).
+ * From md, "Recolher menu" leaves only the icons, remembered in the browser
+ * (the layout's <head> sets html.admin-rail before the page is drawn); a group
+ * opened while the menu is narrow widens it again. Without JavaScript the
+ * buttons stay hidden and the whole menu is visible.
+ */
+(function () {
+    'use strict';
+
+    var STORAGE_KEY = 'junta-aberta.admin-rail';
+
+    function setRail(on) {
+        document.documentElement.classList.toggle('admin-rail', on);
+        var button = document.querySelector('[data-admin-rail-button]');
+        if (button) {
+            button.setAttribute('aria-pressed', on ? 'true' : 'false');
+            button.querySelector('.admin-nav-label').textContent = on ? 'Expandir menu' : 'Recolher menu';
+        }
+        try {
+            localStorage.setItem(STORAGE_KEY, on ? '1' : '0');
+        } catch (error) {
+            // Private mode: the choice is not remembered.
+        }
+    }
+
+    function init() {
+        var nav = document.querySelector('[data-admin-nav]');
+        if (!nav) {
+            return;
+        }
+
+        var menuButton = document.querySelector('[data-admin-menu-button]');
+        if (menuButton) {
+            var showMenu = function (open) {
+                nav.classList.toggle('is-open', open);
+                menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+                menuButton.querySelector('[data-admin-menu-closed]').hidden = open;
+                menuButton.querySelector('[data-admin-menu-open]').hidden = !open;
+            };
+            menuButton.hidden = false;
+            menuButton.addEventListener('click', function () {
+                showMenu(!nav.classList.contains('is-open'));
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+                    showMenu(false);
+                    menuButton.focus();
+                }
+            });
+        }
+
+        var railButton = document.querySelector('[data-admin-rail-button]');
+        if (railButton) {
+            railButton.hidden = false;
+            setRail(document.documentElement.classList.contains('admin-rail'));
+            railButton.addEventListener('click', function () {
+                setRail(!document.documentElement.classList.contains('admin-rail'));
+            });
+            Array.prototype.forEach.call(nav.querySelectorAll('.admin-nav-group > summary'), function (summary) {
+                summary.addEventListener('click', function (event) {
+                    if (document.documentElement.classList.contains('admin-rail')) {
+                        event.preventDefault();
+                        summary.parentNode.open = true;
+                        setRail(false);
+                    }
+                });
+            });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+}());

@@ -1,6 +1,7 @@
 {* A stroke icon, always decorative (the text beside it says what it is): $name
-   (App\Core\Home\HomeTasks::ICONS, plus search, menu, close, warning), $size in
-   px (default 24). It takes the colour of the text (currentColor). *}
+   (App\Core\Home\HomeTasks::ICONS, plus search, menu, close, warning and the
+   icons of the management area: home, inbox, sliders, external, logout, plus,
+   alert, clock, image, message, collapse), $size in px (default 24). It takes the colour of the text (currentColor). *}
 {$iconSize = $size|default:24}
 <svg viewBox="0 0 24 24" width="{$iconSize}" height="{$iconSize}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
 {if $name === 'document'}<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/>
@@ -14,6 +15,17 @@
 {elseif $name === 'close'}<path d="M6 6l12 12M18 6L6 18"/>
 {elseif $name === 'warning'}<path d="M12 3L2 20h20z"/><path d="M12 10v4"/><path d="M12 17h.01"/>
 {elseif $name === 'chevron'}<path d="M6 9l6 6 6-6"/>
+{elseif $name === 'home'}<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>
+{elseif $name === 'inbox'}<path d="M4 13l2-8h12l2 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>
+{elseif $name === 'sliders'}<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>
+{elseif $name === 'external'}<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>
+{elseif $name === 'logout'}<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/>
+{elseif $name === 'plus'}<path d="M12 5v14M5 12h14"/>
+{elseif $name === 'alert'}<circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><path d="M12 16.5h.01"/>
+{elseif $name === 'clock'}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+{elseif $name === 'image'}<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>
+{elseif $name === 'message'}<path d="M4 5h16v11H9l-5 4z"/>
+{elseif $name === 'collapse'}<path d="M15 6l-6 6 6 6"/>
 {else}<path d="M5 12h14M13 6l6 6-6 6"/>
 {/if}
 </svg>

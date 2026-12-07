@@ -10,6 +10,7 @@ namespace App\Core\Inbox\Model\Entity;
 use App\Core\Calendar\BusinessDays;
 use App\Core\Inbox\InboxTypes;
 use App\Core\Inbox\Model\Table\InboxItems;
+use DateTimeImmutable;
 use DateTimeInterface;
 use Nata\ORM\Entity;
 
@@ -68,6 +69,36 @@ class InboxItem extends Entity {
         $due = $this->dueDate();
 
         return $this->isOpen() && $due !== null && $due < BusinessDays::today();
+    }
+
+/**
+ * The deadline as the inbox shows it: `state` (`late`, `soon` for today and
+ * tomorrow, `ok`, `none` without a deadline, `closed`) and `label` (pt-PT,
+ * e.g. "Atrasado 3 dias", "Vence hoje", "Faltam 4 dias"), in calendar days.
+ *
+ * @param string|null $today Y-m-d (tests); default, today in the display timezone.
+ * @return array{state: string, label: string}
+ */
+    public function deadline(?string $today = null): array {
+        if (!$this->isOpen()) {
+            return ['state' => 'closed', 'label' => $this->statusLabel()];
+        }
+        $due = $this->dueDate();
+        if ($due === null) {
+            return ['state' => 'none', 'label' => 'Sem prazo'];
+        }
+        $days = (int)(new DateTimeImmutable($today ?? BusinessDays::today()))->diff(new DateTimeImmutable($due))->format('%r%a');
+        if ($days < 0) {
+            return ['state' => 'late', 'label' => $days === -1 ? 'Atrasado 1 dia' : sprintf('Atrasado %d dias', -$days)];
+        }
+        if ($days === 0) {
+            return ['state' => 'soon', 'label' => 'Vence hoje'];
+        }
+        if ($days === 1) {
+            return ['state' => 'soon', 'label' => 'Vence amanhã'];
+        }
+
+        return ['state' => 'ok', 'label' => sprintf('Faltam %d dias', $days)];
     }
 
 /**

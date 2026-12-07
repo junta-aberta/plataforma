@@ -45,6 +45,7 @@ use Nata\ORM\TableRegistry;
     });
     HomeTasks::register('services.catalog', 'services', 30, 'Serviços da junta', 'Todos os pedidos que a junta trata, com prazos e documentos.', '/servicos', 'grid');
     Configure::write('Features.adminUrls.services', '/gestao/servicos');
+    Configure::write('Features.adminGroups.services', 'services');
     Configure::write('Permissions.available.services/restricted', 'Tratar pedidos com dados sensíveis (atestados e outros serviços marcados como sensíveis)');
 
     Configure::write('Services', [

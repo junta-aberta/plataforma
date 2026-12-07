@@ -24,6 +24,7 @@ use Nata\ORM\TableRegistry;
         return $entries;
     });
     Configure::write('Features.adminUrls.pages', '/gestao/paginas');
+    Configure::write('Features.adminGroups.pages', 'content');
 
 /**
  * Search: the published pages (title and text).

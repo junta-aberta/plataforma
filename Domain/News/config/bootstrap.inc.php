@@ -18,6 +18,8 @@ use Nata\ORM\TableRegistry;
 
     PublicMenu::add('news', 'news', 10, 'Notícias', '/noticias');
     Configure::write('Features.adminUrls.news', '/gestao/noticias');
+    Configure::write('Features.adminGroups.news', 'content');
+    Configure::write('Features.adminShortcuts.news', ['label' => 'Nova notícia', 'url' => '/gestao/noticias/nova']);
 
     HomeSections::register('news', 'news', 20, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
         return [

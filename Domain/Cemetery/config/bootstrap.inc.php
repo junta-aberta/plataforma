@@ -16,6 +16,7 @@ use Nata\ORM\TableRegistry;
 
     PublicMenu::add('services', 'cemetery', 40, 'Cemitério', '/cemiterio');
     Configure::write('Features.adminUrls.cemetery', '/gestao/cemiterio');
+    Configure::write('Features.adminGroups.cemetery', 'services');
 
     Configure::write('Cemetery', [
         // Searches of where a person is buried, per IP (the list of the buried

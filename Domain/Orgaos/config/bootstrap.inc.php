@@ -17,6 +17,7 @@ use Nata\ORM\TableRegistry;
 
     PublicMenu::add('freguesia', 'orgaos', 20, 'Órgãos da freguesia', '/orgaos');
     Configure::write('Features.adminUrls.orgaos', '/gestao/orgaos');
+    Configure::write('Features.adminGroups.orgaos', 'freguesia');
 
     // Privacy policy: the members of the orgaos published on the site.
     PrivacyNotices::register('orgaos', 'orgaos', 50, fn (): array => [

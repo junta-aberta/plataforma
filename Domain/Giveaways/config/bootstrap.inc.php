@@ -21,6 +21,7 @@ use Nata\ORM\TableRegistry;
     PublicMenu::add('freguesia', 'giveaways', 60, 'Dar e receber', '/dar-e-receber');
     AccountLinks::register('giveaways.mine', 'giveaways', 40, 'Os meus anúncios', 'Os objetos que oferece em «Dar e receber».', '/dar-e-receber/os-meus');
     Configure::write('Features.adminUrls.giveaways', '/gestao/dar-e-receber');
+    Configure::write('Features.adminGroups.giveaways', 'services');
 
     Configure::write('Giveaways', [
         // Days an offer stays on the site (the giver can renew it).

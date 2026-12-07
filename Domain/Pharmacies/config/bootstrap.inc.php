@@ -16,6 +16,7 @@ use Nata\Core\Configure;
 
     PublicMenu::add('services', 'pharmacies', 70, 'Farmácia de serviço', '/farmacias');
     Configure::write('Features.adminUrls.pharmacies', '/gestao/farmacias');
+    Configure::write('Features.adminGroups.pharmacies', 'freguesia');
 
     Configure::write('Pharmacies', [
         // Days after today of the schedule shown on the public page.

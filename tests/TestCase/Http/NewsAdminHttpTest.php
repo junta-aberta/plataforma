@@ -84,13 +84,14 @@ class NewsAdminHttpTest extends HttpTestCase {
         $this->_login('funcionario@exemplo.pt');
         $this->get(self::HOST, '/gestao/noticias');
         $this->assertSame(200, $this->statusCode());
-        $this->assertStringContainsString('<nav aria-label="Gestão"', $this->body());
-        $this->assertStringContainsString('href="/gestao/noticias" class="text-m-semibold" aria-current="page"', $this->body());
+        $this->assertStringContainsString('<nav aria-label="Menu da gestão"', $this->body());
+        $this->assertStringContainsString('href="/gestao/noticias" class="admin-nav-sublink" aria-current="page"', $this->body());
+        $this->assertMatchesRegularExpression('#<details class="admin-nav-group is-current" open>\s*<summary class="admin-nav-link">.*?Conteúdos#s', $this->body(), 'The group of the current section starts open.');
         $this->assertStringNotContainsString('href="/gestao/agenda"', $this->body(), 'Disabled modules are not in the menu.');
         $this->assertStringContainsString('Ainda não há notícias.', $this->body());
 
         $this->get(self::HOST, '/gestao');
-        $this->assertStringContainsString('class="admin-card">Notícias</a>', $this->body());
+        $this->assertStringContainsString('<a href="/gestao/noticias/nova" class="button">', $this->body(), 'The shortcut of the module on the management home.');
     }
 
 /**

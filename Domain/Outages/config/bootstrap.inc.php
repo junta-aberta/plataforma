@@ -21,6 +21,7 @@ use Nata\ORM\TableRegistry;
 
     PublicMenu::add('news', 'outages', 60, 'Cortes de luz e água', '/cortes');
     Configure::write('Features.adminUrls.outages', '/gestao/cortes');
+    Configure::write('Features.adminGroups.outages', 'services');
 
     Configure::write('Outages', [
         // Hours before its start from which an outage is in the alert band.

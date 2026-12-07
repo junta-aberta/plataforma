@@ -204,6 +204,39 @@ class InboxHttpTest extends HttpTestCase {
     }
 
 /**
+ * The list and the management home with a late request: the summary, the
+ * deadline of the row, the counts of the type filter, the search, and the
+ * request under "Precisa da sua atenção" with the badge of the menu.
+ *
+ * @return void
+ */
+    public function testDeadlinesSearchAndDashboard(): void {
+        $service = $this->_service(['title' => 'Atestado de residência', 'slug' => 'residencia']);
+        $requestId = $this->_apply($service);
+        $item = $this->_inboxItem('services', $requestId);
+        $this->withTenant($this->_tenant, fn () => TableRegistry::get('Inbox.InboxItems')->save(['id' => $item->id, 'due_on' => date('Y-m-d', strtotime(BusinessDays::today() . ' -3 days'))]));
+
+        $this->_login('staff@caixa.example');
+        $this->get(self::HOST, '/gestao/pedidos');
+        $this->assertStringContainsString('1 pedido atrasado</span>', $this->body());
+        $this->assertStringContainsString('<span class="admin-tag admin-tag-late">Atrasado 3 dias</span>', $this->body());
+        $this->assertStringContainsString('<tr class="is-late">', $this->body());
+        $this->assertStringContainsString('aria-current="true">Todos (1)</a>', $this->body());
+        $this->assertStringContainsString('>Contacto (0)</a>', $this->body());
+        $this->assertStringContainsString('<span class="admin-nav-badge" aria-hidden="true">1</span>', $this->body());
+
+        $this->get(self::HOST, '/gestao/pedidos?q=' . rawurlencode('residência'));
+        $this->assertStringContainsString('/gestao/servicos/pedidos/' . $requestId, $this->body());
+        $this->get(self::HOST, '/gestao/pedidos?q=hortas');
+        $this->assertStringContainsString('Não há pedidos com estes filtros.', $this->body());
+
+        $this->get(self::HOST, '/gestao');
+        $this->assertStringContainsString('1 pedido por resolver', $this->body());
+        $this->assertStringContainsString('<li class="admin-due-item is-late">', $this->body());
+        $this->assertStringContainsString('<div><dt>Pedidos recebidos</dt><dd>1</dd></div>', $this->body());
+    }
+
+/**
  * A published online service of the test tenant (identity checked in
  * person by default).
  *

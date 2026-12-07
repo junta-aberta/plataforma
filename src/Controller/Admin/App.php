@@ -10,7 +10,9 @@ namespace App\Controller\Admin;
 use App\Controller\App as BaseApp;
 use App\Core\Auth\Roles;
 use App\Core\Features\Features;
+use App\Core\Inbox\Inbox as InboxService;
 use App\Core\Inbox\InboxTypes;
+use App\Core\Inbox\Model\Table\InboxItems;
 use ForbiddenException;
 use Nata\Core\Configure;
 use Nata\ORM\Entity;
@@ -46,8 +48,9 @@ class App extends BaseApp {
     }
 
 /**
- * The layout's variables: the user and the management menu (the logout form
- * comes from the base App).
+ * The layout's variables: the user (and the initials of the avatar), the
+ * management menu and the number of open requests the user may see (the
+ * badge of "Pedidos"); the logout form comes from the base App.
  *
  * @return mixed
  */
@@ -57,7 +60,9 @@ class App extends BaseApp {
             if ($user !== null) {
                 $this->set([
                     'admin_user' => $user,
+                    'admin_initials' => self::initials((string)$user->name),
                     'admin_menu' => self::menu((string)parse_url((string)$this->request->here(), PHP_URL_PATH), $this->_isJuntaAdmin()),
+                    'admin_open_requests' => InboxTypes::enabled() === [] ? 0 : InboxService::visibleTo((int)$user->id)->andWhere(['InboxItems.status IN' => InboxItems::OPEN])->count(),
                 ]);
             }
         }
@@ -66,42 +71,111 @@ class App extends BaseApp {
     }
 
 /**
- * Management menu: the home of the area, the inbox (when a module with
- * requests is on) and one entry per enabled feature whose
- * module registered a management path (Features.adminUrls.<feature>, in the
- * module's bootstrap). `current` marks the entry of the current path (the
- * home only on itself; a module also on its sub-pages). A junta admin also
- * gets the accounts and the tenant's data.
+ * Groups of the management menu: key => name. A module says its group in
+ * Features.adminGroups.<feature> (in its bootstrap; without one, 'content');
+ * 'settings' holds the junta admin's pages.
+ *
+ * @var array<string, string>
+ */
+    public const MENU_GROUPS = [
+        'content' => 'Conteúdos',
+        'freguesia' => 'A freguesia',
+        'services' => 'Serviços',
+        'settings' => 'Configuração',
+    ];
+
+/**
+ * Management menu: the home of the area and the inbox (when a module with
+ * requests is on) at the top, then the groups (MENU_GROUPS) with one entry per
+ * enabled feature whose module registered a management path
+ * (Features.adminUrls.<feature>, in the module's bootstrap), in the order of
+ * the features. A junta admin also gets the accounts, the tenant's data and
+ * the legal information. `current` marks the entry of the current path (the
+ * home only on itself; a section also on its sub-pages) and its group; a
+ * group without entries is left out.
  *
  * @param string $currentPath Path of the request.
  * @param bool $isJuntaAdmin Whether the user is a junta admin.
- * @return array<int, array{name: string, url: string, current: bool}>
+ * @return array{top: array<int, array{key: string, name: string, url: string, current: bool}>, groups: array<int, array{key: string, name: string, current: bool, items: array<int, array{name: string, url: string, current: bool}>}>}
  */
     public static function menu(string $currentPath = '', bool $isJuntaAdmin = false): array {
-        $entries = [['name' => 'Painel', 'url' => '/gestao']];
+        $isCurrent = fn (string $url): bool => $currentPath === $url || ($url !== '/gestao' && str_starts_with($currentPath, $url . '/'));
+
+        $top = [['key' => 'home', 'name' => 'Painel', 'url' => '/gestao']];
         if (InboxTypes::enabled() !== []) {
-            $entries[] = ['name' => 'Pedidos', 'url' => '/gestao/pedidos'];
+            $top[] = ['key' => 'inbox', 'name' => 'Pedidos', 'url' => '/gestao/pedidos'];
         }
-        $names = Features::available();
-        foreach ((array)Configure::read('Features.adminUrls') as $feature => $url) {
-            if (isset($names[$feature]) && Features::enabled($feature)) {
-                $entries[] = ['name' => $names[$feature], 'url' => (string)$url];
+        foreach ($top as $index => $entry) {
+            $top[$index]['current'] = $isCurrent($entry['url']);
+        }
+
+        $entries = array_fill_keys(array_keys(self::MENU_GROUPS), []);
+        $urls = (array)Configure::read('Features.adminUrls');
+        foreach (Features::available() as $feature => $name) {
+            if (isset($urls[$feature]) && Features::enabled($feature)) {
+                $group = (string)(Configure::read('Features.adminGroups.' . $feature) ?? 'content');
+                $entries[isset($entries[$group]) ? $group : 'content'][] = ['name' => $name, 'url' => (string)$urls[$feature]];
             }
         }
         if ($isJuntaAdmin) {
-            $entries[] = ['name' => 'Utilizadores', 'url' => '/gestao/utilizadores'];
-            $entries[] = ['name' => 'Dados da freguesia', 'url' => '/gestao/freguesia'];
-            $entries[] = ['name' => 'Informação legal', 'url' => '/gestao/informacao'];
+            $entries['settings'][] = ['name' => 'Dados da freguesia', 'url' => '/gestao/freguesia'];
+            $entries['settings'][] = ['name' => 'Informação legal', 'url' => '/gestao/informacao'];
+            $entries['settings'][] = ['name' => 'Utilizadores', 'url' => '/gestao/utilizadores'];
         }
 
-        $menu = [];
-        foreach ($entries as $entry) {
-            $isHome = $entry['url'] === '/gestao';
-            $entry['current'] = $currentPath === $entry['url'] || (!$isHome && str_starts_with($currentPath, $entry['url'] . '/'));
-            $menu[] = $entry;
+        $groups = [];
+        foreach ($entries as $key => $items) {
+            if ($items === []) {
+                continue;
+            }
+            $current = false;
+            foreach ($items as $index => $item) {
+                $items[$index]['current'] = $isCurrent($item['url']);
+                $current = $current || $items[$index]['current'];
+            }
+            $groups[] = ['key' => $key, 'name' => self::MENU_GROUPS[$key], 'current' => $current, 'items' => $items];
         }
 
-        return $menu;
+        return ['top' => $top, 'groups' => $groups];
+    }
+
+/**
+ * Shortcuts of the management home ("Nova notícia", ...): one per enabled
+ * feature whose module registered one (Features.adminShortcuts.<feature>:
+ * `label` and `url`), in the order of the features.
+ *
+ * @return array<int, array{label: string, url: string}>
+ */
+    public static function shortcuts(): array {
+        $shortcuts = [];
+        $registered = (array)Configure::read('Features.adminShortcuts');
+        foreach (array_keys(Features::available()) as $feature) {
+            if (isset($registered[$feature]) && Features::enabled($feature)) {
+                $shortcuts[] = ['label' => (string)$registered[$feature]['label'], 'url' => (string)$registered[$feature]['url']];
+            }
+        }
+
+        return $shortcuts;
+    }
+
+/**
+ * Initials of a name for an avatar: the first letters of the first and the
+ * last word ("Maria Exemplo" → "ME").
+ *
+ * @param string $name Name.
+ * @return string
+ */
+    public static function initials(string $name): string {
+        $words = preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        if ($words === []) {
+            return '';
+        }
+        $initials = mb_substr($words[0], 0, 1);
+        if (count($words) > 1) {
+            $initials .= mb_substr($words[count($words) - 1], 0, 1);
+        }
+
+        return mb_strtoupper($initials);
     }
 
 /**

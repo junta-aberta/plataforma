@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  */
 
+use App\Core\Admin\Attention;
 use App\Core\Auth\Roles;
 use App\Core\Files\FilePolicy;
 use App\Core\Home\HomeSections;
@@ -20,6 +21,28 @@ use Nata\ORM\TableRegistry;
 
     PublicMenu::add('freguesia', 'documents', 30, 'Documentos', '/documentos');
     Configure::write('Features.adminUrls.documents', '/gestao/documentos');
+    Configure::write('Features.adminGroups.documents', 'content');
+    Configure::write('Features.adminShortcuts.documents', ['label' => 'Novo documento', 'url' => '/gestao/documentos/novo']);
+
+    // The drafts, on the home of the management area.
+    Attention::register('documents.drafts', 'documents', 30, function (): ?array {
+        $query = TableRegistry::get('Documents.Documents')->find()
+            ->where(['Documents.published_at IS' => null])
+            ->order(['Documents.updated' => 'DESC', 'Documents.id' => 'DESC']);
+        $count = $query->count();
+        if ($count === 0) {
+            return null;
+        }
+        $latest = $query->first();
+
+        return [
+            'title' => $count === 1 ? '1 documento por publicar' : sprintf('%d documentos por publicar', $count),
+            'icon' => 'document',
+            'text' => $count === 1 ? sprintf('«%s».', $latest->title) : sprintf('O mais recente é «%s».', $latest->title),
+            'url' => '/gestao/documentos?estado=rascunhos',
+            'link' => 'Ver rascunhos',
+        ];
+    });
 
     Configure::write('Documents', [
         // Stored value => label, the same for every junta. 'edital' is the

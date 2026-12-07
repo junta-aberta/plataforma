@@ -23,6 +23,7 @@ use Nata\ORM\TableRegistry;
 
     PublicMenu::add('news', 'markets', 40, 'Feiras e mercados', '/feiras');
     Configure::write('Features.adminUrls.markets', '/gestao/feiras');
+    Configure::write('Features.adminGroups.markets', 'services');
 
     Configure::write('Markets', [
         // Days an application waits for the vendor's confirmation before it

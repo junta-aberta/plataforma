@@ -33,6 +33,7 @@ class Content extends Helper {
         'datetime' => "d 'de' MMMM 'de' y', às' HH:mm",
         'time' => 'HH:mm',
         'weekday' => "EEEE, d 'de' MMMM",
+        'weekdayYear' => "EEEE, d 'de' MMMM 'de' y",
         'weekdayOnly' => 'EEEE',
         'day' => 'd',
         'month' => 'MMM',

@@ -94,6 +94,23 @@ class DocumentsHttpTest extends HttpTestCase {
 
         $edital = $this->_document('Edital da assembleia');
         $draft = $this->_document('Regulamento em preparação');
+
+        // Management list: tabs by state with their counts, filters; the
+        // draft on the management home.
+        $this->get(self::HOST, '/gestao/documentos');
+        $this->assertStringContainsString('aria-current="true">Todos <span class="admin-tab-count">(3)</span>', $this->body());
+        $this->assertStringContainsString('>Publicados <span class="admin-tab-count">(2)</span>', $this->body());
+        $this->assertStringContainsString('>Rascunhos <span class="admin-tab-count">(1)</span>', $this->body());
+        $this->get(self::HOST, '/gestao/documentos?estado=rascunhos');
+        $this->assertStringContainsString('Regulamento em preparação', $this->body());
+        $this->assertStringNotContainsString('Edital da assembleia', $this->body());
+        $this->get(self::HOST, '/gestao/documentos?ano=2025&q=ata');
+        $this->assertStringContainsString('Ata de 2025', $this->body());
+        $this->assertStringNotContainsString('Edital da assembleia', $this->body());
+        $this->assertStringContainsString('>Rascunhos <span class="admin-tab-count">(0)</span>', $this->body(), 'The counts follow the other filters.');
+        $this->get(self::HOST, '/gestao');
+        $this->assertStringContainsString('1 documento por publicar', $this->body());
+        $this->assertStringContainsString('href="/gestao/documentos?estado=rascunhos"', $this->body());
         $editalFile = $this->_file((int)$edital->file_id);
         $draftFile = $this->_file((int)$draft->file_id);
 

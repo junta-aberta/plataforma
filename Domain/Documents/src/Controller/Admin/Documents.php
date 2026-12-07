@@ -11,6 +11,7 @@ use App\Controller\Admin\App;
 use App\Controller\Admin\Traits\ManagesContent;
 use App\Core\Files\FileStorage;
 use App\Core\Files\Uploads;
+use App\Core\Search\SearchProviders;
 use Domain\Documents\Model\Table\Documents as DocumentsTable;
 use Nata\Core\Configure;
 use Nata\ORM\Entity;
@@ -54,13 +55,100 @@ class Documents extends App {
     private ?int $_replacedFileId = null;
 
 /**
- * List of the documents (drafts, scheduled and published).
+ * Tabs of the list by state: key of ?estado= => label.
+ *
+ * @var array<string, string>
+ */
+    public const STATE_TABS = [
+        '' => 'Todos',
+        'publicados' => 'Publicados',
+        'rascunhos' => 'Rascunhos',
+        'agendados' => 'Agendados',
+    ];
+
+/**
+ * List of the documents (drafts, scheduled and published): tabs by state with
+ * their counts, and filters by category, year of publication and title.
  *
  * @return void
  */
     public function index(): void {
-        $rows = $this->_contentIndex();
-        $this->set('files', TableRegistry::get('Documents.Documents')->filesOf($rows));
+        $config = $this->_contentConfig();
+        $table = TableRegistry::get('Documents.Documents');
+        $this->_title($config['titles']['index']);
+
+        $categories = (array)Configure::read('Documents.categories');
+        $years = $table->publishedYears();
+        $state = (string)$this->request->query('estado');
+        if (!isset(self::STATE_TABS[$state])) {
+            $state = '';
+        }
+        $category = (string)$this->request->query('categoria');
+        if (!isset($categories[$category])) {
+            $category = '';
+        }
+        $year = (int)$this->request->query('ano');
+        if (!in_array($year, $years, true)) {
+            $year = 0;
+        }
+        $search = trim((string)$this->request->query('q'));
+        $now = gmdate('Y-m-d H:i:s');
+
+        // Every filter but the state: the base of the list and of the counts
+        // of the tabs.
+        $filtered = function () use ($table, $category, $year, $search) {
+            $query = $table->find();
+            if ($category !== '') {
+                $query->andWhere(['Documents.category' => $category]);
+            }
+            if ($year !== 0) {
+                $query->andWhere(['Documents.published_at >=' => sprintf('%d-01-01 00:00:00', $year), 'Documents.published_at <' => sprintf('%d-01-01 00:00:00', $year + 1)]);
+            }
+            $words = preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            if ($words !== []) {
+                $query->andWhere(SearchProviders::conditions($words, ['Documents.title']));
+            }
+
+            return $query;
+        };
+        $stateConditions = [
+            '' => [],
+            'publicados' => ['Documents.published_at <=' => $now],
+            'rascunhos' => ['Documents.published_at IS' => null],
+            'agendados' => ['Documents.published_at >' => $now],
+        ];
+
+        $otherFilters = array_filter(['categoria' => $category, 'ano' => $year ?: '', 'q' => $search]);
+        $tabs = [];
+        foreach (self::STATE_TABS as $key => $label) {
+            $tabQuery = http_build_query(array_filter(['estado' => $key]) + $otherFilters);
+            $tabs[] = [
+                'label' => $label,
+                'url' => $config['url'] . ($tabQuery === '' ? '' : '?' . $tabQuery),
+                'count' => $filtered()->andWhere($stateConditions[$key])->count(),
+                'current' => $key === $state,
+            ];
+        }
+
+        $this->paginate = ['limit' => 20, 'maxLimit' => 20, 'whitelist' => ['page']];
+        $rows = $this->paginate($filtered()->andWhere($stateConditions[$state])->order($config['order']))->toArray();
+        $pagination = $this->_pagination($table->alias());
+        $pagination['query'] = http_build_query(array_filter(['estado' => $state]) + $otherFilters);
+
+        $this->set([
+            'rows' => $rows,
+            'files' => $table->filesOf($rows),
+            'pagination' => $pagination,
+            'content_url' => $config['url'],
+            'flash' => $this->_takeFlash(),
+            'tabs' => $tabs,
+            'state' => $state,
+            'categories' => $categories,
+            'category' => $category,
+            'years' => $years,
+            'year' => $year,
+            'search' => $search,
+        ]);
     }
 
 /**

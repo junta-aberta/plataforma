@@ -17,6 +17,7 @@ use Nata\ORM\TableRegistry;
 
     PublicMenu::add('contact', 'directory', 20, 'Contactos úteis', '/diretorio');
     Configure::write('Features.adminUrls.directory', '/gestao/diretorio');
+    Configure::write('Features.adminGroups.directory', 'freguesia');
 
     // Stored value => label, in the order they are shown; the same for every junta.
     Configure::write('Directory.categories', [

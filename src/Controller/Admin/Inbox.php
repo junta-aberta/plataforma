@@ -7,9 +7,12 @@
 
 namespace App\Controller\Admin;
 
+use App\Core\Calendar\BusinessDays;
 use App\Core\Inbox\Inbox as InboxService;
 use App\Core\Inbox\InboxTypes;
 use App\Core\Inbox\Model\Table\InboxItems;
+use App\Core\Search\SearchProviders;
+use DateTimeImmutable;
 
 /**
  * The inbox (caixa de pedidos, /gestao/pedidos): every request that reached the
@@ -43,7 +46,10 @@ class Inbox extends App {
     ];
 
 /**
- * List of the requests, by type, status and assignee.
+ * List of the requests, by type, status and assignee, with a search in the
+ * number, the subject and the name; the type filter shows how many requests
+ * each type has with the other filters, and a summary counts the open ones
+ * that are late or due by tomorrow.
  *
  * @return void
  */
@@ -68,15 +74,34 @@ class Inbox extends App {
             $assigneeFilter = 'todos';
         }
 
-        $query = InboxService::visibleTo((int)$user->id)
-            ->andWhere(['InboxItems.status IN' => self::STATUS_FILTERS[$statusFilter][1]]);
+        $search = trim((string)$this->request->query('q'));
+
+        // Every filter but the type: the base of the list and of the counts
+        // of the type chips.
+        $filtered = function () use ($user, $statusFilter, $assigneeFilter, $search) {
+            $query = InboxService::visibleTo((int)$user->id)
+                ->andWhere(['InboxItems.status IN' => self::STATUS_FILTERS[$statusFilter][1]]);
+            if ($assigneeFilter === 'meus') {
+                $query->andWhere(['InboxItems.assignee_id' => (int)$user->id]);
+            } elseif ($assigneeFilter === 'ninguem') {
+                $query->andWhere(['InboxItems.assignee_id IS' => null]);
+            }
+            $words = preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            if ($words !== []) {
+                $query->andWhere(SearchProviders::conditions($words, ['InboxItems.reference', 'InboxItems.title', 'InboxItems.name']));
+            }
+
+            return $query;
+        };
+
+        $typeCounts = ['' => $filtered()->count()];
+        foreach (array_keys($types) as $key) {
+            $typeCounts[InboxTypes::filter($key)] = $filtered()->andWhere(['InboxItems.type' => $key])->count();
+        }
+
+        $query = $filtered();
         if ($type !== null) {
             $query->andWhere(['InboxItems.type' => $type]);
-        }
-        if ($assigneeFilter === 'meus') {
-            $query->andWhere(['InboxItems.assignee_id' => (int)$user->id]);
-        } elseif ($assigneeFilter === 'ninguem') {
-            $query->andWhere(['InboxItems.assignee_id IS' => null]);
         }
         $query->order($statusFilter === 'abertos'
             ? ['InboxItems.due_on IS NULL' => 'ASC', 'InboxItems.due_on' => 'ASC', 'InboxItems.created' => 'ASC']
@@ -85,26 +110,52 @@ class Inbox extends App {
         $this->paginate = ['limit' => 25, 'maxLimit' => 25, 'whitelist' => ['page']];
         $rows = $this->paginate($query)->toArray();
         $pagination = $this->_pagination('InboxItems');
-        $pagination['query'] = http_build_query(array_filter([
-            'tipo' => $typeFilter,
+        $otherFilters = array_filter([
             'estado' => $statusFilter,
             'responsavel' => $assigneeFilter,
-        ]));
+            'q' => $search,
+        ]);
+        $pagination['query'] = http_build_query(array_filter(['tipo' => $typeFilter]) + $otherFilters);
 
-        $typeOptions = [];
-        foreach ($types as $key => $label) {
-            $typeOptions[InboxTypes::filter($key)] = $label;
+        $typeChips = [];
+        foreach (['' => 'Todos'] + array_combine(array_map([InboxTypes::class, 'filter'], array_keys($types)), $types) as $key => $label) {
+            $chipQuery = http_build_query(array_filter(['tipo' => $key]) + $otherFilters);
+            $typeChips[] = [
+                'label' => $label,
+                'url' => '/gestao/pedidos' . ($chipQuery === '' ? '' : '?' . $chipQuery),
+                'count' => $typeCounts[$key] ?? 0,
+                'current' => $key === $typeFilter,
+            ];
         }
+        $assignees = InboxService::assignees();
+        $initials = [];
+        foreach ($assignees as $assigneeId => $assigneeName) {
+            $initials[$assigneeId] = self::initials((string)$assigneeName);
+        }
+
+        // Summary of the open requests the user may see (whatever the filters).
+        $tomorrow = (new DateTimeImmutable(BusinessDays::today()))->modify('+1 day')->format('Y-m-d');
+        $open = fn () => InboxService::visibleTo((int)$user->id)->andWhere(['InboxItems.status IN' => InboxItems::OPEN]);
+        $summary = [
+            'late' => $open()->andWhere(['InboxItems.due_on <' => BusinessDays::today()])->count(),
+            'soon' => $open()->andWhere(['InboxItems.due_on >=' => BusinessDays::today(), 'InboxItems.due_on <=' => $tomorrow])->count(),
+            'open' => $open()->count(),
+        ];
+
         $this->set([
             'rows' => $rows,
             'pagination' => $pagination,
-            'type_options' => $typeOptions,
+            'summary' => $summary,
+            'type_chips' => $typeChips,
+            'search' => $search,
+            'user_id' => (int)$user->id,
             'type_filter' => $typeFilter,
             'status_filters' => self::STATUS_FILTERS,
             'status_filter' => $statusFilter,
             'assignee_filters' => self::ASSIGNEE_FILTERS,
             'assignee_filter' => $assigneeFilter,
-            'assignees' => InboxService::assignees(),
+            'assignees' => $assignees,
+            'assignee_initials' => $initials,
         ]);
     }
 

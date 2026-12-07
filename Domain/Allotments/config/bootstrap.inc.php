@@ -21,6 +21,7 @@ use Nata\ORM\TableRegistry;
 
     PublicMenu::add('services', 'allotments', 50, 'Hortas comunitárias', '/hortas');
     Configure::write('Features.adminUrls.allotments', '/gestao/hortas');
+    Configure::write('Features.adminGroups.allotments', 'services');
 
     Configure::write('Allotments', [
         // Days an application waits for the resident's confirmation before it

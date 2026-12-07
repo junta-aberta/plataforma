@@ -11,6 +11,7 @@
 use Nata\Core\Configure;
 
     Configure::write('Features.adminUrls.inventory', '/gestao/inventario');
+    Configure::write('Features.adminGroups.inventory', 'services');
 
     Configure::write('Inventory', [
         // Days ahead the list shows the maintenance and inspections due (and

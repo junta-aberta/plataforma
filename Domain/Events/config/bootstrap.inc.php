@@ -18,6 +18,7 @@ use Nata\ORM\TableRegistry;
 
     PublicMenu::add('news', 'events', 30, 'Agenda', '/agenda');
     Configure::write('Features.adminUrls.events', '/gestao/agenda');
+    Configure::write('Features.adminGroups.events', 'content');
     // Kinds of an entry of the agenda: stored value => label, the same for every
     // junta; each is also a kind of UpcomingDays.
     Configure::write('Events.kinds', [
