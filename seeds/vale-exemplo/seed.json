@@ -1770,6 +1770,10 @@
         },
         "weather": {
             "place_label": "Guimarães"
+        },
+        "outages": {
+            "eredes_municipality": "Guimarães",
+            "eredes_parish": "União das freguesias de Oliveira, São Paio e São Sebastião"
         }
     }
 }
