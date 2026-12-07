@@ -9,8 +9,12 @@ namespace Domain\Outages\Controller\Admin;
 
 use App\Controller\Admin\App;
 use App\Controller\Admin\Traits\ManagesContent;
+use App\Core\Tenancy\TenantContext;
 use Domain\Outages\Model\Table\Outages as OutagesTable;
+use Domain\Outages\Service\EredesClient;
+use Domain\Outages\Service\EredesImport;
 use Domain\Outages\Service\OutageNotices;
+use MethodNotAllowedException;
 use Nata\ORM\Entity;
 use Nata\ORM\Table;
 use Nata\ORM\TableRegistry;
@@ -18,6 +22,11 @@ use Nata\ORM\TableRegistry;
 /**
  * Planned outages: management (/gestao/cortes). Saving a published outage
  * with "Aviso por email" emails it to the confirmed subscriptions, once.
+ *
+ * The outages imported from E-REDES (EredesImport) arrive hidden, waiting for
+ * approval: "Aprovar" publishes and emails one, "Recusar" keeps it hidden
+ * (deleting an imported outage dismisses it, or the next import would bring
+ * it back). Where to import from is set in /gestao/cortes/e-redes.
  */
 class Outages extends App {
 
@@ -38,13 +47,40 @@ class Outages extends App {
     private ?string $_savedMessage = null;
 
 /**
- * List of the outages, with the number of subscriptions.
+ * List of the outages (or only those waiting for approval, ?estado=por-aprovar),
+ * with the number of subscriptions.
  *
  * @return void
  */
     public function index(): void {
-        $this->_contentIndex();
-        $this->set('subscribers', TableRegistry::get('Outages.OutageSubscriptions')->find()->where(['OutageSubscriptions.confirmed_at IS NOT' => null])->count());
+        $config = $this->_contentConfig();
+        $table = TableRegistry::get($config['table']);
+        $this->_title($config['titles']['index']);
+        $pendingOnly = $this->request->query('estado') === 'por-aprovar';
+        $query = $table->find()->order($config['order']);
+        if ($pendingOnly) {
+            $query->andWhere(['Outages.review' => 'pending']);
+        }
+        $this->paginate = ['limit' => 20, 'maxLimit' => 20, 'whitelist' => ['page']];
+        $rows = $this->paginate($query)->toArray();
+        $pagination = $this->_pagination($table->alias());
+        $notListed = [];
+        foreach ($rows as $row) {
+            $notListed[(int)$row->id] = EredesImport::noLongerListed($row);
+        }
+        $pagination['query'] = $pendingOnly ? 'estado=por-aprovar' : '';
+        $this->set([
+            'rows' => $rows,
+            'pagination' => $pagination,
+            'content_url' => $config['url'],
+            'flash' => $this->_takeFlash(),
+            'pending_only' => $pendingOnly,
+            'pending' => $table->find()->where(['Outages.review' => 'pending'])->count(),
+            'not_listed' => $notListed,
+            'eredes' => EredesImport::settings() + ['configured' => EredesImport::configured()],
+            'reviews' => EredesImport::REVIEWS,
+            'subscribers' => TableRegistry::get('Outages.OutageSubscriptions')->find()->where(['OutageSubscriptions.confirmed_at IS NOT' => null])->count(),
+        ]);
     }
 
 /**
@@ -67,13 +103,107 @@ class Outages extends App {
     }
 
 /**
- * Delete an outage.
+ * Delete an outage. An imported one is dismissed instead (hidden and kept, so
+ * that the next import does not bring it back).
  *
  * @param string|null $id Id.
  * @return mixed
  */
     public function delete($id = null) {
-        return $this->_contentDelete((int)$id);
+        $table = TableRegistry::get('Outages.Outages');
+        $outage = $this->_contentRow($table, (int)$id);
+        if ($outage->source === null) {
+            return $this->_contentDelete((int)$id);
+        }
+        if (!$this->request->is('post')) {
+            $this->_title('Recusar corte');
+            $this->set(['entity' => $outage, 'content_url' => '/gestao/cortes', 'imported' => true]);
+
+            return null;
+        }
+
+        return $this->dismiss($id);
+    }
+
+/**
+ * Approves an imported outage: published and emailed to the subscriptions
+ * (once). POST only.
+ *
+ * @param string|null $id Id.
+ * @return \Nata\Http\Response
+ * @throws \MethodNotAllowedException Outside POST.
+ */
+    public function approve($id = null) {
+        if (!$this->request->is('post')) {
+            throw new MethodNotAllowedException('Use o botão «Aprovar».');
+        }
+        $table = TableRegistry::get('Outages.Outages');
+        $outage = $this->_contentRow($table, (int)$id);
+        if ($outage->source === null) {
+            throw new MethodNotAllowedException('Só os cortes importados se aprovam: este publica-se ao editar.');
+        }
+        $table->updateAll(['published' => 1, 'review' => 'approved'], ['id' => (int)$outage->id]);
+        $sent = (new OutageNotices())->notify($this->_contentRow($table, (int)$id));
+        $this->_putFlash($sent === 0 ? 'Corte aprovado e publicado.' : ($sent === 1 ? 'Corte aprovado, publicado e enviado por email a 1 pessoa.' : sprintf('Corte aprovado, publicado e enviado por email a %d pessoas.', $sent)));
+
+        return $this->_redirectTo('/gestao/cortes');
+    }
+
+/**
+ * Dismisses an imported outage: hidden, and kept so that the next import
+ * does not bring it back. POST only.
+ *
+ * @param string|null $id Id.
+ * @return \Nata\Http\Response
+ * @throws \MethodNotAllowedException Outside POST.
+ */
+    public function dismiss($id = null) {
+        if (!$this->request->is('post')) {
+            throw new MethodNotAllowedException('Use o botão «Recusar».');
+        }
+        $table = TableRegistry::get('Outages.Outages');
+        $outage = $this->_contentRow($table, (int)$id);
+        if ($outage->source === null) {
+            throw new MethodNotAllowedException('Só os cortes importados se recusam: este apaga-se.');
+        }
+        $table->updateAll(['published' => 0, 'review' => 'dismissed'], ['id' => (int)$outage->id]);
+        $this->_putFlash('Corte recusado: não aparece no site nem volta a ser importado.');
+
+        return $this->_redirectTo('/gestao/cortes');
+    }
+
+/**
+ * Where the outages of E-REDES come from: the concelho and the freguesia as
+ * E-REDES writes them (empty: no import). The freguesias of the concelho with
+ * interruptions now are suggested.
+ *
+ * @return mixed
+ */
+    public function eredes() {
+        $this->_title('Cortes da E-REDES');
+        $settings = EredesImport::settings();
+        $municipality = $settings['municipality'] !== '' ? $settings['municipality'] : trim((string)TenantContext::current()->concelho);
+        $this->set([
+            'parishes' => $municipality !== '' ? ((new EredesClient())->parishes($municipality) ?? []) : [],
+            'imported_at' => $settings['imported_at'],
+            'attribution' => EredesImport::ATTRIBUTION,
+        ]);
+        $form = $this->Form->get('Outages.EredesSettings/Main', ['data' => ['municipality' => $municipality, 'parish' => $settings['parish']]]);
+        if (!$form->isValid()) {
+            return null;
+        }
+        $data = (array)$form->data();
+        $newMunicipality = trim((string)($data['municipality'] ?? ''));
+        $parish = trim((string)($data['parish'] ?? ''));
+        if ($parish !== '' && $newMunicipality === '') {
+            $form->fieldError('municipality', 'Escreva o concelho, como a E-REDES o escreve.');
+
+            return null;
+        }
+        EredesImport::saveSettings($newMunicipality, $parish);
+        $this->_putFlash($parish === '' ? 'Importação da E-REDES desligada.' : 'Origem dos cortes da E-REDES guardada. Os cortes chegam na próxima importação, de manhã, à espera de aprovação.');
+
+        return $this->_redirectTo('/gestao/cortes');
     }
 
 /**
@@ -144,6 +274,10 @@ class Outages extends App {
         }
         $checked = fn ($value) => is_array($value) ? in_array('1', array_map('strval', $value), true) : (string)$value === '1';
         $entity->set('published', (int)$checked($entity->get('published')));
+        // An imported outage saved visible is approved.
+        if ($entity->get('source') !== null && $entity->get('published')) {
+            $entity->set('review', 'approved');
+        }
         $this->_notify = $checked($entity->get('notify'));
         $entity->unsetProperty('notify');
     }

@@ -143,6 +143,8 @@ class HttpTestApplication extends Application {
         // The tests never call IPMA: a closed local port fails at once (the
         // weather tests put IPMA's answer in the cache).
         Configure::write('Weather.baseUrl', 'http://127.0.0.1:9');
+        // Nor E-REDES (the suggestions of /gestao/cortes/e-redes stay empty).
+        Configure::write('Outages.eredes.baseUrl', 'http://127.0.0.1:9');
         FilePolicy::register('test-allowed', fn () => true);
 
         // Per-test configuration (HttpTestCase::configureServer()).

@@ -68,6 +68,8 @@ Configure::write('Secrets', [
 
 // The tests never call IPMA: a closed local port fails at once (as in tests/Http/router.php).
 Configure::write('Weather.baseUrl', 'http://127.0.0.1:9');
+// Nor E-REDES (the import tests give the client their fixtures).
+Configure::write('Outages.eredes.baseUrl', 'http://127.0.0.1:9');
 
 // The password of the sample accounts in development (DEV_PASSWORD of the .env)
 // never reaches the tests: the seed gives the accounts only the setup link.

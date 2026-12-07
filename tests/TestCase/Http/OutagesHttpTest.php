@@ -11,6 +11,7 @@ use App\Command\App as ConsoleCommand;
 use App\Core\Auth\Actor;
 use App\Core\Auth\Roles;
 use App\Core\Tenancy\Model\Entity\Tenant;
+use Domain\Outages\Service\EredesImport;
 use Nata\ORM\TableRegistry;
 use TestCase\HttpTestCase;
 
@@ -134,6 +135,89 @@ class OutagesHttpTest extends HttpTestCase {
         $this->post(self::HOST, $match[0], ['cancel' => '1']);
         $this->assertSame(303, $this->statusCode());
         $this->assertSame(0, $this->withTenant($this->_tenant, fn () => TableRegistry::get('Outages.OutageSubscriptions')->find()->count()));
+    }
+
+/**
+ * Outages imported from E-REDES: hidden until approved (the management's
+ * "Precisa da sua atenção" and filter show them), approved (published and
+ * emailed, with the source on the site), dismissed (deleting one dismisses
+ * it); and where they come from is set in /gestao/cortes/e-redes.
+ *
+ * @return void
+ */
+    public function testImportedOutages(): void {
+        $this->withTenant($this->_tenant, function () {
+            TableRegistry::get('Outages.OutageSubscriptions')->save(['email' => 'rita@exemplo.test', 'token_hash' => str_repeat('a', 64), 'confirmed_at' => gmdate('Y-m-d H:i:s')]);
+            $tomorrow = gmdate('Y-m-d', time() + 86400);
+            foreach (['0000-001' => '09:00:00', '0000-002' => '14:00:00', '0000-003' => '16:00:00'] as $postcode => $time) {
+                TableRegistry::get('Outages.Outages')->save([
+                    'kind' => 'electricity',
+                    'area' => 'Código postal: ' . $postcode . '.',
+                    'starts_at' => $tomorrow . ' ' . $time,
+                    'ends_at' => $tomorrow . ' ' . substr_replace($time, '30', 3, 2),
+                    'operator' => EredesImport::OPERATOR,
+                    'source_url' => EredesImport::INFO_URL,
+                    'published' => 0,
+                    'source' => EredesImport::SOURCE,
+                    'source_key' => hash('sha256', $postcode),
+                    'review' => 'pending',
+                    'source_seen_at' => gmdate('Y-m-d H:i:s'),
+                ]);
+            }
+        });
+        $byPostcode = fn (string $postcode) => $this->withTenant($this->_tenant, fn () => TableRegistry::get('Outages.Outages')->find()->where(['Outages.area LIKE' => '%' . $postcode . '%'])->first());
+
+        $this->get(self::HOST, '/cortes');
+        $this->assertStringContainsString('Sem cortes previstos.', $this->body(), 'Nothing before the approval.');
+
+        $this->get(self::HOST, '/entrar');
+        $this->post(self::HOST, '/entrar', ['auth__login' => ['email' => 'staff@cortes.example', 'password' => self::PASSWORD]]);
+        $this->get(self::HOST, '/gestao');
+        $this->assertStringContainsString('3 cortes da E-REDES por aprovar', $this->body());
+        $this->get(self::HOST, '/gestao/cortes?estado=por-aprovar');
+        $this->assertStringContainsString('Por aprovar (3)', $this->body());
+        $this->assertSame(3, substr_count($this->body(), '/aprovar"'));
+
+        // Approved: published and emailed once.
+        $first = $byPostcode('0000-001');
+        $this->get(self::HOST, '/gestao/cortes/' . $first->id . '/aprovar');
+        $this->assertSame(405, $this->statusCode(), 'POST only.');
+        $count = count($this->sentEmails());
+        $this->post(self::HOST, '/gestao/cortes/' . $first->id . '/aprovar');
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->assertSame(['approved', 1], [$byPostcode('0000-001')->review, (int)$byPostcode('0000-001')->published]);
+        $this->assertCount($count + 1, $this->sentEmails());
+        $emails = $this->sentEmails();
+        $this->assertStringContainsString('Fonte: ' . EredesImport::ATTRIBUTION, end($emails)['body']);
+
+        // Dismissed, with the button or by deleting.
+        $second = $byPostcode('0000-002');
+        $this->post(self::HOST, '/gestao/cortes/' . $second->id . '/recusar');
+        $this->assertSame(303, $this->statusCode());
+        $third = $byPostcode('0000-003');
+        $this->get(self::HOST, '/gestao/cortes/' . $third->id . '/apagar');
+        $this->assertStringContainsString('Recusar corte', $this->body());
+        $this->post(self::HOST, '/gestao/cortes/' . $third->id . '/apagar');
+        $this->assertSame(303, $this->statusCode());
+        $this->assertSame(['dismissed', 'dismissed'], [$byPostcode('0000-002')->review, $byPostcode('0000-003')->review], 'Kept, so not imported again.');
+        $this->get(self::HOST, '/gestao');
+        $this->assertStringNotContainsString('por aprovar', $this->body());
+
+        // Where they come from.
+        $this->get(self::HOST, '/gestao/cortes/e-redes');
+        $this->assertSame(200, $this->statusCode());
+        $this->post(self::HOST, '/gestao/cortes/e-redes', ['eredes_settings__main' => ['municipality' => '', 'parish' => 'Vale']]);
+        $this->assertStringContainsString('Escreva o concelho', $this->body());
+        $this->post(self::HOST, '/gestao/cortes/e-redes', ['eredes_settings__main' => ['municipality' => 'Concelho Exemplo', 'parish' => 'Vale']]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->assertSame(['municipality' => 'Concelho Exemplo', 'parish' => 'Vale'], $this->withTenant($this->_tenant, fn () => array_intersect_key(EredesImport::settings(), ['municipality' => 1, 'parish' => 1])));
+
+        // On the site: only the approved one, with the source.
+        $this->post(self::HOST, '/sair', ['auth__logout' => ['logout' => '1']]);
+        $this->get(self::HOST, '/cortes');
+        $this->assertStringContainsString('0000-001', $this->body());
+        $this->assertStringNotContainsString('0000-002', $this->body());
+        $this->assertStringContainsString('Fonte: E-REDES, Portal de Dados Abertos (CC BY 4.0).', $this->body());
     }
 
 }

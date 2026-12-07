@@ -16,6 +16,8 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 20 3 * * *  juntaaberta-php  cd /var/www/junta-aberta.pt && flock -n var/tmp/audit_purge.lock php bin/nata.php audit_purge >> var/logs/cron-audit_purge.log 2>&1
 # Conservação do site do produto: diário às 03:25
 25 3 * * *  juntaaberta-php  cd /var/www/junta-aberta.pt && flock -n var/tmp/site_purge.lock php bin/nata.php Site.purge >> var/logs/cron-site_purge.log 2>&1
+# Importações dos módulos (cortes programados da E-REDES, atualizados cerca das 07:30 de Lisboa, para aprovação das juntas): diário às 08:15 UTC
+15 8 * * *  juntaaberta-php  cd /var/www/junta-aberta.pt && flock -n var/tmp/imports_run.lock php bin/nata.php imports_run >> var/logs/cron-imports_run.log 2>&1
 # Demonstração reposta com as datas relativas a hoje: diário às 04:30 (a saída tem
 # os links para definir palavras-passe: fica só no servidor)
 30 4 * * *  juntaaberta-php  cd /var/www/junta-aberta.pt && flock -n var/tmp/seed.lock php bin/nata.php seed --domain=demo.junta-aberta.pt --replace >> var/logs/seed.log 2>&1

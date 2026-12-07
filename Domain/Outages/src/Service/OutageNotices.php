@@ -93,6 +93,9 @@ class OutageNotices {
         if ($outage->notes) {
             $paragraphs = array_merge($paragraphs, array_values(array_filter(array_map('trim', preg_split('/\R\s*\R/', (string)$outage->notes) ?: []))));
         }
+        if ($outage->source === EredesImport::SOURCE) {
+            $paragraphs[] = sprintf('A E-REDES indica os cortes por código postal e as datas podem mudar. Confirme o seu código postal em %s. Fonte: %s.', EredesImport::INFO_URL, EredesImport::ATTRIBUTION);
+        }
         $sent = 0;
         foreach ($table->find()->where(['OutageSubscriptions.confirmed_at IS NOT' => null])->toArray() as $subscription) {
             $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');

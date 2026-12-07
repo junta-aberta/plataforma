@@ -15,6 +15,9 @@
             <p class="mt-8 text-m-regular"><span class="font-semibold">Zonas afetadas:</span> {$outage->area|escape}</p>
             {if $outage->operator}<p class="mt-8 text-m-regular"><span class="font-semibold">Entidade:</span> {if $outage->source_url}<a href="{$outage->source_url|escape}" rel="noopener">{$outage->operator|escape}</a>{else}{$outage->operator|escape}{/if}</p>{/if}
             {if $outage->notes}<div class="mt-8 text-m-regular">{Content->paragraphs text=$outage->notes}</div>{/if}
+            {if $outage->source == 'eredes'}
+            <p class="mt-8 text-s-regular text-neutral-800">A E-REDES indica os cortes por código postal: uma rua da lista pode não ficar toda sem luz, e as datas podem mudar. Confirme o seu código postal na <a href="{$outage->source_url|escape}" rel="noopener">página da E-REDES</a>. Fonte: E-REDES, Portal de Dados Abertos (CC BY 4.0).</p>
+            {/if}
         </li>
         {/foreach}
     </ul>
