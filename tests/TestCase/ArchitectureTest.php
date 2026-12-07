@@ -196,7 +196,8 @@ class ArchitectureTest extends TestCase {
             // Without the Smarty comments, which may mention the forbidden attributes.
             $layout = (string)preg_replace('/\{\*.*?\*\}/s', '', (string)file_get_contents(ROOT . 'templates' . DS . 'http' . DS . $layoutName));
 
-            $this->assertStringContainsString('<html lang="pt-PT">', $layout, $layoutName);
+            // Other attributes may follow lang (data-base-url, read by nata.js's router)
+            $this->assertMatchesRegularExpression('/<html lang="pt-PT"[ >]/', $layout, $layoutName);
             $this->assertMatchesRegularExpression('/<meta name="viewport" content="width=device-width, initial-scale=1">/', $layout, $layoutName);
             $this->assertDoesNotMatchRegularExpression('/maximum-scale|user-scalable/i', $layout, $layoutName);
             $this->assertStringContainsString('href="#content" class="skip-link"', $layout, $layoutName);
@@ -209,6 +210,27 @@ class ArchitectureTest extends TestCase {
         }
         $this->assertStringContainsString('$tenant->coat_of_arms_path', $layout, 'The coat of arms of the tenant must be in the header.');
         $this->assertStringContainsString('{$tenant_css nofilter}', $layout, 'The tenant colours must be applied in the layout.');
+    }
+
+/**
+ * Every layout that loads nata.js gives it the base URL: without
+ * html[data-base-url] its router could not build URLs (the editor's image
+ * upload failed with "can't access property 'replace'" before core 2.2.2).
+ *
+ * @return void
+ */
+    public function testLayoutsWithScriptsHaveTheBaseUrl(): void {
+        $layouts = glob(ROOT . 'templates' . DS . 'http' . DS . '{,*' . DS . '}*layout.tpl', GLOB_BRACE);
+        $checked = 0;
+        foreach ($layouts as $file) {
+            $layout = (string)file_get_contents($file);
+            if (!str_contains($layout, '_scripts.tpl')) {
+                continue;
+            }
+            $this->assertMatchesRegularExpression('/<html [^>]*data-base-url="\{Url->base\}"/', $layout, basename(dirname($file)) . '/' . basename($file));
+            $checked++;
+        }
+        $this->assertGreaterThan(0, $checked, 'No layout loads the scripts.');
     }
 
 /**
