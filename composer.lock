@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3982d11041dd5d4cbf755ee6138f9826",
+    "content-hash": "9f7695e077682d8d5bcd727701ef2931",
     "packages": [
         {
             "name": "chillerlan/php-qrcode",
@@ -645,16 +645,16 @@
         },
         {
             "name": "nataphp/core",
-            "version": "v3.1.3",
+            "version": "v3.1.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nataphp/core.git",
-                "reference": "6e3c83d25905ace199a1ed5379f4fefdf15cbcfe"
+                "reference": "da9db4a1fed80cb072988ef0d33fa97dc93e3758"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nataphp/core/zipball/6e3c83d25905ace199a1ed5379f4fefdf15cbcfe",
-                "reference": "6e3c83d25905ace199a1ed5379f4fefdf15cbcfe",
+                "url": "https://api.github.com/repos/nataphp/core/zipball/da9db4a1fed80cb072988ef0d33fa97dc93e3758",
+                "reference": "da9db4a1fed80cb072988ef0d33fa97dc93e3758",
                 "shasum": ""
             },
             "require": {
@@ -713,7 +713,7 @@
                 "issues": "https://github.com/nataphp/core/issues",
                 "source": "https://github.com/nataphp/core"
             },
-            "time": "2026-12-08T14:48:32+00:00"
+            "time": "2026-12-08T18:29:35+00:00"
         },
         {
             "name": "paragonie/constant_time_encoding",

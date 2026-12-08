@@ -13,9 +13,9 @@ use App\Form\App;
  * The actions on a news item that need a POST but no data: move to the trash
  * and restore. The page renders this form once, empty, and each button
  * submits it with its own address (`form="…"` and `formaction`): rendering
- * the same form twice would give the second one no hidden fields. A plain POST
- * (not AJAX), with the CSRF token; the hidden field is what makes the form
- * "submitted".
+ * the same form twice would give the second one no hidden fields. Sent by
+ * AJAX to the formaction of the button (NataPHP >= 3.1.4), with the CSRF
+ * token; the hidden field is what makes the form "submitted".
  */
 class Action extends App {
 
@@ -26,7 +26,6 @@ class Action extends App {
  */
     public function initialize() {
         parent::initialize();
-        $this->ajax(false);
 
         $this->elements()->loadAll([
             [

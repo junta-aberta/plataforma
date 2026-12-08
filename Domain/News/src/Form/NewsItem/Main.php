@@ -23,9 +23,9 @@ use Nata\ORM\TableRegistry;
  * What the save does (draft, publish, send for review) comes from the button,
  * not from a field: each submit button has its own formaction
  * (?acao=rascunho|publicar|rever), and "Pré-visualizar" opens the preview in
- * another tab (formtarget). So this form is a plain POST, not AJAX: the
- * NataPHP form script sends an AJAX form to the form's action, never to the
- * formaction of the button. The image is an upload field (without JavaScript
+ * another tab (formtarget). The form is AJAX: nata.form.js (NataPHP >= 3.1.4)
+ * sends it to the formaction of the button pressed, and lets the browser send
+ * the one with a formtarget. The image is an upload field (without JavaScript
  * its file input goes with the form), checked by the controller with
  * App\Controller\Admin\Traits\ManagesImage.
  */
@@ -40,7 +40,6 @@ class Main extends App {
  */
     public function initialize() {
         parent::initialize();
-        $this->ajax(false);
         $this->allowFiles(true);
 
         $this->elements()->loadAll([
