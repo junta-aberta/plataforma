@@ -17,7 +17,7 @@
    Same accessibility rules as the public layout: lang, skip link, landmarks,
    visible focus. *}
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-PT" data-base-url="{Url->base}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">

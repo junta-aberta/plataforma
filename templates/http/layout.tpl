@@ -27,7 +27,7 @@
    top of the home page); the pages and the sections of the modules are the same
    in every style. A junta admin can preview a style with ?estilo=<key>. *}
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-PT" data-base-url="{Url->base}">
     <head>
         <meta charset="utf-8">
         {* No maximum-scale nor user-scalable=no: zoom is never blocked. *}

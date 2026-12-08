@@ -4,7 +4,7 @@
    Same structure as the management of a freguesia (Admin/layout.tpl): header,
    menu with aria-current on the current section, content, footer. *}
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-PT" data-base-url="{Url->base}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
