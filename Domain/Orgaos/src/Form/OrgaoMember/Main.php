@@ -13,7 +13,7 @@ use Domain\Orgaos\Model\Table\OrgaoMembers;
 
 /**
  * A member of an orgao in a term (management area), with an optional photo
- * (an upload field; a plain multipart POST without JavaScript).
+ * (an upload field; a multipart POST without JavaScript).
  */
 class Main extends App {
 
@@ -26,7 +26,6 @@ class Main extends App {
  */
     public function initialize() {
         parent::initialize();
-        $this->ajax(false);
         $this->allowFiles(true);
 
         $this->elements()->loadAll([

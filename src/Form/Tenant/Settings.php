@@ -31,7 +31,6 @@ class Settings extends App {
  */
     public function initialize() {
         parent::initialize();
-        $this->ajax(false);
         $this->allowFiles(true);
 
         $this->elements()->loadAll(array_merge([

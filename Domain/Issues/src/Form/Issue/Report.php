@@ -16,8 +16,9 @@ use Nata\Core\Configure;
 /**
  * Reporting an issue (public page /ocorrencias/nova).
  *
- * A plain POST with the photos in an upload field (without JavaScript, a
- * multipart POST with its file input), read by App\Core\Files\Uploads. The location of the device
+ * Sent by AJAX like the other forms, with the photos in an upload field
+ * (without JavaScript, a multipart POST with its file input), read by
+ * App\Core\Files\Uploads. The location of the device
  * comes in the hidden fields, filled by public/js/junta-aberta.js when the
  * person presses "Usar a minha localização".
  */
@@ -32,7 +33,6 @@ class Report extends App {
  */
     public function initialize() {
         parent::initialize();
-        $this->ajax(false);
         $this->allowFiles(true);
 
         $this->elements()->loadAll([

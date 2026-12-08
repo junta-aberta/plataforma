@@ -19,7 +19,8 @@ use App\Core\Files\Uploads;
  *
  * The theme's widget/upload.tpl draws it as the dashed box ("Escolher ficheiro") and
  * adds, for a browser without JavaScript, a plain file input of the same name:
- * the form must allow files and not be AJAX (allowFiles(true), ajax(false)).
+ * the form must allow files (allowFiles(true)). It stays an AJAX form: with
+ * JavaScript only the data of the uploaded files goes with it.
  * The element is never 'required' (without JavaScript its value is empty):
  * the controller says when a file is missing.
  */

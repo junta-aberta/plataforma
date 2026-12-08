@@ -23,8 +23,9 @@ use Nata\ORM\Entity;
  * (`service`), its fields (`fields`) and whether a contact is asked
  * (`askContact`) as options of the form.
  *
- * A plain POST with the documents in an upload field (without JavaScript, a
- * multipart POST with its file input), read by App\Core\Files\Uploads.
+ * Sent by AJAX like the other forms, with the documents in an upload field
+ * (without JavaScript, a multipart POST with its file input), read by
+ * App\Core\Files\Uploads.
  */
 class Main extends App {
 
@@ -37,7 +38,6 @@ class Main extends App {
  */
     public function initialize() {
         parent::initialize();
-        $this->ajax(false);
         $this->allowFiles(true);
 
         $service = $this->config('service');

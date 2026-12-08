@@ -30,7 +30,6 @@ class Main extends App {
  */
     public function initialize() {
         parent::initialize();
-        $this->ajax(false);
         $this->allowFiles(true);
 
         $this->elements()->loadAll([

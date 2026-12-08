@@ -54,7 +54,7 @@ class Issues extends App {
     }
 
 /**
- * Form to report an issue (plain POST, with photos).
+ * Form to report an issue (with photos).
  *
  * @return \Nata\Http\Response|null
  */

@@ -88,6 +88,7 @@ class IssuesHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/ocorrencias/nova');
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('enctype="multipart/form-data"', $this->body());
+        $this->assertMatchesRegularExpression('/<form[^>]*class="[^"]*\bform-ajax\b/', $this->body(), 'Sent by nata.form.js (multipart only without JavaScript).');
         $this->assertStringContainsString('data-geolocation', $this->body());
 
         $this->postMultipart(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report()], [
@@ -218,8 +219,17 @@ class IssuesHttpTest extends HttpTestCase {
         $second = $this->uploadToField(self::HOST, self::FORM . '-photos', ['name' => 'passeio.png', 'type' => 'image/png', 'content' => base64_decode(self::PNG) . "\0"]);
         $this->assertSame('uploads_' . $this->_tenant->id, $first['store']);
 
-        $this->post(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report() + ['photos' => [$first, $second]]]);
-        $this->assertSame(303, $this->statusCode(), $this->body());
+        // Sent as nata.form.js does: a refusal comes back as JSON, with the
+        // error on the field; the save answers with Nata-Location.
+        $this->postAjax(self::HOST, '/ocorrencias/nova', [self::FORM => ['category' => ''] + $this->_report() + ['photos' => [$first, $second]]]);
+        $this->assertSame(200, $this->statusCode(), $this->body());
+        $this->assertStringStartsWith('application/json', (string)$this->header('Content-Type'));
+        $state = json_decode($this->body(), true);
+        $this->assertFalse($state['form']['isValid']);
+        $this->assertNotEmpty($state['form']['elements'][self::FORM . '-category']['error']);
+        $this->postAjax(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report() + ['photos' => [$first, $second]]]);
+        $this->assertSame(201, $this->statusCode(), $this->body());
+        $this->assertStringEndsWith('/ocorrencias/enviada', (string)$this->header('Nata-Location'));
         $issue = $this->_issue();
         $photos = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Issues.IssuePhotos')->filesOf((int)$issue->id));
         $this->assertSame(['buraco.png', 'passeio.png'], array_map(fn ($file) => (string)$file->original_name, $photos));

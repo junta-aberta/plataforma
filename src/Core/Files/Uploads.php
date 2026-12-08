@@ -19,7 +19,7 @@ use Nata\ORM\Entity;
  * with JavaScript the browser sends each file at once to the tenant's uploads
  * store (FileStorage::uploadsStore(), uploads/tmp/) and the form posts where
  * it is; without JavaScript the same field is a plain `<input type="file"
- * name="<field>[]">` (the form is multipart: allowFiles(true), ajax(false)).
+ * name="<field>[]">` (the form is multipart: allowFiles(true)).
  * fromForm() reads both. The type is detected from the content (finfo), never
  * taken from the name or from what the browser says. Nothing is stored until
  * store() is called, after the rest of the form is valid; a temporary upload

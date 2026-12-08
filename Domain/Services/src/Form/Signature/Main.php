@@ -14,7 +14,7 @@ use Domain\Services\Model\Table\ServiceDocuments;
 /**
  * Signatory of the documents issued by the services (atestados, declarações;
  * /gestao/servicos/assinatura): name, role and the scanned signature (an
- * upload field; a plain multipart POST without JavaScript).
+ * upload field; a multipart POST without JavaScript).
  */
 class Main extends App {
 
@@ -27,7 +27,6 @@ class Main extends App {
  */
     public function initialize() {
         parent::initialize();
-        $this->ajax(false);
         $this->allowFiles(true);
 
         $this->elements()->loadAll([
