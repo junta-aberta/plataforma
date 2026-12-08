@@ -61,13 +61,13 @@ class Main extends App {
             $this->uploadField('photo', 'Fotografia', Uploads::IMAGES, (int)Configure::read('Giveaways.maxPhotoBytes'), 1, [
                 'choose' => 'Escolher fotografia',
                 'icon' => 'image',
-                'hint' => sprintf('Opcional. Uma fotografia do objeto (%s, até %d MB). Evite que se vejam pessoas ou a sua casa por fora.', Uploads::typeList(Uploads::IMAGES), intdiv((int)Configure::read('Giveaways.maxPhotoBytes'), 1024 * 1024)),
+                'hint' => sprintf('Uma fotografia do objeto (%s, até %d MB). Evite que se vejam pessoas ou a sua casa por fora.', Uploads::typeList(Uploads::IMAGES), intdiv((int)Configure::read('Giveaways.maxPhotoBytes'), 1024 * 1024)),
             ]),
             [
                 'type' => 'text',
                 'name' => 'place',
                 'label' => 'Onde se vai buscar',
-                'description' => 'Opcional. A rua ou o lugar, sem o número da porta: a morada combina-a depois com quem lhe escrever.',
+                'description' => 'A rua ou o lugar, sem o número da porta: a morada combina-a depois com quem lhe escrever.',
                 'maxLength' => 150,
             ],
         ]);

@@ -43,14 +43,14 @@ class Main extends App {
                 'type' => 'text',
                 'name' => 'label',
                 'label' => 'Etiqueta',
-                'description' => 'Opcional. Uma ou duas palavras por cima do título, por exemplo «Obras» ou «Festas · 13 de dezembro».',
+                'description' => 'Uma ou duas palavras por cima do título, por exemplo «Obras» ou «Festas · 13 de dezembro».',
                 'maxLength' => 60,
             ],
             [
                 'type' => 'text',
                 'name' => 'subtitle',
                 'label' => 'Texto',
-                'description' => 'Opcional. Uma frase.',
+                'description' => 'Uma frase.',
                 'maxLength' => 255,
             ],
             [

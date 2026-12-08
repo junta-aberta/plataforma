@@ -36,7 +36,7 @@ class Main extends App {
                 'type' => 'text',
                 'name' => 'postal_code',
                 'label' => 'Código postal',
-                'description' => 'Opcional. Formato 0000-000.',
+                'description' => 'Formato 0000-000.',
                 'maxLength' => 8,
                 'attrs' => ['inputmode' => 'numeric', 'pattern' => '[0-9]{4}-[0-9]{3}', 'autocomplete' => 'off'],
             ],
@@ -44,7 +44,6 @@ class Main extends App {
                 'type' => 'text',
                 'name' => 'locality',
                 'label' => 'Lugar',
-                'description' => 'Opcional.',
                 'maxLength' => 100,
             ],
         ]);

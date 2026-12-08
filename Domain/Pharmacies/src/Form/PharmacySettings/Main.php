@@ -36,7 +36,7 @@ class Main extends App {
                 'type' => 'text',
                 'name' => 'source_url',
                 'label' => 'Endereço da escala',
-                'description' => 'Opcional. Endereço completo, começado por https://',
+                'description' => 'Endereço completo, começado por https://',
                 'maxLength' => 255,
                 'attrs' => ['inputmode' => 'url', 'spellcheck' => 'false'],
             ],

@@ -43,7 +43,7 @@ class Main extends App {
                 'type' => 'textarea',
                 'name' => 'description',
                 'label' => 'Descrição',
-                'description' => 'Opcional. Uma frase sobre o que é ou o que faz.',
+                'description' => 'Uma frase sobre o que é ou o que faz.',
                 'maxLength' => 500,
                 'rows' => 2,
             ],
@@ -77,7 +77,7 @@ class Main extends App {
                 'type' => 'text',
                 'name' => 'opening_hours',
                 'label' => 'Horário',
-                'description' => 'Opcional. Por exemplo: dias úteis, 9h00–19h00.',
+                'description' => 'Por exemplo: dias úteis, 9h00–19h00.',
                 'maxLength' => 255,
             ],
             [

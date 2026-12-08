@@ -68,7 +68,7 @@ class Send extends App {
                 'type' => 'text',
                 'name' => 'phone',
                 'label' => 'Telefone',
-                'description' => 'Opcional. Se preferir que lhe liguem.',
+                'description' => 'Se preferir que lhe liguem.',
                 'maxLength' => 30,
                 'attrs' => ['autocomplete' => 'tel', 'inputmode' => 'tel'],
             ],

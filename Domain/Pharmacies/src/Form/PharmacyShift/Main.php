@@ -55,7 +55,7 @@ class Main extends App {
                 'type' => 'text',
                 'name' => 'notes',
                 'label' => 'Nota',
-                'description' => 'Opcional. Por exemplo: serviço permanente das 9h00 às 9h00 do dia seguinte.',
+                'description' => 'Por exemplo: serviço permanente das 9h00 às 9h00 do dia seguinte.',
                 'maxLength' => 255,
             ],
         ]);

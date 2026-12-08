@@ -53,7 +53,7 @@ class Main extends App {
                 'type' => 'textarea',
                 'name' => 'description',
                 'label' => 'Descrição',
-                'description' => 'Opcional. Uma ou duas frases sobre o documento.',
+                'description' => 'Uma ou duas frases sobre o documento.',
                 'maxLength' => 1000,
                 'rows' => 3,
             ],

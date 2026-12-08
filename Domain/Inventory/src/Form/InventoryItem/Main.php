@@ -102,7 +102,6 @@ class Main extends App {
                 'type' => 'text',
                 'name' => 'acquisition_value',
                 'label' => 'Valor de aquisição (€)',
-                'description' => 'Opcional.',
                 'tooltip' => 'Só para a exportação. A valorização e as amortizações ficam no programa de contabilidade.',
                 'maxLength' => 15,
                 'attrs' => ['inputmode' => 'decimal'],
@@ -111,7 +110,7 @@ class Main extends App {
                 'type' => 'text',
                 'name' => 'legacy_code',
                 'label' => 'Código anterior',
-                'description' => 'Opcional. O código de um levantamento anterior ou do programa de contabilidade.',
+                'description' => 'O código de um levantamento anterior ou do programa de contabilidade.',
                 'maxLength' => 50,
             ],
             [

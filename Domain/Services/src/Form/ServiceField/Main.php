@@ -52,7 +52,7 @@ class Main extends App {
                 'type' => 'text',
                 'name' => 'description',
                 'label' => 'Ajuda',
-                'description' => 'Opcional. Aparece por baixo da pergunta, como este texto.',
+                'description' => 'Aparece por baixo da pergunta, como este texto.',
                 'maxLength' => 255,
             ],
             [

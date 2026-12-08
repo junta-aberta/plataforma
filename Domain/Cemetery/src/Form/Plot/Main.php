@@ -38,7 +38,7 @@ class Main extends App {
                 'type' => 'text',
                 'name' => 'section',
                 'label' => 'Talhão, quadra ou rua',
-                'description' => 'Opcional. Como está marcado no cemitério, por exemplo: Talhão B.',
+                'description' => 'Como está marcado no cemitério, por exemplo: Talhão B.',
                 'maxLength' => 60,
             ],
             [

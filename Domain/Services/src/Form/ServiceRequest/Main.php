@@ -68,7 +68,7 @@ class Main extends App {
             'type' => 'text',
             'name' => 'phone',
             'label' => 'Telefone',
-            'description' => 'Opcional. Se preferir que a junta lhe ligue.',
+            'description' => 'Se preferir que a junta lhe ligue.',
             'maxLength' => 30,
             'attrs' => ['autocomplete' => 'tel', 'inputmode' => 'tel'],
         ];
@@ -87,7 +87,7 @@ class Main extends App {
         $maxBytes = (int)Configure::read('Services.maxAttachmentBytes');
         $elements[] = $this->uploadField('attachments', 'Documentos', Uploads::DOCUMENTS, $maxBytes, $maxFiles, [
             'choose' => 'Escolher documentos',
-            'hint' => sprintf('Opcional. Até %d ficheiros (%s, até %d MB cada).', $maxFiles, Uploads::typeList(Uploads::DOCUMENTS), intdiv($maxBytes, 1024 * 1024)),
+            'hint' => sprintf('Até %d ficheiros (%s, até %d MB cada).', $maxFiles, Uploads::typeList(Uploads::DOCUMENTS), intdiv($maxBytes, 1024 * 1024)),
         ]);
 
         $this->elements()->loadAll($elements);

@@ -57,14 +57,13 @@ class Main extends App {
                 'type' => 'text',
                 'name' => 'party',
                 'label' => 'Lista ou partido',
-                'description' => 'Opcional.',
                 'maxLength' => 100,
             ],
             [
                 'type' => 'text',
                 'name' => 'responsibilities',
                 'label' => 'Pelouros',
-                'description' => 'Opcional. As áreas de que trata, separadas por vírgulas.',
+                'description' => 'As áreas de que trata, separadas por vírgulas.',
                 'maxLength' => 500,
             ],
             [

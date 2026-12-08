@@ -1041,7 +1041,7 @@
   }
 
   .admin-form-fields > .field-group > .field-label,
-  .admin-form-fields > .field-group > .field-label-row {
+  .admin-form-fields > .field-group > .field-head {
     grid-row: 1;
   }
 
@@ -4144,79 +4144,6 @@
     font-weight: 600;
   }
 
-  /* "(opcional)" beside the label of a field that is not required. */
-  .field-optional {
-    font-weight: 400;
-    color: var(--color-neutral-700);
-  }
-
-  /* A field's help that would be long under the label (the element's
-     'tooltip', templates/Form/junta/field.tpl): a "?" button beside the label
-     that opens the text below it. A <details>: it works without JavaScript,
-     with the keyboard and on a touch screen, where a hover tooltip does not. */
-  .field-label-row {
-    position: relative;
-    margin-bottom: var(--spacing-8);
-  }
-
-  /* Inline: the "?" follows the last word of the label, also when it wraps. */
-  .field-label-row > .field-label {
-    display: inline;
-    margin: 0 4px 0 0;
-  }
-
-  .field-label-row > .field-tip {
-    display: inline-block;
-    vertical-align: middle;
-  }
-
-  .field-tip > summary {
-    list-style: none;
-  }
-
-  .field-tip > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .field-tip-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    margin-top: -2px;
-    border-radius: 50%;
-    color: var(--color-primary-ui);
-    cursor: pointer;
-  }
-
-  .field-tip-button:hover,
-  .field-tip[open] > .field-tip-button {
-    background: var(--color-neutral-100);
-  }
-
-  .field-tip-button:focus-visible {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  .field-tip-text {
-    position: absolute;
-    z-index: 20;
-    top: 100%;
-    left: 0;
-    right: 0;
-    max-width: 32rem;
-    margin: 0;
-    padding: 12px var(--spacing-16);
-    border: 1px solid var(--color-neutral-300);
-    border-radius: 4px;
-    background: #fff;
-    box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
-    font-size: 0.9375rem;
-    font-weight: 400;
-  }
-
   .field {
     display: block;
     width: 100%;
@@ -5273,4 +5200,44 @@ html:not(.js) .upload-field-box > .icon {
 
 .form-file-uploader.upload-field.dropzone-previews .dz-preview .file-actions .fa {
   display: none;
+}
+
+/* The core's form CSS (nata.form.min.css, added to the page by nata.form.js)
+   has no layer, so it wins over every layer of this file: what we change in
+   its tooltip and in the head of a field is here, outside the layers, with a
+   class more than the core's rules. */
+
+/* The head of a field with a tooltip (theme key "head"): the label, then the
+   core's "?" button; the margin moves from the label to the head. */
+.field-group .field-head {
+  display: block;
+  margin-bottom: var(--spacing-8);
+}
+
+/* Inline: the "?" follows the last word of the label, also when it wraps (in
+   the core's flex head it would go to the end of the label's box). */
+.field-group .field-head > .field-label {
+  display: inline;
+  margin: 0 2px 0 0;
+}
+
+/* The core's tooltip in the colours of the theme. */
+.field-group .nata-tooltip {
+  --nata-tooltip-bg: var(--color-neutral-900);
+  --nata-tooltip-color: var(--color-white);
+}
+
+.field-group .nata-tooltip-button {
+  color: var(--color-primary-ui);
+  font-weight: 400;
+}
+
+.field-group .nata-tooltip-button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.field-group .nata-tooltip-bubble {
+  font-size: 0.9375rem;
+  font-weight: 400;
 }

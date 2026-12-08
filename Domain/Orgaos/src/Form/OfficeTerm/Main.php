@@ -46,7 +46,6 @@ class Main extends App {
                 'type' => 'date',
                 'name' => 'ends_on',
                 'label' => 'Fim',
-                'description' => 'Opcional.',
                 'prepend' => false,
             ],
             [

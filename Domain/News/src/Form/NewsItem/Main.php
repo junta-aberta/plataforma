@@ -81,6 +81,8 @@ class Main extends App {
                 'type' => 'radio',
                 'name' => 'when',
                 'label' => 'Data de publicação',
+                // A choice that always has a value: never "(opcional)".
+                'label.optional' => false,
                 'options' => ['now' => 'Publicar agora', 'schedule' => 'Agendar'],
                 'required' => false,
             ],
@@ -102,6 +104,8 @@ class Main extends App {
                 'type' => 'radio',
                 'name' => 'visibility',
                 'label' => 'Visibilidade',
+                // A choice that always has a value: never "(opcional)".
+                'label.optional' => false,
                 'options' => ['public' => 'Pública', 'private' => 'Só com a ligação'],
                 'required' => false,
             ],

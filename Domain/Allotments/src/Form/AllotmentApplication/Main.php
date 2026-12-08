@@ -71,7 +71,7 @@ class Main extends App {
                 'type' => 'textarea',
                 'name' => 'motivation',
                 'label' => 'Mensagem',
-                'description' => 'Opcional. Por exemplo: se já cultivou, se precisa de um talhão perto da entrada.',
+                'description' => 'Por exemplo: se já cultivou, se precisa de um talhão perto da entrada.',
                 'maxLength' => 2000,
                 'rows' => 4,
             ],

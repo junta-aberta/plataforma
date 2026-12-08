@@ -80,7 +80,6 @@ class Main extends App {
                 'type' => 'date',
                 'name' => 'applications_until',
                 'label' => 'Candidaturas até',
-                'description' => 'Opcional.',
                 'prepend' => false,
             ],
             [

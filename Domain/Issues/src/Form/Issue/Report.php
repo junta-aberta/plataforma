@@ -66,7 +66,7 @@ class Report extends App {
                 'type' => 'text',
                 'name' => 'landmark',
                 'label' => 'Ponto de referência',
-                'description' => 'Opcional. Por exemplo: em frente à farmácia.',
+                'description' => 'Por exemplo: em frente à farmácia.',
                 'maxLength' => 255,
             ],
             ['type' => 'hidden', 'name' => 'latitude'],
@@ -75,7 +75,7 @@ class Report extends App {
             $this->uploadField('photos', 'Fotografias', Uploads::IMAGES, (int)Configure::read('Issues.maxPhotoBytes'), (int)Configure::read('Issues.maxPhotos'), [
                 'choose' => 'Escolher fotografias',
                 'icon' => 'image',
-                'hint' => sprintf('Opcional. Até %d fotografias (%s, até %d MB cada). Evite que se vejam caras ou matrículas.', (int)Configure::read('Issues.maxPhotos'), Uploads::typeList(Uploads::IMAGES), intdiv((int)Configure::read('Issues.maxPhotoBytes'), 1024 * 1024)),
+                'hint' => sprintf('Até %d fotografias (%s, até %d MB cada). Evite que se vejam caras ou matrículas.', (int)Configure::read('Issues.maxPhotos'), Uploads::typeList(Uploads::IMAGES), intdiv((int)Configure::read('Issues.maxPhotoBytes'), 1024 * 1024)),
             ]),
             [
                 'type' => 'text',

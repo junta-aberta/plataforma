@@ -48,7 +48,7 @@ class Main extends App {
                 'type' => 'text',
                 'name' => 'opening_hours',
                 'label' => 'Horário',
-                'description' => 'Opcional. Por exemplo: dias úteis, 9h00–19h00; sábados, 9h00–13h00.',
+                'description' => 'Por exemplo: dias úteis, 9h00–19h00; sábados, 9h00–13h00.',
                 'maxLength' => 255,
             ],
         ]);

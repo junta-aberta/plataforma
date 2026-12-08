@@ -37,7 +37,6 @@ class Main extends App {
                 'type' => 'datetimelocal',
                 'name' => 'ends_at',
                 'label' => 'Fim',
-                'description' => 'Opcional.',
                 'timezone' => 'Europe/Lisbon',
                 'dateFormat' => 'Y-m-d\TH:i',
                 'prepend' => false,
@@ -46,7 +45,7 @@ class Main extends App {
                 'type' => 'text',
                 'name' => 'notes',
                 'label' => 'Nota',
-                'description' => 'Opcional. Por exemplo: edição de Natal, com animação.',
+                'description' => 'Por exemplo: edição de Natal, com animação.',
                 'maxLength' => 255,
             ],
         ]);

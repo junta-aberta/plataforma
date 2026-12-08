@@ -37,7 +37,7 @@ class Main extends App {
                 'type' => 'text',
                 'name' => 'business_name',
                 'label' => 'Nome comercial',
-                'description' => 'Opcional. Como aparece na banca.',
+                'description' => 'Como aparece na banca.',
                 'maxLength' => 150,
             ],
             [
@@ -60,7 +60,7 @@ class Main extends App {
                 'type' => 'fiscalId',
                 'name' => 'tax_number',
                 'label' => 'NIF',
-                'description' => 'Opcional. A junta pode pedi-lo para emitir o recibo da taxa.',
+                'description' => 'A junta pode pedi-lo para emitir o recibo da taxa.',
                 'country' => 'pt',
                 'attrs' => ['inputmode' => 'numeric', 'autocomplete' => 'off', 'maxlength' => '11'],
             ],

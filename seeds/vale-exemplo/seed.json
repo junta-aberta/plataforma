@@ -410,7 +410,7 @@
                         "field_key": "reside_desde",
                         "label": "Vive nesta morada desde (ano)",
                         "type": "number",
-                        "description": "Opcional. Por exemplo: 2015.",
+                        "description": "Por exemplo: 2015.",
                         "required": 0
                     },
                     {

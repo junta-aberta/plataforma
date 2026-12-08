@@ -60,7 +60,7 @@ class Information extends App {
                 'type' => 'textarea',
                 'name' => 'accessibility_evidence',
                 'label' => 'Outras evidências',
-                'description' => 'Opcional. Outros esforços para tornar o site acessível (por exemplo, testes com leitores de ecrã).',
+                'description' => 'Outros esforços para tornar o site acessível (por exemplo, testes com leitores de ecrã).',
                 'rows' => 4,
             ],
             [
@@ -82,7 +82,7 @@ class Information extends App {
                 'type' => 'textarea',
                 'name' => 'privacy_notes',
                 'label' => 'Texto a acrescentar à política de privacidade',
-                'description' => 'Opcional. O que a junta trata e a plataforma não sabe (por exemplo, a videovigilância do edifício). Separe os parágrafos com uma linha em branco.',
+                'description' => 'O que a junta trata e a plataforma não sabe (por exemplo, a videovigilância do edifício). Separe os parágrafos com uma linha em branco.',
                 'rows' => 5,
             ],
             [

@@ -60,7 +60,6 @@ class Main extends App {
                 'type' => 'datetimelocal',
                 'name' => 'ends_at',
                 'label' => 'Fim',
-                'description' => 'Opcional.',
                 'timezone' => 'Europe/Lisbon',
                 'dateFormat' => 'Y-m-d\TH:i',
                 'prepend' => false,
