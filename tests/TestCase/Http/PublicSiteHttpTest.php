@@ -7,6 +7,9 @@
 
 namespace TestCase\Http;
 
+use App\Command\App as ConsoleCommand;
+use App\Core\Auth\Actor;
+use App\Core\Auth\Roles;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -191,6 +194,17 @@ class PublicSiteHttpTest extends HttpTestCase {
         $this->assertSame(201, $this->statusCode());
         $this->get(self::HOST, '/balcao');
         $this->assertSame(302, $this->statusCode(), 'Logged out.');
+
+        // A management account (the president): "Gestão" instead of "Balcão digital".
+        $this->withTenant($this->_tenant, function () {
+            $account = TableRegistry::get('Auth.Users')->find()->andWhere(['email' => 'ana@site.example'])->first();
+            Roles::assign((int)$account->id, Roles::EXECUTIVO, Actor::console(new ConsoleCommand()));
+        });
+        $this->get(self::HOST, '/entrar');
+        $this->post(self::HOST, '/entrar', ['auth__login' => ['email' => 'ana@site.example', 'password' => 'uma frase longa de teste']]);
+        $this->get(self::HOST, '/noticias');
+        $this->assertStringContainsString('<a href="/gestao" class="header-account">', $this->body());
+        $this->assertStringNotContainsString('href="/balcao" class="header-account"', $this->body());
     }
 
 /**

@@ -83,7 +83,9 @@
                     {if $search_enabled}
                     <a href="/pesquisa" class="site-header-link hidden md:inline-flex">{include file='shared/_icon.tpl' name='search' size=20}Pesquisar</a>
                     {/if}
-                    {if $auth_user}
+                    {if $auth_user && $auth_is_management}
+                    <a href="/gestao" class="header-account">{include file='shared/_icon.tpl' name='person' size=20}<span>Gestão</span></a>
+                    {elseif $auth_user}
                     <a href="/balcao" class="header-account"{if $current_path === '/balcao'} aria-current="page"{/if}>{include file='shared/_icon.tpl' name='person' size=20}<span>Balcão digital</span></a>
                     {else}
                     <a href="/entrar" class="header-account">{include file='shared/_icon.tpl' name='person' size=20}<span>Entrar</span></a>

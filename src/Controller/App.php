@@ -106,7 +106,10 @@ class App extends Controller {
         $this->set('csrf_token', (string)($this->request->params['_csrfToken'] ?? ''));
         $user = $this->getAuthUser();
         $this->set('auth_user', $user);
-        $preview = self::themePreview((string)$this->request->query('estilo'), $user === null ? [] : Roles::forUser((int)$user->id));
+        $userRoles = $user === null ? [] : Roles::forUser((int)$user->id);
+        // A management account gets "Gestão" in the header instead of "Balcão digital".
+        $this->set('auth_is_management', array_intersect(Roles::MANAGEMENT, $userRoles) !== []);
+        $preview = self::themePreview((string)$this->request->query('estilo'), $userRoles);
         if ($preview !== null) {
             $this->set('site_theme', $preview);
             $this->set('theme_preview', SiteThemes::THEMES[$preview]['label']);
