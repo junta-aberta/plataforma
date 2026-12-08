@@ -6,10 +6,10 @@
     <div class="mt-24">
         {Form->open form='Services.Signature/Main'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='signatory_name'}
-                {Form->render field='signatory_role'}
-                {Form->render field='signature'}
+                {Form->field name='form_error'}
+                {Form->field name='signatory_name'}
+                {Form->field name='signatory_role'}
+                {Form->field name='signature'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="/gestao/servicos" class="button button-secondary">Cancelar</a>

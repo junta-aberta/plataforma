@@ -67,7 +67,8 @@ class Main extends App {
                 'type' => 'text',
                 'name' => 'fee',
                 'label' => 'Taxa',
-                'description' => 'Só informação; paga-se na junta. Por exemplo: 15,00 € por ano.',
+                'description' => 'Por exemplo: 15,00 € por ano.',
+                'tooltip' => 'Só informação; paga-se na junta.',
                 'maxLength' => 150,
             ],
             [

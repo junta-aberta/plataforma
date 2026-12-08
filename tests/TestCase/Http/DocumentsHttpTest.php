@@ -180,7 +180,7 @@ class DocumentsHttpTest extends HttpTestCase {
     public function testFileSentByTheUploader(): void {
         $this->_login();
         $this->get(self::HOST, '/gestao/documentos/novo');
-        $this->assertStringContainsString('class="form-file-uploader', $this->body());
+        $this->assertMatchesRegularExpression('/class="[^"]*\bform-file-uploader\b/', $this->body());
         $this->assertStringContainsString('<noscript>', $this->body(), 'Without JavaScript a plain file input.');
         $pdf = $this->_pdf('regulamento.pdf')['file'][0];
         $posted = $this->uploadToField(self::HOST, self::FORM . '-file', $pdf);

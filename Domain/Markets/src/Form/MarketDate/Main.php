@@ -29,7 +29,7 @@ class Main extends App {
                 'name' => 'starts_at',
                 'label' => 'Início',
                 'timezone' => 'Europe/Lisbon',
-                'format' => 'Y-m-d\TH:i',
+                'dateFormat' => 'Y-m-d\TH:i',
                 'prepend' => false,
                 'required' => true,
             ],
@@ -39,7 +39,7 @@ class Main extends App {
                 'label' => 'Fim',
                 'description' => 'Opcional.',
                 'timezone' => 'Europe/Lisbon',
-                'format' => 'Y-m-d\TH:i',
+                'dateFormat' => 'Y-m-d\TH:i',
                 'prepend' => false,
             ],
             [

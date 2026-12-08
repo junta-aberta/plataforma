@@ -11,9 +11,9 @@
         <div class="mt-24">
             {Form->open form='Auth/SetPassword'}
                 <div class="flex flex-col gap-24">
-                    {Form->render field='form_error'}
-                    {Form->render field='password'}
-                    {Form->render field='password_confirmation'}
+                    {Form->field name='form_error'}
+                    {Form->field name='password'}
+                    {Form->field name='password_confirmation'}
                     <div>
                         <button type="submit" class="button">Guardar</button>
                     </div>

@@ -37,7 +37,7 @@ class Features extends App {
                 'type' => 'checkbox',
                 'name' => 'features',
                 'label' => 'Módulos ativos',
-                'description' => 'Um módulo desativado desaparece do site e da gestão, mas os seus conteúdos ficam guardados: voltam se o ativar de novo.',
+                'tooltip' => 'Um módulo desativado desaparece do site e da gestão, mas os seus conteúdos ficam guardados: voltam se o ativar de novo.',
                 'multiple' => true,
                 'options' => FeatureList::available(),
             ],

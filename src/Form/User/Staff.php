@@ -52,7 +52,7 @@ class Staff extends App {
                 'type' => 'select',
                 'name' => 'role',
                 'label' => 'Papel',
-                'description' => 'Funcionário e executivo gerem os conteúdos e as ocorrências; o administrador da junta também gere as contas e os dados da freguesia.',
+                'tooltip' => 'Funcionário e executivo gerem os conteúdos e as ocorrências; o administrador da junta também gere as contas e os dados da freguesia.',
                 'required' => true,
                 'options' => $roles,
             ],

@@ -1,7 +1,7 @@
 {* A stroke icon, always decorative (the text beside it says what it is): $name
    (App\Core\Home\HomeTasks::ICONS, plus search, menu, close, warning and the
    icons of the management area: home, inbox, sliders, external, logout, plus,
-   alert, clock, image, message, collapse, check), $size in px (default 24). It takes the colour of the text (currentColor). *}
+   alert, clock, image, message, collapse, check, help), $size in px (default 24). It takes the colour of the text (currentColor). *}
 {$iconSize = $size|default:24}
 <svg viewBox="0 0 24 24" width="{$iconSize}" height="{$iconSize}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
 {if $name === 'document'}<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/>
@@ -27,6 +27,7 @@
 {elseif $name === 'message'}<path d="M4 5h16v11H9l-5 4z"/>
 {elseif $name === 'collapse'}<path d="M15 6l-6 6 6 6"/>
 {elseif $name === 'check'}<path d="M5 12l5 5 9-10"/>
+{elseif $name === 'help'}<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/>
 {else}<path d="M5 12h14M13 6l6 6-6 6"/>
 {/if}
 </svg>

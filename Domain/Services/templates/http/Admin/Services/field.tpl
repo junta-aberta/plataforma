@@ -5,12 +5,12 @@
     <div class="mt-24">
         {Form->open form='Services.ServiceField/Main'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='label'}
-                {Form->render field='type'}
-                {Form->render field='options'}
-                {Form->render field='description'}
-                {Form->render field='required'}
+                {Form->field name='form_error'}
+                {Form->field name='label'}
+                {Form->field name='type'}
+                {Form->field name='options'}
+                {Form->field name='description'}
+                {Form->field name='required'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="{$service_url}" class="button button-secondary">Cancelar</a>

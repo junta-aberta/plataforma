@@ -7,9 +7,9 @@
         <div class="mt-24">
             {Form->open form='Auth/Register'}
                 <div class="flex flex-col gap-24">
-                    {Form->render field='form_error'}
-                    {Form->render field='name'}
-                    {Form->render field='email'}
+                    {Form->field name='form_error'}
+                    {Form->field name='name'}
+                    {Form->field name='email'}
                     <div>
                         <button type="submit" class="button">Enviar o link</button>
                     </div>

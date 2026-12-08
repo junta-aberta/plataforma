@@ -65,7 +65,7 @@ class PlatformTenantsHttpTest extends HttpTestCase {
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('<nav aria-label="Administração da plataforma"', $this->body());
         $this->assertMatchesRegularExpression('#href="/freguesias" class="text-m-semibold" aria-current="page"#', $this->body());
-        $this->assertStringContainsString('No máximo 100 caracteres.', $this->body(), 'The automatic descriptions of the core in pt-PT.');
+        $this->assertStringNotContainsString('maxlength="150"', $this->body(), 'No maxlength (Form.themes.junta): a long paste is never cut without a word.');
 
         // The name without the email of the admin is refused, and nothing is created.
         $this->post(self::PLATFORM_HOST, '/freguesias/nova', $this->_tenantData(['admin_email' => '']));

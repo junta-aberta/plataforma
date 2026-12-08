@@ -5,12 +5,12 @@
     <div class="mt-24">
         {Form->open form='Inventory.InventoryEvent/Main'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='kind'}
-                {Form->render field='happened_on'}
-                {Form->render field='description'}
-                {Form->render field='done_by'}
-                {Form->render field='next_due_on'}
+                {Form->field name='form_error'}
+                {Form->field name='kind'}
+                {Form->field name='happened_on'}
+                {Form->field name='description'}
+                {Form->field name='done_by'}
+                {Form->field name='next_due_on'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="/gestao/inventario/{$item->id}" class="button button-secondary">Cancelar</a>

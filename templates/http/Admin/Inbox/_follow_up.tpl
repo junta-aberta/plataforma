@@ -7,11 +7,11 @@
     <div class="admin-box-body">
         {Form->open form='Inbox/Update'}
             <div class="inbox-follow-up-fields">
-                {Form->render field='form_error'}
-                {Form->render field='status'}
-                <div class="inbox-forwarded">{Form->render field='external_reference'}</div>
-                {Form->render field='assignee_id'}
-                {Form->render field='due_on'}
+                {Form->field name='form_error'}
+                {Form->field name='status'}
+                <div class="inbox-forwarded">{Form->field name='external_reference'}</div>
+                {Form->field name='assignee_id'}
+                {Form->field name='due_on'}
                 {if $inbox_item->dueDate()}<p class="admin-muted inbox-due-date">Prazo: {Content->date value=$inbox_item->dueDate() format='date'}</p>{/if}
                 <div><button type="submit" class="button button-secondary">Guardar alterações</button></div>
             </div>

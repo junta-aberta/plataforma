@@ -9,8 +9,8 @@ Largo da Feira</pre>
     <div class="mt-24">
         {Form->open form='Street/Import'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='streets'}
+                {Form->field name='form_error'}
+                {Form->field name='streets'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Importar</button>
                     <a href="/gestao/ruas" class="button button-secondary">Cancelar</a>

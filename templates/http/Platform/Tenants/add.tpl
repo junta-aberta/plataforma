@@ -8,30 +8,30 @@
     <div class="mt-32 max-w-prose">
         {Form->open form='Platform/Tenant'}
             <div class="flex flex-col gap-32">
-                {Form->render field='form_error'}
+                {Form->field name='form_error'}
                 <fieldset class="flex flex-col gap-24">
                     <legend class="mb-16 text-l-bold">Identificação</legend>
-                    {Form->render field='name'}
-                    {Form->render field='domain'}
-                    {Form->render field='slug'}
-                    {Form->render field='concelho'}
-                    {Form->render field='distrito'}
-                    {Form->render field='concelho_code'}
+                    {Form->field name='name'}
+                    {Form->field name='domain'}
+                    {Form->field name='slug'}
+                    {Form->field name='concelho'}
+                    {Form->field name='distrito'}
+                    {Form->field name='concelho_code'}
                 </fieldset>
                 <fieldset class="flex flex-col gap-24">
                     <legend class="mb-16 text-l-bold">Contactos e cores</legend>
-                    {Form->render field='email'}
-                    {Form->render field='phone'}
-                    {Form->render field='address'}
-                    {Form->render field='primary_color'}
-                    {Form->render field='secondary_color'}
+                    {Form->field name='email'}
+                    {Form->field name='phone'}
+                    {Form->field name='address'}
+                    {Form->field name='primary_color'}
+                    {Form->field name='secondary_color'}
                 </fieldset>
-                {Form->render field='features'}
+                {Form->field name='features'}
                 <fieldset class="flex flex-col gap-24">
                     <legend class="mb-16 text-l-bold">Administrador da junta</legend>
                     <p class="-mt-8 text-m-regular text-neutral-800">Opcional: pode convidá-lo depois, na página da freguesia. Recebe o email em nome da freguesia.</p>
-                    {Form->render field='admin_name'}
-                    {Form->render field='admin_email'}
+                    {Form->field name='admin_name'}
+                    {Form->field name='admin_email'}
                 </fieldset>
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Criar a freguesia</button>

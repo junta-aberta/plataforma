@@ -224,6 +224,88 @@ use Nata\I18n\I18n;
     OptionRegistry::valueAsKey(true);
 
 /**
+ * Form theme 'junta' (NataPHP >= 3.0): the Ágora classes of
+ * resources/css/app.css for each part of a field, the layout in
+ * templates/Form/junta/field.tpl and the controls of our own in
+ * templates/Form/junta/widget/. Every key of the core's 'nata' theme is
+ * given, so none of its Tailwind classes reaches a form. Lists of options are
+ * a fieldset with a legend; the character count is the textarea_counter widget
+ * ("118 de 200 caracteres"), not the core's counter. No field gets the
+ * maxlength attribute (a long paste would be cut without a word): the
+ * server's error says it.
+ */
+    Configure::write('Form.theme', 'junta');
+    Configure::write('Form.themes.junta', [
+        'extends' => 'nata',
+        'groups' => 'fieldset',
+        'counter' => false,
+        // No automatic "No máximo N caracteres." under each field: where the
+        // limit matters, the textarea_counter widget shows it.
+        'lengthHint' => false,
+        // No maxlength: the browser would cut a long text (a paste) without a
+        // word; the server's error says it instead.
+        'constraints' => ['maxlength' => false],
+        // Dates and times are the browser's own inputs (calendar, keyboard and
+        // screen readers of the system), not the core's flatpickr.
+        'datePicker' => false,
+        'labelable' => ['upload' => false, 'focus_point' => false, 'form_error' => false],
+        'classes' => [
+            'field' => 'field-group',
+            'label' => 'field-label',
+            'required' => 'field-required',
+            'optional' => 'field-optional',
+            // The label row and the "?" are drawn by field.tpl (a <details>,
+            // which works without JavaScript), not by the core's tooltip.
+            'head' => '',
+            'tooltip.button' => '',
+            'tooltip.bubble' => '',
+            'description' => 'field-description',
+            'counter' => 'field-description text-right',
+            'counter.limit' => '',
+            'error' => 'field-error',
+            'input' => 'field',
+            'input.color' => 'field field-color',
+            'input.range' => 'field',
+            'input.date' => 'field field-datetime',
+            'input.time' => 'field field-datetime',
+            'input.datetime-local' => 'field field-datetime',
+            'textarea' => 'field field-textarea',
+            'textarea_counter' => 'field field-textarea',
+            'select' => 'field field-select',
+            'checkbox' => '',
+            'radio' => '',
+            'toggle' => 'field-toggle',
+            'upload' => 'upload-field',
+            'segmented' => 'field-segmented',
+            'segmented.option' => 'field-segmented-option',
+            'segmented.input' => 'sr-only',
+            'choices' => 'field-choices',
+            'choice' => 'field-checkbox',
+            'choice.inline' => '',
+            'choice.disabled' => '',
+            'choice.label' => '',
+            'choice.text' => '',
+            'choice.title' => '',
+            'choice.description' => 'field-description',
+            'choice.icon' => '',
+            'group' => '',
+            'grouped' => '',
+            'addon' => '',
+            'addon.button' => 'button button-secondary',
+            'invalid' => '',
+            'static' => '',
+            'empty' => 'admin-muted',
+            'password.toggle' => '',
+            'search.button' => 'button button-primary',
+            'button' => 'button button-secondary',
+            'button.submit' => 'button button-primary',
+            'button.link' => '',
+            'button.block' => '',
+            'row' => '',
+        ],
+    ]);
+
+/**
  * Cache. Domain code uses App\Core\Cache\TenantCache (keys per tenant).
  */
     $cacheConfig = [

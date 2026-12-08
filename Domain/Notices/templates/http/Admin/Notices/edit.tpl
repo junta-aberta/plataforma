@@ -5,19 +5,19 @@
     <div class="mt-24">
         {Form->open form='Notices.Notice/Main'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='title'}
-                {Form->render field='body'}
-                {Form->render field='urgent'}
+                {Form->field name='form_error'}
+                {Form->field name='title'}
+                {Form->field name='body'}
+                {Form->field name='urgent'}
                 <fieldset class="admin-form-fields">
                     <legend class="text-l-bold">Data do acontecimento</legend>
-                    {Form->render field='occurs_from'}
-                    {Form->render field='occurs_until'}
+                    {Form->field name='occurs_from'}
+                    {Form->field name='occurs_until'}
                 </fieldset>
                 <fieldset class="admin-form-fields">
                     <legend class="text-l-bold">Publicação no site</legend>
-                    {Form->render field='starts_at'}
-                    {Form->render field='ends_at'}
+                    {Form->field name='starts_at'}
+                    {Form->field name='ends_at'}
                 </fieldset>
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>

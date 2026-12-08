@@ -7,13 +7,13 @@
     <div class="mt-32 max-w-prose">
         {Form->open form='Platform/Tenant'}
             <div class="flex flex-col gap-24">
-                {Form->render field='form_error'}
-                {Form->render field='name'}
-                {Form->render field='domain'}
-                {Form->render field='slug'}
-                {Form->render field='concelho'}
-                {Form->render field='distrito'}
-                {Form->render field='concelho_code'}
+                {Form->field name='form_error'}
+                {Form->field name='name'}
+                {Form->field name='domain'}
+                {Form->field name='slug'}
+                {Form->field name='concelho'}
+                {Form->field name='distrito'}
+                {Form->field name='concelho_code'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="/freguesias/{$tenant->id}" class="button button-secondary">Cancelar</a>

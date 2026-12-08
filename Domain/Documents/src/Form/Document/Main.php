@@ -62,9 +62,9 @@ class Main extends App {
                 'type' => 'datetimelocal',
                 'name' => 'published_at',
                 'label' => 'Data de publicação',
-                'description' => 'Vazia: o documento fica em rascunho. Uma data futura agenda a publicação.',
+                'tooltip' => 'Vazia: o documento fica em rascunho. Uma data futura agenda a publicação.',
                 'timezone' => 'Europe/Lisbon',
-                'format' => 'Y-m-d\TH:i',
+                'dateFormat' => 'Y-m-d\TH:i',
                 'prepend' => false,
             ],
         ]);

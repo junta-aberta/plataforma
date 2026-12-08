@@ -5,15 +5,15 @@
     <div class="mt-24">
         {Form->open form='Orgaos.OrgaoMember/Main'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='orgao'}
-                {Form->render field='name'}
-                {Form->render field='role'}
-                {Form->render field='party'}
-                {Form->render field='responsibilities'}
-                {Form->render field='position'}
-                {Form->render field='photo'}
-                {if $member && $member->photo_path}{Form->render field='remove_photo'}{/if}
+                {Form->field name='form_error'}
+                {Form->field name='orgao'}
+                {Form->field name='name'}
+                {Form->field name='role'}
+                {Form->field name='party'}
+                {Form->field name='responsibilities'}
+                {Form->field name='position'}
+                {Form->field name='photo'}
+                {if $member && $member->photo_path}{Form->field name='remove_photo'}{/if}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="/gestao/orgaos/mandatos/{$term->id}" class="button button-secondary">Cancelar</a>

@@ -7,8 +7,8 @@
     <div>
         {Form->open form='News.NewsCategory/Main'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='name'}
+                {Form->field name='form_error'}
+                {Form->field name='name'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="{$content_url}" class="button button-secondary">Cancelar</a>

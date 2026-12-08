@@ -14,20 +14,20 @@
     <div class="mt-24">
         {Form->open form='Tenant/Settings'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='name'}
-                {Form->render field='email'}
-                {Form->render field='phone'}
-                {Form->render field='address'}
+                {Form->field name='form_error'}
+                {Form->field name='name'}
+                {Form->field name='email'}
+                {Form->field name='phone'}
+                {Form->field name='address'}
                 <p class="text-m-regular">O horário de atendimento, os dias especiais e os feriados estão em <a href="/gestao/horario">Horário</a>.</p>
-                {Form->render field='municipal_holiday_rule'}
-                {Form->render field='municipal_holiday_date'}
+                {Form->field name='municipal_holiday_rule'}
+                {Form->field name='municipal_holiday_date'}
 
                 <fieldset class="admin-form-fields">
                     <legend class="text-l-bold">Identidade</legend>
-                    {Form->render field='primary_color'}
-                    {Form->render field='secondary_color'}
-                    {Form->render field='coat_of_arms'}
+                    {Form->field name='primary_color'}
+                    {Form->field name='secondary_color'}
+                    {Form->field name='coat_of_arms'}
                 </fieldset>
 
                 {* Style of the site (App\Core\Theme\SiteThemes): a card for each

@@ -1028,7 +1028,7 @@
   /* A short field shares the rows of its line (label, description, input,
      error), so the inputs side by side line up whatever the length of their
      descriptions. */
-  .admin-form-fields > .field-group:has(input.field, select.field):not(:has(textarea, .field-radios, [data-image-field])) {
+  .admin-form-fields > .field-group:has(input.field, select.field):not(:has(textarea, .field-choices, [data-image-field])) {
     display: grid;
     grid-column: auto;
     grid-row: span 4;
@@ -1040,7 +1040,8 @@
     grid-row: 3;
   }
 
-  .admin-form-fields > .field-group > .field-label {
+  .admin-form-fields > .field-group > .field-label,
+  .admin-form-fields > .field-group > .field-label-row {
     grid-row: 1;
   }
 
@@ -2326,15 +2327,16 @@
 
   /* Side boxes of the editor: compact groups of options (each option still
      at least 32px high to click). */
-  .admin-box .field-radios {
+  .admin-box .field-choices,
+  .admin-box .field-choices:has(input[type="radio"]) {
     gap: 0;
   }
 
-  .admin-box .field-radios .field-checkbox {
+  .admin-box .field-choices .field-checkbox {
     min-height: 32px;
   }
 
-  .admin-box .field-radios-group .field-label {
+  .admin-box fieldset.field-group > .field-label {
     margin-bottom: 4px;
   }
 
@@ -4091,31 +4093,39 @@
     box-shadow: 0 0 0 3px var(--color-neutral-900);
   }
 
-  .field-radios-group {
+  /* A list of options is a fieldset whose legend is the label of the field
+     (Form.themes.junta 'groups' => 'fieldset'). */
+  fieldset.field-group {
     border: 0;
     padding: 0;
     margin: 0;
+    min-width: 0;
   }
 
-  .field-radios {
+  /* The options of a list (Form.themes.junta 'choices'), one under the other
+     as in the field itself; the radios a little apart. */
+  .field-choices {
     display: flex;
     flex-direction: column;
+  }
+
+  .field-choices:has(input[type="radio"]) {
     gap: var(--spacing-8);
   }
 
-  .focus-picker .field-radios {
+  .focus-picker .field-choices {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .field-radios input[type="radio"] {
+  .field-choices input[type="radio"] {
     width: 20px;
     height: 20px;
     accent-color: var(--color-primary-ui);
   }
 
   /* The options of a group are plain text: the legend is the bold label. */
-  .field-radios .field-checkbox {
+  .field-choices:has(input[type="radio"]) .field-checkbox {
     font-weight: 400;
   }
 
@@ -4132,6 +4142,79 @@
     display: block;
     margin-bottom: var(--spacing-8);
     font-weight: 600;
+  }
+
+  /* "(opcional)" beside the label of a field that is not required. */
+  .field-optional {
+    font-weight: 400;
+    color: var(--color-neutral-700);
+  }
+
+  /* A field's help that would be long under the label (the element's
+     'tooltip', templates/Form/junta/field.tpl): a "?" button beside the label
+     that opens the text below it. A <details>: it works without JavaScript,
+     with the keyboard and on a touch screen, where a hover tooltip does not. */
+  .field-label-row {
+    position: relative;
+    margin-bottom: var(--spacing-8);
+  }
+
+  /* Inline: the "?" follows the last word of the label, also when it wraps. */
+  .field-label-row > .field-label {
+    display: inline;
+    margin: 0 4px 0 0;
+  }
+
+  .field-label-row > .field-tip {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  .field-tip > summary {
+    list-style: none;
+  }
+
+  .field-tip > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .field-tip-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-top: -2px;
+    border-radius: 50%;
+    color: var(--color-primary-ui);
+    cursor: pointer;
+  }
+
+  .field-tip-button:hover,
+  .field-tip[open] > .field-tip-button {
+    background: var(--color-neutral-100);
+  }
+
+  .field-tip-button:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .field-tip-text {
+    position: absolute;
+    z-index: 20;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-width: 32rem;
+    margin: 0;
+    padding: 12px var(--spacing-16);
+    border: 1px solid var(--color-neutral-300);
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+    font-size: 0.9375rem;
+    font-weight: 400;
   }
 
   .field {
@@ -4214,13 +4297,6 @@
 
   /* Forms of the Nata form builder (theme templates/Form/junta). */
   .field-group {
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* The boxes of a checkbox field (templates/Form/junta/element/checkbox.tpl),
-     one under the other as in the field itself. */
-  .field-checkboxes {
     display: flex;
     flex-direction: column;
   }

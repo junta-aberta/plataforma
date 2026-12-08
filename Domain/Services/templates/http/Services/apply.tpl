@@ -6,19 +6,19 @@
     <div class="mt-32 max-w-prose">
         {Form->open form='Services.ServiceRequest/Main'}
             <div class="flex flex-col gap-32">
-                {Form->render field='form_error'}
+                {Form->field name='form_error'}
                 <fieldset class="flex flex-col gap-24">
                     <legend class="text-l-bold">Os seus dados</legend>
-                    {Form->render field='name'}
-                    {if !$auth_user}{Form->render field='email'}{/if}
-                    {Form->render field='phone'}
+                    {Form->field name='name'}
+                    {if !$auth_user}{Form->field name='email'}{/if}
+                    {Form->field name='phone'}
                 </fieldset>
 
                 {if $field_names}
                 <fieldset class="flex flex-col gap-24">
                     <legend class="text-l-bold">Pedido</legend>
                     {foreach $field_names as $field_name}
-                    {Form->render field=$field_name}
+                    {Form->field name=$field_name}
                     {/foreach}
                 </fieldset>
                 {/if}
@@ -28,12 +28,12 @@
                     <legend class="text-l-bold">Testemunha {$number}</legend>
                     {if $number == 1}<p class="text-s-regular text-neutral-800">As testemunhas vêm à junta consigo, com o documento de identificação.{if $service->witnesses_registered} Têm de estar recenseadas nesta freguesia.{/if}</p>{/if}
                     {foreach $names as $field_name}
-                    {Form->render field=$field_name}
+                    {Form->field name=$field_name}
                     {/foreach}
                 </fieldset>
                 {/foreach}
 
-                {Form->render field='attachments'}
+                {Form->field name='attachments'}
 
                 <p class="text-s-regular text-neutral-800">Os dados do pedido só são vistos por quem o trata na junta e servem só para este pedido.</p>
                 <div>

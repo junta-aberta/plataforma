@@ -9,16 +9,15 @@ namespace App\Form;
 
 use Nata\Form\Element\Password;
 use Nata\Form\Form;
-use Nata\Routing\Router;
 
 /**
- * Base of every form of the application (NataPHP form builder, theme
+ * Base of every form of the application (NataPHP form builder; the theme is
+ * 'junta', Form.themes.junta in config/bootstrap.inc.php, with its templates in
  * templates/Form/junta).
  *
  * The forms are AJAX by default (nata.form.min.js sends them as JSON, with the
- * X-CSRF-Token header) and also work as a plain POST without JavaScript: this
- * base adds the CSRF token as a hidden field when the CsrfProtection middleware
- * gave the request one (the Form component only does it for non-AJAX forms).
+ * X-CSRF-Token header) and also work as a plain POST without JavaScript: the
+ * Form component gives every POST form its read-only _csrfToken field.
  *
  * Errors that only appear after isValid() (a refused login, the password
  * policy) are set on their element with error(); toArray() puts them back in
@@ -34,16 +33,6 @@ class App extends Form {
     public const FORM_ERROR_ELEMENT = 'form_error';
 
 /**
- * Project theme and the CSRF field.
- *
- * @return void
- */
-    public function initialize() {
-        $this->theme('junta');
-        $this->_addCsrfField();
-    }
-
-/**
  * Region of the form-level message (role="alert"), e.g. the single login
  * failure message.
  *
@@ -54,8 +43,7 @@ class App extends Form {
         return $config + [
             'type' => 'static_text',
             'name' => self::FORM_ERROR_ELEMENT,
-            'template' => 'form_error',
-            'layout' => false,
+            'layout' => 'form_error',
         ];
     }
 
@@ -106,37 +94,6 @@ class App extends Form {
         }
 
         return $state;
-    }
-
-/**
- * Hidden _csrfToken field (top-level name, as the CSRF check reads it), so
- * that the form also works as a plain POST without JavaScript. It is readOnly:
- * its value never comes from the request (the CSRF check removes the token
- * from the request data), so a form shown again after a refused submission
- * still has it.
- *
- * CONTORNO-NATAPHP-26: the view's Form helper keeps one list of the element
- * names already rendered for the whole page, and {Form->close} skips a hidden
- * element whose name is on it. The "Sair" form of the header renders its
- * _csrfToken first, so the field the Form component adds to a non-AJAX form
- * (the multipart ones) was never written and its POST was refused (403).
- * Every form gets the field here, AJAX or not, with an element name of its own
- * (the HTML name stays _csrfToken). Sentinel: tests/TestCase/View/FormHelperRenderedSentinelTest.php.
- *
- * @return void
- */
-    protected function _addCsrfField(): void {
-        $request = Router::getRequest();
-        $csrfToken = $request === null ? '' : (string)($request->params['_csrfToken'] ?? '');
-        if ($csrfToken === '') {
-            return;
-        }
-        $this->elements()->load([
-            'type' => 'hidden',
-            'name' => '_csrfToken_' . preg_replace('/[^a-z0-9_]/i', '_', (string)$this->id()),
-            'value' => $csrfToken,
-            'readOnly' => true,
-        ])->attributes()->set('name', '_csrfToken');
     }
 
 }

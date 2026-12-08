@@ -70,7 +70,7 @@ class PlatformLoginHttpTest extends HttpTestCase {
 
         $this->get(self::PLATFORM_HOST, '/verificar');
         $this->assertSame(200, $this->statusCode());
-        $this->assertMatchesRegularExpression('#<input type="text" [^>]*id="platform__code-code"[^>]*inputmode="numeric"[^>]*autocomplete="one-time-code"#', $this->body());
+        $this->assertMatchesRegularExpression('#<input id="platform__code-code"[^>]*type="text"[^>]*inputmode="numeric"[^>]*autocomplete="one-time-code"#', $this->body());
         $this->post(self::PLATFORM_HOST, '/verificar', $this->_codeData('000000'));
         $this->assertSame(200, $this->statusCode());
         $this->assertMatchesRegularExpression('#<p id="platform__code-code-error"[^>]*>\s*<span data-nata-form-error-message>Código inválido\.</span>#', $this->body());
@@ -116,7 +116,7 @@ class PlatformLoginHttpTest extends HttpTestCase {
 
         $this->get(self::PLATFORM_HOST, '/configurar-2fa');
         $this->assertSame(200, $this->statusCode());
-        $this->assertStringContainsString('class="nata form-platform__code form-default"', $this->body(), 'A plain POST (the recovery codes are shown on the page of the answer).');
+        $this->assertStringContainsString('class="nata form-platform__code"', $this->body(), 'A plain POST (the recovery codes are shown on the page of the answer).');
         $this->assertMatchesRegularExpression('#Chave: <code[^>]*>([A-Z2-7]+)</code>#', $this->body());
         preg_match('#Chave: <code[^>]*>([A-Z2-7]+)</code>#', $this->body(), $match);
 

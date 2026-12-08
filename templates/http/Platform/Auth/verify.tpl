@@ -6,7 +6,7 @@
         <div class="mt-24">
             {Form->open form='Platform/Code'}
                 <div class="flex flex-col gap-24">
-                    {Form->render field='code'}
+                    {Form->field name='code'}
                     <div><button type="submit" class="button">Verificar</button></div>
                 </div>
             {Form->close}

@@ -45,7 +45,6 @@ class Main extends App {
                 'name' => 'holder_tax_number',
                 'label' => 'NIF do titular',
                 'country' => 'pt',
-                'template' => 'text',
                 'attrs' => ['inputmode' => 'numeric', 'autocomplete' => 'off', 'maxlength' => '11'],
             ],
             [
@@ -78,7 +77,8 @@ class Main extends App {
                 'type' => 'date',
                 'name' => 'ends_on',
                 'label' => 'Fim',
-                'description' => 'Só nas concessões temporárias. A gestão avisa 90 dias antes.',
+                'description' => 'Só nas concessões temporárias.',
+                'tooltip' => 'A gestão avisa 90 dias antes.',
                 'prepend' => false,
             ],
             [

@@ -5,11 +5,11 @@
     <div class="mt-24">
         {Form->open form='Pharmacies.Pharmacy/Main'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='name'}
-                {Form->render field='address'}
-                {Form->render field='phone'}
-                {Form->render field='opening_hours'}
+                {Form->field name='form_error'}
+                {Form->field name='name'}
+                {Form->field name='address'}
+                {Form->field name='phone'}
+                {Form->field name='opening_hours'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="{$content_url}" class="button button-secondary">Cancelar</a>

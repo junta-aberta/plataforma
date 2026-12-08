@@ -92,6 +92,40 @@
 }());
 
 /*
+ * Help of a form field ("?" beside the label, details.field-tip of
+ * templates/Form/junta/field.tpl): it works without JavaScript; here, Escape
+ * closes it (focus back on its button) and a click outside closes it.
+ */
+(function () {
+    'use strict';
+
+    function openTips() {
+        return Array.prototype.slice.call(document.querySelectorAll('details.field-tip[open]'));
+    }
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape') {
+            return;
+        }
+        openTips().forEach(function (tip) {
+            var hadFocus = tip.contains(document.activeElement);
+            tip.open = false;
+            if (hadFocus) {
+                tip.querySelector('summary').focus();
+            }
+        });
+    });
+
+    document.addEventListener('click', function (event) {
+        openTips().forEach(function (tip) {
+            if (!tip.contains(event.target)) {
+                tip.open = false;
+            }
+        });
+    });
+}());
+
+/*
  * Main menu of the public site (templates/http/layout.tpl). The groups are
  * <details> and work without JavaScript; here: only one group open at a time,
  * Escape closes the open group (focus back on its summary) or the menu of the

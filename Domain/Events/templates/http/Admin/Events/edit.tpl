@@ -5,13 +5,13 @@
     <div class="mt-24">
         {Form->open form='Events.Event/Main'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='title'}
-                {Form->render field='kind'}
-                {Form->render field='location'}
-                {Form->render field='starts_at'}
-                {Form->render field='ends_at'}
-                {Form->render field='description'}
+                {Form->field name='form_error'}
+                {Form->field name='title'}
+                {Form->field name='kind'}
+                {Form->field name='location'}
+                {Form->field name='starts_at'}
+                {Form->field name='ends_at'}
+                {Form->field name='description'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="{$content_url}" class="button button-secondary">Cancelar</a>

@@ -6,9 +6,9 @@
     <div class="mt-24">
         {Form->open form='Pharmacies.PharmacySettings/Main'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='source_name'}
-                {Form->render field='source_url'}
+                {Form->field name='form_error'}
+                {Form->field name='source_name'}
+                {Form->field name='source_url'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="/gestao/farmacias" class="button button-secondary">Cancelar</a>

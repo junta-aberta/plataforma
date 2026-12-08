@@ -59,7 +59,7 @@ class Main extends App {
                 'type' => 'select',
                 'name' => 'status',
                 'label' => 'Estado',
-                'description' => 'Passa a «Ocupada» ao registar uma inumação numa sepultura livre.',
+                'tooltip' => 'Passa a «Ocupada» ao registar uma inumação numa sepultura livre.',
                 'required' => true,
                 'options' => CemeteryPlots::STATUSES,
             ],

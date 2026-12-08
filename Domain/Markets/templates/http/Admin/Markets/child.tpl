@@ -9,9 +9,9 @@
     <div class="mt-24">
         {Form->open form=$form_name}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
+                {Form->field name='form_error'}
                 {foreach $fields as $field}
-                {Form->render field=$field}
+                {Form->field name=$field}
                 {/foreach}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">{$button|escape}</button>

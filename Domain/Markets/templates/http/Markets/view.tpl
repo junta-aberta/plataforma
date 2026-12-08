@@ -35,14 +35,14 @@
             <div class="mt-24">
                 {Form->open form='Markets.MarketApplication/Main'}
                     <div class="flex flex-col gap-24">
-                        {Form->render field='form_error'}
-                        {Form->render field='name'}
-                        {Form->render field='business_name'}
-                        {Form->render field='email'}
-                        {Form->render field='phone'}
-                        {Form->render field='tax_number'}
-                        {Form->render field='product'}
-                        {Form->render field='description'}
+                        {Form->field name='form_error'}
+                        {Form->field name='name'}
+                        {Form->field name='business_name'}
+                        {Form->field name='email'}
+                        {Form->field name='phone'}
+                        {Form->field name='tax_number'}
+                        {Form->field name='product'}
+                        {Form->field name='description'}
                         <p class="text-s-regular text-neutral-800">Os seus dados só são usados pela junta para decidir a candidatura e falar consigo sobre a feira.</p>
                         <div>
                             <button type="submit" class="button">Enviar candidatura</button>

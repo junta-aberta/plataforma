@@ -41,13 +41,13 @@
         <div class="mt-24">
             {Form->open form='Allotments.AllotmentApplication/Main'}
                 <div class="flex flex-col gap-24">
-                    {Form->render field='form_error'}
-                    {Form->render field='garden_id'}
-                    {Form->render field='name'}
-                    {Form->render field='email'}
-                    {Form->render field='phone'}
-                    {Form->render field='address'}
-                    {Form->render field='motivation'}
+                    {Form->field name='form_error'}
+                    {Form->field name='garden_id'}
+                    {Form->field name='name'}
+                    {Form->field name='email'}
+                    {Form->field name='phone'}
+                    {Form->field name='address'}
+                    {Form->field name='motivation'}
                     <p class="text-s-regular text-neutral-800">Os seus dados só são usados pela junta para gerir a lista de espera e os talhões.</p>
                     <div>
                         <button type="submit" class="button">Entrar na lista de espera</button>

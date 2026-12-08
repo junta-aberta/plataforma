@@ -75,7 +75,7 @@ class DirectoryHttpTest extends HttpTestCase {
         $this->assertStringNotContainsString('id="home-directory"', $this->body());
 
         $this->get(self::HOST, '/gestao/diretorio/nova');
-        $this->assertMatchesRegularExpression('/name="directory_entry__main\[published\]\[\]" value="1" checked/', $this->body());
+        $this->assertMatchesRegularExpression('/name="directory_entry__main\[published\]\[\]" type="checkbox" value="1" checked/', $this->body());
 
         // A web address must be http(s): never javascript: nor any other scheme.
         $this->post(self::HOST, '/gestao/diretorio/nova', [self::FORM => ['website' => 'ftp://farmacia.example'] + $this->_entry('Farmácia Central', 'pharmacy', '1', '1')]);

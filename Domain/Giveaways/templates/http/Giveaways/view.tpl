@@ -25,8 +25,8 @@
                 <div class="mt-16">
                     {Form->open form='Giveaways.GiveawayContact/Main'}
                         <div class="flex flex-col gap-24">
-                            {Form->render field='form_error'}
-                            {Form->render field='message'}
+                            {Form->field name='form_error'}
+                            {Form->field name='message'}
                             <div><button type="submit" class="button">Enviar mensagem</button></div>
                         </div>
                     {Form->close}

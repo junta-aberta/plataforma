@@ -72,7 +72,7 @@ class Settings extends App {
                 'type' => 'select',
                 'name' => 'municipal_holiday_rule',
                 'label' => 'Feriado municipal',
-                'description' => 'Conta para os prazos em dias úteis da caixa de pedidos quando a instalação não usa o Calendas.',
+                'tooltip' => 'Conta para os prazos em dias úteis da caixa de pedidos quando a instalação não usa o Calendas.',
                 'options' => ['' => 'Não definido', 'fixed' => 'Numa data fixa'] +Holidays::MOVABLE_MUNICIPAL,
             ],
             [
@@ -87,7 +87,8 @@ class Settings extends App {
                 'type' => 'color',
                 'name' => 'primary_color',
                 'label' => 'Cor principal',
-                'description' => 'Cabeçalho do site e botões. Se o contraste não chegar ao nível AA, o site usa um tom próximo que chega.',
+                'description' => 'Cabeçalho do site e botões.',
+                'tooltip' => 'Se o contraste não chegar ao nível AA, o site usa um tom próximo que chega.',
                 'required' => true,
             ],
             [

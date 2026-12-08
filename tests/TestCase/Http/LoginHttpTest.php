@@ -217,8 +217,7 @@ class LoginHttpTest extends HttpTestCase {
             $this->post(self::HOST, '/entrar', $this->_loginData($email, $password));
             $this->assertSame(200, $this->statusCode(), $case);
             $this->assertStringContainsString(LoginService::FAILURE_MESSAGE, $this->body(), $case);
-            $pages[$case] = str_replace($email, '', $this->body());
-        }
+            $pages[$case] = str_replace($email, '', $this->body());        }
         $this->assertCount(1, array_unique($pages), 'The pages differ only in the email typed.');
         $this->get(self::HOST, '/gestao');
         $this->assertSame(302, $this->statusCode(), 'No failure logged in.');
@@ -388,13 +387,13 @@ class LoginHttpTest extends HttpTestCase {
         $page = $this->body();
         foreach (['auth__login-email' => 'username', 'auth__login-password' => 'current-password'] as $inputId => $autocomplete) {
             $this->assertStringContainsString('<label for="' . $inputId . '" class="field-label">', $page);
-            $this->assertMatchesRegularExpression('#<input [^>]*id="' . $inputId . '"[^>]*autocomplete="' . $autocomplete . '"[^>]*required="required"[^>]*aria-describedby="' . $inputId . '-error"#', $page);
+            $this->assertMatchesRegularExpression('#<input [^>]*id="' . $inputId . '"[^>]*autocomplete="' . $autocomplete . '"[^>]*required[^>]*aria-describedby="' . $inputId . '-error"#', $page);
             $this->assertStringContainsString('id="' . $inputId . '-error"', $page);
         }
         $this->assertStringContainsString('<span class="field-required" aria-hidden="true"> *</span>', $page);
         $this->assertStringNotContainsString('placeholder=', $page);
         $this->assertMatchesRegularExpression('#<div id="auth__login-form_error-error" role="alert"#', $page, 'The alert region is in the page before any message.');
-        $this->assertStringContainsString('class="nata form-auth__login form-default form-ajax"', $page, 'AJAX form of nata.form.js.');
+        $this->assertStringContainsString('class="nata form-auth__login form-ajax"', $page, 'AJAX form of nata.form.js.');
         $this->assertStringContainsString('src="/nata/nata.form.min.js', $page);
         $this->assertStringContainsString('src="/i18n/pt.js', $page);
 
@@ -402,7 +401,7 @@ class LoginHttpTest extends HttpTestCase {
         $this->post(self::HOST, '/entrar', $this->_loginData('', 'qualquer palavra-passe'));
         $this->assertSame(200, $this->statusCode());
         $this->assertMatchesRegularExpression('#<input [^>]*id="auth__login-email"[^>]*aria-invalid="true"#', $this->body());
-        $this->assertMatchesRegularExpression('#<p id="auth__login-email-error" class="nata-field-error field-error nata-field-error--visible">\s*<span data-nata-form-error-message>[^<]+</span>#', $this->body());
+        $this->assertMatchesRegularExpression('#<p id="auth__login-email-error" class="[^"]*\bnata-field-error--visible\b[^"]*">\s*<span data-nata-form-error-message>[^<]+</span>#', $this->body());
 
         // The single failure message: in the alert region, shown, without marking a field.
         $this->post(self::HOST, '/entrar', $this->_loginData('funcionario@exemplo.pt', 'errada errada errada'));
@@ -410,7 +409,7 @@ class LoginHttpTest extends HttpTestCase {
         $this->assertMatchesRegularExpression('#<div id="auth__login-form_error-error" role="alert" class="form-alert nata-field-error nata-field-error--visible">\s*<span data-nata-form-error-message>' . preg_quote(LoginService::FAILURE_MESSAGE, '#') . '</span>#', $this->body());
         $this->assertStringNotContainsString('aria-invalid', $this->body());
         $this->assertStringNotContainsString('errada errada errada', $this->body(), 'The password is never shown again.');
-        $this->assertMatchesRegularExpression('#name="_csrfToken" value="' . preg_quote($this->csrfToken(), '#') . '"#', $this->body(), 'The form shown again keeps the CSRF token.');
+        $this->assertMatchesRegularExpression('#name="_csrfToken" type="hidden" value="' . preg_quote($this->csrfToken(), '#') . '"#', $this->body(), 'The form shown again keeps the CSRF token.');
     }
 
 /**
@@ -443,7 +442,7 @@ class LoginHttpTest extends HttpTestCase {
 
         $this->get(self::HOST, $path);
         $this->assertSame(200, $this->statusCode());
-        $this->assertMatchesRegularExpression('#<input type="hidden" [^>]*autocomplete="username"[^>]*value="nova@exemplo.pt"#', $this->body());
+        $this->assertMatchesRegularExpression('#<input [^>]*type="hidden" value="nova@exemplo.pt"[^>]*autocomplete="username"#', $this->body());
         $this->assertSame(2, substr_count($this->body(), 'autocomplete="new-password"'));
 
         $this->post(self::HOST, $path, $this->_setPasswordData('curta', 'curta'));

@@ -5,10 +5,10 @@
     <div class="mt-24">
         {Form->open form='Street/Main'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='name'}
-                {Form->render field='postal_code'}
-                {Form->render field='locality'}
+                {Form->field name='form_error'}
+                {Form->field name='name'}
+                {Form->field name='postal_code'}
+                {Form->field name='locality'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="{$content_url}" class="button button-secondary">Cancelar</a>

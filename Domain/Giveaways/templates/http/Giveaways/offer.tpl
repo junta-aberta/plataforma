@@ -7,12 +7,12 @@
         <div class="mt-32">
             {Form->open form='Giveaways.GiveawayItem/Main'}
                 <div class="flex flex-col gap-24">
-                    {Form->render field='form_error'}
-                    {Form->render field='title'}
-                    {Form->render field='category'}
-                    {Form->render field='description'}
-                    {Form->render field='photo'}
-                    {Form->render field='place'}
+                    {Form->field name='form_error'}
+                    {Form->field name='title'}
+                    {Form->field name='category'}
+                    {Form->field name='description'}
+                    {Form->field name='photo'}
+                    {Form->field name='place'}
                     <p class="text-s-regular text-neutral-800">Só se oferecem objetos: nada de venda, animais, medicamentos, armas ou alimentos abertos. A junta pode retirar um anúncio que não cumpra as regras.</p>
                     <div><button type="submit" class="button">Publicar</button></div>
                 </div>

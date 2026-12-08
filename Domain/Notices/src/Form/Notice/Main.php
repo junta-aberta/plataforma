@@ -55,7 +55,7 @@ class Main extends App {
                 'label' => 'Quando acontece: início',
                 'description' => 'O dia e a hora do que o aviso anuncia (por exemplo, do corte de água), em destaque no aviso. Vazio se o aviso não tem data.',
                 'timezone' => 'Europe/Lisbon',
-                'format' => 'Y-m-d\TH:i',
+                'dateFormat' => 'Y-m-d\TH:i',
                 'prepend' => false,
             ],
             [
@@ -64,7 +64,7 @@ class Main extends App {
                 'label' => 'Quando acontece: fim',
                 'description' => 'Vazio se é um só momento.',
                 'timezone' => 'Europe/Lisbon',
-                'format' => 'Y-m-d\TH:i',
+                'dateFormat' => 'Y-m-d\TH:i',
                 'prepend' => false,
             ],
             [
@@ -73,7 +73,7 @@ class Main extends App {
                 'label' => 'Publicar desde',
                 'description' => 'Quando o aviso aparece no site. Vazio: desde já.',
                 'timezone' => 'Europe/Lisbon',
-                'format' => 'Y-m-d\TH:i',
+                'dateFormat' => 'Y-m-d\TH:i',
                 'prepend' => false,
             ],
             [
@@ -82,7 +82,7 @@ class Main extends App {
                 'label' => 'Publicar até',
                 'description' => 'Quando o aviso deixa de aparecer no site. Vazio: até ser apagado.',
                 'timezone' => 'Europe/Lisbon',
-                'format' => 'Y-m-d\TH:i',
+                'dateFormat' => 'Y-m-d\TH:i',
                 'prepend' => false,
             ],
         ]);

@@ -5,13 +5,13 @@
     <div class="mt-24">
         {Form->open form='Cemetery.Cemetery/Main'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='name'}
-                {Form->render field='address'}
+                {Form->field name='form_error'}
+                {Form->field name='name'}
+                {Form->field name='address'}
                 {if $entity->id}<p class="text-m-regular">O horário, os dias especiais e os feriados estão em <a href="{$content_url}/{$entity->id}/horario">Horário do cemitério</a>.</p>{/if}
-                {Form->render field='description'}
-                {Form->render field='search_enabled'}
-                {Form->render field='published'}
+                {Form->field name='description'}
+                {Form->field name='search_enabled'}
+                {Form->field name='published'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="{$content_url}" class="button button-secondary">Cancelar</a>

@@ -7,13 +7,13 @@
             <div class="mt-32 max-w-prose">
                 {Form->open form='Requests.ContactRequest/Send'}
                     <div class="flex flex-col gap-24">
-                        {Form->render field='form_error'}
-                        {Form->render field='type'}
-                        {Form->render field='subject'}
-                        {Form->render field='message'}
-                        {Form->render field='name'}
-                        {Form->render field='email'}
-                        {Form->render field='phone'}
+                        {Form->field name='form_error'}
+                        {Form->field name='type'}
+                        {Form->field name='subject'}
+                        {Form->field name='message'}
+                        {Form->field name='name'}
+                        {Form->field name='email'}
+                        {Form->field name='phone'}
                         <p class="text-s-regular text-neutral-800">Os seus dados só são usados pela junta para lhe responder.</p>
                         <div>
                             <button type="submit" class="button">Enviar</button>

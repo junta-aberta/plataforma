@@ -66,7 +66,8 @@ class Main extends App {
                 'type' => 'text',
                 'name' => 'fee',
                 'label' => 'Taxa por banca',
-                'description' => 'Só informação; paga-se na junta. Por exemplo: 5,00 € por dia.',
+                'description' => 'Por exemplo: 5,00 € por dia.',
+                'tooltip' => 'Só informação; paga-se na junta.',
                 'maxLength' => 150,
             ],
             [

@@ -213,7 +213,7 @@ class IssuesHttpTest extends HttpTestCase {
  */
     public function testPhotosSentByTheUploader(): void {
         $this->get(self::HOST, '/ocorrencias/nova');
-        $this->assertStringContainsString('class="form-file-uploader', $this->body());
+        $this->assertMatchesRegularExpression('/class="[^"]*\bform-file-uploader\b/', $this->body());
         $first = $this->uploadToField(self::HOST, self::FORM . '-photos', ['name' => 'buraco.png', 'type' => 'image/png', 'content' => base64_decode(self::PNG)]);
         $second = $this->uploadToField(self::HOST, self::FORM . '-photos', ['name' => 'passeio.png', 'type' => 'image/png', 'content' => base64_decode(self::PNG) . "\0"]);
         $this->assertSame('uploads_' . $this->_tenant->id, $first['store']);

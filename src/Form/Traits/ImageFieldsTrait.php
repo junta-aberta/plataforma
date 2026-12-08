@@ -101,7 +101,8 @@ trait ImageFieldsTrait {
  * @return void
  */
     public function imageExists(): void {
-        $this->elements()->get('image')->attrs()->set('data-choose', 'Escolher outra imagem');
+        $element = $this->elements()->get('image');
+        $element->widgetOptions(['choose' => 'Escolher outra imagem'] + (array)$element->widgetOptions());
     }
 
 }

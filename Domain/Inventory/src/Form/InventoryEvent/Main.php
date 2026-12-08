@@ -58,7 +58,8 @@ class Main extends App {
                 'type' => 'date',
                 'name' => 'next_due_on',
                 'label' => 'Próxima manutenção ou inspeção',
-                'description' => 'Opcional. A gestão avisa quando a data se aproxima.',
+                'description' => 'Opcional.',
+                'tooltip' => 'A gestão avisa quando a data se aproxima.',
                 'prepend' => false,
             ],
         ]);

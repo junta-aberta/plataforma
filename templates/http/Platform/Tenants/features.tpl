@@ -6,8 +6,8 @@
     <div class="mt-32 max-w-prose">
         {Form->open form='Platform/Features'}
             <div class="flex flex-col gap-24">
-                {Form->render field='form_error'}
-                {Form->render field='features'}
+                {Form->field name='form_error'}
+                {Form->field name='features'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="/freguesias/{$tenant->id}" class="button button-secondary">Cancelar</a>

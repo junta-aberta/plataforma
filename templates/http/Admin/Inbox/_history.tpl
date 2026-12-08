@@ -28,8 +28,8 @@
                 <h3 class="inbox-compose-heading" data-tab-heading>Responder ao freguês</h3>
                 {Form->open form='Inbox/Message'}
                     <div class="inbox-compose-fields">
-                        {Form->render field='form_error'}
-                        {Form->render field='body'}
+                        {Form->field name='form_error'}
+                        {Form->field name='body'}
                         <div><button type="submit" class="button">Enviar ao freguês</button></div>
                     </div>
                 {Form->close}
@@ -38,8 +38,8 @@
                 <h3 class="inbox-compose-heading" data-tab-heading>Nota interna</h3>
                 {Form->open form='Inbox/Note'}
                     <div class="inbox-compose-fields">
-                        {Form->render field='form_error'}
-                        {Form->render field='body'}
+                        {Form->field name='form_error'}
+                        {Form->field name='body'}
                         <div><button type="submit" class="button button-secondary">Guardar nota</button></div>
                     </div>
                 {Form->close}

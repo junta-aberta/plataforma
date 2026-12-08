@@ -75,7 +75,7 @@ class Main extends App {
                 'description' => 'Aparece nas listas de notícias e quando a notícia é partilhada.',
                 'maxLength' => 200,
                 'rows' => 3,
-                'template' => 'textarea_counter',
+                'widget' => 'textarea_counter',
             ],
             [
                 'type' => 'radio',
@@ -129,7 +129,7 @@ class Main extends App {
                 'label' => 'Ponto de interesse da imagem',
                 'options' => ImageFieldsTrait::$imageFocusOptions,
                 'required' => false,
-                'template' => 'focus_point',
+                'layout' => 'focus_point',
             ],
             [
                 'type' => 'checkbox',
@@ -138,7 +138,7 @@ class Main extends App {
                 'options' => [1 => 'Remover'],
                 'multiple' => false,
                 'required' => false,
-                'template' => 'toggle_button',
+                'layout' => 'toggle_button',
             ],
             [
                 'type' => 'checkbox',
@@ -148,7 +148,7 @@ class Main extends App {
                 'options' => [1 => 'Destacar na página inicial'],
                 'multiple' => false,
                 'required' => false,
-                'template' => 'checkbox_described',
+                'layout' => 'checkbox_described',
             ],
             [
                 'type' => 'select',

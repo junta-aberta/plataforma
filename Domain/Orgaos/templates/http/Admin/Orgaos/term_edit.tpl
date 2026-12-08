@@ -5,11 +5,11 @@
     <div class="mt-24">
         {Form->open form='Orgaos.OfficeTerm/Main'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='name'}
-                {Form->render field='starts_on'}
-                {Form->render field='ends_on'}
-                {if $can_copy}{Form->render field='copy_members'}{/if}
+                {Form->field name='form_error'}
+                {Form->field name='name'}
+                {Form->field name='starts_on'}
+                {Form->field name='ends_on'}
+                {if $can_copy}{Form->field name='copy_members'}{/if}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="/gestao/orgaos" class="button button-secondary">Cancelar</a>

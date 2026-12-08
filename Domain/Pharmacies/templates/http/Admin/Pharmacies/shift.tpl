@@ -5,11 +5,11 @@
     <div class="mt-24">
         {Form->open form='Pharmacies.PharmacyShift/Main'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='pharmacy_id'}
-                {Form->render field='starts_on'}
-                {Form->render field='ends_on'}
-                {Form->render field='notes'}
+                {Form->field name='form_error'}
+                {Form->field name='pharmacy_id'}
+                {Form->field name='starts_on'}
+                {Form->field name='ends_on'}
+                {Form->field name='notes'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="/gestao/farmacias" class="button button-secondary">Cancelar</a>

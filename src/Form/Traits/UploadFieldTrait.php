@@ -17,7 +17,7 @@ use App\Core\Files\Uploads;
  * The controller reads it with App\Core\Files\Uploads::fromForm() and stores
  * it as a file of the tenant.
  *
- * The theme's upload.tpl draws it as the dashed box ("Escolher ficheiro") and
+ * The theme's widget/upload.tpl draws it as the dashed box ("Escolher ficheiro") and
  * adds, for a browser without JavaScript, a plain file input of the same name:
  * the form must allow files and not be AJAX (allowFiles(true), ajax(false)).
  * The element is never 'required' (without JavaScript its value is empty):
@@ -62,12 +62,12 @@ trait UploadFieldTrait {
             'max' => $maxFiles,
             'multiple' => $maxFiles > 1,
             'importToRepositoryOnSubmittion' => false,
-            'attrs' => [
-                'data-choose' => $options['choose'],
-                'data-icon' => $options['icon'],
-                'data-hint' => $hint,
-                'data-required-marker' => $options['required'] ? '1' : '',
-                'data-fallback-accept' => Uploads::acceptAttribute($types),
+            'showRequired' => $options['required'],
+            'widgetOptions' => [
+                'choose' => $options['choose'],
+                'icon' => $options['icon'],
+                'hint' => $hint,
+                'fallbackAccept' => Uploads::acceptAttribute($types),
             ],
         ];
     }
@@ -88,14 +88,15 @@ trait UploadFieldTrait {
         if (!isset($current['name']) && !isset($current['image'])) {
             return;
         }
-        $attributes = $this->elements()->get($field)->attrs();
-        $attributes->set('data-required-marker', '');
-        $attributes->set('data-choose', $chooseOther ?? 'Escolher outro ficheiro');
+        $element = $this->elements()->get($field);
+        $element->showRequired(false);
+        $widgetOptions = ['choose' => $chooseOther ?? 'Escolher outro ficheiro'] + (array)$element->widgetOptions();
         if (isset($current['image']) && !str_starts_with($current['image'], '/') && !str_starts_with($current['image'], 'http')) {
             $current['image'] = '/' . $current['image'];
         }
         foreach (['name', 'url', 'info', 'image', 'alt'] as $key) {
-            $attributes->set('data-current-' . $key, (string)($current[$key] ?? ''));
+            $widgetOptions['current' . ucfirst($key)] = (string)($current[$key] ?? '');
         }
+        $element->widgetOptions($widgetOptions);
     }
 }

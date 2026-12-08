@@ -51,7 +51,7 @@ class Main extends App {
                 'type' => 'checkbox',
                 'name' => 'search_enabled',
                 'label' => 'Pesquisa no site',
-                'description' => 'Qualquer pessoa pode procurar pelo nome onde está sepultado alguém: aparecem o nome, os anos de nascimento e de morte e a sepultura. Os titulares das concessões nunca aparecem.',
+                'tooltip' => 'Qualquer pessoa pode procurar pelo nome onde está sepultado alguém: aparecem o nome, os anos de nascimento e de morte e a sepultura. Os titulares das concessões nunca aparecem.',
                 'options' => [1 => 'Permitir procurar onde está sepultada uma pessoa'],
             ],
             [

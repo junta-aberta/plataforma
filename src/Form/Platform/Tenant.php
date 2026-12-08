@@ -104,7 +104,8 @@ class Tenant extends App {
                 'type' => 'color',
                 'name' => 'primary_color',
                 'label' => 'Cor principal',
-                'description' => 'Cabeçalho do site e botões. Se o contraste não chegar ao nível AA, o site usa um tom próximo que chega.',
+                'description' => 'Cabeçalho do site e botões.',
+                'tooltip' => 'Se o contraste não chegar ao nível AA, o site usa um tom próximo que chega.',
                 'required' => true,
             ],
             [

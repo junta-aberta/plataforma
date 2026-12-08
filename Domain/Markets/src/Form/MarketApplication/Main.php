@@ -62,7 +62,6 @@ class Main extends App {
                 'label' => 'NIF',
                 'description' => 'Opcional. A junta pode pedi-lo para emitir o recibo da taxa.',
                 'country' => 'pt',
-                'template' => 'text',
                 'attrs' => ['inputmode' => 'numeric', 'autocomplete' => 'off', 'maxlength' => '11'],
             ],
             [

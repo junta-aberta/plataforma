@@ -8,10 +8,10 @@
     <div class="mt-32 max-w-prose">
         {Form->open form='User/Staff'}
             <div class="flex flex-col gap-24">
-                {Form->render field='form_error'}
-                {Form->render field='name'}
-                {Form->render field='email'}
-                {Form->render field='role'}
+                {Form->field name='form_error'}
+                {Form->field name='name'}
+                {Form->field name='email'}
+                {Form->field name='role'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Enviar o convite</button>
                     <a href="/freguesias/{$tenant->id}" class="button button-secondary">Cancelar</a>

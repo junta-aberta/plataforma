@@ -5,18 +5,18 @@
     <div class="mt-24">
         {Form->open form='Directory.DirectoryEntry/Main'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='category'}
-                {Form->render field='name'}
-                {Form->render field='description'}
-                {Form->render field='address'}
-                {Form->render field='phone'}
-                {Form->render field='email'}
-                {Form->render field='website'}
-                {Form->render field='opening_hours'}
-                {Form->render field='position'}
-                {Form->render field='on_home'}
-                {Form->render field='published'}
+                {Form->field name='form_error'}
+                {Form->field name='category'}
+                {Form->field name='name'}
+                {Form->field name='description'}
+                {Form->field name='address'}
+                {Form->field name='phone'}
+                {Form->field name='email'}
+                {Form->field name='website'}
+                {Form->field name='opening_hours'}
+                {Form->field name='position'}
+                {Form->field name='on_home'}
+                {Form->field name='published'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="{$content_url}" class="button button-secondary">Cancelar</a>

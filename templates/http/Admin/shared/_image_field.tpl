@@ -14,16 +14,16 @@
     {/if}
     {if $image_warning}<p class="field-warning">{$image_warning|escape}</p>{/if}
     <div class="flex flex-col gap-8">
-        {Form->render field='image'}
+        {Form->field name='image'}
         <p class="field-description">Para {$image_large_use|escape}, pelo menos {$image_large_min.width} × {$image_large_min.height} píxeis, na horizontal; mais pequena, aparece só em tamanho pequeno.</p>
         <p class="field-warning" data-image-size-warning aria-live="polite" hidden></p>
     </div>
-    {Form->render field='image_alt'}
-    {Form->render field='image_decorative'}
+    {Form->field name='image_alt'}
+    {Form->field name='image_decorative'}
     <fieldset class="focus-picker" aria-describedby="image-focus-description">
         <legend class="field-label">Ponto de interesse</legend>
         <p id="image-focus-description" class="field-description">A parte da imagem que fica sempre à vista quando é recortada (miniaturas, grelha, destaque grande).</p>
-        {Form->render field='image_focus'}
+        {Form->field name='image_focus'}
     </fieldset>
-    {if $current_image}{Form->render field='remove_image'}{/if}
+    {if $current_image}{Form->field name='remove_image'}{/if}
 </fieldset>

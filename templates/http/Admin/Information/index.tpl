@@ -6,36 +6,36 @@
     <div class="mt-24">
         {Form->open form='Tenant/Information'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
+                {Form->field name='form_error'}
                 <fieldset class="admin-form-fields">
                     <legend class="text-l-bold">Declaração de acessibilidade</legend>
-                    {Form->render field='accessibility_status'}
-                    {Form->render field='accessibility_evaluated_on'}
-                    {Form->render field='accessibility_issues'}
+                    {Form->field name='accessibility_status'}
+                    {Form->field name='accessibility_evaluated_on'}
+                    {Form->field name='accessibility_issues'}
                     <p class="field-description">O Observatório Português da Acessibilidade Web considera a declaração completa com, pelo menos, uma avaliação automática e uma avaliação manual, cada uma com a ligação para o seu relatório.</p>
                     {foreach $evaluation_kinds as $kind => $definition}
                     <fieldset class="admin-form-fields panel">
                         <legend class="text-m-bold">{$definition.title|escape}{if !$definition.required} (recomendado){/if}</legend>
-                        {Form->render field="`$kind`_date"}
-                        {Form->render field="`$kind`_report_url"}
-                        {Form->render field="`$kind`_report_title"}
+                        {Form->field name="`$kind`_date"}
+                        {Form->field name="`$kind`_report_url"}
+                        {Form->field name="`$kind`_report_title"}
                         {foreach $definition.fields as $field => $name}
-                        {Form->render field="`$kind`_`$field`"}
+                        {Form->field name="`$kind`_`$field`"}
                         {/foreach}
                     </fieldset>
                     {/foreach}
-                    {Form->render field='accessibility_seal'}
-                    {Form->render field='accessibility_evidence'}
+                    {Form->field name='accessibility_seal'}
+                    {Form->field name='accessibility_evidence'}
                 </fieldset>
                 <fieldset class="admin-form-fields">
                     <legend class="text-l-bold">Política de privacidade</legend>
-                    {Form->render field='privacy_dpo_name'}
-                    {Form->render field='privacy_dpo_email'}
-                    {Form->render field='privacy_notes'}
+                    {Form->field name='privacy_dpo_name'}
+                    {Form->field name='privacy_dpo_email'}
+                    {Form->field name='privacy_notes'}
                 </fieldset>
                 <fieldset class="admin-form-fields">
                     <legend class="text-l-bold">Livro de reclamações</legend>
-                    {Form->render field='complaints_book_url'}
+                    {Form->field name='complaints_book_url'}
                 </fieldset>
                 <div><button type="submit" class="button">Guardar</button></div>
             </div>

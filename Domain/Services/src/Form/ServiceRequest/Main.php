@@ -68,7 +68,7 @@ class Main extends App {
             'type' => 'text',
             'name' => 'phone',
             'label' => 'Telefone',
-            'description' => 'Opcional, se preferir que a junta lhe ligue.',
+            'description' => 'Opcional. Se preferir que a junta lhe ligue.',
             'maxLength' => 30,
             'attrs' => ['autocomplete' => 'tel', 'inputmode' => 'tel'],
         ];
@@ -153,7 +153,6 @@ class Main extends App {
                 return $element + [
                     'type' => 'fiscalId',
                     'country' => 'pt',
-                    'template' => 'text',
                     'attrs' => ['inputmode' => 'numeric', 'autocomplete' => 'off', 'maxlength' => '11'],
                 ];
             default:
@@ -178,7 +177,6 @@ class Main extends App {
             return $element + [
                 'type' => 'fiscalId',
                 'country' => 'pt',
-                'template' => 'text',
                 'attrs' => ['inputmode' => 'numeric', 'autocomplete' => 'off', 'maxlength' => '11'],
             ];
         }

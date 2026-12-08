@@ -5,13 +5,13 @@
     <div class="mt-24">
         {Form->open form='Cemetery.Plot/Main'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='cemetery_id'}
-                {Form->render field='section'}
-                {Form->render field='number'}
-                {Form->render field='type'}
-                {Form->render field='status'}
-                {Form->render field='notes'}
+                {Form->field name='form_error'}
+                {Form->field name='cemetery_id'}
+                {Form->field name='section'}
+                {Form->field name='number'}
+                {Form->field name='type'}
+                {Form->field name='status'}
+                {Form->field name='notes'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="{if $entity->id}/gestao/cemiterio/sepulturas/{$entity->id}{else}/gestao/cemiterio{/if}" class="button button-secondary">Cancelar</a>

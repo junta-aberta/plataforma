@@ -10,9 +10,9 @@
     <div class="mt-24">
         {Form->open form='Outages.EredesSettings/Main'}
             <div class="admin-form-fields">
-                {Form->render field='form_error'}
-                {Form->render field='municipality'}
-                {Form->render field='parish'}
+                {Form->field name='form_error'}
+                {Form->field name='municipality'}
+                {Form->field name='parish'}
                 {if $parishes}
                 <datalist id="eredes-parishes">
                     {foreach $parishes as $parish}
