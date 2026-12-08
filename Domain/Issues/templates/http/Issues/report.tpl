@@ -24,12 +24,7 @@
                     </div>
                 </fieldset>
 
-                <div class="field-group">
-                    <label for="issue-photos" class="field-label">Fotografias</label>
-                    <p id="issue-photos-description" class="field-description">Opcional. Até {$max_photos} fotografias ({$photo_types}, até {$max_photo_megabytes} MB cada). Evite que se vejam caras ou matrículas.</p>
-                    <input type="file" id="issue-photos" name="photos[]" multiple accept="{$photo_accept|escape}" class="field-file" aria-describedby="issue-photos-description issue-photos-error"{if $photo_error} aria-invalid="true"{/if}>
-                    <p id="issue-photos-error" class="field-error">{if $photo_error}{$photo_error|escape}{/if}</p>
-                </div>
+                {Form->render field='photos'}
 
                 <fieldset class="flex flex-col gap-24">
                     <legend class="text-l-bold">Contacto</legend>

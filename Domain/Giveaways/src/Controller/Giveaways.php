@@ -115,13 +115,6 @@ class Giveaways extends App {
     public function offer() {
         $this->_title('Oferecer um objeto');
         $user = $this->getAuthUser();
-        $maxBytes = (int)Configure::read('Giveaways.maxPhotoBytes');
-        $this->set([
-            'photo_accept' => Uploads::acceptAttribute(Uploads::IMAGES),
-            'photo_types' => Uploads::typeList(Uploads::IMAGES),
-            'max_photo_megabytes' => intdiv($maxBytes, 1024 * 1024),
-            'photo_error' => null,
-        ]);
         $form = $this->Form->get('Giveaways.GiveawayItem/Main', ['action' => '/dar-e-receber/oferecer']);
         if (!$form->isValid()) {
             return null;
@@ -138,9 +131,9 @@ class Giveaways extends App {
 
             return null;
         }
-        $photo = new Uploads('photo', Uploads::IMAGES, 1, $maxBytes);
+        $photo = Uploads::fromForm($form, 'photo', Uploads::IMAGES, 1, (int)Configure::read('Giveaways.maxPhotoBytes'));
         if ($photo->error() !== null) {
-            $this->set('photo_error', $photo->error());
+            $form->fieldError('photo', (string)$photo->error());
 
             return null;
         }

@@ -170,6 +170,47 @@ class DocumentsHttpTest extends HttpTestCase {
     }
 
 /**
+ * With JavaScript: the uploader sends the file at once to the tenant's private
+ * uploads store and the form posts where it is; saving stores it as the
+ * document's file and deletes the temporary copy. A path outside the store, or
+ * a temporary file whose content is not accepted, is refused.
+ *
+ * @return void
+ */
+    public function testFileSentByTheUploader(): void {
+        $this->_login();
+        $this->get(self::HOST, '/gestao/documentos/novo');
+        $this->assertStringContainsString('class="form-file-uploader', $this->body());
+        $this->assertStringContainsString('<noscript>', $this->body(), 'Without JavaScript a plain file input.');
+        $pdf = $this->_pdf('regulamento.pdf')['file'][0];
+        $posted = $this->uploadToField(self::HOST, self::FORM . '-file', $pdf);
+        $this->assertSame('uploads_' . $this->_tenant->id, $posted['store']);
+        $temporary = FileStorage::privateDir() . $this->_tenant->id . DS . str_replace('/', DS, $posted['path']);
+        $this->assertFileExists($temporary, 'In storage/tenants/{id}/, never under public/.');
+
+        $this->post(self::HOST, '/gestao/documentos/novo', [self::FORM => $this->_fields('Regulamento do cemitério', 'regulations', '2026-11-20T10:00') + ['file' => $posted]]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $file = $this->_file((int)$this->_document('Regulamento do cemitério')->file_id);
+        $this->assertSame('regulamento.pdf', $file->original_name);
+        $this->assertSame(0, (int)$file->is_public);
+        $this->assertFileExists(FileStorage::absolutePath($file));
+        $this->assertFileDoesNotExist($temporary);
+
+        // A path that is not a temporary upload of the store
+        $this->get(self::HOST, '/gestao/documentos/novo');
+        $this->post(self::HOST, '/gestao/documentos/novo', [self::FORM => $this->_fields('Outro', 'regulations', '') + ['file' => ['path' => '../../config/app.php', 'store' => $posted['store'], 'name' => 'app.php']]]);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Ficheiro inválido. Volte a enviá-lo.', $this->body());
+
+        // Content that is not a PDF, sent through the uploader
+        $this->get(self::HOST, '/gestao/documentos/novo');
+        $posted = $this->uploadToField(self::HOST, self::FORM . '-file', ['name' => 'pagina.pdf', 'type' => 'application/pdf', 'content' => '<html><script>alert(1)</script></html>']);
+        $this->post(self::HOST, '/gestao/documentos/novo', [self::FORM => $this->_fields('Página', 'other', '') + ['file' => $posted]]);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('não é aceite. Formatos aceites: pdf, docx, xlsx, odt, ods', $this->body(), 'The element checks the content.');
+    }
+
+/**
  * Fields of the form.
  *
  * @param string $title Title.

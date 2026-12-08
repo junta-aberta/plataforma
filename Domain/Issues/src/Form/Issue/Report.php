@@ -7,19 +7,23 @@
 
 namespace Domain\Issues\Form\Issue;
 
+use App\Core\Files\Uploads;
 use App\Core\Streets\StreetList;
 use App\Form\App;
+use App\Form\Traits\UploadFieldTrait;
 use Nata\Core\Configure;
 
 /**
  * Reporting an issue (public page /ocorrencias/nova).
  *
- * A plain multipart POST (it carries photos): the file input is in the
- * template and is read by App\Core\Files\Uploads. The location of the device
+ * A plain POST with the photos in an upload field (without JavaScript, a
+ * multipart POST with its file input), read by App\Core\Files\Uploads. The location of the device
  * comes in the hidden fields, filled by public/js/junta-aberta.js when the
  * person presses "Usar a minha localização".
  */
 class Report extends App {
+
+    use UploadFieldTrait;
 
 /**
  * Loads the elements.
@@ -68,6 +72,11 @@ class Report extends App {
             ['type' => 'hidden', 'name' => 'latitude'],
             ['type' => 'hidden', 'name' => 'longitude'],
             ['type' => 'hidden', 'name' => 'location_accuracy'],
+            $this->uploadField('photos', 'Fotografias', Uploads::IMAGES, (int)Configure::read('Issues.maxPhotoBytes'), (int)Configure::read('Issues.maxPhotos'), [
+                'choose' => 'Escolher fotografias',
+                'icon' => 'image',
+                'hint' => sprintf('Opcional. Até %d fotografias (%s, até %d MB cada). Evite que se vejam caras ou matrículas.', (int)Configure::read('Issues.maxPhotos'), Uploads::typeList(Uploads::IMAGES), intdiv((int)Configure::read('Issues.maxPhotoBytes'), 1024 * 1024)),
+            ]),
             [
                 'type' => 'text',
                 'name' => 'reporter_name',

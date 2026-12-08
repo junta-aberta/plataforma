@@ -9,6 +9,7 @@ namespace App;
 
 use App\Core\Auth\Middleware\TenantSession;
 use App\Core\Features\Middleware\CheckFeature;
+use App\Core\Files\Middleware\LimitUploads;
 use App\Core\Tenancy\Middleware\CheckArea;
 use App\Core\Tenancy\Middleware\ResolveTenant;
 use App\Core\Tenancy\Middleware\TenantErrorPages;
@@ -40,6 +41,7 @@ class Application extends BaseApplication {
  *    of the platform carries the token. The product site is left out: its
  *    conversation form is a plain POST from a page cached for everyone
  *    (it has its own checks against robots).
+ * 9. LimitUploads: files sent by the upload fields, per IP and per hour.
  *
  * @param \Nata\Http\MiddlewareQueue $middlewareQueue Queue.
  * @return \Nata\Http\MiddlewareQueue
@@ -55,6 +57,7 @@ class Application extends BaseApplication {
         $middlewareQueue->add(new CsrfProtection([
             'skip' => fn (Request $request) => ($request->params[ResolveTenant::AREA_PARAM] ?? null) === ResolveTenant::AREA_SITE,
         ]));
+        $middlewareQueue->add(new LimitUploads());
 
         return $middlewareQueue;
     }

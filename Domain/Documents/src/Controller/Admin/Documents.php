@@ -12,8 +12,10 @@ use App\Controller\Admin\Traits\ManagesContent;
 use App\Core\Files\FileStorage;
 use App\Core\Files\Uploads;
 use App\Core\Search\SearchProviders;
+use App\View\Helper\Content;
 use Domain\Documents\Model\Table\Documents as DocumentsTable;
 use Nata\Core\Configure;
+use Nata\Form\Form;
 use Nata\ORM\Entity;
 use Nata\ORM\Table;
 use Nata\ORM\TableRegistry;
@@ -26,19 +28,6 @@ use Nata\ORM\TableRegistry;
 class Documents extends App {
 
     use ManagesContent;
-
-/**
- * Accepted files: PDF and the office formats juntas publish.
- *
- * @var array<string, string>
- */
-    public const FILE_TYPES = [
-        'application/pdf' => 'pdf',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
-        'application/vnd.oasis.opendocument.text' => 'odt',
-        'application/vnd.oasis.opendocument.spreadsheet' => 'ods',
-    ];
 
 /**
  * File sent with the form (checked in _contentErrors()).
@@ -157,8 +146,6 @@ class Documents extends App {
  * @return mixed
  */
     public function add() {
-        $this->_setFileVars(null);
-
         return $this->_contentEdit(null);
     }
 
@@ -169,9 +156,6 @@ class Documents extends App {
  * @return mixed
  */
     public function edit($id = null) {
-        $document = $this->_contentRow(TableRegistry::get('Documents.Documents'), (int)$id);
-        $this->_setFileVars($document);
-
         return $this->_contentEdit((int)$id);
     }
 
@@ -222,14 +206,13 @@ class Documents extends App {
         if (!array_key_exists((string)$entity->get('category'), (array)Configure::read('Documents.categories'))) {
             $errors['category'] = 'Escolha a categoria.';
         }
-        $this->_upload = new Uploads('file', self::FILE_TYPES, 1, (int)Configure::read('Documents.maxFileBytes'));
+        $this->_upload = Uploads::fromForm($this->_contentForm, 'file', DocumentsTable::FILE_TYPES, 1, (int)Configure::read('Documents.maxFileBytes'));
         $fileError = $this->_upload->error();
         if ($fileError === null && $this->_upload->count() === 0 && empty($entity->get('file_id'))) {
             $fileError = 'Escolha o ficheiro do documento.';
         }
         if ($fileError !== null) {
-            $this->set('file_error', $fileError);
-            $errors['form_error'] = 'Veja o problema no ficheiro.';
+            $errors['file'] = $fileError;
         }
 
         return $errors;
@@ -273,19 +256,24 @@ class Documents extends App {
     }
 
 /**
- * Variables of the file input.
+ * Shows the document's current file above the upload box.
  *
- * @param \Nata\ORM\Entity|null $document Document being edited.
+ * @param \Nata\Form\Form $form Form.
+ * @param \Nata\ORM\Entity $entity Document.
  * @return void
  */
-    private function _setFileVars(?Entity $document): void {
-        $current = $document === null ? null : (TableRegistry::get('Documents.Documents')->filesOf([$document])[(int)$document->file_id] ?? null);
-        $this->set([
-            'current_file' => $current,
-            'file_error' => null,
-            'file_accept' => Uploads::acceptAttribute(self::FILE_TYPES),
-            'file_types' => Uploads::typeList(self::FILE_TYPES),
-            'max_file_megabytes' => intdiv((int)Configure::read('Documents.maxFileBytes'), 1024 * 1024),
+    protected function _contentFormReady(Form $form, Entity $entity): void {
+        if (empty($entity->get('file_id'))) {
+            return;
+        }
+        $current = TableRegistry::get('Documents.Documents')->filesOf([$entity])[(int)$entity->get('file_id')] ?? null;
+        if ($current === null) {
+            return;
+        }
+        $form->currentUpload('file', [
+            'name' => (string)$current->original_name,
+            'url' => '/ficheiros/' . $current->uuid,
+            'info' => strtoupper((string)pathinfo((string)$current->original_name, PATHINFO_EXTENSION)) . ', ' . Content::formatBytes((int)$current->size),
         ]);
     }
 

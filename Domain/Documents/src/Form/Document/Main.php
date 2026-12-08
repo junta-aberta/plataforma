@@ -8,16 +8,20 @@
 namespace Domain\Documents\Form\Document;
 
 use App\Form\App;
+use App\Form\Traits\UploadFieldTrait;
+use Domain\Documents\Model\Table\Documents;
 use Nata\Core\Configure;
 
 /**
- * Create and edit a document (management area). A plain multipart POST: the
- * file input is in the template (App\Core\Files\Uploads).
+ * Create and edit a document (management area). A plain multipart POST; the
+ * file is an upload field (App\Form\Traits\UploadFieldTrait).
  *
  * The publication date is typed in Lisbon time and stored in UTC; empty means a
  * draft, a future date schedules the publication.
  */
 class Main extends App {
+
+    use UploadFieldTrait;
 
 /**
  * Loads the elements.
@@ -53,6 +57,7 @@ class Main extends App {
                 'maxLength' => 1000,
                 'rows' => 3,
             ],
+            $this->uploadField('file', 'Ficheiro', Documents::FILE_TYPES, (int)Configure::read('Documents.maxFileBytes'), 1, ['required' => true]),
             [
                 'type' => 'datetimelocal',
                 'name' => 'published_at',

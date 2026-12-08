@@ -33,12 +33,7 @@
                 </fieldset>
                 {/foreach}
 
-                <div class="field-group">
-                    <label for="service-attachments" class="field-label">Documentos</label>
-                    <p id="service-attachments-description" class="field-description">Opcional. Até {$max_attachments} ficheiros ({$attachment_types}, até {$max_attachment_megabytes} MB cada).</p>
-                    <input type="file" id="service-attachments" name="attachments[]" multiple accept="{$attachment_accept|escape}" class="field-file" aria-describedby="service-attachments-description service-attachments-error"{if $attachment_error} aria-invalid="true"{/if}>
-                    <p id="service-attachments-error" class="field-error">{if $attachment_error}{$attachment_error|escape}{/if}</p>
-                </div>
+                {Form->render field='attachments'}
 
                 <p class="text-s-regular text-neutral-800">Os dados do pedido só são vistos por quem o trata na junta e servem só para este pedido.</p>
                 <div>

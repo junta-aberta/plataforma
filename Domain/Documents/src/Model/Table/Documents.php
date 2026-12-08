@@ -31,6 +31,19 @@ class Documents extends TenantScopedTable {
     public const FILE_CATEGORY = 'documents';
 
 /**
+ * Accepted files: PDF and the office formats juntas publish.
+ *
+ * @var array<string, string>
+ */
+    public const FILE_TYPES = [
+        'application/pdf' => 'pdf',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
+        'application/vnd.oasis.opendocument.text' => 'odt',
+        'application/vnd.oasis.opendocument.spreadsheet' => 'ods',
+    ];
+
+/**
  * Published documents, newest first.
  *
  * @param \Nata\ORM\Query $query Query.

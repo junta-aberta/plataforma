@@ -107,11 +107,6 @@ class Services extends App {
             'service' => $service,
             'field_names' => array_map(fn ($field) => RequestForm::fieldName((string)$field->field_key), $fields),
             'witness_names' => $this->_witnessNames($service),
-            'max_attachments' => (int)$settings['maxAttachments'],
-            'max_attachment_megabytes' => intdiv((int)$settings['maxAttachmentBytes'], 1024 * 1024),
-            'attachment_accept' => Uploads::acceptAttribute(Uploads::DOCUMENTS),
-            'attachment_types' => Uploads::typeList(Uploads::DOCUMENTS),
-            'attachment_error' => null,
             'street_suggestions' => StreetList::suggestions(),
         ]);
         if (!$form->isValid()) {
@@ -122,10 +117,9 @@ class Services extends App {
         if (!$this->_checkAnswers($form, $fields, $data)) {
             return null;
         }
-        $attachments = new Uploads('attachments', Uploads::DOCUMENTS, (int)$settings['maxAttachments'], (int)$settings['maxAttachmentBytes']);
+        $attachments = Uploads::fromForm($form, 'attachments', Uploads::DOCUMENTS, (int)$settings['maxAttachments'], (int)$settings['maxAttachmentBytes']);
         if ($attachments->error() !== null) {
-            $this->set('attachment_error', $attachments->error());
-            $form->formError('Veja o problema nos documentos.');
+            $form->fieldError('attachments', (string)$attachments->error());
 
             return null;
         }

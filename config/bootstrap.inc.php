@@ -8,8 +8,10 @@
  * @license EUPL-1.2
  */
 
+use App\Core\Files\FileStorage;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Privacy\PrivacyNotices;
+use App\Core\Retention\RetentionJobs;
 use Nata\Cache\Cache;
 use Nata\Core\Configure;
 use Nata\Form\OptionRegistry;
@@ -157,6 +159,13 @@ use Nata\I18n\I18n;
         'basis' => 'Exercício de funções de interesse público da junta (artigo 6.º, n.º 1, alínea e), do RGPD).',
         'retention' => 'Enquanto a conta estiver ativa. A conta pode ser desativada a pedido.',
     ]);
+    PrivacyNotices::register('uploads', PrivacyNotices::CORE, 85, fn (): array => [
+        'title' => 'Ficheiros enviados nos formulários',
+        'data' => 'As fotografias e os documentos escolhidos num formulário, guardados à parte logo que são escolhidos, antes de o formulário ser enviado.',
+        'purpose' => 'Juntar os ficheiros ao pedido ou ao conteúdo quando o formulário é enviado.',
+        'basis' => 'O mesmo do formulário em que são enviados.',
+        'retention' => sprintf('Quando o formulário é enviado, passam a fazer parte do pedido ou do conteúdo; os de um formulário que nunca chega a ser enviado são apagados ao fim de %d horas.', (int)Configure::read('Files.uploadsKeepHours')),
+    ]);
     PrivacyNotices::register('security', PrivacyNotices::CORE, 90, fn (): array => [
         'title' => 'Registos de segurança',
         'data' => 'Entradas e saídas das contas, tentativas de entrada falhadas (o email só cifrado) e o endereço IP de quem as fez.',
@@ -184,7 +193,14 @@ use Nata\I18n\I18n;
     Configure::write('Files', [
         'privateDir' => (string)env('FILES_PRIVATE_DIR', ROOT . 'storage' . DS . 'tenants'),
         'publicDir' => ROOT . 'public',
+        // Files sent by the upload fields (storage/tenants/{id}/uploads/tmp/)
+        // before the form is saved: at most this many per IP and per hour, in
+        // each tenant (App\Core\Files\Middleware\LimitUploads), and the ones
+        // never saved are deleted after uploadsKeepHours (retention_purge).
+        'uploadsPerIpPerHour' => 60,
+        'uploadsKeepHours' => 24,
     ]);
+    RetentionJobs::register('files.uploads', fn (): int => FileStorage::purgeUploads((int)Configure::read('Files.uploadsKeepHours') * 3600));
 
 /**
  * Core and modules (each module is a local plugin in Domain/).

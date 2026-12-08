@@ -199,15 +199,18 @@
     }
 
     function setUp(fieldset) {
-        var input = fieldset.querySelector('input[type="file"]');
         var warning = fieldset.querySelector('[data-image-size-warning]');
         var minWidth = parseInt(fieldset.getAttribute('data-large-min-width'), 10);
         var minHeight = parseInt(fieldset.getAttribute('data-large-min-height'), 10);
-        if (input && warning && window.URL && URL.createObjectURL) {
-            input.addEventListener('change', function () {
+        if (warning && window.URL && URL.createObjectURL) {
+            fieldset.addEventListener('nata:form:upload:change', function (event) {
+                var type = event.detail && event.detail.type;
+                if (type !== 'added' && type !== 'removed' && type !== 'error') {
+                    return;
+                }
                 warning.hidden = true;
                 warning.textContent = '';
-                var file = input.files && input.files[0];
+                var file = window.JuntaAberta.uploadedImage(event.target);
                 if (!file) {
                     return;
                 }
@@ -386,8 +389,8 @@
         var help = box.querySelector('[data-focus-help]');
         var current = box.querySelector('[data-focus-current]');
         var details = box.querySelector('[data-image-details]');
-        var input = box.querySelector('input[type="file"]');
         var hasImage = box.hasAttribute('data-has-image');
+        var originalSource = preview ? preview.getAttribute('src') : null;
 
         if (details && !hasImage) {
             details.hidden = true;
@@ -399,31 +402,40 @@
                 }
             });
         }
-        if (input && preview && window.URL && URL.createObjectURL) {
-            input.addEventListener('change', function () {
-                var file = input.files && input.files[0];
-                if (!file) {
+        if (preview && window.URL && URL.createObjectURL) {
+            // The file sent by the uploader is previewed under the dots; removing
+            // it brings back the current image (or the empty box).
+            box.addEventListener('nata:form:upload:change', function (event) {
+                var type = event.detail && event.detail.type;
+                if (type !== 'added' && type !== 'removed' && type !== 'error') {
                     return;
                 }
                 if (preview.getAttribute('data-object-url')) {
                     URL.revokeObjectURL(preview.getAttribute('data-object-url'));
+                    preview.removeAttribute('data-object-url');
                 }
-                var url = URL.createObjectURL(file);
-                preview.setAttribute('data-object-url', url);
-                preview.src = url;
-                preview.hidden = false;
+                var file = window.JuntaAberta.uploadedImage(event.target);
+                var shown = file !== null || hasImage;
+                if (file) {
+                    var url = URL.createObjectURL(file);
+                    preview.setAttribute('data-object-url', url);
+                    preview.src = url;
+                } else if (originalSource) {
+                    preview.src = originalSource;
+                }
+                preview.hidden = !shown;
                 if (grid) {
-                    grid.removeAttribute('data-empty');
+                    if (shown) {
+                        grid.removeAttribute('data-empty');
+                    } else {
+                        grid.setAttribute('data-empty', '');
+                    }
                 }
                 if (help) {
-                    help.hidden = false;
+                    help.hidden = !shown;
                 }
                 if (details) {
-                    details.hidden = false;
-                }
-                var chooser = box.querySelector('[data-image-chooser] .text-m-semibold');
-                if (chooser) {
-                    chooser.textContent = 'Escolher outra imagem';
+                    details.hidden = !shown;
                 }
             });
         }
@@ -807,82 +819,76 @@
 }());
 
 /*
- * File fields of the management forms (Admin/shared/_file_chooser.tpl and
- * _image_field.tpl, [data-file-chooser]): the name and size of the chosen file
- * appear in the box, and a file dropped on the box goes into its input (the
- * form is a plain multipart POST, so the input must hold it). Without
- * JavaScript the box still opens the browser's file dialog.
+ * Upload fields of the forms (templates/Form/junta/element/upload.tpl): the
+ * NataPHP uploader makes the dashed box open the file dialog on a click and
+ * take dropped files; here the box is also a button for the keyboard (Tab
+ * reaches it, Enter or Space opens the dialog), named by the field's label and
+ * described by the hint. Keys pressed on the buttons of a sent file
+ * ("Remover") are theirs. The size of each file is written as on the rest of
+ * the site ("1 KB", "1,2 MB"), not in Dropzone's "0.1 KiB".
  */
 (function () {
     'use strict';
 
     function size(bytes) {
-        if (bytes >= 1048576) {
-            return (bytes / 1048576).toFixed(1).replace('.', ',') + ' MB';
+        if (bytes < 1000 * 1000) {
+            return Math.max(1, Math.round(bytes / 1000)) + ' KB';
         }
-        return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+        return (bytes / (1000 * 1000)).toFixed(1).replace('.', ',') + ' MB';
     }
 
-    function setUp(field) {
-        var input = field.querySelector('input[type="file"]');
-        var box = input ? input.closest('label') : null;
-        var name = field.querySelector('[data-file-chooser-name]');
-        if (!input || !box) {
+    function writeSizes(zone) {
+        var dropzone = zone._dropzone;
+        if (!dropzone) {
             return;
         }
+        dropzone.files.forEach(function (file) {
+            var element = file.previewElement && file.previewElement.querySelector('[data-dz-size]');
+            if (element) {
+                element.textContent = size(file.size);
+            }
+        });
+    }
 
-        function show() {
-            if (!name) {
-                return;
-            }
-            var files = Array.prototype.slice.call(input.files || []);
-            if (!files.length) {
-                name.hidden = true;
-                name.textContent = '';
-                return;
-            }
-            name.textContent = 'Escolhido: ' + files.map(function (file) {
-                return file.name + ' (' + size(file.size) + ')';
-            }).join(', ');
-            name.hidden = false;
+    document.addEventListener('nata:form:upload:change', function (event) {
+        var zone = event.target.closest ? event.target.closest('.upload-field') : null;
+        if (zone) {
+            writeSizes(zone);
         }
+    });
 
-        input.addEventListener('change', show);
+    // The image of an upload field that was accepted (the first one; null when
+    // there is none or it was refused), for the previews and the size warning.
+    window.JuntaAberta = window.JuntaAberta || {};
+    window.JuntaAberta.uploadedImage = function (element) {
+        var zone = element && element.closest ? element.closest('.upload-field') : null;
+        if (!zone || !zone._dropzone) {
+            return null;
+        }
+        var files = zone._dropzone.files.filter(function (file) {
+            return file.status !== 'error' && file.status !== 'canceled' && /^image\//.test(file.type || '');
+        });
+        return files.length > 0 ? files[0] : null;
+    };
 
-        ['dragenter', 'dragover'].forEach(function (type) {
-            box.addEventListener(type, function (event) {
-                event.preventDefault();
-                box.classList.add('is-dragging');
-            });
-        });
-        ['dragleave', 'dragend'].forEach(function (type) {
-            box.addEventListener(type, function () {
-                box.classList.remove('is-dragging');
-            });
-        });
-        box.addEventListener('drop', function (event) {
+    function setUp(zone) {
+        if (zone.hasAttribute('data-keyboard-ready')) {
+            return;
+        }
+        zone.setAttribute('data-keyboard-ready', '');
+        zone.setAttribute('role', 'button');
+        zone.setAttribute('tabindex', '0');
+        zone.addEventListener('keydown', function (event) {
+            if (event.target !== zone || (event.key !== 'Enter' && event.key !== ' ')) {
+                return;
+            }
             event.preventDefault();
-            box.classList.remove('is-dragging');
-            var files = event.dataTransfer && event.dataTransfer.files;
-            if (!files || !files.length) {
-                return;
-            }
-            if (!input.multiple && files.length > 1 && window.DataTransfer) {
-                var single = new DataTransfer();
-                single.items.add(files[0]);
-                files = single.files;
-            }
-            try {
-                input.files = files;
-            } catch (error) {
-                return;
-            }
-            input.dispatchEvent(new Event('change', { bubbles: true }));
+            zone.click();
         });
     }
 
     function init() {
-        Array.prototype.forEach.call(document.querySelectorAll('[data-file-chooser]'), setUp);
+        Array.prototype.forEach.call(document.querySelectorAll('.upload-field'), setUp);
     }
 
     if (document.readyState === 'loading') {

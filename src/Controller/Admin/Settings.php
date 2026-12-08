@@ -51,13 +51,6 @@ class Settings extends App {
     ];
 
 /**
- * Types of the coat of arms.
- *
- * @var array<string, string>
- */
-    public const COAT_OF_ARMS_TYPES = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp'];
-
-/**
  * Only the junta admin.
  *
  * @return mixed
@@ -96,11 +89,11 @@ class Settings extends App {
             'image_focus' => (string)$cover->get('image_focus'),
         ]]);
         $this->_setImageVars($cover, 'o topo da página inicial no estilo «Fotografia»');
+        $this->_imageFormReady($form, $cover);
+        $form->currentUpload('coat_of_arms', ['image' => (string)$tenant->coat_of_arms_path, 'alt' => 'Brasão atual'], 'Escolher outro brasão');
         $this->set([
             'flash' => $this->_takeFlash(),
             'color_warnings' => TenantColors::calculate($tenant->primary_color, $tenant->secondary_color)['warnings'],
-            'coat_of_arms_error' => null,
-            'coat_of_arms_accept' => Uploads::acceptAttribute(self::COAT_OF_ARMS_TYPES),
             'site_themes' => SiteThemes::THEMES,
             'current_theme' => SiteThemes::resolve($tenant->site_theme),
             'image_legend' => 'Fotografia de capa',
@@ -131,17 +124,16 @@ class Settings extends App {
 
             return null;
         }
-        $coatOfArms = new Uploads('coat_of_arms', self::COAT_OF_ARMS_TYPES, 1, 2 * 1024 * 1024);
+        $coatOfArms = Uploads::fromForm($form, 'coat_of_arms', Uploads::IMAGES, 1, 2 * 1024 * 1024);
         if ($coatOfArms->error() !== null) {
-            $this->set('coat_of_arms_error', $coatOfArms->error());
-            $form->formError('Veja o problema no brasão.');
+            $form->fieldError('coat_of_arms', (string)$coatOfArms->error());
 
             return null;
         }
         foreach (['image_alt', 'image_decorative', 'image_focus', 'remove_image'] as $field) {
             $cover->set($field, self::_scalar($data[$field] ?? null));
         }
-        $coverErrors = $this->_imageErrors($cover);
+        $coverErrors = $this->_imageErrors($cover, $form);
         foreach ($coverErrors as $field => $message) {
             $field === 'form_error' ? $form->formError($message) : $form->fieldError($field, $message);
         }

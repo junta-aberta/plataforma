@@ -8,13 +8,17 @@
 namespace Domain\Services\Form\Signature;
 
 use App\Form\App;
+use App\Form\Traits\UploadFieldTrait;
+use Domain\Services\Model\Table\ServiceDocuments;
 
 /**
  * Signatory of the documents issued by the services (atestados, declarações;
- * /gestao/servicos/assinatura): name, role and the scanned signature (file
- * input in the template; plain multipart POST).
+ * /gestao/servicos/assinatura): name, role and the scanned signature (an
+ * upload field; a plain multipart POST without JavaScript).
  */
 class Main extends App {
+
+    use UploadFieldTrait;
 
 /**
  * Loads the elements.
@@ -42,6 +46,11 @@ class Main extends App {
                 'description' => 'Por omissão: O Presidente da Junta de Freguesia.',
                 'maxLength' => 150,
             ],
+            $this->uploadField('signature', 'Assinatura digitalizada', ServiceDocuments::SIGNATURE_TYPES, ServiceDocuments::SIGNATURE_MAX_BYTES, 1, [
+                'choose' => 'Escolher assinatura',
+                'icon' => 'image',
+                'hint' => 'Imagem PNG ou JPG, de preferência com fundo transparente, até 2 MB.',
+            ]),
         ]);
     }
 

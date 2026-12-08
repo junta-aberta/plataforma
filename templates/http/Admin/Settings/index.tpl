@@ -27,7 +27,7 @@
                     <legend class="text-l-bold">Identidade</legend>
                     {Form->render field='primary_color'}
                     {Form->render field='secondary_color'}
-                    {include file='Admin/shared/_file_chooser.tpl' fc_id='tenant-coat-of-arms' fc_name='coat_of_arms[]' fc_accept=$coat_of_arms_accept fc_label='Brasão' fc_icon='image' fc_choose='Escolher brasão' fc_choose_other='Escolher outro brasão' fc_hint='PNG, JPG ou WebP, até 2 MB, de preferência com fundo transparente.' fc_error=$coat_of_arms_error fc_current_image=$tenant->coat_of_arms_path|default:'' fc_current_alt='Brasão atual'}
+                    {Form->render field='coat_of_arms'}
                 </fieldset>
 
                 {* Style of the site (App\Core\Theme\SiteThemes): a card for each

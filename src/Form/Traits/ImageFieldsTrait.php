@@ -7,15 +7,20 @@
 
 namespace App\Form\Traits;
 
+use App\Core\Files\ResponsiveImages;
+use App\Core\Files\Uploads;
+
 /**
- * Fields of a public image sent with a content form (news, highlights): its
- * description, the "decorative" mark, the point of interest of the crops and,
- * for an image that exists, "retirar". The file input itself is written in
- * the template (Admin/shared/_image_field.tpl) and checked by the controller
- * (App\Controller\Admin\Traits\ManagesImage). The form must not be AJAX and
- * must allow files.
+ * Fields of a public image sent with a content form (news, highlights): the
+ * file (an upload field), its description, the "decorative" mark, the point
+ * of interest of the crops and, for an image that exists, "retirar". Laid out
+ * by the template (Admin/shared/_image_field.tpl) and checked by the
+ * controller (App\Controller\Admin\Traits\ManagesImage). The form is a plain
+ * POST that allows files (the file input without JavaScript).
  */
 trait ImageFieldsTrait {
+
+    use UploadFieldTrait;
 
 /**
  * Points of interest: "x-y" (percent from the left and from the top) => label.
@@ -41,6 +46,7 @@ trait ImageFieldsTrait {
  */
     protected function fieldsImage(): array {
         return [
+            $this->fieldImageFile(),
             [
                 'type' => 'text',
                 'name' => 'image_alt',
@@ -73,6 +79,29 @@ trait ImageFieldsTrait {
                 'required' => false,
             ],
         ];
+    }
+
+
+/**
+ * The file of the image (upload field 'image').
+ *
+ * @return array Element config.
+ */
+    protected function fieldImageFile(): array {
+        return $this->uploadField('image', 'Ficheiro da imagem (opcional)', Uploads::IMAGES, ResponsiveImages::MAX_UPLOAD_BYTES, 1, [
+            'choose' => 'Escolher imagem',
+            'icon' => 'image',
+        ]);
+    }
+
+/**
+ * Says, in the box of the file, that a new image replaces the current one.
+ * Called by the controller (ManagesImage::_imageFormReady()).
+ *
+ * @return void
+ */
+    public function imageExists(): void {
+        $this->elements()->get('image')->attrs()->set('data-choose', 'Escolher outra imagem');
     }
 
 }

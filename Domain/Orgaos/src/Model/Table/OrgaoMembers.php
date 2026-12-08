@@ -16,6 +16,20 @@ use App\Core\Tenancy\TenantScopedTable;
 class OrgaoMembers extends TenantScopedTable {
 
 /**
+ * Types of the photos (public files: never SVG).
+ *
+ * @var array<string, string>
+ */
+    public const PHOTO_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+
+/**
+ * Maximum size of a photo.
+ *
+ * @var int
+ */
+    public const PHOTO_MAX_BYTES = 3 * 1024 * 1024;
+
+/**
  * The orgaos (stored value => name), in the order they are shown.
  *
  * @var array<string, string>

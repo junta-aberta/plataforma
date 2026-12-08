@@ -54,7 +54,7 @@ class Issues extends App {
     }
 
 /**
- * Form to report an issue (plain multipart POST, with photos).
+ * Form to report an issue (plain POST, with photos).
  *
  * @return \Nata\Http\Response|null
  */
@@ -65,11 +65,6 @@ class Issues extends App {
         $defaults = $user === null ? [] : ['reporter_name' => (string)$user->name, 'reporter_email' => (string)$user->email];
         $form = $this->Form->get('Issues.Issue/Report', ['action' => '/ocorrencias/nova', 'data' => $defaults]);
         $this->set([
-            'max_photos' => (int)Configure::read('Issues.maxPhotos'),
-            'max_photo_megabytes' => intdiv((int)Configure::read('Issues.maxPhotoBytes'), 1024 * 1024),
-            'photo_accept' => Uploads::acceptAttribute(Uploads::IMAGES),
-            'photo_types' => Uploads::typeList(Uploads::IMAGES),
-            'photo_error' => null,
             'street_suggestions' => StreetList::suggestions(),
         ]);
         if (!$form->isValid()) {
@@ -82,10 +77,9 @@ class Issues extends App {
 
             return null;
         }
-        $photos = new Uploads('photos', Uploads::IMAGES, (int)Configure::read('Issues.maxPhotos'), (int)Configure::read('Issues.maxPhotoBytes'));
+        $photos = Uploads::fromForm($form, 'photos', Uploads::IMAGES, (int)Configure::read('Issues.maxPhotos'), (int)Configure::read('Issues.maxPhotoBytes'));
         if ($photos->error() !== null) {
-            $this->set('photo_error', $photos->error());
-            $form->formError('Veja o problema nas fotografias.');
+            $form->fieldError('photos', (string)$photos->error());
 
             return null;
         }

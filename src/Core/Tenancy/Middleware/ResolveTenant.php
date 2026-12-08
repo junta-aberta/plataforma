@@ -94,6 +94,7 @@ class ResolveTenant implements MiddlewareInterface {
 
         return TenantContext::run($tenant, function () use ($tenant, $request, $response, $next) {
             FileStorage::configureTextImagesStore((int)$tenant->id);
+            FileStorage::configureUploadsStore((int)$tenant->id);
 
             return $next->process($request, $response);
         });

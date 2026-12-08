@@ -462,7 +462,7 @@ class NewsAdminHttpTest extends HttpTestCase {
         $this->assertStringContainsString('enctype="multipart/form-data"', $this->body());
         $this->postMultipart(self::HOST, '/gestao/noticias/nova', [self::FORM => $fields], ['image' => [['name' => 'imagem.png', 'type' => 'image/png', 'content' => 'não é uma imagem']]]);
         $this->assertSame(200, $this->statusCode());
-        $this->assertStringContainsString('Veja o problema na imagem.', $this->body());
+        $this->assertStringContainsString('Só são aceites ficheiros JPG, PNG ou WebP.', $this->body());
         $this->assertSame(0, $this->_count());
 
         $this->postMultipart(self::HOST, '/gestao/noticias/nova', [self::FORM => $fields], $this->_image());
@@ -476,7 +476,7 @@ class NewsAdminHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
         $this->assertStringContainsString('<img src="/' . $item->image_path . '" alt="" class="focus-grid-image" data-focus-image>', $this->body(), 'The preview under the dots of the point of interest.');
         $this->assertStringContainsString('Agora: <strong class="text-neutral-900" data-focus-current>ao centro</strong>', $this->body());
-        $this->assertStringContainsString('>Substituir<input type="file"', $this->body());
+        $this->assertStringContainsString('>Escolher outra imagem</span>', $this->body(), 'The uploader replaces the current image.');
         $this->assertStringContainsString('<span>Remover</span>', $this->body());
 
         // Decorative: no description needed; the point of interest is kept.
@@ -486,12 +486,15 @@ class NewsAdminHttpTest extends HttpTestCase {
         $this->assertSame(1, (int)$decorative->image_decorative);
         $this->assertSame([100, 0], [(int)$decorative->image_focus_x, (int)$decorative->image_focus_y]);
 
+        // The new image sent through the uploader (with JavaScript).
         $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
-        $this->postMultipart(self::HOST, '/gestao/noticias/' . $item->id . '/editar', [self::FORM => $fields], $this->_image());
+        $posted = $this->uploadToField(self::HOST, self::FORM . '-image', $this->_image()['image'][0]);
+        $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/editar', [self::FORM => $fields + ['image' => $posted]]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $secondImage = FileStorage::publicDir() . (string)$this->_find('Com imagem')->image_path;
         $this->assertFileDoesNotExist($firstImage, 'The replaced image is deleted.');
         $this->assertFileExists($secondImage);
+        $this->assertFileDoesNotExist(FileStorage::privateDir() . $this->_tenant->id . DS . str_replace('/', DS, $posted['path']), 'The temporary copy is gone.');
 
         $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
         $this->postMultipart(self::HOST, '/gestao/noticias/' . $item->id . '/editar', [self::FORM => ['remove_image' => '1'] + $fields]);

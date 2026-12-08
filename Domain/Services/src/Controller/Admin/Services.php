@@ -37,13 +37,6 @@ class Services extends App {
     use ManagesContent;
 
 /**
- * Types of the scanned signature.
- *
- * @var array<string, string>
- */
-    public const SIGNATURE_TYPES = ['image/png' => 'png', 'image/jpeg' => 'jpg'];
-
-/**
  * List of the services.
  *
  * @return void
@@ -192,19 +185,16 @@ class Services extends App {
             'signatory_name' => $current['signatory_name'],
             'signatory_role' => (string)(Features::config('services')['signatory_role'] ?? ''),
         ]]);
-        $this->set([
-            'has_signature' => $current['signature_file_id'] !== null,
-            'signature_error' => null,
-            'signature_accept' => Uploads::acceptAttribute(self::SIGNATURE_TYPES),
-        ]);
+        if ($current['signature_file_id'] !== null) {
+            $form->currentUpload('signature', ['name' => 'assinatura guardada'], 'Escolher outra assinatura');
+        }
         if (!$form->isValid()) {
             return null;
         }
 
-        $signature = new Uploads('signature', self::SIGNATURE_TYPES, 1, 2 * 1024 * 1024);
+        $signature = Uploads::fromForm($form, 'signature', ServiceDocuments::SIGNATURE_TYPES, 1, ServiceDocuments::SIGNATURE_MAX_BYTES);
         if ($signature->error() !== null) {
-            $this->set('signature_error', $signature->error());
-            $form->formError('Veja o problema na assinatura.');
+            $form->fieldError('signature', (string)$signature->error());
 
             return null;
         }

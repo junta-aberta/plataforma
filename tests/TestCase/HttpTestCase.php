@@ -356,6 +356,48 @@ abstract class HttpTestCase extends DatabaseTestCase {
     }
 
 /**
+ * Sends a file to an upload field as the NataPHP uploader does: with the
+ * field's token (from the last page), asks the signed URL and PUTs the file
+ * there. Returns what the uploader posts with the form for that file.
+ *
+ * @param string $host Host.
+ * @param string $elementId Id of the upload element (e.g. "document__main-file").
+ * @param array{name: string, type: string, content: string} $file The file.
+ * @return array{path: string, store: string, name: string, mime: string, size: int} Posted metadata.
+ */
+    protected function uploadToField(string $host, string $elementId, array $file): array {
+        $this->assertSame(1, preg_match('#<div [^>]*id="' . preg_quote($elementId, '#') . '"[^>]*>#', $this->body(), $tag), 'No upload element ' . $elementId);
+        $this->assertSame(1, preg_match('/data-upload-token="([^"]+)"/', $tag[0], $token), 'No upload token');
+        $this->assertSame(1, preg_match('/data-store="([^"]+)"/', $tag[0], $store), 'No store');
+        $extension = (string)pathinfo($file['name'], PATHINFO_EXTENSION);
+        $page = $this->_response;
+        $this->_request('POST', $host, '/upload/presigned-form-upload-url', (string)json_encode([
+            'name' => $file['name'],
+            'type' => $file['type'],
+            'mime' => $file['type'],
+            'size' => strlen($file['content']),
+            'extension' => '.' . $extension,
+            'store' => html_entity_decode($store[1], ENT_QUOTES | ENT_HTML5),
+            'sha256' => hash('sha256', $file['content']),
+            'token' => html_entity_decode($token[1], ENT_QUOTES | ENT_HTML5),
+        ]), ['Content-Type' => 'application/json', 'X-CSRF-Token' => $this->csrfToken()]);
+        $this->assertSame(200, $this->statusCode(), $this->body());
+        $presigned = json_decode($this->body(), true);
+        $uploadPath = (string)parse_url((string)$presigned['url'], PHP_URL_PATH) . '?' . (string)parse_url((string)$presigned['url'], PHP_URL_QUERY);
+        $this->_request('PUT', $host, $uploadPath, $file['content'], ['Content-Type' => $file['type']]);
+        $this->assertSame(200, $this->statusCode(), $this->body());
+        $this->_response = $page;
+
+        return [
+            'path' => (string)$presigned['path'],
+            'store' => (string)$presigned['store'],
+            'name' => $file['name'],
+            'mime' => $file['type'],
+            'size' => strlen($file['content']),
+        ];
+    }
+
+/**
  * Log of the emails "sent" by the server (Log transport), emptied before each test.
  *
  * @return string Path.

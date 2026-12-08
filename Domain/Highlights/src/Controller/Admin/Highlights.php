@@ -11,6 +11,7 @@ use App\Controller\Admin\App;
 use App\Controller\Admin\Traits\ManagesContent;
 use App\Controller\Admin\Traits\ManagesImage;
 use MethodNotAllowedException;
+use Nata\Form\Form;
 use Nata\ORM\Entity;
 use Nata\ORM\Table;
 use Nata\ORM\TableRegistry;
@@ -131,6 +132,17 @@ class Highlights extends App {
     }
 
 /**
+ * The box of the image says when a new one replaces the current one.
+ *
+ * @param \Nata\Form\Form $form Form.
+ * @param \Nata\ORM\Entity $entity Highlight.
+ * @return void
+ */
+    protected function _contentFormReady(Form $form, Entity $entity): void {
+        $this->_imageFormReady($form, $entity->isNew() ? null : $entity);
+    }
+
+/**
  * The link must be a path of the site or an http(s) address; the image, when
  * one is sent or kept, must be acceptable and described (or decorative).
  *
@@ -138,7 +150,7 @@ class Highlights extends App {
  * @return array<string, string>
  */
     protected function _contentErrors(Entity $entity): array {
-        $errors = $this->_imageErrors($entity);
+        $errors = $this->_imageErrors($entity, $this->_contentForm);
         if (!self::isValidLink(trim((string)$entity->get('link_url')))) {
             $errors['link_url'] = 'Escreva uma página do site, começada por /, ou um endereço completo começado por https://';
         }

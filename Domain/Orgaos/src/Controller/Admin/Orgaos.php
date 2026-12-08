@@ -26,20 +26,6 @@ use NotFoundException;
 class Orgaos extends App {
 
 /**
- * Types of the photos (public files: never SVG).
- *
- * @var array<string, string>
- */
-    public const PHOTO_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-
-/**
- * Maximum size of a photo.
- *
- * @var int
- */
-    public const PHOTO_MAX_BYTES = 3 * 1024 * 1024;
-
-/**
  * The terms, newest first, with the current one marked.
  *
  * @return void
@@ -212,12 +198,12 @@ class Orgaos extends App {
         $form = $this->Form->get('Orgaos.OrgaoMember/Main', ['action' => $action, 'data' => $data]);
         if ($member === null || empty($member->photo_path)) {
             $form->elements()->remove('remove_photo');
+        } else {
+            $form->currentUpload('photo', ['image' => (string)$member->photo_path, 'alt' => 'Fotografia atual'], 'Escolher outra fotografia');
         }
         $this->set([
             'term' => $term,
             'member' => $member,
-            'photo_error' => null,
-            'photo_accept' => Uploads::acceptAttribute(self::PHOTO_TYPES),
         ]);
         if (!$form->isValid()) {
             return null;
@@ -228,10 +214,9 @@ class Orgaos extends App {
 
             return null;
         }
-        $photo = new Uploads('photo', self::PHOTO_TYPES, 1, self::PHOTO_MAX_BYTES);
+        $photo = Uploads::fromForm($form, 'photo', OrgaoMembers::PHOTO_TYPES, 1, OrgaoMembers::PHOTO_MAX_BYTES);
         if ($photo->error() !== null) {
-            $this->set('photo_error', $photo->error());
-            $form->formError('Veja o problema na fotografia.');
+            $form->fieldError('photo', (string)$photo->error());
 
             return null;
         }

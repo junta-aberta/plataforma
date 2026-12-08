@@ -10,6 +10,7 @@ namespace App\Controller\Admin\Traits;
 use App\Core\Files\ResponsiveImages;
 use App\Core\Files\Uploads;
 use App\Form\Traits\ImageFieldsTrait;
+use Nata\Form\Form;
 use Nata\ORM\Entity;
 
 /**
@@ -17,8 +18,10 @@ use Nata\ORM\Entity;
  * ManagesContent hooks: call _imageForm() in _beforeContentForm(),
  * _imageErrors() in _contentErrors(), _imageBeforeSave() in
  * _beforeContentSave(), _imageAfterSave() in _afterContentSave() and
- * _imageAfterDelete() in _afterContentDelete(); and _setImageVars() before
- * showing the form (template Admin/shared/_image_field.tpl).
+ * _imageAfterDelete() in _afterContentDelete(); and _setImageVars() and
+ * _imageFormReady() before showing the form (template
+ * Admin/shared/_image_field.tpl). The file is the upload field 'image' of
+ * App\Form\Traits\ImageFieldsTrait.
  *
  * The row has the columns image_path, image_alt, image_decorative,
  * image_focus_x, image_focus_y, image_width and image_height. The image is
@@ -42,24 +45,6 @@ trait ManagesImage {
     private ?string $_replacedImage = null;
 
 /**
- * Types of the images (public files: never SVG).
- *
- * @return array<string, string> MIME type => extension.
- */
-    protected function _imageTypes(): array {
-        return ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-    }
-
-/**
- * Maximum size of an image.
- *
- * @return int Bytes.
- */
-    protected function _imageMaxBytes(): int {
-        return 8 * 1024 * 1024;
-    }
-
-/**
  * The point of interest of the row as the value of the form's radio buttons.
  *
  * @param \Nata\ORM\Entity $entity Row.
@@ -71,19 +56,31 @@ trait ManagesImage {
     }
 
 /**
+ * Says in the box of the file that a new image replaces the current one.
+ *
+ * @param \Nata\Form\Form $form Form (with App\Form\Traits\ImageFieldsTrait).
+ * @param \Nata\ORM\Entity|null $row Row being edited (null: a new one).
+ * @return void
+ */
+    protected function _imageFormReady(Form $form, ?Entity $row): void {
+        if ($row !== null && (string)$row->get('image_path') !== '') {
+            $form->imageExists();
+        }
+    }
+
+/**
  * Errors of the image: an unacceptable file, and an image (new or kept)
  * without a description that is not marked as decorative.
  *
  * @param \Nata\ORM\Entity $entity Row with the form's data.
+ * @param \Nata\Form\Form $form Form (the upload field 'image').
  * @return array<string, string> Field => message.
  */
-    protected function _imageErrors(Entity $entity): array {
-        $this->_imageUpload = new Uploads('image', $this->_imageTypes(), 1, $this->_imageMaxBytes());
+    protected function _imageErrors(Entity $entity, Form $form): array {
+        $this->_imageUpload = Uploads::fromForm($form, 'image', Uploads::IMAGES, 1, ResponsiveImages::MAX_UPLOAD_BYTES);
         $error = $this->_imageUpload->error();
         if ($error !== null) {
-            $this->set('image_error', $error);
-
-            return ['form_error' => 'Veja o problema na imagem.'];
+            return ['image' => $error];
         }
         $hasImage = $this->_imageUpload->count() > 0 || ((string)$entity->get('image_path') !== '' && !$entity->get('remove_image'));
         if ($hasImage && !$entity->get('image_decorative') && trim((string)$entity->get('image_alt')) === '') {
@@ -164,9 +161,6 @@ trait ManagesImage {
         $this->set([
             'current_image' => $path,
             'image_warning' => $warning,
-            'image_error' => null,
-            'image_accept' => Uploads::acceptAttribute($this->_imageTypes()),
-            'image_types' => Uploads::typeList($this->_imageTypes()),
             'image_large_use' => $largeUse,
             'image_large_min' => ['width' => ResponsiveImages::LARGE_MIN_WIDTH, 'height' => ResponsiveImages::LARGE_MIN_HEIGHT],
         ]);

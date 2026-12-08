@@ -8,11 +8,14 @@
 namespace App\Core\Files;
 
 use App\Core\Tenancy\TenantContext;
+use FilesystemIterator;
 use InvalidArgumentException;
 use Nata\Core\Configure;
 use Nata\FilesystemManager\FileStorage as NataFileStorage;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use RuntimeException;
 
 /**
@@ -35,6 +38,16 @@ class FileStorage {
  * @var string
  */
     public const TEXT_IMAGES_STORE = 'text_images_';
+
+/**
+ * Prefix of the NataPHP store of the files sent by the upload fields of the
+ * forms, followed by the tenant's id (see configureUploadsStore()). Private:
+ * the browser puts each file in storage/tenants/{tenant_id}/uploads/tmp/ and
+ * App\Core\Files\Uploads stores it as a file of the tenant when the form is saved.
+ *
+ * @var string
+ */
+    public const UPLOADS_STORE = 'uploads_';
 
 /**
  * Stores a private file of the current tenant.
@@ -149,6 +162,84 @@ class FileStorage {
         // NataPHP reads Filesystem.storage once: set it there too when it was read already.
         NataFileStorage::config('stores');
         NataFileStorage::config('stores.' . $store, $config);
+    }
+
+/**
+ * Points the NataPHP store of the upload fields to the tenant's private
+ * folder (storage/tenants/{tenant_id}/; the browser writes in uploads/tmp/,
+ * through the signed URLs of the upload endpoints). Never served: the files
+ * are only read by App\Core\Files\Uploads. Called for every request of a
+ * freguesia (ResolveTenant), as configureTextImagesStore().
+ *
+ * @param int $tenantId Tenant.
+ * @return void
+ */
+    public static function configureUploadsStore(int $tenantId): void {
+        $config = [
+            'adapter' => 'Local',
+            'root' => self::privateDir() . $tenantId,
+        ];
+        $store = self::UPLOADS_STORE . $tenantId;
+        Configure::write('Filesystem.storage.stores.' . $store, $config);
+        NataFileStorage::config('stores');
+        NataFileStorage::config('stores.' . $store, $config);
+    }
+
+/**
+ * Name of the NataPHP store of the upload fields of the current tenant.
+ *
+ * @return string
+ */
+    public static function uploadsStore(): string {
+        return self::UPLOADS_STORE . TenantContext::id();
+    }
+
+/**
+ * Absolute path of a file sent by an upload field, from the path the element
+ * posts (uploads/tmp/…), or null when the path is not a temporary upload of
+ * the current tenant.
+ *
+ * @param string $path Path in the uploads store.
+ * @return string|null
+ */
+    public static function uploadedPath(string $path): ?string {
+        if (!TenantContext::isSet() || !preg_match('#^uploads/tmp/[a-z0-9.+-]+/[a-f0-9]{5}/[a-f0-9]{64}\.[a-z0-9]{1,16}$#', $path)) {
+            return null;
+        }
+
+        return self::privateDir() . TenantContext::id() . DS . str_replace('/', DS, $path);
+    }
+
+/**
+ * Deletes the files of the upload fields of the current tenant that were
+ * never saved with a form (uploads/tmp/, older than the given age), and the
+ * folders left empty. A saved file was already taken out of uploads/tmp/.
+ *
+ * @param int $olderThanSeconds Age (from the last change of the file).
+ * @return int Files deleted.
+ * @throws \RuntimeException Without a tenant.
+ */
+    public static function purgeUploads(int $olderThanSeconds): int {
+        if (!TenantContext::isSet()) {
+            throw new RuntimeException('purgeUploads() needs a tenant.');
+        }
+        $root = self::privateDir() . TenantContext::id() . DS . 'uploads' . DS . 'tmp';
+        if (!is_dir($root)) {
+            return 0;
+        }
+        $before = time() - max(0, $olderThanSeconds);
+        $deleted = 0;
+        $items = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+        foreach ($items as $item) {
+            if ($item->isDir()) {
+                // Only empties: rmdir refuses a folder with files.
+                @rmdir($item->getPathname());
+            } elseif ($item->getMTime() < $before && @unlink($item->getPathname())) {
+                $deleted++;
+            }
+        }
+
+        return $deleted;
     }
 
 /**

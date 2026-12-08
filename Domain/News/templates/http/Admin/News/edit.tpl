@@ -96,26 +96,17 @@
                             <p id="news-image-focus-help" class="field-description" data-focus-help{if !$current_image} hidden{/if}>Escolha o ponto de interesse: é a parte que nunca fica cortada nas listas e no telemóvel. Agora: <strong class="text-neutral-900" data-focus-current>{$focus_label|escape}</strong>.</p>
                             {if $image_warning}<p class="field-warning">{$image_warning|escape}</p>{/if}
                             <p id="content-image-size" class="field-warning" data-image-size-warning aria-live="polite" hidden></p>
-                            {if !$current_image}
-                            <label class="image-chooser" data-image-chooser>
-                                {include file='shared/_icon.tpl' name='image' size=24}
-                                <span class="text-m-semibold">Escolher imagem</span>
-                                <span id="content-image-description" class="text-s-regular admin-muted">{$image_types|escape}, até 8 MB. Para {$image_large_use|escape}, pelo menos {$image_large_min.width} × {$image_large_min.height} píxeis, na horizontal.</span>
-                                <input type="file" id="content-image" name="image[]" accept="{$image_accept|escape}" class="sr-only" aria-describedby="content-image-description content-image-size content-image-error"{if $image_error} aria-invalid="true"{/if}>
-                            </label>
-                            {/if}
-                            <p id="content-image-error" class="field-error">{if $image_error}{$image_error|escape}{/if}</p>
-                            {* Without an image, public/js/junta-aberta.js hides the description until a file is chosen (without JavaScript it stays visible). *}
+                            {Form->render field='image'}
+                            <p class="field-description">Para {$image_large_use|escape}, pelo menos {$image_large_min.width} × {$image_large_min.height} píxeis, na horizontal.</p>
+                            {* Without an image, public/js/junta-aberta.js hides the description until a file is sent (without JavaScript it stays visible). *}
                             <div class="flex flex-col gap-16" data-image-details>
                                 {Form->render field='image_alt'}
                                 {Form->render field='image_decorative'}
                             </div>
                             {if $current_image}
                             <div class="admin-image-actions">
-                                <label class="button button-secondary">Substituir<input type="file" id="content-image" name="image[]" accept="{$image_accept|escape}" class="sr-only" aria-describedby="content-image-description content-image-size content-image-error"{if $image_error} aria-invalid="true"{/if}></label>
                                 {Form->render field='remove_image'}
                             </div>
-                            <p id="content-image-description" class="sr-only">{$image_types|escape}, até 8 MB.</p>
                             {/if}
                         </div>
                     </section>

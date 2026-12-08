@@ -8,6 +8,7 @@
 namespace App\Form\Tenant;
 
 use App\Core\Calendar\Holidays;
+use App\Core\Files\Uploads;
 use App\Core\Theme\SiteThemes;
 use App\Form\App;
 use App\Form\Traits\ImageFieldsTrait;
@@ -35,6 +36,11 @@ class Settings extends App {
 
         $this->elements()->loadAll(array_merge([
             $this->fieldFormError(),
+            $this->uploadField('coat_of_arms', 'Brasão', Uploads::IMAGES, 2 * 1024 * 1024, 1, [
+                'choose' => 'Escolher brasão',
+                'icon' => 'image',
+                'hint' => 'PNG, JPG ou WebP, até 2 MB, de preferência com fundo transparente.',
+            ]),
             [
                 'type' => 'text',
                 'name' => 'name',

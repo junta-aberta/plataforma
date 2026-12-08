@@ -21,6 +21,7 @@ use DateTimeZone;
 use Domain\Inventory\Model\Table\InventoryEvents;
 use Domain\Inventory\Model\Table\InventoryItems;
 use Nata\Core\Configure;
+use Nata\Form\Form;
 use Nata\ORM\Entity;
 use Nata\ORM\Table;
 use Nata\ORM\TableRegistry;
@@ -306,13 +307,24 @@ class Inventory extends App {
     }
 
 /**
+ * The box of the image says when a new one replaces the current one.
+ *
+ * @param \Nata\Form\Form $form Form.
+ * @param \Nata\ORM\Entity $entity Asset.
+ * @return void
+ */
+    protected function _contentFormReady(Form $form, Entity $entity): void {
+        $this->_imageFormReady($form, $entity->isNew() ? null : $entity);
+    }
+
+/**
  * Category, value and write-off, besides the image.
  *
  * @param \Nata\ORM\Entity $entity Asset.
  * @return array<string, string>
  */
     protected function _contentErrors(Entity $entity): array {
-        $errors = $this->_imageErrors($entity);
+        $errors = $this->_imageErrors($entity, $this->_contentForm);
         if (!isset(InventoryItems::CATEGORIES[(string)$entity->get('category')])) {
             $errors['category'] = 'Escolha a categoria.';
         }

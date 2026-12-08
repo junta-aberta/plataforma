@@ -8,13 +8,16 @@
 namespace Domain\Orgaos\Form\OrgaoMember;
 
 use App\Form\App;
+use App\Form\Traits\UploadFieldTrait;
 use Domain\Orgaos\Model\Table\OrgaoMembers;
 
 /**
- * A member of an orgao in a term (management area). A plain multipart POST:
- * the photo is a file input in the template.
+ * A member of an orgao in a term (management area), with an optional photo
+ * (an upload field; a plain multipart POST without JavaScript).
  */
 class Main extends App {
+
+    use UploadFieldTrait;
 
 /**
  * Loads the elements.
@@ -71,6 +74,11 @@ class Main extends App {
                 'description' => 'Número: os mais baixos aparecem primeiro.',
                 'attrs' => ['inputmode' => 'numeric', 'pattern' => '[0-9]*', 'maxlength' => '4'],
             ],
+            $this->uploadField('photo', 'Fotografia (opcional)', OrgaoMembers::PHOTO_TYPES, OrgaoMembers::PHOTO_MAX_BYTES, 1, [
+                'choose' => 'Escolher fotografia',
+                'icon' => 'image',
+                'hint' => 'JPG, PNG ou WebP, até 3 MB, de preferência na vertical.',
+            ]),
             [
                 'type' => 'checkbox',
                 'name' => 'remove_photo',

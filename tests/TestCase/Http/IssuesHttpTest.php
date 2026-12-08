@@ -10,6 +10,7 @@ namespace TestCase\Http;
 use App\Command\App as ConsoleCommand;
 use App\Core\Auth\Actor;
 use App\Core\Auth\Roles;
+use App\Core\Files\FileStorage;
 use App\Core\Inbox\Inbox;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use Nata\ORM\Entity;
@@ -200,6 +201,56 @@ class IssuesHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Avenida Central', $this->body());
         $this->assertSame(0, $this->withTenant($this->_tenant, fn () => TableRegistry::get('Issues.Issues')->find()->count()));
         $this->assertSame([], $this->sentEmails());
+    }
+
+/**
+ * Photos sent by the uploader, without an account (a public page): they wait
+ * in the tenant's private uploads store and go with the issue; the files sent
+ * per IP are limited (LimitUploads), and the ones never used are deleted by
+ * the retention job.
+ *
+ * @return void
+ */
+    public function testPhotosSentByTheUploader(): void {
+        $this->get(self::HOST, '/ocorrencias/nova');
+        $this->assertStringContainsString('class="form-file-uploader', $this->body());
+        $first = $this->uploadToField(self::HOST, self::FORM . '-photos', ['name' => 'buraco.png', 'type' => 'image/png', 'content' => base64_decode(self::PNG)]);
+        $second = $this->uploadToField(self::HOST, self::FORM . '-photos', ['name' => 'passeio.png', 'type' => 'image/png', 'content' => base64_decode(self::PNG) . "\0"]);
+        $this->assertSame('uploads_' . $this->_tenant->id, $first['store']);
+
+        $this->post(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report() + ['photos' => [$first, $second]]]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $issue = $this->_issue();
+        $photos = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Issues.IssuePhotos')->filesOf((int)$issue->id));
+        $this->assertSame(['buraco.png', 'passeio.png'], array_map(fn ($file) => (string)$file->original_name, $photos));
+        foreach ([$first, $second] as $posted) {
+            $this->assertFileDoesNotExist(FileStorage::privateDir() . $this->_tenant->id . DS . str_replace('/', DS, $posted['path']), 'Taken out of uploads/tmp/.');
+        }
+
+        // An abandoned upload is deleted by the retention job.
+        $this->get(self::HOST, '/ocorrencias/nova');
+        $abandoned = $this->uploadToField(self::HOST, self::FORM . '-photos', ['name' => 'esquecida.png', 'type' => 'image/png', 'content' => base64_decode(self::PNG) . "\1"]);
+        $abandonedPath = FileStorage::privateDir() . $this->_tenant->id . DS . str_replace('/', DS, $abandoned['path']);
+        $this->assertFileExists($abandonedPath);
+        $this->assertSame(0, $this->withTenant($this->_tenant, fn () => FileStorage::purgeUploads(3600)), 'A recent upload stays.');
+        touch($abandonedPath, time() - 7200);
+        $this->assertSame(1, $this->withTenant($this->_tenant, fn () => FileStorage::purgeUploads(3600)));
+        $this->assertFileDoesNotExist($abandonedPath);
+
+        // Files per IP and per hour: the three above were the limit.
+        $this->configureServer(['Files.uploadsPerIpPerHour' => 3]);
+        $this->get(self::HOST, '/ocorrencias/nova');
+        $this->assertSame(1, preg_match('/data-upload-token="([^"]+)"/', $this->body(), $token));
+        $this->_request('POST', self::HOST, '/upload/presigned-form-upload-url', (string)json_encode([
+            'name' => 'outra.png',
+            'mime' => 'image/png',
+            'size' => 10,
+            'extension' => '.png',
+            'sha256' => hash('sha256', 'outra'),
+            'token' => html_entity_decode($token[1], ENT_QUOTES | ENT_HTML5),
+        ]), ['Content-Type' => 'application/json', 'X-CSRF-Token' => $this->csrfToken()]);
+        $this->assertSame(429, $this->statusCode());
+        $this->assertStringContainsString('Enviou demasiados ficheiros', $this->body());
     }
 
 /**

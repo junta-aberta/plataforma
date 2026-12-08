@@ -8,6 +8,7 @@
 namespace App\Controller\Admin\Traits;
 
 use App\View\Helper\Content;
+use Nata\Form\Form;
 use Nata\ORM\Entity;
 use Nata\ORM\Table;
 use Nata\ORM\TableRegistry;
@@ -24,6 +25,14 @@ use NotFoundException;
  * delete needs a POST with the CSRF token (confirmation page first).
  */
 trait ManagesContent {
+
+/**
+ * Form of the create or edit page being handled, for the hooks (e.g. the
+ * upload fields, read with Uploads::fromForm()).
+ *
+ * @var \Nata\Form\Form|null
+ */
+    protected ?Form $_contentForm = null;
 
 /**
  * Description of the content:
@@ -47,6 +56,16 @@ trait ManagesContent {
  * @return void
  */
     protected function _beforeContentForm(Entity $entity): void {}
+
+/**
+ * Called once the form has the row, before it is validated (e.g. to show the
+ * file the row already has: currentUpload()). Does nothing by default.
+ *
+ * @param \Nata\Form\Form $form Form.
+ * @param \Nata\ORM\Entity $entity Row (new or loaded).
+ * @return void
+ */
+    protected function _contentFormReady(Form $form, Entity $entity): void {}
 
 /**
  * Where a successful save goes: the list by default.
@@ -136,6 +155,8 @@ trait ManagesContent {
 
         $this->_beforeContentForm($entity);
         $form = $this->Form->get($config['form'], ['data' => $entity]);
+        $this->_contentForm = $form;
+        $this->_contentFormReady($form, $entity);
         if (!$form->isValid()) {
             return null;
         }

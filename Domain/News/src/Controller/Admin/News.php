@@ -368,6 +368,7 @@ class News extends App {
         $this->_prepareEditor($entity);
         $form = $this->Form->get($config['form'], ['data' => $entity]);
         $form->elements()->get('image_focus')->attrs()->set('data-image', (string)$entity->get('image_path'));
+        $this->_imageFormReady($form, $id === null ? null : $entity);
         if ($entity->isPublishedOrScheduled() && !$entity->isFuture()) {
             $whenOptions = $form->elements()->get('when')->options();
             $whenOptions->get('now')->label('Manter a data de publicação');
@@ -407,7 +408,7 @@ class News extends App {
             };
         }
 
-        $errors = $this->_imageErrors($entity);
+        $errors = $this->_imageErrors($entity, $form);
         $chosenDate = $this->_chosenDate($entity);
         if ($entity->get('when') === 'schedule' && $chosenDate === null && $action !== 'draft') {
             $errors['publish_date'] = 'Indique o dia e a hora da publicação.';

@@ -7,17 +7,23 @@
 
 namespace App\Core\Files;
 
+use Nata\Form\Element\Upload;
+use Nata\Form\Form;
 use Nata\ORM\Entity;
 
 /**
- * Files sent by a plain multipart form (photos of an issue, attachments of an
- * atestado request), checked before they are stored.
+ * Files sent with a form (photos of an issue, attachments of a request, the
+ * file of a document), checked before they are stored.
  *
- * The form is not AJAX (Form::allowFiles() and ajax(false)) and the file input
- * is written in the template (`<input type="file" name="<field>[]" multiple>`).
- * The type is detected from the content (finfo), never taken from the name or
- * from what the browser says. Nothing is stored until store() is called, after
- * the rest of the form is valid.
+ * The field is the NataPHP upload element (App\Form\Traits\UploadFieldTrait):
+ * with JavaScript the browser sends each file at once to the tenant's uploads
+ * store (FileStorage::uploadsStore(), uploads/tmp/) and the form posts where
+ * it is; without JavaScript the same field is a plain `<input type="file"
+ * name="<field>[]">` (the form is multipart: allowFiles(true), ajax(false)).
+ * fromForm() reads both. The type is detected from the content (finfo), never
+ * taken from the name or from what the browser says. Nothing is stored until
+ * store() is called, after the rest of the form is valid; a temporary upload
+ * is then deleted.
  */
 class Uploads {
 
@@ -36,11 +42,33 @@ class Uploads {
     public const DOCUMENTS = self::IMAGES + ['application/pdf' => 'pdf'];
 
 /**
- * Files accepted from the request.
+ * Files accepted from the request ('temporary': a file of the uploads store,
+ * deleted once stored).
  *
- * @var array<int, array{path: string, name: string, mime: string, extension: string}>
+ * @var array<int, array{path: string, name: string, mime: string, extension: string, temporary: bool}>
  */
     private array $_files = [];
+
+/**
+ * Accepted types (MIME type => extension).
+ *
+ * @var array<string, string>
+ */
+    private array $_allowedTypes;
+
+/**
+ * Maximum number of files.
+ *
+ * @var int
+ */
+    private int $_maxFiles;
+
+/**
+ * Maximum size of each file.
+ *
+ * @var int
+ */
+    private int $_maxBytes;
 
 /**
  * Message of the first problem found (pt-PT), or null.
@@ -59,6 +87,9 @@ class Uploads {
  * @param array|null $files $_FILES (tests), or null for the request's.
  */
     public function __construct(string $field, array $allowedTypes, int $maxFiles, int $maxBytes, ?array $files = null) {
+        $this->_allowedTypes = $allowedTypes;
+        $this->_maxFiles = $maxFiles;
+        $this->_maxBytes = $maxBytes;
         $files = $files ?? $_FILES;
         $entry = $files[$field] ?? null;
         if (!is_array($entry) || !isset($entry['error'])) {
@@ -74,13 +105,8 @@ class Uploads {
             if ($error === UPLOAD_ERR_NO_FILE) {
                 continue;
             }
-            if (count($this->_files) >= $maxFiles) {
-                $this->_error = sprintf('Pode enviar no máximo %d ficheiros.', $maxFiles);
-
-                return;
-            }
-            if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE || (int)$sizes[$index] > $maxBytes) {
-                $this->_error = sprintf('Cada ficheiro pode ter no máximo %d MB.', intdiv($maxBytes, 1024 * 1024));
+            if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
+                $this->_error = $this->_tooBigMessage();
 
                 return;
             }
@@ -90,13 +116,118 @@ class Uploads {
 
                 return;
             }
-            $mime = (string)(finfo_file(finfo_open(FILEINFO_MIME_TYPE), $path) ?: '');
-            if (!isset($allowedTypes[$mime])) {
-                $this->_error = sprintf('Só são aceites ficheiros %s.', self::typeList($allowedTypes));
-
+            if (!$this->_add($path, (string)$names[$index], (int)$sizes[$index], false)) {
                 return;
             }
-            $this->_files[] = ['path' => $path, 'name' => (string)$names[$index], 'mime' => $mime, 'extension' => $allowedTypes[$mime]];
+        }
+    }
+
+/**
+ * The files of an upload field of a form: those the browser already sent to
+ * the uploads store (the element's value, checked by the element when the
+ * form was validated) and, without JavaScript, those of the plain file input
+ * of the same name.
+ *
+ * @param \Nata\Form\Form $form Validated form.
+ * @param string $field Name of the upload element (and of the plain file input).
+ * @param array<string, string> $allowedTypes MIME type => extension.
+ * @param int $maxFiles Maximum number of files.
+ * @param int $maxBytes Maximum size of each file.
+ * @param array|null $files $_FILES (tests), or null for the request's.
+ * @return self
+ */
+    public static function fromForm(Form $form, string $field, array $allowedTypes, int $maxFiles, int $maxBytes, ?array $files = null): self {
+        $uploads = new self($field, $allowedTypes, $maxFiles, $maxBytes, $files);
+        if ($uploads->_error !== null) {
+            return $uploads;
+        }
+        $element = $form->elements()->get($field);
+        if (!$element instanceof Upload) {
+            return $uploads;
+        }
+        foreach (self::_postedFiles($element->files()) as $posted) {
+            $path = FileStorage::uploadedPath((string)($posted['path'] ?? ''));
+            if ($path === null || (string)($posted['store'] ?? '') !== FileStorage::uploadsStore() || !is_file($path)) {
+                $uploads->_error = 'Um dos ficheiros já não está disponível. Escolha-o de novo.';
+
+                return $uploads;
+            }
+            $name = (string)($posted['name'] ?? $posted['basename'] ?? basename($path));
+            if (!$uploads->_add($path, $name, (int)filesize($path), true)) {
+                return $uploads;
+            }
+        }
+
+        return $uploads;
+    }
+
+/**
+ * The rows of an element's value: one file (an array with its path) or a
+ * list of them.
+ *
+ * @param mixed $value Value of Upload::files().
+ * @return array<int, array<string, mixed>>
+ */
+    private static function _postedFiles($value): array {
+        if (!is_array($value) || $value === []) {
+            return [];
+        }
+        if (isset($value['path'])) {
+            return [$value];
+        }
+
+        return array_values(array_filter($value, fn ($row) => is_array($row) && isset($row['path'])));
+    }
+
+/**
+ * Checks one file and accepts it.
+ *
+ * @param string $path Path on disk.
+ * @param string $name Name given by whoever sent it.
+ * @param int $size Size in bytes.
+ * @param bool $temporary Whether it is a file of the uploads store.
+ * @return bool False when it is refused ($_error is set).
+ */
+    private function _add(string $path, string $name, int $size, bool $temporary): bool {
+        if (count($this->_files) >= $this->_maxFiles) {
+            $this->_error = $this->_maxFiles === 1 ? 'Pode enviar só um ficheiro.' : sprintf('Pode enviar no máximo %d ficheiros.', $this->_maxFiles);
+
+            return false;
+        }
+        if ($size > $this->_maxBytes) {
+            $this->_error = $this->_tooBigMessage();
+
+            return false;
+        }
+        $mime = (string)(finfo_file(finfo_open(FILEINFO_MIME_TYPE), $path) ?: '');
+        if (!isset($this->_allowedTypes[$mime])) {
+            $this->_error = sprintf('Só são aceites ficheiros %s.', self::typeList($this->_allowedTypes));
+
+            return false;
+        }
+        $this->_files[] = ['path' => $path, 'name' => $name, 'mime' => $mime, 'extension' => $this->_allowedTypes[$mime], 'temporary' => $temporary];
+
+        return true;
+    }
+
+/**
+ * Message for a file over the maximum size.
+ *
+ * @return string
+ */
+    private function _tooBigMessage(): string {
+        return sprintf('Cada ficheiro pode ter no máximo %d MB.', intdiv($this->_maxBytes, 1024 * 1024));
+    }
+
+/**
+ * Deletes a temporary upload once it is stored.
+ *
+ * @param array{path: string, temporary: bool} $file Accepted file.
+ * @return void
+ */
+    private static function _discard(array $file): void {
+        if ($file['temporary'] && is_file($file['path'])) {
+            unlink($file['path']);
         }
     }
 
@@ -128,6 +259,7 @@ class Uploads {
         $stored = [];
         foreach ($this->_files as $file) {
             $stored[] = FileStorage::storePrivate($file['path'], $file['name'], $category, $file['mime']);
+            self::_discard($file);
         }
 
         return $stored;
@@ -146,6 +278,7 @@ class Uploads {
         $stored = [];
         foreach ($this->_files as $file) {
             $stored[] = FileStorage::storePublic($file['path'], pathinfo($file['name'], PATHINFO_FILENAME) . '.' . $file['extension'], $category, $file['mime']);
+            self::_discard($file);
         }
 
         return $stored;

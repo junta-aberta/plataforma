@@ -179,7 +179,7 @@ class JuntaAdminHttpTest extends HttpTestCase {
             'coat_of_arms' => [['name' => 'brasao.svg', 'type' => 'image/svg+xml', 'content' => '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>']],
         ]);
         $this->assertSame(200, $this->statusCode());
-        $this->assertStringContainsString('Só são aceites ficheiros PNG, JPG ou WebP.', $this->body());
+        $this->assertStringContainsString('Só são aceites ficheiros JPG, PNG ou WebP.', $this->body());
 
         $this->postMultipart(self::HOST, '/gestao/freguesia', ['tenant__settings' => $fields], [
             'coat_of_arms' => [['name' => 'brasao.svg', 'type' => 'image/png', 'content' => base64_decode(self::PNG)]],

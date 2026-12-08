@@ -33,6 +33,20 @@ class ServiceDocuments extends TenantScopedTable {
     public const SIGNATURE_CATEGORY = 'service_signature';
 
 /**
+ * Types of the scanned signature.
+ *
+ * @var array<string, string>
+ */
+    public const SIGNATURE_TYPES = ['image/png' => 'png', 'image/jpeg' => 'jpg'];
+
+/**
+ * Maximum size of the scanned signature.
+ *
+ * @var int
+ */
+    public const SIGNATURE_MAX_BYTES = 2 * 1024 * 1024;
+
+/**
  * Letters of the verification codes (no 0/O nor 1/I, easy to read and type).
  *
  * @var string

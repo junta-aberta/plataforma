@@ -22,11 +22,13 @@ use Nata\ORM\TableRegistry;
  *
  * What the save does (draft, publish, send for review) comes from the button,
  * not from a field: each submit button has its own formaction
- * (?acao=rascunho|publicar|rever). The image is sent with the form (not AJAX;
- * the file input is written in the template and checked by the controller
- * with App\Controller\Admin\Traits\ManagesImage).
+ * (?acao=rascunho|publicar|rever). The image is an upload field (a plain
+ * POST: without JavaScript its file input goes with the form), checked by the
+ * controller with App\Controller\Admin\Traits\ManagesImage.
  */
 class Main extends App {
+
+    use ImageFieldsTrait;
 
 /**
  * Loads the elements.
@@ -103,6 +105,7 @@ class Main extends App {
                 'options' => ['public' => 'Pública', 'private' => 'Só com a ligação'],
                 'required' => false,
             ],
+            $this->fieldImageFile(),
             [
                 'type' => 'textarea',
                 'name' => 'image_alt',

@@ -7,9 +7,12 @@
 
 namespace Domain\Services\Form\ServiceRequest;
 
+use App\Core\Files\Uploads;
 use App\Core\Streets\StreetList;
 use App\Form\App;
+use App\Form\Traits\UploadFieldTrait;
 use Domain\Services\Model\Table\ServiceRequests;
+use Nata\Core\Configure;
 use Nata\ORM\Entity;
 
 /**
@@ -20,10 +23,12 @@ use Nata\ORM\Entity;
  * (`service`), its fields (`fields`) and whether a contact is asked
  * (`askContact`) as options of the form.
  *
- * A plain multipart POST (it carries documents): the file input is in the
- * template and is read by App\Core\Files\Uploads.
+ * A plain POST with the documents in an upload field (without JavaScript, a
+ * multipart POST with its file input), read by App\Core\Files\Uploads.
  */
 class Main extends App {
+
+    use UploadFieldTrait;
 
 /**
  * Loads the elements.
@@ -77,6 +82,13 @@ class Main extends App {
                 }
             }
         }
+
+        $maxFiles = (int)Configure::read('Services.maxAttachments');
+        $maxBytes = (int)Configure::read('Services.maxAttachmentBytes');
+        $elements[] = $this->uploadField('attachments', 'Documentos', Uploads::DOCUMENTS, $maxBytes, $maxFiles, [
+            'choose' => 'Escolher documentos',
+            'hint' => sprintf('Opcional. Até %d ficheiros (%s, até %d MB cada).', $maxFiles, Uploads::typeList(Uploads::DOCUMENTS), intdiv($maxBytes, 1024 * 1024)),
+        ]);
 
         $this->elements()->loadAll($elements);
     }

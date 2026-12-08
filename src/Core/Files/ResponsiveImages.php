@@ -54,6 +54,13 @@ class ResponsiveImages {
     public const LARGE_RATIO = [1.3, 2.1];
 
 /**
+ * Maximum size of an image sent for a content (news, highlights, ...).
+ *
+ * @var int
+ */
+    public const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+
+/**
  * Larger images are kept as sent, without copies (memory of the server).
  *
  * @var int
