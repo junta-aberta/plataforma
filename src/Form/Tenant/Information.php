@@ -53,8 +53,7 @@ class Information extends App {
                 'type' => 'select',
                 'name' => 'accessibility_seal',
                 'label' => 'Selo de usabilidade e acessibilidade',
-                'placeholder' => 'Sem selo',
-                'options' => LegalInformation::SEALS,
+                'options' => ['' => 'Sem selo'] + LegalInformation::SEALS,
                 'required' => false,
             ],
             [

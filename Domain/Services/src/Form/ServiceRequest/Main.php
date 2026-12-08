@@ -128,9 +128,9 @@ class Main extends App {
             case 'choice':
                 $choices = $field->choices();
 
-                return $element + ['type' => 'select', 'placeholder' => 'Escolha…', 'options' => array_combine($choices, $choices)];
+                return $element + ['type' => 'select', 'options' => ['' => 'Escolha…'] + array_combine($choices, $choices)];
             case 'yes_no':
-                return $element + ['type' => 'select', 'placeholder' => 'Escolha…', 'options' => ['Sim' => 'Sim', 'Não' => 'Não']];
+                return $element + ['type' => 'select', 'options' => ['' => 'Escolha…', 'Sim' => 'Sim', 'Não' => 'Não']];
             case 'address':
                 return $element + [
                     'type' => 'text',

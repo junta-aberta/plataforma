@@ -30,8 +30,7 @@ class Main extends App {
                 'name' => 'category',
                 'label' => 'Categoria',
                 'required' => true,
-                'placeholder' => 'Escolha…',
-                'options' => (array)Configure::read('Directory.categories'),
+                'options' => ['' => 'Escolha…'] + (array)Configure::read('Directory.categories'),
             ],
             [
                 'type' => 'text',

@@ -41,8 +41,7 @@ class Update extends App {
                 'type' => 'select',
                 'name' => 'assignee_id',
                 'label' => 'Responsável',
-                'placeholder' => 'Ninguém',
-                'options' => Inbox::assignees(),
+                'options' => ['' => 'Ninguém'] + Inbox::assignees(),
             ],
             [
                 'type' => 'date',

@@ -44,8 +44,7 @@ class Main extends App {
                 'name' => 'category',
                 'label' => 'Categoria',
                 'required' => true,
-                'placeholder' => 'Escolha…',
-                'options' => InventoryItems::CATEGORIES,
+                'options' => ['' => 'Escolha…'] + InventoryItems::CATEGORIES,
             ],
             [
                 'type' => 'select',

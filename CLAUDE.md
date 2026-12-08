@@ -70,7 +70,7 @@ Plataforma para juntas de freguesia: uma instalação, uma ou muitas freguesias 
 
 Os bugs NATAPHP-1 a 9 encontrados aqui estão corrigidos no `nataphp/core` (1 a 6 no 1.1.9, 7 no 1.2.0, 8 e 9 no 1.2.1; os 10 a 24, das várias aplicações, no 2.0.0) (documentação em `nataphp-bugs.md`, no repositório do core). Se um bug novo do core obrigar a um contorno: documentá-lo com reprodução no `nataphp-bugs.md` do core (`C:\wamp\www\nataphp\core\nataphp-bugs.md`; só esse ficheiro, o código do core nunca), marcar o código com `CONTORNO-NATAPHP-<n>` e acrescentar um teste-sentinela que falhe quando o core for corrigido, para o contorno ser retirado. Nunca alterar o core a partir daqui.
 
-Contornos em vigor: nenhum. O NATAPHP-10 (o layout de um plugin perdia para o `layout.tpl` da aplicação) foi corrigido no NataPHP 2.0; o layout do site do produto continua a chamar-se `site_layout.tpl`, que funciona com as duas versões.
+Contornos em vigor: nenhum. O NATAPHP-25 (a opção `''` de um select desaparecia: a escolha vazia, «Escolha…», «Ninguém», «Sem categoria», é a primeira opção, `'' => …`) foi corrigido no NataPHP 2.2.3. O NATAPHP-10 (o layout de um plugin perdia para o `layout.tpl` da aplicação) foi corrigido no NataPHP 2.0; o layout do site do produto continua a chamar-se `site_layout.tpl`, que funciona com as duas versões.
 
 - **IP do visitante:** `$this->request->clientIp()` (NataPHP >= 1.2.0: o `REMOTE_ADDR`; atrás da Cloudflare, com `HTTP_TRUST_CF_CONNECTING_IP=true`, o `CF-Connecting-IP` só nas ligações dos intervalos da Cloudflare, por `Http.trustedProxies` e `Http.clientIpHeader`).
 - **`where()` acrescenta condições** (NataPHP >= 1.2.0); quem limpa é o `clearWhere()`, proibido em `Domain/`.
