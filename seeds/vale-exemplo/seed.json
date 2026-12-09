@@ -55,6 +55,13 @@
         "focus_x": 70,
         "focus_y": 55
     },
+    "special_days": [
+        {
+            "date": "@+2 weekdays",
+            "label": "Formação do pessoal",
+            "hours": [["09:00", "12:30"]]
+        }
+    ],
     "features": "all",
     "content": {
         "news_categories": [

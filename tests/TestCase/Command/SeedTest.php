@@ -46,7 +46,9 @@ class SeedTest extends DatabaseTestCase {
 
         $tenant = TableRegistry::get('Tenancy.Tenants')->activeBySlug('vale-exemplo');
         $this->assertNotNull($tenant);
-        $this->withTenant($tenant, function () {
+        $this->withTenant($tenant, function () use ($tenant) {
+            // A special day of the junta in the next week: the notice of the home page, whenever it is seeded.
+            $this->assertNotEmpty($tenant->openingHours()->upcomingSpecialDays(7));
             $this->assertSame(4, TableRegistry::get('Issues.Issues')->find()->count());
             $this->assertSame(9, TableRegistry::get('Services.Services')->find('published')->count());
             $this->assertSame(5, TableRegistry::get('Services.Services')->find()->where(['Services.issues_document' => 1])->count());

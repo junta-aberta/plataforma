@@ -3375,6 +3375,22 @@
     }
   }
 
+  /* The junta's other hours (special days): the same band in the warning
+     colours, so it is not read as an emergency. */
+  .urgent-band.is-hours {
+    border-bottom-color: var(--color-warning-300);
+    background-color: var(--color-warning-50);
+  }
+
+  .urgent-band.is-hours .urgent-icon,
+  .urgent-band.is-hours .urgent-kicker {
+    color: var(--color-warning-900);
+  }
+
+  .urgent-band.is-hours .urgent-item + .urgent-item {
+    border-top-color: var(--color-warning-300);
+  }
+
   /* Main tasks: a grey band with the title, the search and the cards. */
   .home-tasks {
     border-bottom: 1px solid var(--color-neutral-200);
@@ -4798,6 +4814,10 @@
   margin-top: 4px;
   padding-left: var(--spacing-24);
   list-style: disc;
+}
+
+.opening-exceptions .is-today {
+  font-weight: 600;
 }
 
 .site-footer .opening-status,

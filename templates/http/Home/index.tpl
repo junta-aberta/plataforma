@@ -1,6 +1,7 @@
 {* Public home page of the tenant: what the resident comes to do.
 
-   From the top: urgent information ($home_regions.alert, full width), the main
+   From the top: the junta's special days of the next week ($special_days,
+   Home/_special_days.tpl), urgent information ($home_regions.alert, full width), the main
    tasks of the enabled modules ($home_tasks, HomeTasks) with the search, the
    next days in the freguesia ($upcoming_days, UpcomingDays), the highlights
    ($home_regions.wide), then news and documents ($home_regions.main) beside the
@@ -12,6 +13,7 @@
    of the primary colour, so the contrast never depends on the photo; the rest
    of the page is the same in every style. *}
 {block name='content'}
+{if $special_days}{include file='Home/_special_days.tpl' notices=$special_days}{/if}
 {foreach $home_regions.alert as $section}
 {include file="file:`$section.template`" section=$section.vars}
 {/foreach}

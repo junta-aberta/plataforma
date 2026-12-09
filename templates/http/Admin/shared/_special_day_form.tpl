@@ -24,7 +24,7 @@
     {/if}
     <div class="field-group">
         <label for="{$prefix}-label" class="field-label">O que é este dia</label>
-        <p id="{$prefix}-label-description" class="field-description">Aparece no site. Por exemplo: Véspera de Natal, Festa da freguesia, Formação do pessoal.</p>
+        <p id="{$prefix}-label-description" class="field-description">Aparece no site. Por exemplo: Véspera de Natal, Festa da freguesia, Férias do assistente técnico.</p>
         <input type="text" id="{$prefix}-label" name="label" value="{$form.label|escape}" maxlength="{$special_label_length}" class="field" aria-describedby="{$prefix}-label-description {$prefix}-label-error"{if isset($form.errors.label)} aria-invalid="true"{/if}>
         <p id="{$prefix}-label-error" class="field-error">{if isset($form.errors.label)}{$form.errors.label|escape}{/if}</p>
     </div>

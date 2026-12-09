@@ -21,6 +21,7 @@ use App\Core\Inbox\Inbox;
 use App\Core\Inbox\Model\Table\InboxEvents;
 use App\Core\Inbox\Model\Table\InboxItems;
 use App\Core\Tenancy\DemoReset;
+use App\Core\Tenancy\Model\Entity\Tenant;
 use App\Core\Tenancy\TenantContext;
 use App\Core\Tenancy\TenantCreator;
 use App\Core\Tenancy\TenantRunner;
@@ -45,7 +46,8 @@ use Throwable;
  *
  * Besides the tenant: `coat_of_arms` (file), `cover` {file (like a `public_file`: `assets/…`
  * is seeds/assets/), alt, focus_x, focus_y} (the cover photo, shown by the style "photo" of
- * tenant.site_theme), `users` (accounts without a password, with roles and
+ * tenant.site_theme), `special_days` (the junta's: {date, label, hours}, the date relative
+ * like the content's, "@+2 weekdays", hours [] for a closure), `users` (accounts without a password, with roles and
  * module permissions "module/permission"; the command prints the link to set
  * each password), `feature_config` (feature => config, e.g. the signatory of
  * the documents of the services) and `content` (type => records; a record's `user_email` becomes
@@ -171,6 +173,7 @@ class Seed extends App {
             }
             [$links, $counts] = TenantRunner::run($tenant, function () use ($seed, $file, $keptAccounts) {
                 $links = $this->_createUsers((array)($seed['users'] ?? []), $keptAccounts);
+                $this->_createSpecialDays(TenantContext::current(), (array)($seed['special_days'] ?? []));
                 foreach ((array)($seed['feature_config'] ?? []) as $feature => $config) {
                     Features::set((string)$feature, Features::enabled((string)$feature), (array)$config);
                 }
@@ -266,6 +269,31 @@ class Seed extends App {
         return $password;
     }
 
+/**
+ * The junta's special days of the seed: a date relative to the moment of the
+ * seed ("@+2 weekdays", Lisbon time) keeps the notice on the home page.
+ *
+ * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Tenant.
+ * @param array<int, array{date: string, label: string, hours?: array}> $days Special days.
+ * @return void
+ * @throws \InvalidArgumentException A date that is not a date, or no label.
+ */
+    private function _createSpecialDays(Tenant $tenant, array $days): void {
+        $hours = $tenant->openingHours();
+        foreach ($days as $day) {
+            $date = (string)($day['date'] ?? '');
+            $label = trim((string)($day['label'] ?? ''));
+            if ($label === '') {
+                throw new InvalidArgumentException('Seed: a special day without a label.');
+            }
+            try {
+                $date = (new DateTimeImmutable(ltrim($date, '@'), new DateTimeZone('Europe/Lisbon')))->format('Y-m-d');
+            } catch (Exception $exception) {
+                throw new InvalidArgumentException(sprintf('Seed: invalid special day date %s.', $date));
+            }
+            $hours->saveSpecialDay($date, $label, (array)($day['hours'] ?? []));
+        }
+    }
 /**
  * Dates relative to the moment of the seed, so that a demonstration never goes
  * stale: a value "@+3 days 09:00" (any expression of DateTimeImmutable, in

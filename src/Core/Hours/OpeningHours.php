@@ -272,11 +272,12 @@ class OpeningHours {
 
 /**
  * What the public pages show (shared/_opening_hours.tpl): whether it is open
- * now, the week, the note and the days ahead whose hours are not the week's.
+ * now, the week, the note and the days ahead whose hours are not the week's
+ * (in date order, so today's, marked `today`, comes first).
  *
  * @param int $exceptionDays Days ahead for the exceptions (today included).
  * @param \DateTimeImmutable|null $now Now.
- * @return array{set: bool, open: bool, status: string, short: string, summary: array, note: string|null, exceptions: array<int, array{date: string, when: string, label: string, hours: string}>}
+ * @return array{set: bool, open: bool, status: string, short: string, summary: array, note: string|null, exceptions: array<int, array{date: string, when: string, label: string, hours: string, today: bool}>}
  */
     public function display(int $exceptionDays = 14, ?DateTimeImmutable $now = null): array {
         $now = ($now ?? new DateTimeImmutable())->setTimezone(self::zone());
@@ -308,6 +309,7 @@ class OpeningHours {
                 'when' => self::dateLabel($day['date']),
                 'label' => (string)$day['label'],
                 'hours' => self::formatRanges($day['ranges']),
+                'today' => $day['date'] === $now->format('Y-m-d'),
             ];
         }
 
@@ -359,6 +361,90 @@ class OpeningHours {
         }
 
         return $exceptions;
+    }
+
+/**
+ * The special days of the next days, for the notice on the home page: today
+ * and the following days ($days in all, so a day shows from a week before
+ * until it ends). Only the special days that change something: a closure,
+ * other hours, or opening on a holiday (a holiday alone is no notice: it is
+ * in the footer). The days with the same reason and the same hours go
+ * together, in date order.
+ *
+ * @param int $days Days ahead (today included).
+ * @param \DateTimeImmutable|null $now Now.
+ * @return array<int, array{dates: array<int, string>, when: string, label: string, hours: string, closed: bool}>
+ */
+    public function upcomingSpecialDays(int $days = 7, ?DateTimeImmutable $now = null): array {
+        $today = ($now ?? new DateTimeImmutable('now', self::zone()))->setTimezone(self::zone())->setTime(0, 0);
+        $groups = [];
+        for ($offset = 0; $offset < $days; $offset++) {
+            $date = $today->modify('+' . $offset . ' days')->format('Y-m-d');
+            $info = $this->day($date);
+            if (!$info['special']) {
+                continue;
+            }
+            $weekday = (int)(new DateTimeImmutable($date))->format('N');
+            if ($info['ranges'] === $this->_week[$weekday] && !$this->_holidays->isHoliday($date)) {
+                continue;
+            }
+            $key = $info['label'] . '|' . json_encode($info['ranges']);
+            if (!isset($groups[$key])) {
+                $groups[$key] = ['dates' => [], 'offsets' => [], 'label' => (string)$info['label'], 'ranges' => $info['ranges']];
+            }
+            $groups[$key]['dates'][] = $date;
+            $groups[$key]['offsets'][] = $offset;
+        }
+
+        $notices = [];
+        foreach ($groups as $group) {
+            $notices[] = [
+                'dates' => $group['dates'],
+                'when' => self::_datesLabel($group['dates'], $group['offsets']),
+                'label' => $group['label'],
+                'hours' => self::formatRanges($group['ranges']),
+                'closed' => $group['ranges'] === [],
+            ];
+        }
+
+        return $notices;
+    }
+
+/**
+ * Dates in a sentence, consecutive ones as a period: "Hoje, sexta-feira,
+ * 4 de dezembro", "De segunda-feira, 7 de dezembro, a quarta-feira,
+ * 9 de dezembro", "Sexta-feira, 4 de dezembro e segunda-feira, 7 de dezembro".
+ *
+ * @param array<int, string> $dates Dates (Y-m-d), in order.
+ * @param array<int, int> $offsets Days from today of each date.
+ * @return string
+ */
+    private static function _datesLabel(array $dates, array $offsets): string {
+        $runs = [];
+        foreach ($dates as $index => $date) {
+            $last = count($runs) - 1;
+            if ($last >= 0 && $offsets[$index] === $runs[$last]['to_offset'] + 1) {
+                $runs[$last]['to'] = $date;
+                $runs[$last]['to_offset'] = $offsets[$index];
+                continue;
+            }
+            $runs[] = ['from' => $date, 'from_offset' => $offsets[$index], 'to' => $date, 'to_offset' => $offsets[$index]];
+        }
+
+        $parts = [];
+        foreach ($runs as $run) {
+            $from = self::dateLabel($run['from']);
+            if ($run['from_offset'] === 0) {
+                $from = 'hoje, ' . $from;
+            } elseif ($run['from_offset'] === 1) {
+                $from = 'amanhã, ' . $from;
+            }
+            $parts[] = $run['from'] === $run['to'] ? $from : 'de ' . $from . ', a ' . self::dateLabel($run['to']);
+        }
+        $last = array_pop($parts);
+        $text = $parts === [] ? $last : implode('; ', $parts) . (count($parts) > 1 ? '; e ' : ' e ') . $last;
+
+        return mb_strtoupper(mb_substr($text, 0, 1)) . mb_substr($text, 1);
     }
 
 /**

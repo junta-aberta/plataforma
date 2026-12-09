@@ -1,7 +1,8 @@
 {*
  * Opening hours on the public pages (App\Core\Hours\OpeningHours::display()):
  * whether it is open now, the week (consecutive equal days together), the
- * note and the days ahead with other hours (special days, holidays).
+ * note and the days ahead with other hours (special days, holidays; today's
+ * first, marked «Hoje»).
  *
  * Parameters:
  *   hours       OpeningHours::display()
@@ -23,7 +24,7 @@
     <p class="font-semibold">Dias com outro horário</p>
     <ul>
         {foreach $hours.exceptions as $day}
-        <li><time datetime="{$day.date}">{$day.when|escape}</time>: {$day.label|escape}, {if $day.hours == 'Encerrado'}fechado{else}{Content->hours text=$day.hours}{/if}</li>
+        <li{if $day.today} class="is-today"{/if}>{if $day.today}<strong>Hoje</strong>, {/if}<time datetime="{$day.date}">{$day.when|escape}</time>: {$day.label|escape}, {if $day.hours == 'Encerrado'}fechado{else}{Content->hours text=$day.hours}{/if}</li>
         {/foreach}
     </ul>
 </div>

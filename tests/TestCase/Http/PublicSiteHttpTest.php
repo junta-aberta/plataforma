@@ -125,6 +125,38 @@ class PublicSiteHttpTest extends HttpTestCase {
     }
 
 /**
+ * The junta's special days of the next week at the top of the home page,
+ * only on its own site; today's first in the footer, marked «Hoje».
+ *
+ * @return void
+ */
+    public function testSpecialDaysNotice(): void {
+        $everyDay = array_fill_keys([1, 2, 3, 4, 5, 6, 7], [['09:00', '17:00']]);
+        $tenant = $this->createTenant('especial', ['name' => 'Freguesia Especial', 'opening_hours' => $everyDay]);
+        $other = $this->createTenant('outra', ['name' => 'Freguesia Outra', 'opening_hours' => $everyDay]);
+        $today = new DateTimeImmutable('now', new DateTimeZone('Europe/Lisbon'));
+        $this->withTenant($tenant, function () use ($tenant, $today) {
+            $hours = $tenant->openingHours();
+            $hours->saveSpecialDay($today->format('Y-m-d'), 'Formação do pessoal', [['09:00', '12:30']]);
+            $hours->saveSpecialDay($today->modify('+2 days')->format('Y-m-d'), 'Férias do assistente técnico', []);
+        });
+
+        $this->get('especial.localhost', '/');
+        $body = $this->body();
+        $this->assertStringContainsString('id="home-special-days"', $body);
+        $this->assertStringContainsString('Férias do assistente técnico. A junta está encerrada.', $body);
+        $this->assertStringContainsString('Formação do pessoal. Horário: <span class="whitespace-nowrap">9h00–12h30</span>.', $body);
+        $this->assertStringContainsString('<time datetime="' . $today->format('Y-m-d') . '">Hoje, ', $body);
+        $this->assertStringNotContainsString('role="alert"', substr($body, (int)strpos($body, 'id="home-special-days"'), 2000));
+        $this->assertLessThan(strpos($body, 'id="home-tasks"'), strpos($body, 'id="home-special-days"'));
+        $this->assertStringContainsString('<li class="is-today"><strong>Hoje</strong>, <time datetime="' . $today->format('Y-m-d') . '">', $body);
+
+        $this->get('outra.localhost', '/');
+        $this->assertStringNotContainsString('home-special-days', $this->body());
+        $this->assertStringNotContainsString('Férias do assistente técnico', $this->body());
+        $this->assertSame('Freguesia Outra', (string)$other->name);
+    }
+/**
  * "Próximos dias na freguesia": events and notices with a date, by date, with
  * their kind; hidden when nothing is coming.
  *
