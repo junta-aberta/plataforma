@@ -25,5 +25,6 @@
     {else}
     <p class="mt-16 text-m-regular text-neutral-800">Ainda não há notícias publicadas.</p>
     {/if}
+    <p class="mt-32 text-s-regular text-neutral-800">Para receber as notícias num leitor de feeds: <a href="/noticias.rss">feed RSS das notícias</a>.</p>
 </div>
 {/block}

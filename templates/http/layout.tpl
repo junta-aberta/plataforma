@@ -36,6 +36,9 @@
         {if isset($description) && $description}
         <meta name="description" content="{$description|escape}">
         {/if}
+        {if $features.news|default:false}
+        <link rel="alternate" type="application/rss+xml" title="Notícias da {$tenant->name|escape}" href="/noticias.rss">
+        {/if}
         {* What the networks show when the page is shared (App\Core\Content\OpenGraph). *}
         {foreach $open_graph|default:[] as $tag}
         <meta {$tag[0]}="{$tag[1]|escape}" content="{$tag[2]|escape}">

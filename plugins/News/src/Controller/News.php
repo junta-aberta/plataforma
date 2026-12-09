@@ -9,10 +9,12 @@ namespace News\Controller;
 
 use App\Controller\App;
 use App\Core\Content\OpenGraph;
+use App\Core\Tenancy\TenantContext;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use Nata\ORM\TableRegistry;
+use News\NewsFeed;
 use NotFoundException;
 
 /**
@@ -23,13 +25,20 @@ use NotFoundException;
 class News extends App {
 
 /**
+ * News items in the RSS feed.
+ *
+ * @var int
+ */
+    public const FEED_ITEMS = 20;
+
+/**
  * Public actions (the Auth component denies every other one).
  *
  * @return mixed
  */
     public function beforeFilter() {
         $result = parent::beforeFilter();
-        $this->Auth->allow(['index', 'view']);
+        $this->Auth->allow(['index', 'view', 'feed']);
 
         return $result;
     }
@@ -104,6 +113,28 @@ class News extends App {
             // Stored in UTC.
             'published_time' => $item->published_at instanceof DateTimeInterface ? $item->published_at : ($item->published_at ? new DateTimeImmutable((string)$item->published_at, new DateTimeZone('UTC')) : null),
         ]);
+    }
+
+/**
+ * RSS 2.0 feed of the latest published news (/noticias.rss): title, address,
+ * date, summary (or the start of the text), category and image. Feed readers
+ * and services such as Make, Zapier, IFTTT or Buffer use it, for example to
+ * post each new item on the freguesia's Facebook page.
+ *
+ * @return \Nata\Http\Response
+ */
+    public function feed() {
+        $this->autoRender = false;
+        $tenant = TenantContext::current();
+        $items = TableRegistry::get('News.NewsItems')->find('published')->limit(self::FEED_ITEMS)->toArray();
+        $categories = $this->_categoryNames(TableRegistry::get('News.NewsCategories')->find('ordered')->toArray());
+
+        $this->response->type('application/rss+xml');
+        $this->response->charset('UTF-8');
+        $this->response->header('Cache-Control', 'public, max-age=900');
+        $this->response->body(NewsFeed::xml($tenant, $items, $categories));
+
+        return $this->response;
     }
 
 /**

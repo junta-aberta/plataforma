@@ -562,6 +562,44 @@ class NewsAdminHttpTest extends HttpTestCase {
     }
 
 /**
+ * The RSS feed: valid XML with only the published news (not the drafts, the
+ * private ones nor the scheduled ones), the summary or the start of the text,
+ * newest first; linked from the head of the pages and from the news page.
+ *
+ * @return void
+ */
+    public function testFeed(): void {
+        $this->withTenant($this->_tenant, function () {
+            $table = TableRegistry::get('News.NewsItems');
+            $table->save(['title' => 'Primeira & última', 'slug' => 'primeira', 'status' => 'published', 'published_at' => '2026-12-01 10:00:00', 'summary' => 'Resumo <com> sinais.', 'body' => '<p>Texto.</p>']);
+            $table->save(['title' => 'Segunda', 'slug' => 'segunda', 'status' => 'published', 'published_at' => '2026-12-05 10:00:00', 'summary' => '', 'body' => '<p>Só o <strong>texto</strong>.</p>']);
+            $table->save(['title' => 'Rascunho', 'slug' => 'rascunho', 'status' => 'draft', 'body' => '']);
+            $table->save(['title' => 'Privada', 'slug' => 'privada', 'status' => 'private', 'published_at' => '2026-12-02 10:00:00', 'body' => '']);
+            $table->save(['title' => 'Agendada', 'slug' => 'agendada', 'status' => 'published', 'published_at' => '2099-01-01 10:00:00', 'body' => '']);
+        });
+
+        $this->get(self::HOST, '/noticias.rss');
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringStartsWith('application/rss+xml', (string)$this->header('Content-Type'));
+        $xml = simplexml_load_string($this->body());
+        $this->assertNotFalse($xml, 'Valid XML.');
+        $this->assertSame('Notícias da Freguesia de Gestão Teste', (string)$xml->channel->title);
+        $this->assertSame(['Segunda', 'Primeira & última'], array_map('strval', iterator_to_array($xml->channel->xpath('item/title'), false)));
+        $this->assertSame('https://' . self::HOST . '/noticias/segunda', (string)$xml->channel->item[0]->link);
+        $this->assertSame('Só o texto.', (string)$xml->channel->item[0]->description);
+        $this->assertSame('Resumo <com> sinais.', (string)$xml->channel->item[1]->description);
+        $this->assertSame('Sat, 05 Dec 2026 10:00:00 +0000', (string)$xml->channel->item[0]->pubDate);
+
+        $this->get(self::HOST, '/noticias');
+        $this->assertStringContainsString('<link rel="alternate" type="application/rss+xml" title="Notícias da Freguesia de Gestão Teste" href="/noticias.rss">', $this->body());
+        $this->assertStringContainsString('<a href="/noticias.rss">feed RSS das notícias</a>', $this->body());
+
+        $this->setFeatures($this->_tenant, ['news' => false]);
+        $this->get(self::HOST, '/noticias.rss');
+        $this->assertSame(404, $this->statusCode());
+    }
+
+/**
  * A news item of another tenant can be neither edited nor deleted.
  *
  * @return void

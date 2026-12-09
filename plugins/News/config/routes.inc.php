@@ -17,6 +17,14 @@ use Nata\Routing\Router;
         'feature' => 'news',
     ]);
 
+    // RSS feed of the published news (News::feed()).
+    Router::connect('/noticias.rss', [
+        'plugin' => 'News',
+        'controller' => 'news',
+        'action' => 'feed',
+        'feature' => 'news',
+    ]);
+
     Router::scope('/gestao/noticias/categorias', ['prefix' => 'admin', 'plugin' => 'News', 'controller' => 'news_categories', 'feature' => 'news'], function () {
         Router::connect('/', ['action' => 'index']);
         Router::connect('/nova', ['action' => 'add']);
