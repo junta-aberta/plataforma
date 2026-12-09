@@ -3975,6 +3975,121 @@
     background-color: var(--color-neutral-100);
   }
 
+  /* News pages: the text and, from xl, the side column beside it (below it
+     before), so a wide screen has no empty half. */
+  .news-layout {
+    display: grid;
+    gap: var(--spacing-48);
+  }
+
+  .news-layout-main {
+    min-width: 0;
+  }
+
+  @media (min-width: 1280px) {
+    .news-layout {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      column-gap: 64px;
+      align-items: start;
+    }
+  }
+
+  .news-aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-32);
+  }
+
+  .news-aside-section {
+    padding-top: var(--spacing-16);
+    border-top: 2px solid var(--tenant-primary-ui);
+  }
+
+  .news-aside-title {
+    color: var(--color-neutral-900);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .news-aside-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 12px;
+    list-style: none;
+  }
+
+  .news-aside-list > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding-block: 12px;
+  }
+
+  .news-aside-list > li + li {
+    border-top: 1px solid var(--color-neutral-200);
+  }
+
+  .news-aside-list a {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .news-aside-image {
+    flex: none;
+    width: 72px;
+    height: 72px;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+
+  .news-aside-meta {
+    margin-top: 4px;
+    color: var(--color-neutral-700);
+    font-size: 0.875rem;
+  }
+
+  .news-aside-date {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 48px;
+    padding-block: 4px;
+    border-radius: 6px;
+    border: 1px solid color-mix(in oklab, var(--color-secondary) 22%, white);
+    background-color: var(--color-white);
+    color: var(--color-secondary-text);
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  .news-aside-date-day {
+    font-size: 1.375rem;
+  }
+
+  .news-aside-date-month {
+    font-size: 0.8125rem;
+  }
+
+  .news-aside-more {
+    margin-top: 4px;
+    font-size: 0.9375rem;
+  }
+
+  .news-aside-share {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+    margin-top: 12px;
+    list-style: none;
+  }
+
+  .news-aside-text {
+    margin-top: 12px;
+    color: var(--color-neutral-800);
+  }
+
   .news-hero {
     margin-top: var(--spacing-24);
     max-width: 800px;

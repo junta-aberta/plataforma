@@ -9,6 +9,7 @@ namespace News\Controller;
 
 use App\Controller\App;
 use App\Core\Content\OpenGraph;
+use App\Core\Home\UpcomingDays;
 use App\Core\Tenancy\TenantContext;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -30,6 +31,20 @@ class News extends App {
  * @var int
  */
     public const FEED_ITEMS = 20;
+
+/**
+ * Other news items in the side column of a news item.
+ *
+ * @var int
+ */
+    public const ASIDE_NEWS = 4;
+
+/**
+ * Items of «Próximos dias na freguesia» in the side column.
+ *
+ * @var int
+ */
+    public const ASIDE_UPCOMING = 3;
 
 /**
  * Public actions (the Auth component denies every other one).
@@ -78,6 +93,7 @@ class News extends App {
             'categories' => $categories,
             'category_names' => $this->_categoryNames($categories),
             'current_category' => $current,
+            'aside_upcoming' => UpcomingDays::forCurrentTenant(self::ASIDE_UPCOMING),
         ]);
     }
 
@@ -106,6 +122,12 @@ class News extends App {
             'category' => $category,
             'preview' => false,
             'description' => (string)$item->summary,
+            'other_news' => TableRegistry::get('News.NewsItems')->find('published')
+                ->andWhere(['NewsItems.id !=' => (int)$item->id])
+                ->limit(self::ASIDE_NEWS)
+                ->toArray(),
+            'aside_upcoming' => UpcomingDays::forCurrentTenant(self::ASIDE_UPCOMING),
+            'share_url' => $item->status === 'published' ? 'https://' . TenantContext::current()->domain . '/noticias/' . $item->slug : null,
         ]);
         $this->_openGraph([
             'type' => 'article',

@@ -14,6 +14,7 @@ use App\Core\Auth\Roles;
 use App\Core\Content\RichText;
 use App\Core\Content\Slugs;
 use App\Core\Features\Features;
+use App\Core\Home\UpcomingDays;
 use App\Core\Search\SearchProviders;
 use App\Core\Social\FacebookPage;
 use App\Form\Traits\ImageFieldsTrait;
@@ -21,6 +22,7 @@ use App\View\Helper\Content;
 use DateTimeImmutable;
 use DateTimeZone;
 use News\Model\Entity\NewsItem;
+use News\Controller\News as NewsController;
 use News\Model\Table\NewsItems;
 use News\NewsFacebook;
 use Exception;
@@ -210,6 +212,13 @@ class News extends App {
             'preview' => true,
             'edit_url' => $id === null ? '/gestao/noticias/nova' : '/gestao/noticias/' . (int)$id . '/editar',
             'description' => (string)$entity->get('summary'),
+            // The side column as on the site; nothing to share yet.
+            'other_news' => $table->find('published')
+                ->andWhere(['NewsItems.id !=' => (int)$id])
+                ->limit(NewsController::ASIDE_NEWS)
+                ->toArray(),
+            'aside_upcoming' => UpcomingDays::forCurrentTenant(NewsController::ASIDE_UPCOMING),
+            'share_url' => null,
         ]);
         // The page and the layout of the site, not of the management area.
         $this->viewBuilder()->prefix(false);

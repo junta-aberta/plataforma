@@ -269,7 +269,9 @@ class PublicSiteHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/noticias/com-imagem');
         $this->assertStringContainsString('<img src="/tenants/1/news/imagem.png" alt="Uma praça"', $this->body());
         $this->get(self::HOST, '/noticias/sem-imagem');
-        $this->assertStringNotContainsString('tenants/1/news', $this->body());
+        $this->assertStringNotContainsString('class="news-hero"', $this->body());
+        // The other news item in the side column, its image decorative beside the title.
+        $this->assertStringContainsString('<img src="/tenants/1/news/imagem.png" alt="" class="news-aside-image"', $this->body());
 
         // With its size known: the copies in srcset, the size of the use, the point of interest.
         $this->withTenant($this->_tenant, function () {

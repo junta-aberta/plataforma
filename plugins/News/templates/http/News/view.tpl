@@ -2,7 +2,8 @@
    when decorative), never larger than the image itself: a small image is shown
    in its own size, not stretched. The text is formatted (cleaned again by
    {Content->richText}). In the preview of the management area ($preview), a
-   banner says so, with the way back to the editor; a draft has no date yet. *}
+   banner says so, with the way back to the editor; a draft has no date yet.
+   The side column (_aside.tpl) beside the text from xl. *}
 {block name='content'}
 {if $preview}
 <div class="preview-banner" role="note">
@@ -12,7 +13,8 @@
     </div>
 </div>
 {/if}
-<article class="content py-48">
+<div class="content py-48 news-layout">
+<article class="news-layout-main">
     <p class="text-s-regular"><a href="/noticias">← Notícias</a></p>
     {if $category}<p class="kicker mt-16"><a href="/noticias?categoria={$category->slug|escape}">{$category->name|escape}</a></p>{/if}
     <h1 class="mt-16 text-2xl-bold md:text-3xl-bold text-neutral-900">{if $item->title}{$item->title|escape}{else}Notícia sem título{/if}</h1>
@@ -29,4 +31,6 @@
         {Content->richText html=$item->body}
     </div>
 </article>
+{include file="file:`$smarty.current_dir`/_aside.tpl"}
+</div>
 {/block}

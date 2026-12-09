@@ -28,10 +28,12 @@ class Images extends Helper {
  *
  * The alt text is always the description given by whoever sent the image
  * (alt="" only when they marked it as decorative, or while its description
- * is missing, which the management shows).
+ * is missing, which the management shows); `decorative` beside a title that
+ * says the same (a thumbnail in a list of links) gives alt="" as well.
  *
  * @param array $params `row` (entity), `sizes`, `class`, `eager` (true for the
- *   first image of the page), `prefix` of the columns (default 'image').
+ *   first image of the page), `decorative`, `prefix` of the columns (default
+ *   'image').
  * @return string HTML ('' without an image).
  */
     public function img(array $params): string {
@@ -43,7 +45,7 @@ class Images extends Helper {
         }
         $width = $row->get($prefix . '_width') ? (int)$row->get($prefix . '_width') : null;
         $height = $row->get($prefix . '_height') ? (int)$row->get($prefix . '_height') : null;
-        $alt = $row->get($prefix . '_decorative') ? '' : (string)$row->get($prefix . '_alt');
+        $alt = !empty($params['decorative']) || $row->get($prefix . '_decorative') ? '' : (string)$row->get($prefix . '_alt');
         $focus = sprintf('%d%% %d%%', (int)($row->get($prefix . '_focus_x') ?? 50), (int)($row->get($prefix . '_focus_y') ?? 50));
 
         $attributes = [

@@ -592,7 +592,7 @@ class NewsAdminHttpTest extends HttpTestCase {
 
         $this->get(self::HOST, '/noticias');
         $this->assertStringContainsString('<link rel="alternate" type="application/rss+xml" title="Notícias da Freguesia de Gestão Teste" href="/noticias.rss">', $this->body());
-        $this->assertStringContainsString('<a href="/noticias.rss">feed RSS das notícias</a>', $this->body());
+        $this->assertStringContainsString('<a href="/noticias.rss">Feed RSS das notícias</a>', $this->body());
 
         $this->setFeatures($this->_tenant, ['news' => false]);
         $this->get(self::HOST, '/noticias.rss');
