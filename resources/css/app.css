@@ -4224,6 +4224,36 @@
     color: var(--color-neutral-900);
   }
 
+  /* Password with the show/hide button of the core (password.group and
+     password.toggle of the theme): the button inside the field, on the right. */
+  .password-group {
+    position: relative;
+  }
+
+  .password-group > .field {
+    padding-right: 52px;
+  }
+
+  .password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 40px;
+    border-radius: var(--radius-4);
+    color: var(--color-neutral-700);
+    cursor: pointer;
+    transform: translateY(-50%);
+  }
+
+  .password-toggle:hover {
+    background-color: var(--color-neutral-100);
+    color: var(--color-neutral-900);
+  }
+
   .field::placeholder {
     color: var(--color-neutral-700);
   }
