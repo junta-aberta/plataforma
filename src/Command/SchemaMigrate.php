@@ -46,7 +46,6 @@ class SchemaMigrate extends App {
             'CREATE TABLE IF NOT EXISTS `schema_updates` (`name` varchar(190) NOT NULL, `applied_at` datetime NOT NULL, PRIMARY KEY (`name`))'
             . ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
         );
-        self::renameModuleMigrations($db);
         $applied = array_flip($db->fetchFirstColumn('SELECT name FROM schema_updates'));
         $count = 0;
         foreach (self::files() as $name => $path) {
@@ -69,21 +68,6 @@ class SchemaMigrate extends App {
         $io->out($count === 0 ? 'Schema em dia.' : sprintf('Aplicadas: %d', $count));
 
         return Command::CODE_SUCCESS;
-    }
-
-/**
- * The modules lived in Domain/ until 2026-12-09: the migrations applied
- * then are recorded as Domain/<X>/config/schema/<file>.sql. They are renamed
- * to plugins/<X>/... before the pending ones are worked out, so they are not
- * applied again. Idempotent: once renamed, nothing matches.
- *
- * @param \Doctrine\DBAL\Connection $db Connection.
- * @return int Rows renamed.
- */
-    public static function renameModuleMigrations($db): int {
-        return (int)$db->executeStatement(
-            "UPDATE schema_updates SET name = CONCAT('plugins/', SUBSTRING(name, 8)) WHERE name LIKE 'Domain/%'"
-        );
     }
 
 /**
