@@ -67,7 +67,7 @@
         <script type="application/ld+json">{$junta_json_ld nofilter}</script>
         {/if}
     </head>
-    <body class="site site-theme-{$site_theme|escape} min-h-screen flex flex-col bg-white text-neutral-900 antialiased">
+    <body id="topo" class="site site-theme-{$site_theme|escape} min-h-screen flex flex-col bg-white text-neutral-900 antialiased">
         <a href="#content" class="skip-link">Saltar para o conteúdo</a>
         {if $tenant->demo}
         {* Demonstration freguesia (tenants.demo): said on every page, before the identity. *}
@@ -163,19 +163,34 @@
         <footer class="site-footer">
             <div class="content site-footer-columns">
                 {if $opening_hours.set || $opening_hours.note}
-                <section id="horario" aria-labelledby="footer-opening-hours">
+                <section id="horario" aria-labelledby="footer-opening-hours" class="site-footer-hours-section">
                     <h2 id="footer-opening-hours" class="site-footer-title">Atendimento na junta</h2>
                     {include file='shared/_opening_hours.tpl' hours=$opening_hours list_class='site-footer-hours'}
                 </section>
                 {/if}
                 <section aria-labelledby="footer-contacts">
-                    <h2 id="footer-contacts" class="site-footer-title">Contactos</h2>
-                    <address class="site-footer-address">
-                        <span class="font-semibold">{$tenant->name|escape}</span>
-                        {if $tenant->address}<span>{$tenant->address|escape}</span>{/if}
-                        {if $tenant->phone}<span>Telefone: <a href="tel:{$tenant->phone|replace:' ':''|escape}">{$tenant->phone|escape}</a> <span class="text-s-regular">{Content->phoneNote number=$tenant->phone}</span></span>{/if}
-                        {if $tenant->email}<span>Email: <a href="mailto:{$tenant->email|escape}">{$tenant->email|escape}</a></span>{/if}
-                    </address>
+                    <h2 id="footer-contacts" class="site-footer-title">Fale com a junta</h2>
+                    {* Each contact is a card, the whole of it the link (44px and more). *}
+                    <ul class="site-footer-contacts">
+                        {if $tenant->phone}
+                        <li><a class="site-footer-contact" href="tel:{$tenant->phone|replace:' ':''|escape}">
+                            {include file='shared/_icon.tpl' name='phone'}
+                            <span><span class="site-footer-contact-main">{$tenant->phone|escape}</span>{if $footer_phone_note}<span class="site-footer-contact-note">{$footer_phone_note|escape}</span>{/if}</span>
+                        </a></li>
+                        {/if}
+                        {if $tenant->email}
+                        <li><a class="site-footer-contact" href="mailto:{$tenant->email|escape}">
+                            {include file='shared/_icon.tpl' name='mail'}
+                            <span><span class="site-footer-contact-main is-long">{$tenant->email|escape}</span><span class="site-footer-contact-note">Para pedidos, dúvidas e sugestões</span></span>
+                        </a></li>
+                        {/if}
+                        {if $footer_address}
+                        <li><a class="site-footer-contact" href="{$footer_map_url|escape}" rel="noopener noreferrer">
+                            {include file='shared/_icon.tpl' name='place'}
+                            <span><span class="site-footer-contact-main is-long">{$footer_address.street|escape}</span><span class="site-footer-contact-note">{if $footer_address.place}{$footer_address.place|escape} · {/if}ver no mapa</span></span>
+                        </a></li>
+                        {/if}
+                    </ul>
                     {if $social_links}
                     <h3 class="site-footer-subtitle">Siga-nos</h3>
                     {include file='shared/_social_links.tpl' links=$social_links class='social-links-footer'}
@@ -184,6 +199,7 @@
                 <section aria-labelledby="footer-information">
                     <h2 id="footer-information" class="site-footer-title">Informação</h2>
                     <ul class="site-footer-links">
+                        {if $features.directory}<li><a href="/diretorio"{if $current_path === '/diretorio'} aria-current="page"{/if}>Contactos úteis</a></li>{/if}
                         <li><a href="/acessibilidade"{if $current_path === '/acessibilidade'} aria-current="page"{/if}>Declaração de acessibilidade</a></li>
                         <li><a href="/privacidade"{if $current_path === '/privacidade'} aria-current="page"{/if}>Política de privacidade</a></li>
                         {if $tenant->complaints_book_url}<li><a href="{$tenant->complaints_book_url|escape}" rel="noopener noreferrer">Livro de reclamações</a></li>{/if}
@@ -194,10 +210,13 @@
                 {* The attribution to Junta Aberta is always shown (MARCA.md); the
                    installation may add who maintains the site (Installation.maintainer). *}
                 <div class="content site-footer-credit">
-                    <p><img src="/platform/simbolo-negativo.svg" alt="" width="14" height="16"><span>Site feito com <a href="https://junta-aberta.pt">Junta Aberta</a>, software livre (EUPL-1.2).</span></p>
-                    {if $maintainer}
-                    <p>Mantido por {if $maintainer.url}<a href="{$maintainer.url|escape}">{$maintainer.name|escape}</a>{else}{$maintainer.name|escape}{/if}.</p>
-                    {/if}
+                    <div class="site-footer-credit-text">
+                        <p><img src="/platform/simbolo-negativo.svg" alt="" width="14" height="16"><span>Site feito com <a href="https://junta-aberta.pt">Junta Aberta</a>, software livre (EUPL-1.2).</span></p>
+                        {if $maintainer}
+                        <p>Mantido por {if $maintainer.url}<a href="{$maintainer.url|escape}">{$maintainer.name|escape}</a>{else}{$maintainer.name|escape}{/if}.</p>
+                        {/if}
+                    </div>
+                    <a href="#topo" class="site-footer-top">Voltar ao topo {include file='shared/_icon.tpl' name='arrow-up' size=16}</a>
                 </div>
             </div>
         </footer>

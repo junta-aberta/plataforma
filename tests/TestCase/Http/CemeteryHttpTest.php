@@ -156,7 +156,7 @@ class CemeteryHttpTest extends HttpTestCase {
         $this->post(self::HOST, $hoursUrl . '/dias-especiais', ['date' => '2099-11-02', 'label' => 'Dia dos Fiéis Defuntos', 'opens_0' => '07:00', 'closes_0' => '20:00']);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->get(self::HOST, '/cemiterio');
-        $this->assertStringContainsString('<dt>Todos os dias</dt>', $this->body());
+        $this->assertStringContainsString('<dt>Todos os dias', $this->body());
         $this->assertStringContainsString('De novembro a fevereiro, fecha às 17h00.', $this->body());
         $this->assertStringContainsString('"@type":"Cemetery","name":"Cemitério de Teste"', $this->body());
         $this->assertStringContainsString('"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Monday",', $this->body());

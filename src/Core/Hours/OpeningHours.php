@@ -277,17 +277,23 @@ class OpeningHours {
  *
  * @param int $exceptionDays Days ahead for the exceptions (today included).
  * @param \DateTimeImmutable|null $now Now.
- * @return array{set: bool, open: bool, status: string, short: string, summary: array, note: string|null, exceptions: array<int, array{date: string, when: string, label: string, hours: string, today: bool}>}
+ * `headline` and `detail` are the status in two parts, for the footer
+ * («Fechado agora.» and «Abre amanhã às 9h00.»); the line of the week with
+ * today is marked `today`.
+ *
+ * @return array{set: bool, open: bool, status: string, headline: string, detail: string, short: string, summary: array, note: string|null, exceptions: array<int, array{date: string, when: string, label: string, hours: string, today: bool}>}
  */
     public function display(int $exceptionDays = 14, ?DateTimeImmutable $now = null): array {
         $now = ($now ?? new DateTimeImmutable())->setTimezone(self::zone());
         if (!$this->isSet()) {
-            return ['set' => false, 'open' => false, 'status' => '', 'short' => '', 'summary' => [], 'note' => $this->_note, 'exceptions' => []];
+            return ['set' => false, 'open' => false, 'status' => '', 'headline' => '', 'detail' => '', 'short' => '', 'summary' => [], 'note' => $this->_note, 'exceptions' => []];
         }
         $status = $this->status($now);
         if ($status['open']) {
             $text = 'Aberto agora, fecha às ' . self::formatTime((string)$status['until']) . '.';
             $short = 'Aberto até às ' . self::formatTime((string)$status['until']);
+            $headline = 'Aberto agora.';
+            $detail = 'Fecha às ' . self::formatTime((string)$status['until']) . '.';
         } else {
             $text = 'Fechado agora';
             $short = 'Fechado';
@@ -295,7 +301,9 @@ class OpeningHours {
                 $text = 'Encerrado hoje (' . $status['today']['label'] . ')';
                 $short = $text;
             }
-            $text .= $status['next'] !== null ? '. Abre ' . $status['next']['when'] . ' às ' . self::formatTime($status['next']['time']) . '.' : '.';
+            $headline = $text . '.';
+            $detail = $status['next'] !== null ? 'Abre ' . $status['next']['when'] . ' às ' . self::formatTime($status['next']['time']) . '.' : '';
+            $text .= $status['next'] !== null ? '. ' . $detail : '.';
             // The next opening only when it is short (today, tomorrow, a weekday);
             // a date further away stays in the footer.
             if ($status['next'] !== null && !str_contains($status['next']['when'], ',')) {
@@ -313,7 +321,13 @@ class OpeningHours {
             ];
         }
 
-        return ['set' => true, 'open' => $status['open'], 'status' => $text, 'short' => $short, 'summary' => $this->summary(), 'note' => $this->_note, 'exceptions' => $exceptions];
+        $weekday = (int)$now->format('N');
+        $summary = $this->summary();
+        foreach ($this->_weekGroups() as $index => $group) {
+            $summary[$index]['today'] = $weekday >= $group['from'] && $weekday <= $group['to'];
+        }
+
+        return ['set' => true, 'open' => $status['open'], 'status' => $text, 'headline' => $headline, 'detail' => $detail, 'short' => $short, 'summary' => $summary, 'note' => $this->_note, 'exceptions' => $exceptions];
     }
 
 /**
@@ -323,6 +337,21 @@ class OpeningHours {
  * @return array<int, array{days: string, hours: string, closed: bool}>
  */
     public function summary(): array {
+        $groups = $this->_weekGroups();
+        $lines = [];
+        foreach ($groups as $group) {
+            $lines[] = ['days' => count($groups) === 1 ? 'Todos os dias' : self::daysLabel($group['from'], $group['to']),'hours' => self::formatRanges($group['ranges']), 'closed' => $group['ranges'] === []];
+        }
+
+        return $lines;
+    }
+
+/**
+ * The week as groups of consecutive days with the same hours.
+ *
+ * @return array<int, array{from: int, to: int, ranges: array}>
+ */
+    private function _weekGroups(): array {
         $groups = [];
         foreach ($this->_week as $weekday => $ranges) {
             $last = count($groups) - 1;
@@ -333,12 +362,7 @@ class OpeningHours {
             $groups[] = ['from' => $weekday, 'to' => $weekday, 'ranges' => $ranges];
         }
 
-        $lines = [];
-        foreach ($groups as $group) {
-            $lines[] = ['days' => count($groups) === 1 ? 'Todos os dias' : self::daysLabel($group['from'], $group['to']),'hours' => self::formatRanges($group['ranges']), 'closed' => $group['ranges'] === []];
-        }
-
-        return $lines;
+        return $groups;
     }
 
 /**

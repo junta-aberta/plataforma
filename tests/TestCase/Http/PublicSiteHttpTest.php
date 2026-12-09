@@ -111,7 +111,7 @@ class PublicSiteHttpTest extends HttpTestCase {
 
         $this->assertSame(1, substr_count($body, 'Atendimento na junta'));
         $this->assertSame(1, substr_count($body, 'href="mailto:geral@site.example"'));
-        $this->assertStringContainsString('(rede fixa nacional)', $body);
+        $this->assertStringContainsString('Chamada para a rede fixa nacional', $body);
         $this->assertSame(1, substr_count($body, '<h1'));
         // Without a coat of arms, the icons of the platform (also for the home screen of phones).
         $this->assertStringContainsString('<link rel="apple-touch-icon" sizes="180x180" href="/platform/simbolo-favicon-180.png">', $body);
@@ -157,7 +157,7 @@ class PublicSiteHttpTest extends HttpTestCase {
         // An urgent notice always comes first.
         $this->assertNotFalse(strpos($body, 'id="home-urgent-notices"'));
         $this->assertLessThan(strpos($body, 'id="home-special-days"'), strpos($body, 'id="home-urgent-notices"'));
-        $this->assertStringContainsString('<li class="is-today"><strong>Hoje</strong>, <time datetime="' . $today->format('Y-m-d') . '">', $body);
+        $this->assertStringContainsString('<li class="is-today"><strong>Hoje, <time datetime="' . $today->format('Y-m-d') . '">', $body);
 
         $this->get('outra.localhost', '/');
         $this->assertStringNotContainsString('home-special-days', $this->body());

@@ -12,6 +12,7 @@ use App\Controller\Traits\FormRendering;
 use App\Core\Auth\Roles;
 use App\Core\Auth\UserSession;
 use App\Core\Content\OpenGraph;
+use App\Core\Content\PhoneNumbers;
 use App\Core\Features\Features;
 use App\Core\Hours\OpeningHours;
 use App\Core\Navigation\PublicMenu;
@@ -183,6 +184,9 @@ class App extends Controller {
             'opening_hours' => $tenant->openingHours()->display(7),
             'junta_json_ld' => self::juntaJsonLd($tenant),
             'social_links' => $tenant->socialLinks(),
+            'footer_address' => $tenant->addressLines(),
+            'footer_map_url' => self::mapUrl($tenant),
+            'footer_phone_note' => self::phoneNoteSentence((string)$tenant->phone),
             'maintainer' => self::maintainer(),
             'css_version' => self::assetVersion('css/app.css'),
             'asset_versions' => self::scriptVersions(),
@@ -236,6 +240,39 @@ class App extends Controller {
         }
 
         return $requested;
+    }
+
+/**
+ * A link to the address of the junta on OpenStreetMap (only a link: no map,
+ * script or request from the page), for «ver no mapa» in the footer.
+ *
+ * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Tenant.
+ * @return string|null Null without an address.
+ */
+    public static function mapUrl(Tenant $tenant): ?string {
+        $address = trim((string)$tenant->address);
+        if ($address === '') {
+            return null;
+        }
+        $query = $tenant->concelho ? $address . ', ' . $tenant->concelho : $address;
+
+        return 'https://www.openstreetmap.org/search?query=' . rawurlencode($query);
+    }
+
+/**
+ * The cost note of a phone number as a sentence, for the footer: «Chamada
+ * para a rede fixa nacional», «Chamada gratuita».
+ *
+ * @param string $number Number.
+ * @return string|null Null when the kind of number is not known.
+ */
+    public static function phoneNoteSentence(string $number): ?string {
+        $note = $number === '' ? null : PhoneNumbers::note($number);
+        if ($note === null) {
+            return null;
+        }
+
+        return str_starts_with($note, 'rede') ? 'Chamada para a ' . $note : 'Chamada gratuita';
     }
 
 /**

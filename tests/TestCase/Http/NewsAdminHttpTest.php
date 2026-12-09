@@ -302,7 +302,7 @@ class NewsAdminHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Pré-visualização: rascunho.', $this->body());
         $this->assertStringContainsString('Ainda por guardar', $this->body());
         $this->assertStringContainsString('<h2>Secção</h2><p>Texto <em>formatado</em>.</p>', $this->body());
-        $this->assertStringContainsString('<body class="site', $this->body(), 'The layout of the site.');
+        $this->assertStringContainsString('<body id="topo" class="site', $this->body(), 'The layout of the site.');
         $this->assertSame(0, $this->_count(), 'Nothing is saved.');
 
         $this->post(self::HOST, '/gestao/noticias/nova?acao=rascunho', [self::FORM => ['title' => 'Guardada', 'body' => '<p>Texto guardado.</p>', 'when' => 'now']]);

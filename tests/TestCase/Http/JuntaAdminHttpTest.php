@@ -289,11 +289,11 @@ class JuntaAdminHttpTest extends HttpTestCase {
 
         $this->get(self::HOST, '/');
         $body = $this->body();
-        $this->assertStringContainsString('<dt>Segunda a sexta</dt>', $body);
+        $this->assertStringContainsString('<dt>Segunda a sexta', $body);
         // Each period on one line (never broken in the middle).
         $this->assertStringContainsString('<span class="whitespace-nowrap">9h00–12h30</span> e <span class="whitespace-nowrap">14h00–17h30</span>', $body);
-        $this->assertStringContainsString('<dt>Sábado</dt>', $body);
-        $this->assertStringContainsString('<dt>Domingo</dt>', $body);
+        $this->assertStringContainsString('<dt>Sábado', $body);
+        $this->assertStringContainsString('<dt>Domingo', $body);
         $this->assertStringContainsString('Em agosto, só de manhã.', $body);
         $this->assertMatchesRegularExpression('/(Aberto agora|Fechado (agora|hoje))/', $body);
         // Open or closed in the header too, linked to the hours in the footer.

@@ -54,4 +54,23 @@ class Tenant extends Entity {
         return SocialLinks::links($this->get('social_links'));
     }
 
+/**
+ * The address in two lines, for the footer: the street and, when it has
+ * one, the postal code with the place («Largo da Junta, 1» and «0000-000
+ * Vale Exemplo»); an address without a postal code stays on the first line.
+ *
+ * @return array{street: string, place: string}|null Null without an address.
+ */
+    public function addressLines(): ?array {
+        $address = trim((string)$this->get('address'));
+        if ($address === '') {
+            return null;
+        }
+        if (preg_match('/^(.+?)[,\s]+(\d{4}-\d{3}\b.*)$/u', $address, $matches) === 1) {
+            return ['street' => trim($matches[1], " ,"), 'place' => trim($matches[2])];
+        }
+
+        return ['street' => $address, 'place' => ''];
+    }
+
 }

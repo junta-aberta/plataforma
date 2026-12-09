@@ -3018,22 +3018,6 @@
     text-decoration-thickness: 2px;
   }
 
-  .site-footer-columns {
-    display: grid;
-    gap: var(--spacing-32);
-    padding-block: var(--spacing-40) var(--spacing-32);
-  }
-
-  .site-footer-title {
-    font-size: 1.1875rem;
-    font-weight: 700;
-  }
-
-  .site-footer-subtitle {
-    margin-top: var(--spacing-24);
-    font-weight: 700;
-  }
-
   /* Pages on social networks (shared/_social_links.tpl): the logo and the
      name in an outlined pill, at least 44px high; light on the footer. */
   .social-links {
@@ -3081,36 +3065,6 @@
   .site-footer .social-link:hover {
     border-color: var(--color-white);
     background-color: color-mix(in srgb, var(--color-white) 12%, transparent);
-  }
-
-  .site-footer-hours {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 6px var(--spacing-16);
-    margin-top: var(--spacing-8);
-    color: var(--color-neutral-200);
-  }
-
-  .site-footer-hours dt {
-    color: var(--color-white);
-    font-weight: 600;
-  }
-
-  .site-footer-address {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-top: var(--spacing-8);
-    font-style: normal;
-    color: var(--color-neutral-200);
-  }
-
-  .site-footer-links {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-top: var(--spacing-8);
-    list-style: none;
   }
 
   /* Legal pages (accessibility statement, privacy policy): readable text. */
@@ -3197,35 +3151,6 @@
     }
   }
 
-  .site-footer-bottom {
-    border-top: 1px solid var(--color-neutral-800);
-  }
-
-  /* "Site feito com Junta Aberta": the small symbol of the platform, in white
-     like the text, never competing with the identity of the freguesia. */
-  .site-footer-credit {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: var(--spacing-24);
-    padding-block: 18px;
-  }
-
-  .site-footer-credit p {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-8);
-  }
-
-  .site-footer-credit img {
-    flex-shrink: 0;
-    opacity: 0.85;
-  }
-
-  .site-footer-bottom p {
-    font-size: 1rem;
-    color: var(--color-neutral-200);
-  }
-
   /* Demonstration freguesia (tenants.demo): a band above everything, on every
      page, in the warning colour of the tokens (dark text, AA). */
   .demo-banner {
@@ -3235,14 +3160,6 @@
     text-align: center;
     font-size: 1rem;
     line-height: 1.4;
-  }
-
-  @media (min-width: 768px) {
-    .site-footer-columns {
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: var(--spacing-40);
-      padding-block: 52px 44px;
-    }
   }
 
   /* Home page: titles and the bands. */
@@ -4268,7 +4185,6 @@
     font-weight: 400;
   }
 
-
   .flash {
     padding: var(--spacing-16) var(--spacing-24);
     border-left: 8px solid var(--color-success-700);
@@ -4787,8 +4703,9 @@
 
 /*
  * Opening hours on the public pages (shared/_opening_hours.tpl): «Aberto
- * agora» with a dot (the words say it; the colour only helps), the note and
- * the days with other hours.
+ * agora» with a dot (the words say it; the colour only helps) and, lighter,
+ * the next change; the week with today's line marked «Hoje»; the note; the
+ * days with other hours in a box with the calendar icon.
  */
 .opening-status {
   display: flex;
@@ -4810,33 +4727,288 @@
   background-color: var(--color-success-700);
 }
 
-.opening-exceptions ul {
-  margin-top: 4px;
-  padding-left: var(--spacing-24);
-  list-style: disc;
+.opening-status-detail {
+  font-weight: 400;
 }
 
-.opening-exceptions .is-today {
+.opening-today {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background-color: var(--color-neutral-900);
+  color: var(--color-white);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: 2px;
+}
+
+.opening-exceptions {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: var(--spacing-16);
+  padding: 14px var(--spacing-16);
+  border: 1px solid var(--color-warning-300);
+  border-radius: var(--radius-8);
+  background-color: var(--color-warning-50);
+}
+
+.opening-exceptions .icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--color-warning-700);
+}
+
+.opening-exceptions-title {
   font-weight: 600;
 }
 
-.site-footer .opening-status,
-.site-footer .opening-note,
-.site-footer .opening-exceptions {
-  margin-top: var(--spacing-8);
-  color: var(--color-neutral-200);
+.opening-exceptions ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.opening-exceptions li::first-letter {
+  text-transform: uppercase;
+}
+
+/*
+ * Footer of the public site: three columns from xl (opening hours, contacts,
+ * information), two from md (the information below), one on the phone.
+ * Unlayered, like the rules of the opening hours it styles.
+ */
+.site-footer-columns {
+  display: grid;
+  gap: var(--spacing-40);
+  padding-block: var(--spacing-40) var(--spacing-32);
+}
+
+@media (min-width: 768px) {
+  .site-footer-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--spacing-48);
+    padding-block: 56px 48px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-footer-columns {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+    column-gap: 56px;
+  }
+}
+
+.site-footer-title {
+  margin-bottom: var(--spacing-16);
+  color: var(--color-neutral-300);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.site-footer-subtitle {
+  margin-top: var(--spacing-24);
+  font-weight: 700;
 }
 
 .site-footer .opening-status {
+  align-items: center;
+  gap: 12px;
   color: var(--color-white);
+  font-size: 1.3125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.site-footer .opening-status::before {
+  width: 14px;
+  height: 14px;
+  background-color: var(--color-neutral-300);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-neutral-300) 18%, transparent);
 }
 
 .site-footer .opening-status.is-open::before {
   background-color: var(--color-success-300);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-success-300) 22%, transparent);
 }
 
-.site-footer .opening-status::before {
-  background-color: var(--color-neutral-400);
+.site-footer .opening-status-detail {
+  color: var(--color-neutral-200);
+}
+
+.site-footer-hours {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--spacing-24);
+  margin-top: var(--spacing-16);
+  border-bottom: 1px solid var(--color-neutral-700);
+  color: var(--color-neutral-100);
+}
+
+.site-footer-hours dt,
+.site-footer-hours dd {
+  padding-block: 9px;
+  border-top: 1px solid var(--color-neutral-700);
+}
+
+.site-footer-hours dt {
+  color: var(--color-white);
+  font-weight: 600;
+}
+
+.site-footer-hours dd.is-closed {
+  color: var(--color-neutral-300);
+}
+
+.site-footer .opening-today {
+  background-color: var(--color-neutral-100);
+  color: var(--color-neutral-900);
+}
+
+.site-footer .opening-note {
+  margin-top: var(--spacing-16);
+  color: var(--color-neutral-200);
+}
+
+.site-footer .opening-exceptions {
+  border-color: color-mix(in srgb, var(--color-warning-500) 45%, var(--color-neutral-900));
+  background-color: color-mix(in srgb, var(--color-warning-500) 14%, var(--color-neutral-900));
+  color: var(--color-warning-50);
+}
+
+.site-footer .opening-exceptions .icon {
+  color: var(--color-warning-300);
+}
+
+.site-footer .opening-exceptions strong,
+.site-footer .opening-exceptions-title {
+  color: var(--color-white);
+}
+
+/* Contacts: each a card, the whole of it the link. */
+.site-footer-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.site-footer .site-footer-contact {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 14px var(--spacing-16);
+  border-radius: var(--radius-8);
+  background-color: color-mix(in srgb, var(--color-white) 8%, var(--color-neutral-900));
+  text-decoration: none;
+}
+
+.site-footer .site-footer-contact:hover {
+  background-color: color-mix(in srgb, var(--color-white) 14%, var(--color-neutral-900));
+}
+
+.site-footer-contact .icon {
+  flex: none;
+}
+
+.site-footer-contact > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.site-footer-contact-main {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-footer-contact-main.is-long {
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+
+.site-footer-contact:hover .site-footer-contact-main {
+  text-decoration-thickness: 2px;
+}
+
+.site-footer-contact-note {
+  color: var(--color-neutral-200);
+  font-size: 0.875rem;
+}
+
+.site-footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.site-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (min-width: 768px) {
+  .site-footer-hours-section {
+    grid-row: span 2;
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-footer-hours-section {
+    grid-row: auto;
+  }
+}
+
+.site-footer-bottom {
+  border-top: 1px solid var(--color-neutral-700);
+}
+
+/* «Site feito com Junta Aberta» (the small symbol of the platform, in white
+   like the text, never competing with the identity of the freguesia) and
+   «Voltar ao topo». */
+.site-footer-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px var(--spacing-24);
+  padding-block: 10px;
+  color: var(--color-neutral-200);
+  font-size: 0.9375rem;
+}
+
+.site-footer-credit-text {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-24);
+  padding-block: 8px;
+}
+
+.site-footer-credit p {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+.site-footer-credit img {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.site-footer-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
 }
 
 /*
