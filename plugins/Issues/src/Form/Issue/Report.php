@@ -55,7 +55,7 @@ class Report extends App {
             [
                 'type' => 'text',
                 'name' => 'address',
-                'label' => 'Local',
+                'label' => 'Onde é?',
                 'description' => 'Rua e número mais próximo, ou o nome do sítio.',
                 'maxLength' => 255,
                 'required' => true,

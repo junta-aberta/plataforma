@@ -9,8 +9,7 @@
                 {Form->field name='category'}
                 {Form->field name='description'}
 
-                <fieldset class="flex flex-col gap-24">
-                    <legend class="text-l-bold">Onde é</legend>
+                <div class="flex flex-col gap-24">
                     {Form->field name='address'}
                     {Form->field name='landmark'}
                     {Form->field name='latitude'}
@@ -21,7 +20,7 @@
                         <button type="button" class="button button-secondary" data-geolocation-button>Usar a minha localização</button>
                         <p class="mt-8 text-s-regular text-neutral-800" data-geolocation-status role="status" aria-live="polite"></p>
                     </div>
-                </fieldset>
+                </div>
 
                 {Form->field name='photos'}
 

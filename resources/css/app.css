@@ -4331,9 +4331,13 @@
     color: var(--color-danger-800);
   }
 
+  /* A step smaller than the label (16px on the public pages, whose text is
+     18px), so the label reads first; never below 16px there. */
   .field-description {
     margin-bottom: var(--spacing-8);
     color: var(--color-neutral-800);
+    font-size: 1rem;
+    line-height: 1.5;
   }
 
   .field.is-invalid {
