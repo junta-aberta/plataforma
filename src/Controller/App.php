@@ -11,6 +11,7 @@ use App\Controller\Traits\AuthUser;
 use App\Controller\Traits\FormRendering;
 use App\Core\Auth\Roles;
 use App\Core\Auth\UserSession;
+use App\Core\Content\OpenGraph;
 use App\Core\Features\Features;
 use App\Core\Hours\OpeningHours;
 use App\Core\Navigation\PublicMenu;
@@ -49,6 +50,13 @@ class App extends Controller {
  * @var array<int, string>
  */
     public $helpers = ['Content', 'Images'];
+
+/**
+ * What the page adds to its Open Graph tags (_openGraph()).
+ *
+ * @var array
+ */
+    protected array $_openGraph = [];
 
 /**
  * Session key of the message shown once after an action (saved, sent, deleted).
@@ -105,6 +113,8 @@ class App extends Controller {
             $this->title((string)$tenant->name);
         }
         $this->set(self::tenantViewVars($tenant, (string)$this->request->here));
+        $titles = (array)$this->title;
+        $this->set('open_graph', OpenGraph::tags($tenant, (string)$this->request->here, count($titles) > 1 ? (string)$titles[0] : '', (string)($this->get('description') ?? ''), $this->_openGraph));
         $this->set('csrf_token', (string)($this->request->params['_csrfToken'] ?? ''));
         $user = $this->getAuthUser();
         $this->set('auth_user', $user);
@@ -331,6 +341,17 @@ class App extends Controller {
  */
     protected function _title(string $page): void {
         $this->title($page, (string)TenantContext::current()->name);
+    }
+
+/**
+ * What the page adds to its Open Graph tags (OpenGraph::tags(): type, title,
+ * description, image, published_time); the rest are the freguesia's defaults.
+ *
+ * @param array $page Values.
+ * @return void
+ */
+    protected function _openGraph(array $page): void {
+        $this->_openGraph = $page + $this->_openGraph;
     }
 
 }

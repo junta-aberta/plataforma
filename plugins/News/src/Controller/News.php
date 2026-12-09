@@ -8,6 +8,10 @@
 namespace News\Controller;
 
 use App\Controller\App;
+use App\Core\Content\OpenGraph;
+use DateTimeImmutable;
+use DateTimeInterface;
+use DateTimeZone;
 use Nata\ORM\TableRegistry;
 use NotFoundException;
 
@@ -93,6 +97,12 @@ class News extends App {
             'category' => $category,
             'preview' => false,
             'description' => (string)$item->summary,
+        ]);
+        $this->_openGraph([
+            'type' => 'article',
+            'image' => OpenGraph::image($item->image_path, $item->image_width ? (int)$item->image_width : null, $item->image_height ? (int)$item->image_height : null, (string)($item->image_alt ?: $item->title)),
+            // Stored in UTC.
+            'published_time' => $item->published_at instanceof DateTimeInterface ? $item->published_at : ($item->published_at ? new DateTimeImmutable((string)$item->published_at, new DateTimeZone('UTC')) : null),
         ]);
     }
 

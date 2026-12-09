@@ -516,6 +516,52 @@ class NewsAdminHttpTest extends HttpTestCase {
     }
 
 /**
+ * Shared on the networks: the public page of a published news item has its
+ * Open Graph tags (article, its image and date), and the editor the link
+ * that opens the share dialog of Facebook; a draft has no link.
+ *
+ * @return void
+ */
+    public function testOpenGraphAndShare(): void {
+        $this->_account('executivo@exemplo.pt', Roles::EXECUTIVO);
+        $this->_login('executivo@exemplo.pt');
+        $fields = ['title' => 'Obras no largo', 'summary' => 'O largo fecha ao trânsito na próxima semana.', 'body' => '<p>Texto.</p>', 'image_alt' => 'O largo', 'when' => 'now', 'visibility' => 'public'];
+
+        $this->get(self::HOST, '/gestao/noticias/nova');
+        $this->postMultipart(self::HOST, '/gestao/noticias/nova?acao=rascunho', [self::FORM => $fields], $this->_image());
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $item = $this->_find('Obras no largo');
+        $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
+        $this->assertStringNotContainsString('Partilhar no Facebook', $this->body(), 'A draft is not shared.');
+
+        $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/editar?acao=publicar', [self::FORM => $fields]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
+        $this->assertStringContainsString('<a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2F' . self::HOST . '%2Fnoticias%2Fobras-no-largo" target="_blank" rel="noopener">Partilhar no Facebook', $this->body());
+
+        $this->get(self::HOST, '/noticias/obras-no-largo');
+        $body = $this->body();
+        foreach ([
+            '<meta property="og:site_name" content="Freguesia de Gestão Teste">',
+            '<meta property="og:type" content="article">',
+            '<meta property="og:title" content="Obras no largo">',
+            '<meta property="og:url" content="https://' . self::HOST . '/noticias/obras-no-largo">',
+            '<meta property="og:description" content="O largo fecha ao trânsito na próxima semana.">',
+            '<meta property="og:image" content="https://' . self::HOST . '/' . $this->_find('Obras no largo')->image_path . '">',
+            '<meta property="og:image:alt" content="O largo">',
+            '<meta property="article:published_time" content="',
+            '<meta name="twitter:card" content="',
+        ] as $expected) {
+            $this->assertStringContainsString($expected, $body);
+        }
+
+        // Any other page: the freguesia's defaults.
+        $this->get(self::HOST, '/noticias');
+        $this->assertStringContainsString('<meta property="og:type" content="website">', $this->body());
+        $this->assertStringContainsString('<meta property="og:title" content="Notícias">', $this->body());
+    }
+
+/**
  * A news item of another tenant can be neither edited nor deleted.
  *
  * @return void

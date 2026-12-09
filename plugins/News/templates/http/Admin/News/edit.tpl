@@ -69,6 +69,10 @@
                                 {if $entity->author_id && isset($people[$entity->author_id])}Criada por {$people[$entity->author_id]|escape}{else}Criada{/if} a {Content->date value=$entity->created}.
                                 {if $entity->updated_by && isset($people[$entity->updated_by])}Alterada por {$people[$entity->updated_by]|escape} a {Content->date value=$entity->updated|default:$entity->created format='datetime'}.{/if}
                                 {if $entity->isOut()}<br><a href="/noticias/{$entity->slug|escape}" target="_blank">Ver no site<span class="sr-only"> (abre noutro separador)</span></a>{/if}
+                                {* A published news item (not a private one) shared on the freguesia's
+                                   page: the share dialog of Facebook with the address; the card comes
+                                   from the Open Graph tags of the page (App\Core\Content\OpenGraph). *}
+                                {if $entity->isOut() && $entity->status === 'published'} · <a href="https://www.facebook.com/sharer/sharer.php?u={('https://'|cat:$tenant->domain|cat:'/noticias/'|cat:$entity->slug)|escape:'url'}" target="_blank" rel="noopener">Partilhar no Facebook<span class="sr-only"> (abre noutro separador)</span></a>{/if}
                             </p>
                             {/if}
                         </div>
