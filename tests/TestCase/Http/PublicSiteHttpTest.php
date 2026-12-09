@@ -144,6 +144,7 @@ class PublicSiteHttpTest extends HttpTestCase {
         $this->get('especial.localhost', '/');
         $body = $this->body();
         $this->assertStringContainsString('id="home-special-days"', $body);
+        $this->assertStringContainsString('<p class="urgent-kicker">Alteração de horário</p>', $body);
         $this->assertStringContainsString('Férias do assistente técnico. A junta está encerrada.', $body);
         $this->assertStringContainsString('Formação do pessoal. Horário: <span class="whitespace-nowrap">9h00–12h30</span>.', $body);
         $this->assertStringContainsString('<time datetime="' . $today->format('Y-m-d') . '">Hoje, ', $body);
