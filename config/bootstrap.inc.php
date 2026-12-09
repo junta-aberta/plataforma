@@ -377,6 +377,26 @@ use Nata\I18n\I18n;
         'cacheSeconds' => 7 * 86400,
     ]);
 
+/**
+ * Facebook (Graph API of Meta): a freguesia connects its page in
+ * /gestao/facebook and the news published with «Publicar também no Facebook»
+ * are posted on it, from the server (no script of Meta in the pages). Needs a
+ * Meta app of the installation (FACEBOOK_APP_ID, FACEBOOK_APP_SECRET); without
+ * it, nothing of Facebook is shown. The address /gestao/facebook/retorno of
+ * each freguesia must be in the app's "Valid OAuth Redirect URIs".
+ */
+    Configure::write('Facebook', [
+        'appId' => (string)env('FACEBOOK_APP_ID', ''),
+        'appSecret' => (string)env('FACEBOOK_APP_SECRET', ''),
+        'graphVersion' => (string)env('FACEBOOK_GRAPH_VERSION', 'v23.0'),
+        'graphUrl' => rtrim((string)env('FACEBOOK_GRAPH_URL', 'https://graph.facebook.com'), '/'),
+        'dialogUrl' => rtrim((string)env('FACEBOOK_DIALOG_URL', 'https://www.facebook.com'), '/'),
+        // Seconds: a post never holds the editor for longer.
+        'timeout' => 10,
+        // Class of the client (the tests use a fake one: they never call Meta).
+        'clientClass' => null,
+    ]);
+
     Configure::write('Mail.fromAddress', (string)env('MAIL_FROM_ADDRESS', 'nao-responder@junta-aberta.pt'));
     Configure::write('Email', [
         'Mailer' => [

@@ -134,6 +134,19 @@ Cada push para `main` (deste repositório ou do site) e cada Run workflow correm
 
 As migrações correm depois de o código novo chegar: cada uma tem de funcionar também com o código anterior.
 
+## Publicar as notícias no Facebook (opcional)
+
+Com uma aplicação da Meta na instalação, o administrador de cada junta liga a página da freguesia em `/gestao/facebook` e as notícias marcadas «Publicar também no Facebook» são publicadas lá pelo servidor. Sem `FACEBOOK_APP_ID`, a página e a opção não aparecem.
+
+1. Em developers.facebook.com, criar uma aplicação do tipo «Empresa» e acrescentar o produto «Facebook Login para Empresas».
+2. Em «Valid OAuth Redirect URIs», pôr o endereço de cada freguesia: `https://<domínio da freguesia>/gestao/facebook/retorno` (a página `/gestao/facebook` mostra-o). Uma freguesia nova precisa do seu.
+3. No `.env`, `FACEBOOK_APP_ID` e `FACEBOOK_APP_SECRET` (o segredo fica só no `.env` e no gestor de palavras-passe).
+4. Enquanto a aplicação está em modo de desenvolvimento, só quem tem um papel na aplicação (administrador, programador, testador) consegue ligar uma página: chega para a demonstração. Para as juntas, a aplicação tem de passar a revisão da Meta com as permissões `pages_show_list`, `pages_manage_posts` e `pages_read_engagement` (a verificação da empresa, a política de privacidade e um vídeo do fluxo de ligar a página e publicar uma notícia).
+
+A plataforma guarda só o acesso à página (cifrado com o `SECRETS_ENCRYPTION_KEY`), nunca o da pessoa que a ligou, e envia só o resumo (ou o título) e o endereço de cada notícia pública: nenhum dado dos fregueses. Se o acesso deixar de funcionar (a palavra-passe do Facebook mudou, a pessoa deixou de administrar a página), a gestão avisa e a junta liga a página de novo.
+
+As notícias agendadas são publicadas pelo comando `scheduled_run`, a cada 5 minutos, no `/etc/cron.d/juntaaberta`.
+
 ## Cópias de segurança
 
 O `/etc/cron.d/juntaaberta` guarda todos os dias, em `var/backups/` (14 dias), a base de dados (`mysqldump`) e os ficheiros das freguesias (`storage/tenants/` e `public/tenants/`). Ficam no mesmo servidor: copiá-las também para fora dele. O `.env` não entra nestas cópias (as chaves do gestor de palavras-passe substituem-no).

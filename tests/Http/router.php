@@ -24,6 +24,7 @@ use App\Core\Files\FilePolicy;
 use App\Core\Tenancy\Middleware\TenantErrorPages;
 use Nata\Core\ClassLoader;
 use Nata\Core\Configure;
+use TestCase\Fixture\FakeFacebookClient;
 use Nata\Http\MiddlewareQueue;
 use Nata\Http\Request;
 use Nata\Http\Response;
@@ -145,6 +146,11 @@ class HttpTestApplication extends Application {
         Configure::write('Weather.baseUrl', 'http://127.0.0.1:9');
         // Nor E-REDES (the suggestions of /gestao/cortes/e-redes stay empty).
         Configure::write('Outages.eredes.baseUrl', 'http://127.0.0.1:9');
+        // Nor Facebook: a fake client (TestCase\Fixture\FakeFacebookClient) answers
+        // what the test configures and writes down the requests.
+        Configure::write('Facebook.appId', 'test-app');
+        Configure::write('Facebook.appSecret', 'test-app-secret');
+        Configure::write('Facebook.clientClass', FakeFacebookClient::class);
         FilePolicy::register('test-allowed', fn () => true);
 
         // Per-test configuration (HttpTestCase::configureServer()).

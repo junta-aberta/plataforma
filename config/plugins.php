@@ -14,7 +14,7 @@
 use App\Core\Site\SiteArea;
 use Nata\Core\Plugin;
 
-    foreach (['Tenancy', 'Features', 'Audit', 'Files', 'Auth', 'Streets', 'Inbox', 'Hours'] as $corePlugin) {
+    foreach (['Tenancy', 'Features', 'Audit', 'Files', 'Auth', 'Streets', 'Inbox', 'Hours', 'Social'] as $corePlugin) {
         Plugin::load($corePlugin, [
             'path' => APP . 'Core' . DS . $corePlugin . DS,
             'namespace' => 'App\\Core\\' . $corePlugin,

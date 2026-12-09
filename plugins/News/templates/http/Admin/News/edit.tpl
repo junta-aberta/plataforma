@@ -54,6 +54,25 @@
                                 </div>
                             </div>
                             {if $can_publish}{Form->field name='visibility'}{/if}
+                            {* The freguesia's Facebook page (News\NewsFacebook): posted once, when the
+                               news item is out; the result, or the box to mark it. *}
+                            {if $entity->facebook_post_id}
+                            <p class="text-s-regular">Publicada no Facebook a {Content->date value=$entity->facebook_posted_at format='datetime'}. <a href="https://www.facebook.com/{$entity->facebook_post_id|escape:'url'}" target="_blank" rel="noopener">Ver no Facebook<span class="sr-only"> (abre noutro separador)</span></a></p>
+                            {elseif $entity->facebook_error && $entity->facebook_share}
+                            <div class="field-warning">
+                                <p>Não foi publicada no Facebook: {$entity->facebook_error|escape}</p>
+                                {if $facebook_page && $entity->isOut() && $entity->status === 'published'}
+                                <p class="mt-8"><button type="submit" form="{$action_form_id|escape}" formaction="{$content_url}/{$entity->id}/facebook" class="admin-link-button">Tentar de novo</button></p>
+                                {elseif !$facebook_page && $can_publish}
+                                <p class="mt-8">A página do Facebook não está ligada: o administrador da junta liga-a em Configuração, Facebook.</p>
+                                {/if}
+                            </div>
+                            {elseif $facebook_page}
+                            {Form->field name='facebook_share'}
+                            {if $entity->facebook_share && $entity->isOut() && $entity->status === 'published'}
+                            <p class="text-s-regular">Ainda não foi publicada no Facebook. <button type="submit" form="{$action_form_id|escape}" formaction="{$content_url}/{$entity->id}/facebook" class="admin-link-button">Publicar agora no Facebook</button></p>
+                            {/if}
+                            {/if}
                             {if !$locked}
                             <div class="admin-publish-actions">
                                 <button type="submit" formaction="?acao=rascunho" class="button button-secondary">{if $is_out}Mudar para rascunho{else}Guardar rascunho{/if}</button>

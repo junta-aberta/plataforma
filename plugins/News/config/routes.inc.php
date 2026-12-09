@@ -41,6 +41,7 @@ use Nata\Routing\Router;
         Router::connect('/:id/guardar-rascunho', ['action' => 'autosave'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/:id/lixo', ['action' => 'trash'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/:id/repor', ['action' => 'restore'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/:id/facebook', ['action' => 'facebook'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/:id/apagar', ['action' => 'delete'], ['pass' => ['id'], 'id' => '[0-9]+']);
     });
 

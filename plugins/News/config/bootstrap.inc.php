@@ -5,8 +5,8 @@
  * Here the module registers what it needs in the core: its entry in the
  * public menu (the same path as its index route), its place in the management
  * area (menu, shortcut, "Precisa da sua atenção"), its section of the home
- * page, the news shown large at the top of the highlights, the search and the
- * emptying of the trash.
+ * page, the news shown large at the top of the highlights, the search, the
+ * emptying of the trash and the posts on the freguesia's Facebook page.
  *
  * @license EUPL-1.2
  */
@@ -17,8 +17,11 @@ use App\Core\Home\FeaturedContent;
 use App\Core\Home\HomeSections;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Retention\RetentionJobs;
+use App\Core\Scheduler\ScheduledJobs;
 use App\Core\Search\SearchProviders;
+use App\Core\Social\FacebookPage;
 use News\Model\Table\NewsItems;
+use News\NewsFacebook;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
@@ -28,6 +31,11 @@ use Nata\ORM\TableRegistry;
         'trashDays' => 30,
         // Seconds between the automatic saves of a draft in the editor.
         'autosaveSeconds' => 30,
+        // Hours after its publication a scheduled news item marked «Publicar
+        // também no Facebook» is still posted by the job news.facebook (e.g.
+        // after the page is connected again); an older one waits for the
+        // editor.
+        'facebookCatchUpHours' => 24,
     ]);
 
     PublicMenu::add('news', 'news', 10, 'Notícias', '/noticias');
@@ -85,6 +93,31 @@ use Nata\ORM\TableRegistry;
             'items' => $items,
         ];
     });
+
+/**
+ * "Precisa da sua atenção": the Facebook page stopped accepting the posts (the
+ * news marked are not posted until it is connected again).
+ */
+    Attention::register('news.facebook', 'news', 20, function (): ?array {
+        $page = FacebookPage::current();
+        if ($page === null || $page->invalid_at === null) {
+            return null;
+        }
+
+        return [
+            'title' => 'A ligação ao Facebook deixou de funcionar',
+            'icon' => 'warning',
+            'text' => sprintf('As notícias não estão a ser publicadas na página «%s». O administrador da junta tem de a ligar de novo.', $page->page_name),
+            'url' => '/gestao/facebook',
+            'link' => 'Ligar de novo',
+        ];
+    });
+
+/**
+ * The news marked «Publicar também no Facebook» whose time came (scheduled):
+ * posted on the page (scheduled_run, every 5 minutes).
+ */
+    ScheduledJobs::register('news.facebook', 'news', fn (): ?string => NewsFacebook::publishDue());
 
 /**
  * The trash is emptied: news in it for more than News.trashDays are deleted,

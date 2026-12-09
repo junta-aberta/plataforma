@@ -48,6 +48,8 @@ final class AuditActions {
         'tenancy.without_scoping' => 'Acesso global',
         'tenant.settings_changed' => 'Dados alterados pela junta',
         'tenant.information_changed' => 'Informação legal alterada',
+        'tenant.facebook_connected' => 'Página do Facebook ligada',
+        'tenant.facebook_disconnected' => 'Página do Facebook desligada',
     ];
 
 /**

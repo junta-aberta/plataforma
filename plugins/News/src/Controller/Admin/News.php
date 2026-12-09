@@ -15,12 +15,14 @@ use App\Core\Content\RichText;
 use App\Core\Content\Slugs;
 use App\Core\Features\Features;
 use App\Core\Search\SearchProviders;
+use App\Core\Social\FacebookPage;
 use App\Form\Traits\ImageFieldsTrait;
 use App\View\Helper\Content;
 use DateTimeImmutable;
 use DateTimeZone;
 use News\Model\Entity\NewsItem;
 use News\Model\Table\NewsItems;
+use News\NewsFacebook;
 use Exception;
 use Nata\Core\Configure;
 use Nata\ORM\Entity;
@@ -45,6 +47,10 @@ use NotFoundException;
  *   for good, or the trash is emptied (News.trashDays).
  * - The image (ManagesImage): optional, replaceable or removable, with its
  *   description or marked as decorative and its point of interest.
+ * - With the freguesia's Facebook page connected, who publishes can mark
+ *   "Publicar também no Facebook": the news item is posted there when it is
+ *   out (NewsFacebook), now or, when scheduled, by the job news.facebook;
+ *   "Tentar de novo" (facebook()) after a failure.
  */
 class News extends App {
 
@@ -310,6 +316,38 @@ class News extends App {
     }
 
 /**
+ * Posts on the Facebook page a news item that is out and was not posted (POST,
+ * the editor's "Tentar de novo" or "Publicar agora no Facebook"): after a
+ * failure, or a scheduled one the job did not post in time.
+ *
+ * @param string|null $id Id.
+ * @return mixed
+ * @throws NotFoundException Unknown id (or of another tenant).
+ */
+    public function facebook($id = null) {
+        $table = TableRegistry::get('News.NewsItems');
+        $entity = $this->_contentRow($table, (int)$id);
+        $editUrl = '/gestao/noticias/' . (int)$id . '/editar';
+        if (!$this->_actionPosted()) {
+            return $this->_redirectTo($editUrl);
+        }
+        if (!$this->_canPublish() || !FacebookPage::usable()) {
+            $this->_putFlash('Só o executivo ou o administrador da junta publica no Facebook, com a página da freguesia ligada.');
+
+            return $this->_redirectTo($editUrl);
+        }
+        $entity->set(['facebook_share' => 1, 'facebook_error' => null]);
+        if (!NewsFacebook::isDue($entity)) {
+            $this->_putFlash('Esta notícia não está publicada no site, ou já foi publicada no Facebook.');
+
+            return $this->_redirectTo($editUrl);
+        }
+        $this->_putFlash(NewsFacebook::publish($entity) ? 'Notícia publicada no Facebook.' : 'Não foi publicada no Facebook: veja o motivo em «Publicar».');
+
+        return $this->_redirectTo($editUrl);
+    }
+
+/**
  * Description of the content (ManagesContent).
  *
  * @return array
@@ -362,12 +400,17 @@ class News extends App {
         }
         $canPublish = $this->_canPublish();
         $locked = !$this->_canChange($entity);
+        $facebookShare = (int)(bool)$entity->get('facebook_share');
+        $facebookPage = $canPublish && FacebookPage::usable() ? FacebookPage::current() : null;
 
         $this->_title($id === null ? $config['titles']['add'] : $config['titles']['edit']);
         $this->_setImageVars($id === null ? null : $entity, 'aparecer em grande na página da notícia');
         $this->_prepareEditor($entity);
         $form = $this->Form->get($config['form'], ['data' => $entity]);
         $form->elements()->get('image_focus')->attrs()->set('data-image', (string)$entity->get('image_path'));
+        if ($facebookPage !== null) {
+            $form->elements()->get('facebook_share')->description(sprintf('Na página «%s», quando a notícia sair no site. Só as notícias públicas.', $facebookPage->page_name));
+        }
         $this->_imageFormReady($form, $id === null ? null : $entity);
         if ($entity->isPublishedOrScheduled() && !$entity->isFuture()) {
             $whenOptions = $form->elements()->get('when')->options();
@@ -385,6 +428,8 @@ class News extends App {
             'autosave_seconds' => (int)Configure::read('News.autosaveSeconds'),
             'saved_label' => $this->_savedLabel($entity),
             'focus_label' => mb_strtolower(ImageFieldsTrait::$imageFocusOptions[(string)$entity->get('image_focus')] ?? 'ao centro'),
+            'facebook_page' => $facebookPage,
+            'facebook_connected' => FacebookPage::current() !== null,
         ]);
         $this->viewBuilder()->template('edit');
 
@@ -420,6 +465,11 @@ class News extends App {
             return null;
         }
 
+        // Only who publishes, with a connected page, decides (the box is shown);
+        // once posted, or after a failure, the choice stays.
+        if ($facebookPage === null || (string)$entity->get('facebook_post_id') !== '' || (string)$entity->get('facebook_error') !== '') {
+            $entity->set('facebook_share', $facebookShare);
+        }
         $wasOut = $entity->isOut();
         $this->_applyAction($entity, $action, $chosenDate, $wasOut);
         $this->_beforeSave($entity, $table, $id === null);
@@ -432,7 +482,11 @@ class News extends App {
             $table->unfeatureOthers((int)$entity->get('id'));
         }
         $this->_imageAfterSave();
-        $this->_putFlash($this->_savedMessage($entity, $action, $wasOut));
+        $message = $this->_savedMessage($entity, $action, $wasOut);
+        if ($facebookPage !== null && NewsFacebook::isDue($entity)) {
+            $message .= NewsFacebook::publish($entity) ? ' Também foi publicada no Facebook.' : ' Não foi publicada no Facebook: veja o motivo em «Publicar».';
+        }
+        $this->_putFlash($message);
 
         return $this->_redirectTo($config['url'] . '/' . (int)$entity->get('id') . '/editar');
     }
@@ -521,6 +575,7 @@ class News extends App {
         $entity->set('summary', trim((string)$entity->get('summary')) ?: null);
         $entity->set('category_id', $entity->get('category_id') ? (int)$entity->get('category_id') : null);
         $entity->set('featured', (int)(bool)$entity->get('featured'));
+        $entity->set('facebook_share', (int)(bool)$entity->get('facebook_share'));
         if ($isNew || (string)$entity->get('slug') === '') {
             $entity->set('slug', Slugs::unique($table, (string)$entity->get('title'), $isNew ? null : (int)$entity->get('id')));
         }

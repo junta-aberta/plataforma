@@ -156,6 +156,18 @@ class Main extends App {
                 'layout' => 'checkbox_described',
             ],
             [
+                // Shown only with a connected Facebook page, to who publishes;
+                // the controller sets the description (the page's name).
+                'type' => 'checkbox',
+                'name' => 'facebook_share',
+                'label' => '',
+                'description' => '',
+                'options' => [1 => 'Publicar também no Facebook'],
+                'multiple' => false,
+                'required' => false,
+                'layout' => 'checkbox_described',
+            ],
+            [
                 'type' => 'select',
                 'name' => 'category_id',
                 'label' => 'Categoria',

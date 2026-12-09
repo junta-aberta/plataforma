@@ -13,6 +13,7 @@ use App\Core\Features\Features;
 use App\Core\Inbox\Inbox as InboxService;
 use App\Core\Inbox\InboxTypes;
 use App\Core\Inbox\Model\Table\InboxItems;
+use App\Core\Social\FacebookClient;
 use ForbiddenException;
 use Nata\Core\Configure;
 use Nata\ORM\Entity;
@@ -129,6 +130,9 @@ class App extends BaseApp {
             $entries['settings'][] = ['name' => 'Dados da freguesia', 'url' => '/gestao/freguesia'];
             $entries['settings'][] = ['name' => 'Horário', 'url' => '/gestao/horario'];
             $entries['settings'][] = ['name' => 'Informação legal', 'url' => '/gestao/informacao'];
+            if (FacebookClient::isConfigured()) {
+                $entries['settings'][] = ['name' => 'Facebook', 'url' => '/gestao/facebook'];
+            }
             $entries['settings'][] = ['name' => 'Utilizadores', 'url' => '/gestao/utilizadores'];
         }
 

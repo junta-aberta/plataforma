@@ -20,6 +20,7 @@ use App\Application;
 use Nata\Cache\Cache;
 use Nata\Core\ClassLoader;
 use Nata\Core\Configure;
+use TestCase\Fixture\FakeFacebookClient;
 
 define('DS', DIRECTORY_SEPARATOR);
 define('ROOT', dirname(__DIR__) . DS);
@@ -70,6 +71,11 @@ Configure::write('Secrets', [
 Configure::write('Weather.baseUrl', 'http://127.0.0.1:9');
 // Nor E-REDES (the import tests give the client their fixtures).
 Configure::write('Outages.eredes.baseUrl', 'http://127.0.0.1:9');
+// Nor Facebook: a fake client (TestCase\Fixture\FakeFacebookClient) answers
+// what the test configures and writes down the requests.
+Configure::write('Facebook.appId', 'test-app');
+Configure::write('Facebook.appSecret', 'test-app-secret');
+Configure::write('Facebook.clientClass', FakeFacebookClient::class);
 
 // The password of the sample accounts in development (DEV_PASSWORD of the .env)
 // never reaches the tests: the seed gives the accounts only the setup link.
