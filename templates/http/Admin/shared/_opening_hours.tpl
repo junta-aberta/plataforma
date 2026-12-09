@@ -126,7 +126,7 @@
     </form>
 
     <section id="dias-especiais" aria-labelledby="special-days-title" class="mt-48 max-w-prose">
-        <h2 id="special-days-title" class="text-xl-bold">Dias especiais</h2>
+        <h2 id="special-days-title" class="text-xl-bold">Horário alterado e encerramentos</h2>
         <p class="mt-8 text-m-regular text-neutral-800">Um dia desta lista substitui o horário da semana: um encerramento, uma tarde de folga, um feriado em que abre. Os dias que já passaram saem da lista.</p>
 
         {if $special_days}
@@ -136,7 +136,7 @@
                 <div class="flex flex-wrap items-start justify-between gap-16">
                     <div>
                         <p class="text-m-bold">{$day.label|escape}</p>
-                        <p class="mt-4 text-s-regular text-neutral-800">{$day.date_label|escape} · {if $day.is_closed}<span class="status-badge">Fechado</span>{else}{$day.hours|escape}{/if}</p>
+                        <p class="mt-4 text-s-regular text-neutral-800">{$day.date_label|escape} · {if $day.is_closed}<span class="status-badge">Encerrado</span>{else}Horário alterado: {$day.hours|escape}{/if}</p>
                     </div>
                     <form method="post" action="{$hours_page.url|escape}/dias-especiais/{$day.id}/apagar">
                         <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
@@ -151,7 +151,7 @@
             {/foreach}
         </ul>
         {else}
-        <p class="mt-24 text-m-regular">Não há dias especiais marcados: vale o horário da semana, e os feriados estão fechados.</p>
+        <p class="mt-24 text-m-regular">Não há alterações de horário nem encerramentos marcados: vale o horário da semana, e nos feriados está encerrado.</p>
         {/if}
 
         <details class="mt-24 panel" id="special-day-new"{if $special_new.open} open{/if}>
@@ -162,7 +162,7 @@
 
     <section aria-labelledby="holidays-title" class="mt-48 max-w-prose">
         <h2 id="holidays-title" class="text-xl-bold">Feriados</h2>
-        <p class="mt-8 text-m-regular text-neutral-800">Nos feriados nacionais e no feriado municipal está fechado. Para abrir num feriado, acrescente-o em «Dias especiais» com o horário.</p>
+        <p class="mt-8 text-m-regular text-neutral-800">Nos feriados nacionais e no feriado municipal está encerrado. Para abrir num feriado, acrescente-o em «Horário alterado e encerramentos» com o horário.</p>
         {if $holidays}
         <table class="mt-24 admin-table">
             <caption class="sr-only">Feriados nos próximos 12 meses</caption>

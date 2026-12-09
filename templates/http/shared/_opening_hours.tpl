@@ -21,10 +21,10 @@
 {if $hours.note}<p class="opening-note{if isset($text_class)} {$text_class}{/if}">{$hours.note|escape}</p>{/if}
 {if $hours.exceptions}
 <div class="opening-exceptions{if isset($text_class)} {$text_class}{/if}">
-    <p class="font-semibold">Dias com outro horário</p>
+    <p class="font-semibold">Horário alterado e encerramentos</p>
     <ul>
         {foreach $hours.exceptions as $day}
-        <li{if $day.today} class="is-today"{/if}>{if $day.today}<strong>Hoje</strong>, {/if}<time datetime="{$day.date}">{$day.when|escape}</time>: {$day.label|escape}, {if $day.hours == 'Encerrado'}fechado{else}{Content->hours text=$day.hours}{/if}</li>
+        <li{if $day.today} class="is-today"{/if}>{if $day.today}<strong>Hoje</strong>, {/if}<time datetime="{$day.date}">{$day.when|escape}</time>: {$day.label|escape} ({if $day.hours == 'Encerrado'}encerrado{else}{Content->hours text=$day.hours}{/if})</li>
         {/foreach}
     </ul>
 </div>

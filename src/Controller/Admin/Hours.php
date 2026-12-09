@@ -82,7 +82,7 @@ class Hours extends App {
     private function _hoursPage(): array {
         return [
             'title' => 'Horário de atendimento',
-            'intro' => 'O horário aparece no rodapé de todas as páginas do site e na página de contacto, com «Aberto agora» ou a hora a que abre. Nos feriados a junta está fechada, a não ser que acrescente o dia em «Dias especiais».',
+            'intro' => 'O horário aparece no rodapé de todas as páginas do site e na página de contacto, com «Aberto agora» ou a hora a que abre. Nos feriados a junta está encerrada, a não ser que acrescente o dia em «Horário alterado e encerramentos».',
             'url' => '/gestao/horario',
             'template' => 'index',
         ];

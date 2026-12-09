@@ -122,7 +122,7 @@ class Cemeteries extends App {
     private function _hoursPage(Entity $cemetery): array {
         return [
             'title' => 'Horário: ' . $cemetery->name,
-            'intro' => 'Aparece na página do cemitério, com «Aberto agora» ou a hora a que abre. Nos feriados está fechado, a não ser que acrescente o dia em «Dias especiais».',
+            'intro' => 'Aparece na página do cemitério, com «Aberto agora» ou a hora a que abre. Nos feriados está encerrado, a não ser que acrescente o dia em «Horário alterado e encerramentos».',
             'url' => '/gestao/cemiterio/cemiterios/' . (int)$cemetery->id . '/horario',
             'template' => 'hours',
             'back' => ['url' => '/gestao/cemiterio/cemiterios', 'label' => 'Cemitérios'],

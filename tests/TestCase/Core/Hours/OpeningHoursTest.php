@@ -79,7 +79,7 @@ class OpeningHoursTest extends DatabaseTestCase {
             $this->assertSame('Aberto até às 12h30', $hours->display(14, self::_at('2027-01-13 10:00'))['short']);
             $this->assertSame('Fechado · abre hoje às 14h00', $hours->display(14, self::_at('2027-01-13 13:00'))['short']);
             $this->assertSame('Fechado · abre segunda-feira às 9h00', $hours->display(14, self::_at('2027-01-16 10:00'))['short']);
-            $this->assertSame('Fechado hoje (Imaculada Conceição) · abre amanhã às 9h00', $hours->display(14, self::_at('2027-12-08 10:00'))['short']);
+            $this->assertSame('Encerrado hoje (Imaculada Conceição) · abre amanhã às 9h00', $hours->display(14, self::_at('2027-12-08 10:00'))['short']);
         });
     }
 
@@ -95,7 +95,7 @@ class OpeningHoursTest extends DatabaseTestCase {
 
             // Wednesday, 8 December 2027: Imaculada Conceição.
             $display = $hours->display(3, self::_at('2027-12-08 10:00'));
-            $this->assertSame('Fechado hoje (Imaculada Conceição). Abre amanhã às 9h00.', $display['status']);
+            $this->assertSame('Encerrado hoje (Imaculada Conceição). Abre amanhã às 9h00.', $display['status']);
             $this->assertSame([['date' => '2027-12-08', 'when' => 'quarta-feira, 8 de dezembro', 'label' => 'Imaculada Conceição', 'hours' => 'Encerrado', 'today' => true]], $display['exceptions']);
 
             // Open in the morning of the holiday; closed the day after.
@@ -144,19 +144,28 @@ class OpeningHoursTest extends DatabaseTestCase {
             (new OpeningHours(OpeningHours::cemetery(3), self::_week()))->saveSpecialDay('2027-01-14', 'Obras no cemitério', []);
 
             $this->assertSame([
-                ['dates' => ['2027-01-15'], 'when' => 'Sexta-feira, 15 de janeiro', 'label' => 'Férias do assistente técnico', 'hours' => 'Encerrado', 'closed' => true],
-                ['dates' => ['2027-01-18', '2027-01-19'], 'when' => 'De segunda-feira, 18 de janeiro, a terça-feira, 19 de janeiro', 'label' => 'Formação do pessoal', 'hours' => '9h00–12h30', 'closed' => false],
+                ['dates' => ['2027-01-15'], 'when' => 'Sexta-feira, 15 de janeiro', 'label' => 'Férias do assistente técnico', 'hours' => 'Encerrado', 'closed' => true, 'reopens' => 'segunda-feira às 9h00'],
+                ['dates' => ['2027-01-18', '2027-01-19'], 'when' => 'De segunda-feira, 18 de janeiro, a terça-feira, 19 de janeiro', 'label' => 'Formação do pessoal', 'hours' => '9h00–12h30', 'closed' => false, 'reopens' => null],
             ], $hours->upcomingSpecialDays(7, self::_at('2027-01-13 10:00')));
 
             // A week before (the day is the seventh), not eight days before.
             $this->assertSame(['2027-01-15'], $hours->upcomingSpecialDays(7, self::_at('2027-01-09 10:00'))[0]['dates']);
             $this->assertSame([], $hours->upcomingSpecialDays(7, self::_at('2027-01-08 23:00')));
 
-            // On the day, until it ends; with another day of the same reason later.
+            // On the day, until it ends. Another closure of the same reason after
+            // open days is another notice, with its own reopening.
             $hours->saveSpecialDay('2027-01-21', 'Férias do assistente técnico', []);
             $today = $hours->upcomingSpecialDays(7, self::_at('2027-01-15 23:30'));
-            $this->assertSame('Hoje, sexta-feira, 15 de janeiro e quinta-feira, 21 de janeiro', $today[0]['when']);
-            $this->assertSame(['2027-01-15', '2027-01-21'], $today[0]['dates']);
+            $this->assertSame(['Hoje, sexta-feira, 15 de janeiro', 'De segunda-feira, 18 de janeiro, a terça-feira, 19 de janeiro', 'Quinta-feira, 21 de janeiro'], array_column($today, 'when'));
+            $this->assertSame(['segunda-feira às 9h00', null, 'sexta-feira, 22 de janeiro às 9h00'], array_column($today, 'reopens'));
+
+            // Closed on Friday and on Monday: the weekend between is closed anyway, one notice.
+            $hours->saveSpecialDay('2027-01-18', 'Férias do assistente técnico', []);
+            $hours->saveSpecialDay('2027-01-19', 'Formação do pessoal', [['09:00', '12:30']]);
+            $closure = $hours->upcomingSpecialDays(7, self::_at('2027-01-14 10:00'))[0];
+            $this->assertSame(['2027-01-15', '2027-01-18'], $closure['dates']);
+            $this->assertSame('Amanhã, sexta-feira, 15 de janeiro e segunda-feira, 18 de janeiro', $closure['when']);
+            $this->assertSame('terça-feira às 9h00', $closure['reopens']);
             // The day after, gone; tomorrow is said.
             $this->assertSame('Amanhã, segunda-feira, 18 de janeiro', $hours->upcomingSpecialDays(2, self::_at('2027-01-17 10:00'))[0]['when']);
             $this->assertNotContains('2027-01-15', array_merge(...array_column($hours->upcomingSpecialDays(7, self::_at('2027-01-16 00:00')), 'dates')));

@@ -129,7 +129,7 @@ class HoursInput {
             $errors['date'] = 'Escolha o dia.';
         }
         if ($label === '') {
-            $errors['label'] = 'Diga o que é este dia (por exemplo: Véspera de Natal).';
+            $errors['label'] = 'Escreva o motivo (por exemplo: Véspera de Natal).';
         } elseif (mb_strlen($label) > self::LABEL_LENGTH) {
             $errors['label'] = sprintf('No máximo %d caracteres.', self::LABEL_LENGTH);
         }
@@ -140,7 +140,7 @@ class HoursInput {
             if ($result['error'] !== null) {
                 $errors['hours'] = $result['error'];
             } elseif ($ranges === []) {
-                $errors['hours'] = 'Escreva o horário deste dia ou marque «Fechado todo o dia».';
+                $errors['hours'] = 'Escreva o horário deste dia ou marque «Encerrado todo o dia».';
             }
         }
 

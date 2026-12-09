@@ -165,7 +165,7 @@ trait ManagesOpeningHours {
             $holidays[] = [
                 'date_label' => OpeningHours::dateLabel($holiday['date'], true),
                 'name' => $holiday['name'],
-                'hours' => $holiday['special'] ? OpeningHours::formatRanges($holiday['ranges']) . ' (dia especial)' : 'Encerrado',
+                'hours' => $holiday['special'] ? OpeningHours::formatRanges($holiday['ranges']) . ' (horário alterado)' : 'Encerrado',
             ];
         }
 

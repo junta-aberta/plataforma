@@ -292,7 +292,7 @@ class OpeningHours {
             $text = 'Fechado agora';
             $short = 'Fechado';
             if ($status['today']['ranges'] === [] && $status['today']['label'] !== null) {
-                $text = 'Fechado hoje (' . $status['today']['label'] . ')';
+                $text = 'Encerrado hoje (' . $status['today']['label'] . ')';
                 $short = $text;
             }
             $text .= $status['next'] !== null ? '. Abre ' . $status['next']['when'] . ' às ' . self::formatTime($status['next']['time']) . '.' : '.';
@@ -369,11 +369,11 @@ class OpeningHours {
  * until it ends). Only the special days that change something: a closure,
  * other hours, or opening on a holiday (a holiday alone is no notice: it is
  * in the footer). The days with the same reason and the same hours go
- * together, in date order.
+ * together, in date order; a closure says when it reopens (`reopens`).
  *
  * @param int $days Days ahead (today included).
  * @param \DateTimeImmutable|null $now Now.
- * @return array<int, array{dates: array<int, string>, when: string, label: string, hours: string, closed: bool}>
+ * @return array<int, array{dates: array<int, string>, when: string, label: string, hours: string, closed: bool, reopens: string|null}>
  */
     public function upcomingSpecialDays(int $days = 7, ?DateTimeImmutable $now = null): array {
         $today = ($now ?? new DateTimeImmutable('now', self::zone()))->setTimezone(self::zone())->setTime(0, 0);
@@ -389,25 +389,72 @@ class OpeningHours {
                 continue;
             }
             $key = $info['label'] . '|' . json_encode($info['ranges']);
+            // A closure is one notice only while it stays closed (the weekend
+            // between two closed days does not count): it reopens once.
+            if ($info['ranges'] === [] && isset($groups[$key]) && $this->_opensBetween($today, end($groups[$key]['offsets']) + 1, $offset)) {
+                $groups[$key . '|' . $offset] = $groups[$key];
+                unset($groups[$key]);
+            }
             if (!isset($groups[$key])) {
                 $groups[$key] = ['dates' => [], 'offsets' => [], 'label' => (string)$info['label'], 'ranges' => $info['ranges']];
             }
             $groups[$key]['dates'][] = $date;
             $groups[$key]['offsets'][] = $offset;
         }
+        uasort($groups, fn (array $first, array $second) => $first['offsets'][0] <=> $second['offsets'][0]);
 
         $notices = [];
         foreach ($groups as $group) {
+            $closed = $group['ranges'] === [];
             $notices[] = [
                 'dates' => $group['dates'],
                 'when' => self::_datesLabel($group['dates'], $group['offsets']),
                 'label' => $group['label'],
                 'hours' => self::formatRanges($group['ranges']),
-                'closed' => $group['ranges'] === [],
+                'closed' => $closed,
+                'reopens' => $closed ? $this->_reopens($today, (int)end($group['offsets'])) : null,
             ];
         }
 
         return $notices;
+    }
+
+/**
+ * Whether it opens on any day between two offsets from today.
+ *
+ * @param \DateTimeImmutable $today Today, at midnight (display zone).
+ * @param int $from First offset (included).
+ * @param int $to Last offset (excluded).
+ * @return bool
+ */
+    private function _opensBetween(DateTimeImmutable $today, int $from, int $to): bool {
+        for ($offset = $from; $offset < $to; $offset++) {
+            if ($this->day($today->modify('+' . $offset . ' days')->format('Y-m-d'))['ranges'] !== []) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+/**
+ * When it opens again after a closed day, within three weeks: "amanhã às
+ * 9h00", "segunda-feira às 9h00", "terça-feira, 23 de dezembro às 9h00".
+ *
+ * @param \DateTimeImmutable $today Today, at midnight (display zone).
+ * @param int $closedOffset Offset from today of the last closed day.
+ * @return string|null
+ */
+    private function _reopens(DateTimeImmutable $today, int $closedOffset): ?string {
+        for ($offset = $closedOffset + 1; $offset <= $closedOffset + 21; $offset++) {
+            $date = $today->modify('+' . $offset . ' days');
+            $ranges = $this->day($date->format('Y-m-d'))['ranges'];
+            if ($ranges !== []) {
+                return $this->_when($offset, $date) . ' às ' . self::formatTime($ranges[0][0]);
+            }
+        }
+
+        return null;
     }
 
 /**

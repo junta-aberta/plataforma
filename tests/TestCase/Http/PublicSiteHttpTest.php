@@ -125,8 +125,9 @@ class PublicSiteHttpTest extends HttpTestCase {
     }
 
 /**
- * The junta's special days of the next week at the top of the home page,
- * only on its own site; today's first in the footer, marked «Hoje».
+ * The junta's special days of the next week near the top of the home page
+ * (after the urgent notices), «Horário alterado» or «Junta encerrada» with
+ * when it reopens, only on its own site; today's first in the footer, marked «Hoje».
  *
  * @return void
  */
@@ -139,17 +140,23 @@ class PublicSiteHttpTest extends HttpTestCase {
             $hours = $tenant->openingHours();
             $hours->saveSpecialDay($today->format('Y-m-d'), 'Formação do pessoal', [['09:00', '12:30']]);
             $hours->saveSpecialDay($today->modify('+2 days')->format('Y-m-d'), 'Férias do assistente técnico', []);
+            TableRegistry::get('Notices.Notices')->save(['title' => 'Corte de água', 'urgent' => 1]);
         });
+        $this->setFeatures($tenant, ['notices' => true]);
 
         $this->get('especial.localhost', '/');
         $body = $this->body();
         $this->assertStringContainsString('id="home-special-days"', $body);
-        $this->assertStringContainsString('<p class="urgent-kicker">Alteração de horário</p>', $body);
-        $this->assertStringContainsString('Férias do assistente técnico. A junta está encerrada.', $body);
+        $this->assertStringContainsString('<p class="urgent-kicker">Horário alterado</p>', $body);
+        $this->assertStringContainsString('<p class="urgent-kicker">Junta encerrada</p>', $body);
+        $this->assertStringContainsString('Férias do assistente técnico. Reabre ', $body);
         $this->assertStringContainsString('Formação do pessoal. Horário: <span class="whitespace-nowrap">9h00–12h30</span>.', $body);
         $this->assertStringContainsString('<time datetime="' . $today->format('Y-m-d') . '">Hoje, ', $body);
         $this->assertStringNotContainsString('role="alert"', substr($body, (int)strpos($body, 'id="home-special-days"'), 2000));
         $this->assertLessThan(strpos($body, 'id="home-tasks"'), strpos($body, 'id="home-special-days"'));
+        // An urgent notice always comes first.
+        $this->assertNotFalse(strpos($body, 'id="home-urgent-notices"'));
+        $this->assertLessThan(strpos($body, 'id="home-special-days"'), strpos($body, 'id="home-urgent-notices"'));
         $this->assertStringContainsString('<li class="is-today"><strong>Hoje</strong>, <time datetime="' . $today->format('Y-m-d') . '">', $body);
 
         $this->get('outra.localhost', '/');

@@ -23,17 +23,17 @@
     {if isset($form.errors.date)}<p class="field-error" role="alert">{$form.errors.date|escape}</p>{/if}
     {/if}
     <div class="field-group">
-        <label for="{$prefix}-label" class="field-label">O que é este dia</label>
+        <label for="{$prefix}-label" class="field-label">Motivo</label>
         <p id="{$prefix}-label-description" class="field-description">Aparece no site. Por exemplo: Véspera de Natal, Festa da freguesia, Férias do assistente técnico.</p>
         <input type="text" id="{$prefix}-label" name="label" value="{$form.label|escape}" maxlength="{$special_label_length}" class="field" aria-describedby="{$prefix}-label-description {$prefix}-label-error"{if isset($form.errors.label)} aria-invalid="true"{/if}>
         <p id="{$prefix}-label-error" class="field-error">{if isset($form.errors.label)}{$form.errors.label|escape}{/if}</p>
     </div>
     <label class="field-checkbox">
         <input type="checkbox" name="closed" value="1" data-special-closed{if $form.closed} checked{/if}>
-        <span>Fechado todo o dia</span>
+        <span>Encerrado todo o dia</span>
     </label>
     <fieldset class="flex flex-col gap-8" data-special-hours>
-        <legend class="field-label">Horário neste dia (se não fechar)</legend>
+        <legend class="field-label">Horário neste dia (se não encerrar)</legend>
         {foreach $form.slots as $slot => $values}
         {if $slot == 0}{$slotName = '1.º período'}{else}{$slotName = '2.º período'}{/if}
         <div class="hours-pair" data-special-slot>

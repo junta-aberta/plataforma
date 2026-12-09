@@ -312,11 +312,16 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $tomorrow = (new DateTimeImmutable('tomorrow', new DateTimeZone('Europe/Lisbon')))->format('Y-m-d');
         $this->post(self::HOST, '/gestao/horario/dias-especiais', ['date' => $tomorrow, 'label' => '', 'closed' => '1']);
         $this->assertSame(200, $this->statusCode());
-        $this->assertStringContainsString('Diga o que é este dia', $this->body());
+        $this->assertStringContainsString('Escreva o motivo', $this->body());
         $this->post(self::HOST, '/gestao/horario/dias-especiais', ['date' => $tomorrow, 'label' => 'Formação do pessoal', 'closed' => '1']);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('Formação do pessoal, fechado', $this->body());
+        $this->assertStringContainsString('Formação do pessoal (encerrado)', $this->body());
+        // The same terms in the management.
+        $this->get(self::HOST, '/gestao/horario');
+        $this->assertStringContainsString('Horário alterado e encerramentos', $this->body());
+        $this->assertStringContainsString('<span class="status-badge">Encerrado</span>', $this->body());
+        $this->get(self::HOST, '/');
         $this->assertStringContainsString('{"@type":"OpeningHoursSpecification","validFrom":"' . $tomorrow . '","validThrough":"' . $tomorrow . '","opens":"00:00","closes":"00:00"}', $this->body());
 
         // The same date again: other hours, the same row.
@@ -325,7 +330,7 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $days = $this->_inTenant(fn () => TableRegistry::get('Hours.SpecialDays')->find()->toArray());
         $this->assertCount(1, $days);
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('Formação do pessoal, <span class="whitespace-nowrap">14h00–16h00</span>', $this->body());
+        $this->assertStringContainsString('Formação do pessoal (<span class="whitespace-nowrap">14h00–16h00</span>)', $this->body());
 
         $this->get(self::HOST, '/gestao/horario');
         $this->post(self::HOST, '/gestao/horario/dias-especiais/' . $days[0]->id . '/apagar');
