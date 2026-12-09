@@ -2586,6 +2586,57 @@
     font-weight: 600;
   }
 
+  /* Open now / closed (OpeningHours::display() short), a link to the hours in
+     the footer: a line of its own below the name on small screens, beside
+     the actions from md. */
+  .site-header-row:has(.header-hours) {
+    flex-wrap: wrap;
+  }
+
+  .header-hours {
+    order: 3;
+    flex-basis: 100%;
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-8);
+    margin-top: calc(var(--spacing-8) * -1);
+    color: inherit;
+    font-size: var(--text-s-regular);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .header-hours:hover {
+    text-decoration: underline;
+  }
+
+  .header-hours::before {
+    content: "";
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    background-color: var(--color-neutral-500);
+  }
+
+  .header-hours.is-open::before {
+    background-color: var(--color-success-700);
+  }
+
+  @media (min-width: 768px) {
+    .site-header-row:has(.header-hours) {
+      flex-wrap: nowrap;
+    }
+
+    .header-hours {
+      order: 0;
+      flex-basis: auto;
+      margin-top: 0;
+      margin-left: auto;
+      font-size: inherit;
+    }
+  }
+
   /* "Entrar" / "Balcão digital": outlined; on small screens the icon above a
      short label, beside "Menu". */
   .header-account {
@@ -4324,8 +4375,19 @@
   .site-theme-colour .site-brand:hover,
   .site-theme-colour .site-brand-concelho,
   .site-theme-colour .site-header-link,
-  .site-theme-colour .site-header-link:hover {
+  .site-theme-colour .site-header-link:hover,
+  .site-theme-colour .header-hours {
     color: var(--color-primary-contrast);
+  }
+
+  /* On the primary colour, the dot takes the text colour (open is said in words). */
+  .site-theme-colour .header-hours::before {
+    background-color: transparent;
+    border: 2px solid var(--color-primary-contrast);
+  }
+
+  .site-theme-colour .header-hours.is-open::before {
+    background-color: var(--color-primary-contrast);
   }
 
   .site-theme-colour .header-account,

@@ -84,6 +84,9 @@
                         {/if}
                     </span>
                 </a>
+                {if $opening_hours.set}
+                <a href="#horario" class="header-hours{if $opening_hours.open} is-open{/if}"><span class="sr-only">Horário da junta: </span>{$opening_hours.short|escape}</a>
+                {/if}
                 <div class="site-header-actions">
                     {if $search_enabled}
                     <a href="/pesquisa" class="site-header-link hidden md:inline-flex">{include file='shared/_icon.tpl' name='search' size=20}Pesquisar</a>
@@ -153,7 +156,7 @@
         <footer class="site-footer">
             <div class="content site-footer-columns">
                 {if $opening_hours.set || $opening_hours.note}
-                <section aria-labelledby="footer-opening-hours">
+                <section id="horario" aria-labelledby="footer-opening-hours">
                     <h2 id="footer-opening-hours" class="site-footer-title">Atendimento na junta</h2>
                     {include file='shared/_opening_hours.tpl' hours=$opening_hours list_class='site-footer-hours'}
                 </section>

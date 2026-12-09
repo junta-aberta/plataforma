@@ -276,22 +276,30 @@ class OpeningHours {
  *
  * @param int $exceptionDays Days ahead for the exceptions (today included).
  * @param \DateTimeImmutable|null $now Now.
- * @return array{set: bool, open: bool, status: string, summary: array, note: string|null, exceptions: array<int, array{date: string, when: string, label: string, hours: string}>}
+ * @return array{set: bool, open: bool, status: string, short: string, summary: array, note: string|null, exceptions: array<int, array{date: string, when: string, label: string, hours: string}>}
  */
     public function display(int $exceptionDays = 14, ?DateTimeImmutable $now = null): array {
         $now = ($now ?? new DateTimeImmutable())->setTimezone(self::zone());
         if (!$this->isSet()) {
-            return ['set' => false, 'open' => false, 'status' => '', 'summary' => [], 'note' => $this->_note, 'exceptions' => []];
+            return ['set' => false, 'open' => false, 'status' => '', 'short' => '', 'summary' => [], 'note' => $this->_note, 'exceptions' => []];
         }
         $status = $this->status($now);
         if ($status['open']) {
             $text = 'Aberto agora, fecha às ' . self::formatTime((string)$status['until']) . '.';
+            $short = 'Aberto até às ' . self::formatTime((string)$status['until']);
         } else {
             $text = 'Fechado agora';
+            $short = 'Fechado';
             if ($status['today']['ranges'] === [] && $status['today']['label'] !== null) {
                 $text = 'Fechado hoje (' . $status['today']['label'] . ')';
+                $short = $text;
             }
             $text .= $status['next'] !== null ? '. Abre ' . $status['next']['when'] . ' às ' . self::formatTime($status['next']['time']) . '.' : '.';
+            // The next opening only when it is short (today, tomorrow, a weekday);
+            // a date further away stays in the footer.
+            if ($status['next'] !== null && !str_contains($status['next']['when'], ',')) {
+                $short .= ' · abre ' . $status['next']['when'] . ' às ' . self::formatTime($status['next']['time']);
+            }
         }
         $exceptions = [];
         foreach ($this->exceptions($exceptionDays, $now) as $day) {
@@ -303,7 +311,7 @@ class OpeningHours {
             ];
         }
 
-        return ['set' => true, 'open' => $status['open'], 'status' => $text, 'summary' => $this->summary(), 'note' => $this->_note, 'exceptions' => $exceptions];
+        return ['set' => true, 'open' => $status['open'], 'status' => $text, 'short' => $short, 'summary' => $this->summary(), 'note' => $this->_note, 'exceptions' => $exceptions];
     }
 
 /**

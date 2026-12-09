@@ -74,6 +74,12 @@ class OpeningHoursTest extends DatabaseTestCase {
             $this->assertSame('Fechado agora. Abre amanhã às 9h00.', $hours->display(14, self::_at('2027-01-13 18:00'))['status']);
             // Saturday: closed all weekend, opens on Monday.
             $this->assertSame('Fechado agora. Abre segunda-feira às 9h00.', $hours->display(14, self::_at('2027-01-16 10:00'))['status']);
+
+            // The short form of the header.
+            $this->assertSame('Aberto até às 12h30', $hours->display(14, self::_at('2027-01-13 10:00'))['short']);
+            $this->assertSame('Fechado · abre hoje às 14h00', $hours->display(14, self::_at('2027-01-13 13:00'))['short']);
+            $this->assertSame('Fechado · abre segunda-feira às 9h00', $hours->display(14, self::_at('2027-01-16 10:00'))['short']);
+            $this->assertSame('Fechado hoje (Imaculada Conceição) · abre amanhã às 9h00', $hours->display(14, self::_at('2027-12-08 10:00'))['short']);
         });
     }
 
