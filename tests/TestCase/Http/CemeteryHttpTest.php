@@ -144,6 +144,7 @@ class CemeteryHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/cemiterio');
         $this->assertStringContainsString('Cemitério de Teste', $this->body());
         $this->assertStringNotContainsString('Onde está sepultado', $this->body());
+        $this->assertStringNotContainsString('"@type":"Cemetery"', $this->body(), 'No structured data without opening hours.');
 
         // The hours of the cemetery: its own page, its own special days, gone with it.
         $hoursUrl = '/gestao/cemiterio/cemiterios/' . $cemetery->id . '/horario';
@@ -157,6 +158,8 @@ class CemeteryHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/cemiterio');
         $this->assertStringContainsString('<dt>Todos os dias</dt>', $this->body());
         $this->assertStringContainsString('De novembro a fevereiro, fecha às 17h00.', $this->body());
+        $this->assertStringContainsString('"@type":"Cemetery","name":"Cemitério de Teste"', $this->body());
+        $this->assertStringContainsString('"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Monday",', $this->body());
         $this->get(self::HOST, $hoursUrl);
         $this->assertStringContainsString('Dia dos Fiéis Defuntos', $this->body());
         $this->assertSame(['cemetery-' . $cemetery->id], $this->withTenant($this->_tenant, fn () => array_map(fn ($day): string => (string)$day->schedule_key, TableRegistry::get('Hours.SpecialDays')->find()->toArray())));

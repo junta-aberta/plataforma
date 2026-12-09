@@ -250,6 +250,14 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->assertStringContainsString('<dt>Domingo</dt>', $body);
         $this->assertStringContainsString('Em agosto, só de manhã.', $body);
         $this->assertMatchesRegularExpression('/(Aberto agora|Fechado (agora|hoje))/', $body);
+        // The same hours as structured data, for search engines.
+        $this->assertMatchesRegularExpression('#<script type="application/ld\+json">(.+?)</script>#', $body);
+        preg_match('#<script type="application/ld\+json">(.+?)</script>#', $body, $match);
+        $jsonLd = json_decode($match[1], true);
+        $this->assertSame('GovernmentOffice', $jsonLd['@type']);
+        $this->assertSame((string)$this->_tenant->name, $jsonLd['name']);
+        $this->assertSame(['opens' => '09:00', 'closes' => '12:00'], array_intersect_key($jsonLd['openingHoursSpecification'][2], ['opens' => 1, 'closes' => 1]));
+        $this->assertSame(['https://schema.org/Saturday'], $jsonLd['openingHoursSpecification'][2]['dayOfWeek']);
 
         // A special day tomorrow: refused without a name, then closed; shown in the footer.
         $tomorrow = (new DateTimeImmutable('tomorrow', new DateTimeZone('Europe/Lisbon')))->format('Y-m-d');
@@ -260,6 +268,7 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->get(self::HOST, '/');
         $this->assertStringContainsString('Formação do pessoal, fechado', $this->body());
+        $this->assertStringContainsString('{"@type":"OpeningHoursSpecification","validFrom":"' . $tomorrow . '","validThrough":"' . $tomorrow . '","opens":"00:00","closes":"00:00"}', $this->body());
 
         // The same date again: other hours, the same row.
         $this->post(self::HOST, '/gestao/horario/dias-especiais', ['date' => $tomorrow, 'label' => 'Formação do pessoal', 'opens_0' => '14:00', 'closes_0' => '16:00']);

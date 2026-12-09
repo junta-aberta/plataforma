@@ -54,6 +54,11 @@
         {include file='shared/_platform_icons.tpl'}
         {/if}
         <script src="/js/htmx.min.js" defer></script>
+        {* The junta and its opening hours as structured data, for search
+           engines (App::juntaJsonLd()). *}
+        {if $junta_json_ld|default:null}
+        <script type="application/ld+json">{$junta_json_ld nofilter}</script>
+        {/if}
     </head>
     <body class="site site-theme-{$site_theme|escape} min-h-screen flex flex-col bg-white text-neutral-900 antialiased">
         <a href="#content" class="skip-link">Saltar para o conteúdo</a>

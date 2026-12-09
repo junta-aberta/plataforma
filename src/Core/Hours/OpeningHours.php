@@ -449,6 +449,56 @@ class OpeningHours {
     }
 
 /**
+ * The hours as schema.org structured data, for the JSON-LD of a place: the
+ * week (weekdays with the same range together) and, in the next $days days,
+ * the special days and the holidays that close an open day
+ * (specialOpeningHoursSpecification: a closed day opens and closes at 00:00,
+ * as schema.org says). Nothing when the week has no hours.
+ *
+ * @param int $days Days ahead for the exceptions (today included).
+ * @param \DateTimeImmutable|null $today Today (the display zone's).
+ * @return array<string, array<int, array<string, mixed>>>
+ */
+    public function schemaOrg(int $days = 30, ?DateTimeImmutable $today = null): array {
+        if (!$this->isSet()) {
+            return [];
+        }
+        $names = [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'];
+        $byRange = [];
+        foreach ($this->_week as $weekday => $ranges) {
+            foreach ($ranges as [$opens, $closes]) {
+                $byRange[$opens . '-' . $closes] ??= ['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => [], 'opens' => $opens, 'closes' => $closes];
+                $byRange[$opens . '-' . $closes]['dayOfWeek'][] = 'https://schema.org/' . $names[$weekday];
+            }
+        }
+        $data = ['openingHoursSpecification' => array_values($byRange)];
+
+        $special = [];
+        foreach ($this->exceptions($days, $today) as $day) {
+            $ranges = $day['ranges'] === [] ? [['00:00', '00:00']] : $day['ranges'];
+            foreach ($ranges as [$opens, $closes]) {
+                $special[] = ['@type' => 'OpeningHoursSpecification', 'validFrom' => $day['date'], 'validThrough' => $day['date'], 'opens' => $opens, 'closes' => $closes];
+            }
+        }
+        if ($special !== []) {
+            $data['specialOpeningHoursSpecification'] = $special;
+        }
+
+        return $data;
+    }
+
+/**
+ * JSON-LD of a place, ready for a <script type="application/ld+json"> (no
+ * "</" can end the script early).
+ *
+ * @param array<string, mixed> $data The place (with @type).
+ * @return string
+ */
+    public static function jsonLd(array $data): string {
+        return (string)json_encode(['@context' => 'https://schema.org'] + array_filter($data, fn ($value) => $value !== null && $value !== '' && $value !== []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
+    }
+
+/**
  * Ranges as people read them: "9h00–12h30 e 14h00–17h30", or "Encerrado".
  *
  * @param array $ranges Ranges.

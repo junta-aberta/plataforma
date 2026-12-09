@@ -12,9 +12,11 @@ use App\Controller\Traits\FormRendering;
 use App\Core\Auth\Roles;
 use App\Core\Auth\UserSession;
 use App\Core\Features\Features;
+use App\Core\Hours\OpeningHours;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Search\SearchProviders;
 use App\Core\Tenancy\Model\Entity\Tenant;
+use App\Core\Tenancy\TenantAdministration;
 use App\Core\Tenancy\TenantContext;
 use App\Core\Theme\SiteThemes;
 use App\Core\Theme\TenantColors;
@@ -169,10 +171,41 @@ class App extends Controller {
             'is_home' => $currentPath === '/',
             'current_path' => $currentPath,
             'opening_hours' => $tenant->openingHours()->display(7),
+            'junta_json_ld' => self::juntaJsonLd($tenant),
             'maintainer' => self::maintainer(),
             'css_version' => self::assetVersion('css/app.css'),
             'asset_versions' => self::scriptVersions(),
         ];
+    }
+
+/**
+ * The junta as schema.org structured data (GovernmentOffice: contacts and
+ * opening hours, the ones of the footer), for search engines; null when it
+ * has no opening hours.
+ *
+ * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Tenant.
+ * @return string|null JSON-LD.
+ */
+    public static function juntaJsonLd(Tenant $tenant): ?string {
+        $hours = $tenant->openingHours()->schemaOrg();
+        if ($hours === []) {
+            return null;
+        }
+        $address = (string)$tenant->address !== '' ? array_filter([
+            '@type' => 'PostalAddress',
+            'streetAddress' => (string)$tenant->address,
+            'addressLocality' => (string)$tenant->concelho,
+            'addressCountry' => 'PT',
+        ]) : null;
+
+        return OpeningHours::jsonLd([
+            '@type' => 'GovernmentOffice',
+            'name' => (string)$tenant->name,
+            'url' => TenantAdministration::siteUrl($tenant),
+            'telephone' => (string)$tenant->phone,
+            'email' => (string)$tenant->email,
+            'address' => $address,
+        ] + $hours);
     }
 
 /**

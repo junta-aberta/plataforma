@@ -59,5 +59,8 @@
     {foreachelse}
     <p class="mt-32 text-m-regular text-neutral-800">Ainda não há informação sobre o cemitério.</p>
     {/foreach}
+    {foreach $cemetery_json_ld as $json_ld}
+    <script type="application/ld+json">{$json_ld nofilter}</script>
+    {/foreach}
 </div>
 {/block}

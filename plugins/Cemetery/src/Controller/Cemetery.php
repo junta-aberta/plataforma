@@ -8,6 +8,7 @@
 namespace Cemetery\Controller;
 
 use App\Controller\App;
+use App\Core\Hours\OpeningHours;
 use App\Core\Http\SubmissionLimit;
 use App\Core\Search\SearchProviders;
 use Cemetery\Model\Table\Cemeteries as CemeteriesTable;
@@ -65,11 +66,29 @@ class Cemetery extends App {
         $this->set([
             'cemeteries' => $cemeteries,
             'cemetery_hours' => array_combine(array_map(fn ($cemetery): int => (int)$cemetery->id, $cemeteries), array_map(fn ($cemetery): array => CemeteriesTable::openingHours($cemetery)->display(), $cemeteries)),
+            'cemetery_json_ld' => array_values(array_filter(array_map(fn ($cemetery): ?string => $this->_jsonLd($cemetery), $cemeteries))),
             'searchable' => $searchable !== [],
             'query' => $query,
             'results' => $results,
             'limited' => $limited,
         ]);
+    }
+
+/**
+ * A cemetery as schema.org structured data (Cemetery: name, address and
+ * opening hours), for search engines; null when it has no opening hours.
+ *
+ * @param object $cemetery Cemetery.
+ * @return string|null JSON-LD.
+ */
+    protected function _jsonLd(object $cemetery): ?string {
+        $hours = CemeteriesTable::openingHours($cemetery)->schemaOrg();
+        if ($hours === []) {
+            return null;
+        }
+        $address = (string)$cemetery->address !== '' ? ['@type' => 'PostalAddress', 'streetAddress' => (string)$cemetery->address, 'addressCountry' => 'PT'] : null;
+
+        return OpeningHours::jsonLd(['@type' => 'Cemetery', 'name' => (string)$cemetery->name, 'address' => $address] + $hours);
     }
 
 /**

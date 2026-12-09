@@ -119,6 +119,38 @@ class OpeningHoursTest extends DatabaseTestCase {
     }
 
 /**
+ * schema.org: the days with the same period together, the holidays and the
+ * special days as specialOpeningHoursSpecification (closed: 00:00 to 00:00);
+ * the JSON-LD leaves out the empty values and never closes the script tag.
+ *
+ * @return void
+ */
+    public function testSchemaOrg(): void {
+        $this->withTenant($this->_tenant, function () {
+            $this->assertSame([], (new OpeningHours(OpeningHours::JUNTA, null))->schemaOrg());
+
+            $hours = new OpeningHours(OpeningHours::JUNTA, self::_week());
+            $hours->saveSpecialDay('2027-12-10', 'Formação', [['09:00', '12:00']]);
+            $data = $hours->schemaOrg(5, self::_at('2027-12-06 10:00'));
+
+            $this->assertCount(2, $data['openingHoursSpecification']);
+            $this->assertSame(['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => ['https://schema.org/Monday', 'https://schema.org/Tuesday', 'https://schema.org/Wednesday', 'https://schema.org/Thursday', 'https://schema.org/Friday'], 'opens' => '09:00', 'closes' => '12:30'], $data['openingHoursSpecification'][0]);
+            $this->assertSame([
+                ['@type' => 'OpeningHoursSpecification', 'validFrom' => '2027-12-08', 'validThrough' => '2027-12-08', 'opens' => '00:00', 'closes' => '00:00'],
+                ['@type' => 'OpeningHoursSpecification', 'validFrom' => '2027-12-10', 'validThrough' => '2027-12-10', 'opens' => '09:00', 'closes' => '12:00'],
+            ], $data['specialOpeningHoursSpecification']);
+
+            $json = OpeningHours::jsonLd(['@type' => 'Cemetery', 'name' => 'Cemitério </script>', 'address' => null, 'telephone' => ''] + $data);
+            $this->assertStringNotContainsString('</script>', $json);
+            $decoded = json_decode($json, true);
+            $this->assertSame('https://schema.org', $decoded['@context']);
+            $this->assertSame('Cemitério </script>', $decoded['name']);
+            $this->assertArrayNotHasKey('address', $decoded);
+            $this->assertArrayNotHasKey('telephone', $decoded);
+        });
+    }
+
+/**
  * The checks of the forms (as in aobalcao).
  *
  * @return void
