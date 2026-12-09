@@ -1791,7 +1791,7 @@
   /* Striped rows and the row under the pointer, as in .admin-table (from md:
      below, each row is a card). A late or soon row keeps its own colour. */
   @media (min-width: 768px) {
-    .admin-list tbody tr:nth-child(even):not(.is-late):not(.is-soon) {
+    .admin-list tbody tr:nth-child(even):where(:not(.is-late, .is-soon)) {
       background-color: var(--color-neutral-100);
     }
 
