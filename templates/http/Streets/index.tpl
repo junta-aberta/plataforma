@@ -26,7 +26,7 @@
     {foreach $groups as $initial => $streets}
     <section aria-labelledby="ruas-{$initial|escape}" class="mt-32">
         <h2 id="ruas-{$initial|escape}" class="text-xl-bold">{$initial|escape}</h2>
-        <ul class="mt-8 grid gap-x-32 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 list-none text-m-regular">
+        <ul class="mt-8 grid gap-x-32 gap-y-8 md:grid-cols-2 xl:grid-cols-3 list-none text-m-regular">
             {foreach $streets as $street}
             <li>{$street->name|escape}{if $street->postal_code} <span class="text-neutral-800">· {$street->postal_code|escape}</span>{/if}{if $street->locality} <span class="text-s-regular text-neutral-700">({$street->locality|escape})</span>{/if}</li>
             {/foreach}

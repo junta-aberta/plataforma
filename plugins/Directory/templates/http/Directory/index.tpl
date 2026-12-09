@@ -17,7 +17,7 @@
     {foreach $groups as $key => $entries}
     <section aria-labelledby="directory-{$key|escape}" class="mt-48">
         <h2 id="directory-{$key|escape}" class="text-xl-bold">{$categories[$key]|escape}</h2>
-        <ul class="mt-16 grid gap-24 sm:grid-cols-2 lg:grid-cols-3 list-none">
+        <ul class="mt-16 grid gap-24 md:grid-cols-2 xl:grid-cols-3 list-none">
             {foreach $entries as $entry}
             <li class="panel">{include file='Directory/_entry.tpl' entry=$entry}</li>
             {/foreach}

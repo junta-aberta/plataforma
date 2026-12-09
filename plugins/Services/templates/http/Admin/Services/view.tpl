@@ -10,7 +10,7 @@
     </div>
     {include file='shared/_flash.tpl'}
 
-    <div class="mt-32 grid gap-48 lg:grid-cols-2">
+    <div class="mt-32 grid gap-48 xl:grid-cols-2">
         <section aria-labelledby="service-settings">
             <h2 id="service-settings" class="text-l-bold">Configuração</h2>
             <dl class="mt-16 grid grid-cols-[auto_1fr] gap-x-24 gap-y-16 text-m-regular">

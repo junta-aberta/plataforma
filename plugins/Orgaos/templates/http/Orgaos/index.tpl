@@ -8,7 +8,7 @@
     {if $groups[$key]}
     <section aria-labelledby="orgao-{$key}" class="mt-48">
         <h2 id="orgao-{$key}" class="text-xl-bold">{$label|escape}</h2>
-        <ul class="mt-24 grid gap-24 sm:grid-cols-2 lg:grid-cols-3 list-none">
+        <ul class="mt-24 grid gap-24 md:grid-cols-2 xl:grid-cols-3 list-none">
             {foreach $groups[$key] as $member}
             <li class="panel flex gap-16 items-start">
                 {if $member->photo_path}

@@ -1,6 +1,6 @@
 {block name='content'}
 <div class="content py-48">
-    <div class="grid gap-48 lg:grid-cols-[2fr_1fr]">
+    <div class="grid gap-48 xl:grid-cols-[2fr_1fr]">
         <div>
             <h1 class="text-2xl-bold text-neutral-900">Contacto</h1>
             <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Uma pergunta, uma sugestão ou uma reclamação? Escreva-nos: a mensagem chega à junta e a resposta vem por email. Para um problema na rua (um buraco, um candeeiro apagado), use as <a href="/ocorrencias">ocorrências</a>.</p>
