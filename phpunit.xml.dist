@@ -16,7 +16,7 @@
     <source>
         <include>
             <directory>src</directory>
-            <directory>Domain</directory>
+            <directory>plugins</directory>
         </include>
     </source>
 </phpunit>

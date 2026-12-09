@@ -111,8 +111,8 @@ O site junta-aberta.pt (a página que apresenta a plataforma às juntas e recebe
 ## Estrutura
 
 - `src/Core/`: núcleo partilhado. Tenancy (freguesia do pedido e scoping), Features, Auth, Audit, Files, Cache e Theme.
-- `Domain/<Módulo>/`: um módulo por pasta, com modelos, controladores, vistas, rotas e migrações próprios. Cada módulo é um plugin local, pronto a ser extraído para um pacote.
-- `config/schema/updates/`: migrações do núcleo. As de cada módulo estão em `Domain/<Módulo>/config/schema/`.
+- `plugins/<Módulo>/`: um módulo por pasta, com modelos, controladores, vistas, rotas e migrações próprios. Cada módulo é um plugin local, pronto a ser extraído para um pacote.
+- `config/schema/updates/`: migrações do núcleo. As de cada módulo estão em `plugins/<Módulo>/config/schema/`.
 - `tokens/agora.css`: tokens do Ágora Design System. `resources/css/app.css`: CSS principal.
 
 As regras de arquitetura estão em [CLAUDE.md](CLAUDE.md).

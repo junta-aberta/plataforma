@@ -4,7 +4,7 @@
  *
  * - Core (src/Core/*): plugins with namespace App\Core\<Name>, only so that
  *   tables resolve through TableRegistry::get('<Name>.<Table>').
- * - Modules (Domain/*): each folder is a local plugin, namespace Domain\<Name>,
+ * - Modules (plugins/*): each folder is a local plugin, namespace <Name> (the plugins/ folder and namespace of the NataPHP convention),
  *   with its own models, controllers, views, routes and migrations. Extracting
  *   a module into a package is moving the folder and changing the path.
  *
@@ -23,11 +23,11 @@ use Nata\Core\Plugin;
         ]);
     }
 
-    foreach (glob(ROOT . 'Domain' . DS . '*', GLOB_ONLYDIR) ?: [] as $moduleDir) {
+    foreach (glob(ROOT . 'plugins' . DS . '*', GLOB_ONLYDIR) ?: [] as $moduleDir) {
         $module = basename($moduleDir);
         Plugin::load($module, [
             'path' => $moduleDir . DS,
-            'namespace' => 'Domain\\' . $module,
+            'namespace' => $module,
             'bootstrap' => is_file($moduleDir . DS . 'config' . DS . 'bootstrap.inc.php'),
             'routes' => is_file($moduleDir . DS . 'config' . DS . 'routes.inc.php'),
         ]);

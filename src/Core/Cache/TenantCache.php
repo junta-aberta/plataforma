@@ -13,7 +13,7 @@ use Nata\Cache\Cache;
 /**
  * Cache with the keys prefixed by the current tenant.
  *
- * Domain code (Domain/) only uses the cache through here: two freguesias never
+ * Domain code (plugins/) only uses the cache through here: two freguesias never
  * share an entry, even with the same key. Without a tenant, it fails closed
  * (MissingTenantContextException).
  */

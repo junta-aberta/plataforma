@@ -9,7 +9,7 @@
 @import "../../tokens/agora.css";
 
 @source "../../templates";
-@source "../../Domain";
+@source "../../plugins";
 @source "../../src";
 
 /*

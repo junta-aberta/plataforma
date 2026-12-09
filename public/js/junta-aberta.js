@@ -336,7 +336,7 @@
 }());
 
 /*
- * Editor of a news item (Domain/News/templates/http/Admin/News/edit.tpl):
+ * Editor of a news item (plugins/News/templates/http/Admin/News/edit.tpl):
  * - the counter of a textarea with a maximum length ([data-char-counter]);
  * - the main button says "Agendar" while "Agendar" is chosen;
  * - the image: the file just chosen is previewed under the dots of the point

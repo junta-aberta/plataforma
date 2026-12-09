@@ -19,7 +19,7 @@ use Nata\ORM\Entity;
 
 /**
  * Base controller of the management area (back-office, /gestao) of a tenant,
- * also of the management controllers of the modules (Domain/<Module>/src/
+ * also of the management controllers of the modules (plugins/<Module>/src/
  * Controller/Admin): only for staff, executivo and junta admins.
  *
  * No action is public: without a session, the Auth component redirects to the

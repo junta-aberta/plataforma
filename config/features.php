@@ -3,7 +3,7 @@
  * Features (modules) a tenant can enable or disable: key => name.
  *
  * The state per tenant is in tenant_features. Each feature matches a module in
- * Domain/ (that module's routes name the feature).
+ * plugins/ (that module's routes name the feature).
  *
  * @license EUPL-1.2
  */

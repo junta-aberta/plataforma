@@ -21,7 +21,7 @@ use TestCase\DatabaseTestCase;
 /**
  * Isolation of ALL domain tables, discovered automatically.
  *
- * Every class that extends TenantScopedTable in src/ or Domain/ is covered without
+ * Every class that extends TenantScopedTable in src/ or plugins/ is covered without
  * writing new tests: a record is created in tenant A and it is confirmed that in
  * tenant B find, count, get, exists, updateAll, delete and deleteAll neither see it
  * nor change it.
@@ -60,7 +60,7 @@ class GenericIsolationTest extends DatabaseTestCase {
     public function testDiscoversTheDomainTables(): void {
         $classNames = array_keys(self::domainTables());
 
-        foreach (['Domain\\News\\Model\\Table\\NewsItems', 'App\\Core\\Features\\Model\\Table\\TenantFeatures', 'App\\Core\\Files\\Model\\Table\\Files'] as $expected) {
+        foreach (['News\\Model\\Table\\NewsItems', 'App\\Core\\Features\\Model\\Table\\TenantFeatures', 'App\\Core\\Files\\Model\\Table\\Files'] as $expected) {
             $this->assertContains($expected, $classNames);
         }
     }
@@ -152,13 +152,13 @@ class GenericIsolationTest extends DatabaseTestCase {
 
 /**
  * PHP files in the Model/Table directories of src/ (src/Core/Tenancy, src/Core/Files, ...)
- * and Domain/.
+ * and plugins/.
  *
  * @return array<int, string>
  */
     private static function _tableFiles(): array {
         $files = [];
-        foreach ([ROOT . 'src', ROOT . 'Domain'] as $rootDirectory) {
+        foreach ([ROOT . 'src', ROOT . 'plugins'] as $rootDirectory) {
             $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($rootDirectory, FilesystemIterator::SKIP_DOTS));
             foreach ($iterator as $file) {
                 $path = str_replace('\\', '/', $file->getPathname());

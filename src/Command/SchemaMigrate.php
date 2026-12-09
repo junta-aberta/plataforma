@@ -20,7 +20,7 @@ use Throwable;
 /**
  * Applies the migrations the database does not have yet.
  *
- * Migrations: config/schema/updates/*.sql (core) and Domain/<X>/config/schema/*.sql
+ * Migrations: config/schema/updates/*.sql (core) and plugins/<X>/config/schema/*.sql
  * (each domain module ships its own). They are applied in file name order
  * (YYYY-MM-DD_NNN_description.sql) and recorded in schema_updates.
  */
@@ -46,6 +46,7 @@ class SchemaMigrate extends App {
             'CREATE TABLE IF NOT EXISTS `schema_updates` (`name` varchar(190) NOT NULL, `applied_at` datetime NOT NULL, PRIMARY KEY (`name`))'
             . ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
         );
+        self::renameModuleMigrations($db);
         $applied = array_flip($db->fetchFirstColumn('SELECT name FROM schema_updates'));
         $count = 0;
         foreach (self::files() as $name => $path) {
@@ -71,6 +72,21 @@ class SchemaMigrate extends App {
     }
 
 /**
+ * The modules lived in Domain/ until 2026-12-09: the migrations applied
+ * then are recorded as Domain/<X>/config/schema/<file>.sql. They are renamed
+ * to plugins/<X>/... before the pending ones are worked out, so they are not
+ * applied again. Idempotent: once renamed, nothing matches.
+ *
+ * @param \Doctrine\DBAL\Connection $db Connection.
+ * @return int Rows renamed.
+ */
+    public static function renameModuleMigrations($db): int {
+        return (int)$db->executeStatement(
+            "UPDATE schema_updates SET name = CONCAT('plugins/', SUBSTRING(name, 8)) WHERE name LIKE 'Domain/%'"
+        );
+    }
+
+/**
  * Existing migrations, in application order: [relative name => path].
  *
  * Those of the product site's plugin (App\Core\Site\SiteArea), wherever its
@@ -81,7 +97,7 @@ class SchemaMigrate extends App {
     public static function files(): array {
         $paths = array_merge(
             glob(ROOT . 'config' . DS . 'schema' . DS . 'updates' . DS . '*.sql') ?: [],
-            glob(ROOT . 'Domain' . DS . '*' . DS . 'config' . DS . 'schema' . DS . '*.sql') ?: []
+            glob(ROOT . 'plugins' . DS . '*' . DS . 'config' . DS . 'schema' . DS . '*.sql') ?: []
         );
         usort($paths, fn ($pathA, $pathB) => [basename($pathA), $pathA] <=> [basename($pathB), $pathB]);
 

@@ -143,7 +143,7 @@ class GlobalAdministrationTest extends DatabaseTestCase {
 /**
  * News items table.
  *
- * @return \Domain\News\Model\Table\NewsItems
+ * @return \News\Model\Table\NewsItems
  */
     private function _newsItems() {
         return TableRegistry::get('News.NewsItems');

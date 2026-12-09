@@ -20,7 +20,7 @@ use App\Core\Inbox\Inbox;
 use App\Core\Tenancy\DemoReset;
 use DateTimeImmutable;
 use DateTimeZone;
-use Domain\Highlights\Model\Table\Highlights;
+use Highlights\Model\Table\Highlights;
 use Nata\Console\Arguments;
 use Nata\Console\Io;
 use Nata\Console\Output;

@@ -11,8 +11,8 @@ use App\Core\Features\Features;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use DateTimeImmutable;
 use DateTimeZone;
-use Domain\Outages\Service\EredesClient;
-use Domain\Outages\Service\EredesImport;
+use Outages\Service\EredesClient;
+use Outages\Service\EredesImport;
 use Nata\ORM\TableRegistry;
 use RuntimeException;
 use TestCase\DatabaseTestCase;
@@ -215,7 +215,7 @@ class EredesImportTest extends DatabaseTestCase {
  * A client answering with these records (pages of 100), or nothing.
  *
  * @param array<int, array>|null $records Records, or null when E-REDES does not answer.
- * @return \Domain\Outages\Service\EredesClient
+ * @return \Outages\Service\EredesClient
  */
     private function _client(?array $records): EredesClient {
         return new class ($records) extends EredesClient {

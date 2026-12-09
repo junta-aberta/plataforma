@@ -20,14 +20,14 @@ use ReflectionClass;
 class ArchitectureTest extends TestCase {
 
 /**
- * Marker that justifies a manual join() in Domain/ (on the same line).
+ * Marker that justifies a manual join() in plugins/ (on the same line).
  *
  * @var string
  */
     public const JOIN_JUSTIFICATION = 'junta-aberta: join-justified:';
 
 /**
- * Forbidden patterns in the Domain/ code: [regex => reason].
+ * Forbidden patterns in the plugins/ code: [regex => reason].
  *
  * @return array<string, string>
  */
@@ -47,13 +47,13 @@ class ArchitectureTest extends TestCase {
     }
 
 /**
- * No file in Domain/ uses forbidden patterns (joins only with a justification).
+ * No file in plugins/ uses forbidden patterns (joins only with a justification).
  *
  * @return void
  */
     public function testDomainDoesNotUseForbiddenPatterns(): void {
         $violations = [];
-        foreach (self::_files(ROOT . 'Domain', ['php', 'tpl']) as $file) {
+        foreach (self::_files(ROOT . 'plugins', ['php', 'tpl']) as $file) {
             foreach (file($file) as $lineNumber => $line) {
                 foreach (self::forbiddenPatterns() as $pattern => $reason) {
                     if (!preg_match($pattern, $line)) {
@@ -101,14 +101,14 @@ class ArchitectureTest extends TestCase {
  * finder's conditions (a draft or an expired notice would become public): use
  * andWhere(). From 1.2.0 where() adds and clearWhere() clears, so a where()
  * there no longer drops anything; the rule stays so the intent reads the same
- * everywhere (clearWhere() is forbidden in Domain/ by forbiddenPatterns()).
+ * everywhere (clearWhere() is forbidden in plugins/ by forbiddenPatterns()).
  *
  * @var string
  */
     public const WHERE_AFTER_FINDER = '/->find\(\s*[\'"](?!all[\'"])\w+[\'"][^;]*?->where\s*\(/s';
 
 /**
- * No where() after a custom finder in src/ or Domain/ (it would replace the
+ * No where() after a custom finder in src/ or plugins/ (it would replace the
  * finder's conditions).
  *
  * @return void
@@ -119,7 +119,7 @@ class ArchitectureTest extends TestCase {
         $this->assertSame(0, preg_match(self::WHERE_AFTER_FINDER, "\$table->find('all')->where(['id' => 1])"));
 
         $violations = [];
-        foreach (array_merge(self::_files(ROOT . 'src', ['php']), self::_files(ROOT . 'Domain', ['php'])) as $file) {
+        foreach (array_merge(self::_files(ROOT . 'src', ['php']), self::_files(ROOT . 'plugins', ['php'])) as $file) {
             if (preg_match(self::WHERE_AFTER_FINDER, (string)file_get_contents($file))) {
                 $violations[] = self::_relative($file);
             }
@@ -129,13 +129,13 @@ class ArchitectureTest extends TestCase {
     }
 
 /**
- * Every table in Domain/ extends TenantScopedTable.
+ * Every table in plugins/ extends TenantScopedTable.
  *
  * @return void
  */
     public function testDomainTablesHaveScoping(): void {
         $withoutScoping = [];
-        foreach (self::_files(ROOT . 'Domain', ['php']) as $file) {
+        foreach (self::_files(ROOT . 'plugins', ['php']) as $file) {
             if (!str_contains(str_replace('\\', '/', $file), '/Model/Table/')) {
                 continue;
             }
@@ -160,7 +160,7 @@ class ArchitectureTest extends TestCase {
     public function testResourcesAreLocal(): void {
         $files = array_merge(
             self::_files(ROOT . 'templates', ['tpl']),
-            self::_files(ROOT . 'Domain', ['tpl']),
+            self::_files(ROOT . 'plugins', ['tpl']),
             self::_files(ROOT . 'resources' . DS . 'css', ['css']),
             self::_files(ROOT . 'tokens', ['css']),
             [ROOT . 'public' . DS . 'css' . DS . 'app.css']

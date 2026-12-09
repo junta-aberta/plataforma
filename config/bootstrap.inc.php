@@ -203,7 +203,7 @@ use Nata\I18n\I18n;
     RetentionJobs::register('files.uploads', fn (): int => FileStorage::purgeUploads((int)Configure::read('Files.uploadsKeepHours') * 3600));
 
 /**
- * Core and modules (each module is a local plugin in Domain/).
+ * Core and modules (each module is a local plugin in plugins/).
  */
     require __DIR__ . DS . 'plugins.php';
 
@@ -313,7 +313,7 @@ use Nata\I18n\I18n;
     ]);
 
 /**
- * Cache. Domain code uses App\Core\Cache\TenantCache (keys per tenant).
+ * Cache. Module code (plugins/) uses App\Core\Cache\TenantCache (keys per tenant).
  */
     $cacheConfig = [
         'engine' => ['File'],

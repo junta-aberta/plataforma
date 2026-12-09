@@ -11,7 +11,7 @@ use App\Command\App as ConsoleCommand;
 use App\Core\Auth\Actor;
 use App\Core\Auth\Roles;
 use App\Core\Tenancy\Model\Entity\Tenant;
-use Domain\Outages\Service\EredesImport;
+use Outages\Service\EredesImport;
 use Nata\ORM\TableRegistry;
 use TestCase\HttpTestCase;
 

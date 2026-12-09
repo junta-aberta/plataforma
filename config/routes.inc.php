@@ -1,7 +1,7 @@
 <?php
 /**
  * Application routes. The routes of each module are in
- * Domain/<Module>/config/routes.inc.php.
+ * plugins/<Module>/config/routes.inc.php.
  *
  * Portuguese URLs map to English controllers; the management area (/gestao)
  * is a prefix and the platform administration is the root of its own host.

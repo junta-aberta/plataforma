@@ -15,7 +15,7 @@ use App\Core\Files\FileStorage;
 use App\Core\Inbox\Inbox;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use App\Core\Tenancy\TenantContext;
-use Domain\Services\Service\DocumentPdf;
+use Services\Service\DocumentPdf;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
 use TestCase\HttpTestCase;

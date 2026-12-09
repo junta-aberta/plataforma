@@ -19,9 +19,9 @@ A tabela é lida pelo `GlossaryInflectorTest`: cada linha começa pelo singular 
 | `junta` | `juntas` | `Junta` | `juntas` | `junta_id` | Papel `junta_admin` (`Roles::JUNTA_ADMIN`). |
 | `assembleia` | `assembleias` | `Assembleia` | `assembleias` | `assembleia_id` | Valor `assembleia` de `orgao_members.orgao` (módulo `Orgaos`). |
 | `executivo` | `executivos` | `Executivo` | `executivos` | `executivo_id` | Papel `executivo` (`Roles::EXECUTIVO`); valor `executivo` de `orgao_members.orgao`. |
-| `orgao` | `orgaos` | `Orgao` | `orgaos` | `orgao_id` | Módulo `Domain/Orgaos`, feature `orgaos`; tabela `orgao_members` (coluna `orgao`). Um mandato é `office_term` (traduzido). |
+| `orgao` | `orgaos` | `Orgao` | `orgaos` | `orgao_id` | Módulo `plugins/Orgaos`, feature `orgaos`; tabela `orgao_members` (coluna `orgao`). Um mandato é `office_term` (traduzido). |
 | `fregues` | `fregueses` | `Fregues` | `fregueses` | `fregues_id` | Papel `fregues` (`Roles::FREGUES`). |
-| `atestado` | `atestados` | `Atestado` | `atestados` | `atestado_id` | Serviços do catálogo que emitem documento (`Domain/Services`). |
+| `atestado` | `atestados` | `Atestado` | `atestados` | `atestado_id` | Serviços do catálogo que emitem documento (`plugins/Services`). |
 | `edital` | `editais` | `Edital` | `editais` | `edital_id` | Categoria `edital` do módulo `Documents` (`Documents.categories`). |
 | `concelho` | `concelhos` | `Concelho` | `concelhos` | `concelho_id` | Coluna `tenants.concelho`, opção `--concelho`. |
 | `distrito` | `distritos` | `Distrito` | `distritos` | `distrito_id` | Coluna `tenants.distrito`, opção `--distrito`. |
@@ -68,7 +68,7 @@ As formas compostas seguem as mesmas regras: `JuntaEdital` ⇒ tabela `junta_edi
 
 **Na prática:** a página «Órgãos da freguesia» apresenta a composição da assembleia e da junta, os eleitos e os mandatos.
 
-**No código:** o módulo `Domain/Orgaos` e a feature `orgaos` (URL `/orgaos`). «Bodies» seria ambíguo e perderia o sentido jurídico de «órgão da autarquia».
+**No código:** o módulo `plugins/Orgaos` e a feature `orgaos` (URL `/orgaos`). «Bodies» seria ambíguo e perderia o sentido jurídico de «órgão da autarquia».
 
 ### fregues
 
@@ -82,7 +82,7 @@ As formas compostas seguem as mesmas regras: `JuntaEdital` ⇒ tabela `junta_edi
 
 **Na prática:** o atestado de residência é o pedido mais frequente nas juntas. «Certificate» ou «attestation» não distinguem o atestado da junta de outras certidões e declarações.
 
-**No código:** os atestados não têm módulo próprio: são serviços do catálogo (`Domain/Services`, URL `/servicos`) que emitem um documento numerado (`service_documents`), configurados por cada freguesia (título, texto e perguntas). Os PDFs são ficheiros privados (`FileStorage::storePrivate()`) e os pedidos exigem a permissão `services/restricted`. O termo fica no glossário porque aparece nos dados, nos textos e nos endereços (`atestado-de-residencia`).
+**No código:** os atestados não têm módulo próprio: são serviços do catálogo (`plugins/Services`, URL `/servicos`) que emitem um documento numerado (`service_documents`), configurados por cada freguesia (título, texto e perguntas). Os PDFs são ficheiros privados (`FileStorage::storePrivate()`) e os pedidos exigem a permissão `services/restricted`. O termo fica no glossário porque aparece nos dados, nos textos e nos endereços (`atestado-de-residencia`).
 
 ### edital
 
@@ -119,7 +119,7 @@ As formas compostas seguem as mesmas regras: `JuntaEdital` ⇒ tabela `junta_edi
 | O que é | Ato de publicitação com **efeito jurídico** (deliberações e decisões com eficácia externa, convocatórias, notificações por edital) | **Comunicação geral** aos fregueses (corte de água, mudança de horário, recolha de monos) |
 | Base legal | Lei n.º 75/2013 (publicidade das deliberações); Código do Procedimento Administrativo | Nenhuma em especial |
 | Consequências | A data e o conteúdo publicados têm de ficar registados e não podem ser alterados sem rasto | Pode ser editado, expirar ou ser apagado |
-| No código | `edital` / `editais`, módulo `Editais` (previsto) | `notice` / `notices`, módulo `Domain/Notices` |
+| No código | `edital` / `editais`, módulo `Editais` (previsto) | `notice` / `notices`, módulo `plugins/Notices` |
 | URL | (a definir, em português) | `/avisos` |
 
 «Aviso» traduz-se para `notice` porque é um conceito genérico com um equivalente inglês fiel. «Edital» não se traduz porque não tem equivalente: «public notice» ou «legal notice» confundir-se-iam com os avisos e apagariam a diferença jurídica que o código tem de respeitar. Manter `editais` no código impede que alguém publique um edital como se fosse um aviso.
@@ -131,31 +131,31 @@ Termos do domínio que, no código, estão em inglês. Na interface e nos URLs c
 | Português (interface) | Código | Notas |
 |---|---|---|
 | freguesia | `tenant` / `tenants` | `TenantContext`, `tenant_id`, `TenantCreator`. |
-| notícia | `news item` / `news_items` (`NewsItems`, `NewsItem`) | Módulo `Domain/News`, feature `news`, URL `/noticias`. |
-| aviso | `notice` / `notices` | Módulo `Domain/Notices`, feature `notices`, URL `/avisos`. Não confundir com edital. |
-| evento, agenda | `event` / `events` | Módulo `Domain/Events`, feature `events`, URL `/agenda`. |
-| página | `page` / `pages` | Módulo `Domain/Pages`, feature `pages`, URL `/paginas`. |
-| documento | `document` / `documents` | Módulo `Domain/Documents`, feature `documents`, URL `/documentos`. |
-| serviço | `service` / `services` | Módulo `Domain/Services`, feature `services`, URL `/servicos`. |
-| contacto (mensagem) | `contact request` / `contact_requests` | Módulo `Domain/Requests`, feature `requests`, URL `/contacto`. |
-| pedido (de um serviço) | `service request` / `service_requests` | Módulo `Domain/Services`, URL `/servicos/pedidos`. |
+| notícia | `news item` / `news_items` (`NewsItems`, `NewsItem`) | Módulo `plugins/News`, feature `news`, URL `/noticias`. |
+| aviso | `notice` / `notices` | Módulo `plugins/Notices`, feature `notices`, URL `/avisos`. Não confundir com edital. |
+| evento, agenda | `event` / `events` | Módulo `plugins/Events`, feature `events`, URL `/agenda`. |
+| página | `page` / `pages` | Módulo `plugins/Pages`, feature `pages`, URL `/paginas`. |
+| documento | `document` / `documents` | Módulo `plugins/Documents`, feature `documents`, URL `/documentos`. |
+| serviço | `service` / `services` | Módulo `plugins/Services`, feature `services`, URL `/servicos`. |
+| contacto (mensagem) | `contact request` / `contact_requests` | Módulo `plugins/Requests`, feature `requests`, URL `/contacto`. |
+| pedido (de um serviço) | `service request` / `service_requests` | Módulo `plugins/Services`, URL `/servicos/pedidos`. |
 | caixa de pedidos | `inbox` / `inbox_items` | Núcleo `src/Core/Inbox`, URL `/gestao/pedidos`: todos os pedidos que chegaram à junta, com os estados comuns. |
 | prazo (em dias úteis) | `due date` (`due_on`), `business days` | `App\Core\Calendar\BusinessDays`; feriados do Calendas ou calculados (`Holidays`). |
 | feriado municipal | `municipal holiday` | `tenants.municipal_holiday`. |
-| ocorrência | `issue` / `issues` | Módulo `Domain/Issues`, feature `issues`, URL `/ocorrencias`. |
-| cemitério | `cemetery` / `cemeteries` | Módulo `Domain/Cemetery`, feature `cemetery`, URL `/cemiterio`. |
-| feira, mercado | `market` / `markets` | Módulo `Domain/Markets`, feature `markets`, URL `/feiras`. |
+| ocorrência | `issue` / `issues` | Módulo `plugins/Issues`, feature `issues`, URL `/ocorrencias`. |
+| cemitério | `cemetery` / `cemeteries` | Módulo `plugins/Cemetery`, feature `cemetery`, URL `/cemiterio`. |
+| feira, mercado | `market` / `markets` | Módulo `plugins/Markets`, feature `markets`, URL `/feiras`. |
 | feirante | `vendor` | Quem vende numa feira (`VendorApplications`). |
 | banca (de feira) | `stall` / `market_stalls` | O lugar de um feirante, com um código marcado no chão. |
 | candidatura (de feirante) | `application` / `market_applications` | Pedido de banca, confirmado por email e tratado na caixa de pedidos. |
-| horta comunitária | `garden` / `allotment_gardens` | Módulo `Domain/Allotments`, feature `allotments`, URL `/hortas`. |
+| horta comunitária | `garden` / `allotment_gardens` | Módulo `plugins/Allotments`, feature `allotments`, URL `/hortas`. |
 | talhão (de horta) | `plot` / `allotment_plots` | Não confundir com o talhão do cemitério, que é a `section` de uma sepultura. |
 | lista de espera | `waiting list` | `GardenApplications::waitingList()`. |
-| tempo, aviso meteorológico, perigo de incêndio | `weather` / `warnings` / `fire` | Módulo `Domain/Weather`, feature `weather`, URL `/tempo`. Um aviso meteorológico do IPMA é um `warning`, nunca um `notice` (os avisos da junta). |
-| inventário, bem, abate | `inventory` / `inventory_items` / `written_off` | Módulo `Domain/Inventory`, feature `inventory`, URL `/gestao/inventario`. Uma intervenção no bem (manutenção, inspeção, …) é um `inventory_event`. |
-| corte (de luz, de água) | `outage` / `outages` | Módulo `Domain/Outages`, feature `outages`, URL `/cortes`. A inscrição nos avisos por email é uma `outage_subscription`. |
-| farmácia de serviço, turno | `pharmacy` / `pharmacy_shifts` | Módulo `Domain/Pharmacies`, feature `pharmacies`, URL `/farmacias`. |
-| dar e receber, anúncio | `giveaway` / `giveaway_items` | Módulo `Domain/Giveaways`, feature `giveaways`, URL `/dar-e-receber`. |
+| tempo, aviso meteorológico, perigo de incêndio | `weather` / `warnings` / `fire` | Módulo `plugins/Weather`, feature `weather`, URL `/tempo`. Um aviso meteorológico do IPMA é um `warning`, nunca um `notice` (os avisos da junta). |
+| inventário, bem, abate | `inventory` / `inventory_items` / `written_off` | Módulo `plugins/Inventory`, feature `inventory`, URL `/gestao/inventario`. Uma intervenção no bem (manutenção, inspeção, …) é um `inventory_event`. |
+| corte (de luz, de água) | `outage` / `outages` | Módulo `plugins/Outages`, feature `outages`, URL `/cortes`. A inscrição nos avisos por email é uma `outage_subscription`. |
+| farmácia de serviço, turno | `pharmacy` / `pharmacy_shifts` | Módulo `plugins/Pharmacies`, feature `pharmacies`, URL `/farmacias`. |
+| dar e receber, anúncio | `giveaway` / `giveaway_items` | Módulo `plugins/Giveaways`, feature `giveaways`, URL `/dar-e-receber`. |
 | sepultura, jazigo, ossário, gavetão | `plot` (`cemetery_plots`), tipos `grave`, `tomb`, `ossuary`, `niche` | «Sepultura» é também o nome genérico na interface. |
 | concessão (de sepultura) | `concession` (`cemetery_concessions`), `perpetual` / `temporary` | O titular é `holder`. |
 | inumação, exumação, trasladação | `burial` (`cemetery_burials`), `exhumation`, `transfer` | A exumação e a trasladação terminam a inumação (`removal_kind`). |

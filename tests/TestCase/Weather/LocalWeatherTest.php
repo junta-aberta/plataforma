@@ -9,8 +9,8 @@ namespace TestCase\Weather;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Domain\Weather\Service\IpmaClient;
-use Domain\Weather\Service\LocalWeather;
+use Weather\Service\IpmaClient;
+use Weather\Service\LocalWeather;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -66,7 +66,7 @@ class LocalWeatherTest extends TestCase {
  * A client reading the fixtures (or answering nothing).
  *
  * @param bool $answers Whether IPMA answers.
- * @return \Domain\Weather\Service\IpmaClient
+ * @return \Weather\Service\IpmaClient
  */
     private function _client(bool $answers = true): IpmaClient {
         return new class ($answers) extends IpmaClient {
