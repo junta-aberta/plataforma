@@ -26,7 +26,6 @@ class Main extends App {
         parent::initialize();
 
         $this->elements()->loadAll([
-            $this->fieldFormError(),
             [
                 'type' => 'select',
                 'name' => 'cemetery_id',

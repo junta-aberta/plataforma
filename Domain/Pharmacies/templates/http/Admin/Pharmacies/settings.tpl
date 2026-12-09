@@ -6,7 +6,6 @@
     <div class="mt-24">
         {Form->open form='Pharmacies.PharmacySettings/Main'}
             <div class="admin-form-fields">
-                {Form->field name='form_error'}
                 {Form->field name='source_name'}
                 {Form->field name='source_url'}
                 <div class="flex flex-wrap gap-16">

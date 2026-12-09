@@ -252,7 +252,7 @@ use Nata\I18n\I18n;
         // a lone checkbox; a field where it makes no sense, as a list of
         // radios that always has a value, sets 'label.optional' => false).
         'optionalCue' => '(opcional)',
-        'labelable' => ['upload' => false, 'focus_point' => false, 'form_error' => false],
+        'labelable' => ['upload' => false, 'focus_point' => false],
         'classes' => [
             'field' => 'field-group',
             'label' => 'field-label',
@@ -267,6 +267,9 @@ use Nata\I18n\I18n;
             'counter' => 'field-description text-right',
             'counter.limit' => '',
             'error' => 'field-error',
+            // The box of the form's own error ($form->error(), formError()), at
+            // the top of every form; its look is at the end of app.css.
+            'formError' => 'form-error-box',
             'input' => 'field',
             'input.color' => 'field field-color',
             'input.range' => 'field',

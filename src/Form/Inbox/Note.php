@@ -24,7 +24,6 @@ class Note extends App {
         parent::initialize();
 
         $this->elements()->loadAll([
-            $this->fieldFormError(),
             [
                 'type' => 'textarea',
                 'name' => 'body',

@@ -5,7 +5,6 @@
         <div class="mt-24">
             {Form->open form='Platform/Login'}
                 <div class="flex flex-col gap-24">
-                    {Form->field name='form_error'}
                     {Form->field name='email'}
                     {Form->field name='password'}
                     <div><button type="submit" class="button">Continuar</button></div>

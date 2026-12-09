@@ -5,7 +5,6 @@
     <div class="mt-24">
         {Form->open form='Cemetery.Plot/Main'}
             <div class="admin-form-fields">
-                {Form->field name='form_error'}
                 {Form->field name='cemetery_id'}
                 {Form->field name='section'}
                 {Form->field name='number'}

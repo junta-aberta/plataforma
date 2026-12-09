@@ -360,7 +360,7 @@ class LoginHttpTest extends HttpTestCase {
         $this->assertStringStartsWith('application/json', (string)$this->header('Content-Type'));
         $state = json_decode($this->body(), true);
         $this->assertFalse($state['form']['isValid']);
-        $this->assertSame(LoginService::FAILURE_MESSAGE, $state['form']['elements']['auth__login-form_error']['error']);
+        $this->assertSame(LoginService::FAILURE_MESSAGE, $state['form']['error']);
         $this->assertNull($state['form']['elements']['auth__login-password']['value'], 'The password is never sent back.');
         $this->assertArrayNotHasKey('tenant', $state, 'Only the form, not the page variables.');
 
@@ -392,7 +392,7 @@ class LoginHttpTest extends HttpTestCase {
         }
         $this->assertStringContainsString('<span class="field-required" aria-hidden="true"> *</span>', $page);
         $this->assertStringNotContainsString('placeholder=', $page);
-        $this->assertMatchesRegularExpression('#<div id="auth__login-form_error-error" role="alert"#', $page, 'The alert region is in the page before any message.');
+        $this->assertMatchesRegularExpression('#<div id="form-auth__login-error" class="nata-form-error form-error-box" role="alert" data-nata-form-error><span data-nata-form-error-message></span></div>#', $page, 'The alert region (the core box) is in the page before any message.');
         $this->assertStringContainsString('class="nata form-auth__login form-ajax"', $page, 'AJAX form of nata.form.js.');
         $this->assertStringContainsString('src="/nata/nata.form.min.js', $page);
         $this->assertStringContainsString('src="/i18n/pt.js', $page);
@@ -406,7 +406,7 @@ class LoginHttpTest extends HttpTestCase {
         // The single failure message: in the alert region, shown, without marking a field.
         $this->post(self::HOST, '/entrar', $this->_loginData('funcionario@exemplo.pt', 'errada errada errada'));
         $this->assertStringStartsWith('text/html', (string)$this->header('Content-Type'));
-        $this->assertMatchesRegularExpression('#<div id="auth__login-form_error-error" role="alert" class="form-alert nata-field-error nata-field-error--visible">\s*<span data-nata-form-error-message>' . preg_quote(LoginService::FAILURE_MESSAGE, '#') . '</span>#', $this->body());
+        $this->assertMatchesRegularExpression('#<div id="form-auth__login-error" class="nata-form-error nata-form-error--visible form-error-box" role="alert" data-nata-form-error><span data-nata-form-error-message>' . preg_quote(LoginService::FAILURE_MESSAGE, '#') . '</span>#', $this->body());
         $this->assertStringNotContainsString('aria-invalid', $this->body());
         $this->assertStringNotContainsString('errada errada errada', $this->body(), 'The password is never shown again.');
         $this->assertMatchesRegularExpression('#name="_csrfToken" type="hidden" value="' . preg_quote($this->csrfToken(), '#') . '"#', $this->body(), 'The form shown again keeps the CSRF token.');

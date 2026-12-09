@@ -31,7 +31,6 @@
         <div class="mt-16">
             {Form->open form='Outages.OutageSubscription/Main'}
                 <div class="flex flex-col gap-24">
-                    {Form->field name='form_error'}
                     {Form->field name='email'}
                     <div><button type="submit" class="button">Inscrever</button></div>
                 </div>

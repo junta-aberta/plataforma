@@ -35,7 +35,6 @@
             <div class="mt-24">
                 {Form->open form='Markets.MarketApplication/Main'}
                     <div class="flex flex-col gap-24">
-                        {Form->field name='form_error'}
                         {Form->field name='name'}
                         {Form->field name='business_name'}
                         {Form->field name='email'}

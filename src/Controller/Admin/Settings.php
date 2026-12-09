@@ -135,7 +135,7 @@ class Settings extends App {
         }
         $coverErrors = $this->_imageErrors($cover, $form);
         foreach ($coverErrors as $field => $message) {
-            $field === 'form_error' ? $form->formError($message) : $form->fieldError($field, $message);
+            $form->fieldError($field, $message);
         }
         if ($coverErrors !== []) {
             return null;

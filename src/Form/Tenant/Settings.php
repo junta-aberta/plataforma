@@ -34,7 +34,6 @@ class Settings extends App {
         $this->allowFiles(true);
 
         $this->elements()->loadAll(array_merge([
-            $this->fieldFormError(),
             $this->uploadField('coat_of_arms', 'Brasão', Uploads::IMAGES, 2 * 1024 * 1024, 1, [
                 'choose' => 'Escolher brasão',
                 'icon' => 'image',

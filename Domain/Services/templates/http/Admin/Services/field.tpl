@@ -5,7 +5,6 @@
     <div class="mt-24">
         {Form->open form='Services.ServiceField/Main'}
             <div class="admin-form-fields">
-                {Form->field name='form_error'}
                 {Form->field name='label'}
                 {Form->field name='type'}
                 {Form->field name='options'}

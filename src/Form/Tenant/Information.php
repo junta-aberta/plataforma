@@ -26,7 +26,6 @@ class Information extends App {
         parent::initialize();
 
         $this->elements()->loadAll(array_merge([
-            $this->fieldFormError(),
             [
                 'type' => 'select',
                 'name' => 'accessibility_status',

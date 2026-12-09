@@ -7,7 +7,6 @@
             <div class="mt-32 max-w-prose">
                 {Form->open form='Requests.ContactRequest/Send'}
                     <div class="flex flex-col gap-24">
-                        {Form->field name='form_error'}
                         {Form->field name='type'}
                         {Form->field name='subject'}
                         {Form->field name='message'}

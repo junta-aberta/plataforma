@@ -5,7 +5,6 @@
     <div class="mt-24">
         {Form->open form='Pharmacies.PharmacyShift/Main'}
             <div class="admin-form-fields">
-                {Form->field name='form_error'}
                 {Form->field name='pharmacy_id'}
                 {Form->field name='starts_on'}
                 {Form->field name='ends_on'}

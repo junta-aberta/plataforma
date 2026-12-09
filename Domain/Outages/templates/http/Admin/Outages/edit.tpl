@@ -19,7 +19,6 @@
     <div class="mt-24">
         {Form->open form='Outages.Outage/Main'}
             <div class="admin-form-fields">
-                {Form->field name='form_error'}
                 {Form->field name='kind'}
                 {Form->field name='area'}
                 {Form->field name='starts_at'}

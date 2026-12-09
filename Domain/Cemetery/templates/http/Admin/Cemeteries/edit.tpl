@@ -5,7 +5,6 @@
     <div class="mt-24">
         {Form->open form='Cemetery.Cemetery/Main'}
             <div class="admin-form-fields">
-                {Form->field name='form_error'}
                 {Form->field name='name'}
                 {Form->field name='address'}
                 {if $entity->id}<p class="text-m-regular">O horário, os dias especiais e os feriados estão em <a href="{$content_url}/{$entity->id}/horario">Horário do cemitério</a>.</p>{/if}

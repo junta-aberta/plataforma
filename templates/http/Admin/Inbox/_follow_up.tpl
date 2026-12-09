@@ -7,7 +7,6 @@
     <div class="admin-box-body">
         {Form->open form='Inbox/Update'}
             <div class="inbox-follow-up-fields">
-                {Form->field name='form_error'}
                 {Form->field name='status'}
                 <div class="inbox-forwarded">{Form->field name='external_reference'}</div>
                 {Form->field name='assignee_id'}

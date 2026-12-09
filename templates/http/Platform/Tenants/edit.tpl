@@ -7,7 +7,6 @@
     <div class="mt-32 max-w-prose">
         {Form->open form='Platform/Tenant'}
             <div class="flex flex-col gap-24">
-                {Form->field name='form_error'}
                 {Form->field name='name'}
                 {Form->field name='domain'}
                 {Form->field name='slug'}

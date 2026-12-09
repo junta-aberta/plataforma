@@ -6,7 +6,6 @@
     <div class="mt-24">
         {Form->open form='Services.Signature/Main'}
             <div class="admin-form-fields">
-                {Form->field name='form_error'}
                 {Form->field name='signatory_name'}
                 {Form->field name='signatory_role'}
                 {Form->field name='signature'}

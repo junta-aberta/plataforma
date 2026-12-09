@@ -8,7 +8,6 @@
     <div class="mt-32 max-w-prose">
         {Form->open form='User/Staff'}
             <div class="flex flex-col gap-24">
-                {Form->field name='form_error'}
                 {Form->field name='name'}
                 {Form->field name='email'}
                 {Form->field name='role'}

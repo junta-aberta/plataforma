@@ -7,7 +7,6 @@
     <div>
         {Form->open form='News.NewsCategory/Main'}
             <div class="admin-form-fields">
-                {Form->field name='form_error'}
                 {Form->field name='name'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>

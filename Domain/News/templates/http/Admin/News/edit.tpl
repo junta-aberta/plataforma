@@ -31,7 +31,6 @@
     {Form->open form='News.NewsItem/Main'}
         <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true">Guardar</button>
         <div class="flex flex-col gap-16">
-            {Form->field name='form_error'}
             <div class="admin-editor">
                 <div class="flex min-w-0 flex-col gap-24">
                     <div class="admin-editor-title">{Form->field name='title'}</div>

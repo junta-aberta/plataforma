@@ -42,7 +42,6 @@ class Main extends App {
 
         $service = $this->config('service');
         $elements = [
-            $this->fieldFormError(),
             [
                 'type' => 'text',
                 'name' => 'name',

@@ -26,7 +26,6 @@ class Features extends App {
         parent::initialize();
 
         $this->elements()->loadAll([
-            $this->fieldFormError(),
             [
                 'type' => 'hidden',
                 'name' => 'confirm',

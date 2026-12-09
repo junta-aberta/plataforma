@@ -32,7 +32,6 @@ class Staff extends App {
         }
 
         $this->elements()->loadAll([
-            $this->fieldFormError(),
             [
                 'type' => 'text',
                 'name' => 'name',

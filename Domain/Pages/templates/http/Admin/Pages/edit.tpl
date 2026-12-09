@@ -5,7 +5,6 @@
     <div class="mt-24">
         {Form->open form='Pages.Page/Main'}
             <div class="admin-form-fields">
-                {Form->field name='form_error'}
                 {Form->field name='title'}
                 {Form->field name='body'}
                 {Form->field name='published'}

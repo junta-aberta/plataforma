@@ -33,7 +33,6 @@ class Main extends App {
         $this->allowFiles(true);
 
         $this->elements()->loadAll([
-            $this->fieldFormError(),
             [
                 'type' => 'text',
                 'name' => 'title',

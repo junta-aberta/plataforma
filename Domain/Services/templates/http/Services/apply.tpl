@@ -6,7 +6,6 @@
     <div class="mt-32 max-w-prose">
         {Form->open form='Services.ServiceRequest/Main'}
             <div class="flex flex-col gap-32">
-                {Form->field name='form_error'}
                 <fieldset class="flex flex-col gap-24">
                     <legend class="text-l-bold">Os seus dados</legend>
                     {Form->field name='name'}

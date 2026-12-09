@@ -29,7 +29,6 @@ class Main extends App {
         $this->allowFiles(true);
 
         $this->elements()->loadAll(array_merge([
-            $this->fieldFormError(),
             [
                 'type' => 'text',
                 'name' => 'name',

@@ -325,8 +325,14 @@
     border-bottom: 0;
   }
 
+  /* Striped rows, for reading across a long row, and the row under the
+     pointer marked with a tint of the primary colour. */
+  .admin-table tbody tr:nth-child(even) {
+    background-color: var(--color-neutral-100);
+  }
+
   .admin-table tbody tr:hover {
-    background-color: #f8faf9;
+    background-color: color-mix(in srgb, var(--color-primary-ui) 14%, var(--color-white));
   }
 
   .admin-table td:first-child > a:first-child {
@@ -1780,6 +1786,18 @@
 
   .admin-list tbody tr:last-child td {
     border-bottom: 0;
+  }
+
+  /* Striped rows and the row under the pointer, as in .admin-table (from md:
+     below, each row is a card). A late or soon row keeps its own colour. */
+  @media (min-width: 768px) {
+    .admin-list tbody tr:nth-child(even):not(.is-late):not(.is-soon) {
+      background-color: var(--color-neutral-100);
+    }
+
+    .admin-list tbody tr:hover {
+      background-color: color-mix(in srgb, var(--color-primary-ui) 14%, var(--color-white));
+    }
   }
 
   .admin-list .is-late {
@@ -4256,21 +4274,6 @@
     font-weight: 500;
   }
 
-  /* Empty, the alert region stays in the page (a live region that appears
-     together with its text may not be announced), visually hidden and out of
-     the layout, so it adds no gap between the fields. */
-  .form-alert.nata-field-error:not(.nata-field-error--visible) {
-    display: block;
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    border: 0;
-    padding: 0;
-    background: none;
-  }
-
   /* Status message (e.g. the password was set). */
   .form-status {
     border-left: 8px solid var(--color-success-700);
@@ -5240,4 +5243,27 @@ html:not(.js) .upload-field-box > .icon {
 .field-group .nata-tooltip-bubble {
   font-size: 0.9375rem;
   font-weight: 400;
+}
+
+/* The core's box of the form's own error ($form->error(), theme key
+   formError: .form-error-box) at the top of every form, with the look of
+   .form-alert. Empty, the core keeps it in the page, collapsed (a live region
+   that appears together with its text may not be announced). */
+.nata-form-error.form-error-box > [data-nata-form-error-message] {
+  color: var(--color-neutral-900);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.nata-form-error--visible.form-error-box {
+  margin-bottom: var(--spacing-24);
+}
+
+.nata-form-error--visible.form-error-box > [data-nata-form-error-message] {
+  border: 0;
+  border-left: 8px solid var(--color-danger-700);
+  border-radius: 0;
+  background-color: var(--color-danger-50);
+  padding: var(--spacing-16);
 }

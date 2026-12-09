@@ -11,7 +11,6 @@
         <div class="mt-24">
             {Form->open form='Auth/SetPassword'}
                 <div class="flex flex-col gap-24">
-                    {Form->field name='form_error'}
                     {Form->field name='password'}
                     {Form->field name='password_confirmation'}
                     <div>

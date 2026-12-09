@@ -6,7 +6,6 @@
     <div class="mt-24">
         {Form->open form='Tenant/Information'}
             <div class="admin-form-fields">
-                {Form->field name='form_error'}
                 <fieldset class="admin-form-fields">
                     <legend class="text-l-bold">Declaração de acessibilidade</legend>
                     {Form->field name='accessibility_status'}

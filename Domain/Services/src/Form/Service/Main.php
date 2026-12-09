@@ -30,7 +30,6 @@ class Main extends App {
         unset($witnessFields['name']);
 
         $this->elements()->loadAll([
-            $this->fieldFormError(),
             [
                 'type' => 'text',
                 'name' => 'title',

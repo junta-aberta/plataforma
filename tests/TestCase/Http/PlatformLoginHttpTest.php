@@ -57,7 +57,7 @@ class PlatformLoginHttpTest extends HttpTestCase {
         $this->assertSame(200, $this->statusCode());
         $this->assertMatchesRegularExpression('#role="alert"[^>]*>\s*<span data-nata-form-error-message>' . preg_quote(LoginService::FAILURE_MESSAGE, '#') . '#', $this->body());
         $this->postAjax(self::PLATFORM_HOST, '/entrar', $this->_loginData('ninguem@exemplo.pt', 'errada errada errada'));
-        $this->assertSame(LoginService::FAILURE_MESSAGE, json_decode($this->body(), true)['form']['elements']['platform__login-form_error']['error']);
+        $this->assertSame(LoginService::FAILURE_MESSAGE, json_decode($this->body(), true)['form']['error']);
 
         $this->post(self::PLATFORM_HOST, '/entrar', $this->_loginData(' Admin@Exemplo.pt', self::PASSWORD));
         $this->assertSame(303, $this->statusCode());

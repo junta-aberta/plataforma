@@ -10,7 +10,6 @@
     <div class="mt-24">
         {Form->open form='Outages.EredesSettings/Main'}
             <div class="admin-form-fields">
-                {Form->field name='form_error'}
                 {Form->field name='municipality'}
                 {Form->field name='parish'}
                 {if $parishes}

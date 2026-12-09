@@ -27,7 +27,6 @@ class Login extends App {
         parent::initialize();
 
         $this->elements()->loadAll([
-            $this->fieldFormError(),
             $this->fieldLoginEmail(),
             $this->fieldCurrentPassword(),
         ]);

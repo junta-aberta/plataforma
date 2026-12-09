@@ -23,7 +23,6 @@ class Import extends App {
         parent::initialize();
 
         $this->elements()->loadAll([
-            $this->fieldFormError(),
             [
                 'type' => 'textarea',
                 'name' => 'streets',

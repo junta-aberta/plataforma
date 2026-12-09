@@ -5,7 +5,6 @@
     <div class="mt-24">
         {Form->open form='Orgaos.OrgaoMember/Main'}
             <div class="admin-form-fields">
-                {Form->field name='form_error'}
                 {Form->field name='orgao'}
                 {Form->field name='name'}
                 {Form->field name='role'}

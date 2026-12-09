@@ -28,7 +28,6 @@ class Main extends App {
         }
 
         $this->elements()->loadAll([
-            $this->fieldFormError(),
             [
                 'type' => 'select',
                 'name' => 'pharmacy_id',

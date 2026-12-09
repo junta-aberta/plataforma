@@ -9,7 +9,6 @@
     <div class="mt-24">
         {Form->open form=$form_name}
             <div class="admin-form-fields">
-                {Form->field name='form_error'}
                 {foreach $fields as $field}
                 {Form->field name=$field}
                 {/foreach}

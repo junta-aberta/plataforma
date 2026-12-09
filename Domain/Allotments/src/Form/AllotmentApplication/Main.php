@@ -26,7 +26,6 @@ class Main extends App {
 
         $gardens = TableRegistry::get('Allotments.AllotmentGardens')->names(true);
         $this->elements()->loadAll([
-            $this->fieldFormError(),
             [
                 'type' => 'select',
                 'name' => 'garden_id',

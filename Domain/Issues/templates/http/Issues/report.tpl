@@ -6,7 +6,6 @@
     <div class="mt-32 max-w-prose">
         {Form->open form='Issues.Issue/Report'}
             <div class="flex flex-col gap-24">
-                {Form->field name='form_error'}
                 {Form->field name='category'}
                 {Form->field name='description'}
 

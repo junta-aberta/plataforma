@@ -7,7 +7,6 @@
         <div class="mt-32">
             {Form->open form='Giveaways.GiveawayItem/Main'}
                 <div class="flex flex-col gap-24">
-                    {Form->field name='form_error'}
                     {Form->field name='title'}
                     {Form->field name='category'}
                     {Form->field name='description'}

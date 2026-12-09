@@ -5,7 +5,6 @@
     <div class="mt-24">
         {Form->open form='Orgaos.OfficeTerm/Main'}
             <div class="admin-form-fields">
-                {Form->field name='form_error'}
                 {Form->field name='name'}
                 {Form->field name='starts_on'}
                 {Form->field name='ends_on'}

@@ -41,7 +41,6 @@
         <div class="mt-24">
             {Form->open form='Allotments.AllotmentApplication/Main'}
                 <div class="flex flex-col gap-24">
-                    {Form->field name='form_error'}
                     {Form->field name='garden_id'}
                     {Form->field name='name'}
                     {Form->field name='email'}

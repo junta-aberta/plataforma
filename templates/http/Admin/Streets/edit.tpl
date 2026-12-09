@@ -5,7 +5,6 @@
     <div class="mt-24">
         {Form->open form='Street/Main'}
             <div class="admin-form-fields">
-                {Form->field name='form_error'}
                 {Form->field name='name'}
                 {Form->field name='postal_code'}
                 {Form->field name='locality'}

@@ -8,7 +8,6 @@
     <div class="mt-32 max-w-prose">
         {Form->open form='Platform/Tenant'}
             <div class="flex flex-col gap-32">
-                {Form->field name='form_error'}
                 <fieldset class="flex flex-col gap-24">
                     <legend class="mb-16 text-l-bold">Identificação</legend>
                     {Form->field name='name'}
