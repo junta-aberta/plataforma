@@ -28,6 +28,10 @@
                 {if $tenant->phone}<span>Telefone: <a href="tel:{$tenant->phone|replace:' ':''|escape}">{$tenant->phone|escape}</a></span>{/if}
                 {if $tenant->email}<span>Email: <a href="mailto:{$tenant->email|escape}">{$tenant->email|escape}</a></span>{/if}
             </address>
+            {if $social_links}
+            <h3 class="mt-24 text-m-bold">Siga-nos</h3>
+            {include file='shared/_social_links.tpl' links=$social_links class='mt-8'}
+            {/if}
             {if $opening_hours.set || $opening_hours.note}
             <h3 class="mt-24 text-m-bold">Horário de atendimento</h3>
             <div class="mt-8 flex flex-col gap-8 text-m-regular">

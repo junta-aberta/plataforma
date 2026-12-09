@@ -9,6 +9,7 @@ namespace App\Form\Tenant;
 
 use App\Core\Calendar\Holidays;
 use App\Core\Files\Uploads;
+use App\Core\Tenancy\SocialLinks;
 use App\Core\Theme\SiteThemes;
 use App\Form\App;
 use App\Form\Traits\ImageFieldsTrait;
@@ -33,7 +34,18 @@ class Settings extends App {
         parent::initialize();
         $this->allowFiles(true);
 
-        $this->elements()->loadAll(array_merge([
+        $social = [];
+        foreach (SocialLinks::NETWORKS as $network => $info) {
+            $social[] = [
+                'type' => 'text',
+                'name' => 'social_' . $network,
+                'label' => $info['label'],
+                'description' => 'Por exemplo: ' . $info['example'],
+                'attrs' => ['inputmode' => 'url', 'autocomplete' => 'off', 'spellcheck' => 'false'],
+            ];
+        }
+
+        $this->elements()->loadAll(array_merge($social, [
             $this->uploadField('coat_of_arms', 'Brasão', Uploads::IMAGES, 2 * 1024 * 1024, 1, [
                 'choose' => 'Escolher brasão',
                 'icon' => 'image',

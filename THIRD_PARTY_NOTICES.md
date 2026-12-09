@@ -154,3 +154,10 @@ DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
 AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
 OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
+
+## Simple Icons
+
+- Origem: pacote npm `simple-icons`, versão 16.40.0 (https://simpleicons.org).
+- Usado em: `templates/http/shared/_social_icon.tpl` (os desenhos dos logótipos do Facebook, Instagram, YouTube, WhatsApp e TikTok, nas ligações às redes sociais de cada freguesia).
+- Licença: CC0 1.0 Universal (domínio público), declarada no `package.json` do pacote (`"license": "CC0-1.0"`).
+- Nota: os logótipos são marcas dos seus titulares. São usados só para indicar a ligação à página da freguesia nessa rede, nunca como marca do Junta Aberta nem para sugerir uma parceria.

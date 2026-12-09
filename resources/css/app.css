@@ -3029,6 +3029,60 @@
     font-weight: 700;
   }
 
+  .site-footer-subtitle {
+    margin-top: var(--spacing-24);
+    font-weight: 700;
+  }
+
+  /* Pages on social networks (shared/_social_links.tpl): the logo and the
+     name in an outlined pill, at least 44px high; light on the footer. */
+  .social-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+    margin-top: var(--spacing-8);
+    list-style: none;
+    padding: 0;
+  }
+
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-height: 44px;
+    padding: 0 var(--spacing-16) 0 12px;
+    border: 1px solid var(--color-neutral-300);
+    border-radius: 9999px;
+    color: var(--color-neutral-900);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .social-link .icon {
+    color: var(--color-primary-text);
+  }
+
+  .social-link:hover {
+    border-color: var(--color-primary-ui);
+    background-color: var(--color-primary-subtle);
+    color: var(--color-neutral-900);
+  }
+
+  .site-footer .social-link {
+    border-color: color-mix(in srgb, var(--color-white) 45%, transparent);
+    color: var(--color-white);
+    text-decoration: none;
+  }
+
+  .site-footer .social-link .icon {
+    color: var(--color-white);
+  }
+
+  .site-footer .social-link:hover {
+    border-color: var(--color-white);
+    background-color: color-mix(in srgb, var(--color-white) 12%, transparent);
+  }
+
   .site-footer-hours {
     display: grid;
     grid-template-columns: auto 1fr;

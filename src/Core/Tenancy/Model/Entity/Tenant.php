@@ -8,6 +8,7 @@
 namespace App\Core\Tenancy\Model\Entity;
 
 use App\Core\Hours\OpeningHours;
+use App\Core\Tenancy\SocialLinks;
 use Nata\ORM\Entity;
 
 /**
@@ -28,6 +29,7 @@ use Nata\ORM\Entity;
  * @property string|null $email
  * @property string|null $phone
  * @property string|null $address
+ * @property string|array|null $social_links Pages on social networks (App\Core\Tenancy\SocialLinks), JSON.
  * @property string|array|null $opening_hours The week (App\Core\Hours\OpeningHours), JSON.
  * @property string|null $opening_hours_note
  * @property bool $active
@@ -41,6 +43,15 @@ class Tenant extends Entity {
  */
     public function openingHours(): OpeningHours {
         return new OpeningHours(OpeningHours::JUNTA, $this->get('opening_hours'), $this->get('opening_hours_note'));
+    }
+
+/**
+ * The pages of the freguesia on social networks.
+ *
+ * @return array<int, array{network: string, label: string, url: string}>
+ */
+    public function socialLinks(): array {
+        return SocialLinks::links($this->get('social_links'));
     }
 
 }

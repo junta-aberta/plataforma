@@ -22,6 +22,16 @@
                 {Form->field name='municipal_holiday_rule'}
                 {Form->field name='municipal_holiday_date'}
 
+                <fieldset class="admin-form-fields" aria-describedby="social-links-description">
+                    <legend class="text-l-bold">Redes sociais</legend>
+                    <p id="social-links-description" class="field-description">O endereço da página da freguesia em cada rede, se tiver. Aparecem no rodapé e na página de contacto, com o logótipo e o nome da rede. Deixe em branco as que não usa.</p>
+                    {Form->field name='social_facebook'}
+                    {Form->field name='social_instagram'}
+                    {Form->field name='social_youtube'}
+                    {Form->field name='social_whatsapp'}
+                    {Form->field name='social_tiktok'}
+                </fieldset>
+
                 <fieldset class="admin-form-fields">
                     <legend class="text-l-bold">Identidade</legend>
                     {Form->field name='primary_color'}

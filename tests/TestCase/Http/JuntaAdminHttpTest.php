@@ -196,6 +196,52 @@ class JuntaAdminHttpTest extends HttpTestCase {
     }
 
 /**
+ * The pages on social networks: an address of another site is refused; the
+ * saved ones are shown in the footer (logo and name) and as sameAs in the
+ * JSON-LD; emptied, they disappear.
+ *
+ * @return void
+ */
+    public function testSocialLinks(): void {
+        $this->_login('admin@junta.example');
+        $this->get(self::HOST, '/gestao/freguesia');
+        $this->assertStringContainsString('name="tenant__settings[social_facebook]"', $this->body());
+        $fields = [
+            'name' => 'Freguesia de Teste',
+            'primary_color' => '#1d5c4a',
+            'secondary_color' => '#b4632a',
+        ];
+
+        $this->postMultipart(self::HOST, '/gestao/freguesia', ['tenant__settings' => $fields + ['social_facebook' => 'https://facebook.example/freguesia']]);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('Escreva o endereço da página da freguesia no Facebook, começado por https://.', $this->body());
+
+        $this->postMultipart(self::HOST, '/gestao/freguesia', ['tenant__settings' => $fields + [
+            'social_facebook' => 'facebook.com/freguesia-de-teste-junta-aberta',
+            'social_youtube' => ' https://www.youtube.com/@freguesia-de-teste-junta-aberta ',
+        ]]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $tenant = TableRegistry::get('Tenancy.Tenants')->find()->where(['Tenants.id' => (int)$this->_tenant->id])->first();
+        $this->assertSame(['facebook' => 'https://facebook.com/freguesia-de-teste-junta-aberta', 'youtube' => 'https://www.youtube.com/@freguesia-de-teste-junta-aberta'], array_column($tenant->socialLinks(), 'url', 'network'));
+
+        $this->post(self::HOST, '/sair', ['auth__logout' => ['logout' => '1']]);
+        $this->get(self::HOST, '/');
+        $body = $this->body();
+        $this->assertStringContainsString('<h3 class="site-footer-subtitle">Siga-nos</h3>', $body);
+        $this->assertStringContainsString('<a href="https://facebook.com/freguesia-de-teste-junta-aberta" class="social-link" rel="me noopener">', $body);
+        $this->assertStringContainsString('<span>YouTube</span><span class="sr-only"> (página da freguesia)</span>', $body);
+        $this->assertStringContainsString('"sameAs":["https://facebook.com/freguesia-de-teste-junta-aberta","https://www.youtube.com/@freguesia-de-teste-junta-aberta"]', $body);
+
+        $this->_login('admin@junta.example');
+        $this->get(self::HOST, '/gestao/freguesia');
+        $this->assertStringContainsString('value="https://www.youtube.com/@freguesia-de-teste-junta-aberta"', $this->body());
+        $this->postMultipart(self::HOST, '/gestao/freguesia', ['tenant__settings' => $fields + ['social_facebook' => '', 'social_youtube' => '']]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->get(self::HOST, '/');
+        $this->assertStringNotContainsString('Siga-nos', $this->body());
+    }
+
+/**
  * Opening hours (/gestao/horario): only the junta admin; the week is checked
  * (a period needs both times, closes after it opens, the two do not overlap)
  * and shown in the footer, consecutive equal days together; a special day

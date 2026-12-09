@@ -172,6 +172,7 @@ class App extends Controller {
             'current_path' => $currentPath,
             'opening_hours' => $tenant->openingHours()->display(7),
             'junta_json_ld' => self::juntaJsonLd($tenant),
+            'social_links' => $tenant->socialLinks(),
             'maintainer' => self::maintainer(),
             'css_version' => self::assetVersion('css/app.css'),
             'asset_versions' => self::scriptVersions(),
@@ -179,16 +180,17 @@ class App extends Controller {
     }
 
 /**
- * The junta as schema.org structured data (GovernmentOffice: contacts and
- * opening hours, the ones of the footer), for search engines; null when it
- * has no opening hours.
+ * The junta as schema.org structured data (GovernmentOffice: contacts,
+ * opening hours and the pages on social networks as sameAs, the ones of the
+ * footer), for search engines; null when it has neither opening hours nor
+ * social networks.
  *
  * @param \App\Core\Tenancy\Model\Entity\Tenant $tenant Tenant.
  * @return string|null JSON-LD.
  */
     public static function juntaJsonLd(Tenant $tenant): ?string {
         $hours = $tenant->openingHours()->schemaOrg();
-        if ($hours === []) {
+        if ($hours === [] && $tenant->socialLinks() === []) {
             return null;
         }
         $address = (string)$tenant->address !== '' ? array_filter([
@@ -205,6 +207,7 @@ class App extends Controller {
             'telephone' => (string)$tenant->phone,
             'email' => (string)$tenant->email,
             'address' => $address,
+            'sameAs' => array_column($tenant->socialLinks(), 'url'),
         ] + $hours);
     }
 

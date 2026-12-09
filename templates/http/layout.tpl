@@ -169,6 +169,10 @@
                         {if $tenant->phone}<span>Telefone: <a href="tel:{$tenant->phone|replace:' ':''|escape}">{$tenant->phone|escape}</a> <span class="text-s-regular">{Content->phoneNote number=$tenant->phone}</span></span>{/if}
                         {if $tenant->email}<span>Email: <a href="mailto:{$tenant->email|escape}">{$tenant->email|escape}</a></span>{/if}
                     </address>
+                    {if $social_links}
+                    <h3 class="site-footer-subtitle">Siga-nos</h3>
+                    {include file='shared/_social_links.tpl' links=$social_links class='social-links-footer'}
+                    {/if}
                 </section>
                 <section aria-labelledby="footer-information">
                     <h2 id="footer-information" class="site-footer-title">Informação</h2>

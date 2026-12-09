@@ -13,6 +13,7 @@ use App\Core\Auth\Actor;
 use App\Core\Calendar\Holidays;
 use App\Core\Files\FileStorage;
 use App\Core\Files\Uploads;
+use App\Core\Tenancy\SocialLinks;
 use App\Core\Tenancy\TenantContext;
 use App\Core\Theme\Contrast;
 use App\Core\Theme\SiteThemes;
@@ -22,7 +23,7 @@ use Nata\ORM\TableRegistry;
 
 /**
  * Identity and contacts of the tenant (/gestao/freguesia), for its junta admin:
- * name, contacts, colours, coat of arms, the style of the site
+ * name, contacts, the pages on social networks (SocialLinks), colours, coat of arms, the style of the site
  * (SiteThemes) and the cover photo.
  *
  * The coat of arms is a public file: only PNG, JPEG or WebP (an SVG sent by a
@@ -74,7 +75,11 @@ class Settings extends App {
         $tenant = TenantContext::current();
         $cover = self::coverEntity($tenant);
         $this->_imageForm($cover);
-        $form = $this->Form->get('Tenant/Settings', ['action' => '/gestao/freguesia', 'data' => [
+        $socialValues = [];
+        foreach (SocialLinks::values($tenant->social_links) as $network => $url) {
+            $socialValues['social_' . $network] = $url;
+        }
+        $form = $this->Form->get('Tenant/Settings', ['action' => '/gestao/freguesia', 'data' => $socialValues + [
             'name' => (string)$tenant->name,
             'email' => (string)$tenant->email,
             'phone' => (string)$tenant->phone,
@@ -124,6 +129,18 @@ class Settings extends App {
 
             return null;
         }
+        $socialLinks = [];
+        foreach (array_keys(SocialLinks::NETWORKS) as $network) {
+            $url = SocialLinks::normalize($network, (string)($data['social_' . $network] ?? ''));
+            if ($url === false) {
+                $form->fieldError('social_' . $network, 'Escreva o endereço da página da freguesia no ' . SocialLinks::NETWORKS[$network]['label'] . ', começado por https://.');
+
+                return null;
+            }
+            if ($url !== null) {
+                $socialLinks[$network] = $url;
+            }
+        }
         $coatOfArms = Uploads::fromForm($form, 'coat_of_arms', Uploads::IMAGES, 1, 2 * 1024 * 1024);
         if ($coatOfArms->error() !== null) {
             $form->fieldError('coat_of_arms', (string)$coatOfArms->error());
@@ -147,6 +164,7 @@ class Settings extends App {
             'email' => trim((string)$data['email']) ?: null,
             'phone' => trim((string)$data['phone']) ?: null,
             'address' => trim((string)$data['address']) ?: null,
+            'social_links' => $socialLinks !== [] ? json_encode($socialLinks, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : null,
             'municipal_holiday' => $municipalHoliday,
             'primary_color' => Contrast::normalize((string)$data['primary_color']),
             'secondary_color' => Contrast::normalize((string)$data['secondary_color']),
