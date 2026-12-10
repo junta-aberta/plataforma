@@ -40,6 +40,24 @@ class ComposerProductionTest extends TestCase {
     }
 
 /**
+ * The production lock has every package of composer.lock, at the same
+ * version, plus the site: the deploy installs from composer.producao.lock,
+ * and a package missing there (as nataphp/notify once was) stops it.
+ *
+ * @return void
+ */
+    public function testProductionLockIsComposerLockPlusTheSite(): void {
+        $public = array_column($this->_read('composer.lock')['packages'], 'version', 'name');
+        $production = array_column($this->_read('composer.producao.lock')['packages'], 'version', 'name');
+
+        $this->assertArrayHasKey(SiteArea::PACKAGE, $production);
+        unset($production[SiteArea::PACKAGE]);
+        ksort($public);
+        ksort($production);
+        $this->assertSame($public, $production,'Update composer.producao.lock: COMPOSER=composer.producao.json composer update <package> --no-install');
+    }
+
+/**
  * A composer file of the platform's root.
  *
  * @param string $file File name.
