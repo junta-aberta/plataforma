@@ -143,7 +143,7 @@ class App extends Controller {
  */
     public static function menu(string $currentPath): array {
         $menu = [];
-        foreach (['Painel' => '/', 'Freguesias' => '/freguesias', 'Auditoria' => '/auditoria'] as $name => $url) {
+        foreach (['Painel' => '/', 'Freguesias' => '/freguesias', 'Campanhas' => '/campanhas', 'Auditoria' => '/auditoria'] as $name => $url) {
             $current = $url === '/' ? in_array($currentPath, ['', '/'], true) : ($currentPath === $url || str_starts_with($currentPath, $url . '/'));
             $menu[] = ['name' => $name, 'url' => $url, 'current' => $current];
         }

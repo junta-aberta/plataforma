@@ -38,11 +38,12 @@ use Throwable;
 class DemoReset {
 
 /**
- * Tables never wiped: the tenant itself and the audit trail.
+ * Tables never wiped: the tenant itself, the audit trail and the visits
+ * that came from a campaign (a flyer pointing at the demonstration).
  *
  * @var array<int, string>
  */
-    public const KEPT_TABLES = ['tenants', 'audit_log'];
+    public const KEPT_TABLES = ['tenants', 'audit_log', 'campaign_visits'];
 
 /**
  * Deletes every row of a demonstration freguesia (not its files: see

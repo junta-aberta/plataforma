@@ -11,6 +11,7 @@ use App\Command\App as ConsoleCommand;
 use App\Core\Auth\Actor;
 use App\Core\Auth\GlobalAuthorization;
 use App\Core\Auth\Roles;
+use App\Core\Campaigns\CampaignVisits;
 use App\Core\Mail\TenantMail;
 use App\Core\Tenancy\DemoReset;
 use LogicException;
@@ -59,12 +60,15 @@ class DemoResetTest extends DatabaseTestCase {
         $other = $this->createTenant('other');
         $this->_createNews($demo);
         $this->_createNews($other);
+        $this->withTenant($demo, fn () => CampaignVisits::record('flyer-v1', time()));
 
         $deleted = DemoReset::wipe($demo, $this->_authorization());
 
         $this->assertSame(1, $deleted['news_items']);
         $this->assertArrayNotHasKey('tenants', $deleted);
         $this->assertArrayNotHasKey('audit_log', $deleted);
+        $this->assertArrayNotHasKey('campaign_visits', $deleted, 'The campaign visits (a flyer to the demonstration) survive the nightly reset.');
+        $this->assertSame(1, $this->withTenant($demo, fn () => TableRegistry::get('Campaigns.CampaignVisits')->find()->count()));
         $this->assertTrue(TableRegistry::get('Tenancy.Tenants')->exists(['Tenants.id' => $demo->id]));
         $this->assertSame(0, $this->withTenant($demo, fn () => TableRegistry::get('News.NewsItems')->find()->count()));
         $this->assertSame(1, $this->withTenant($other, fn () => TableRegistry::get('News.NewsItems')->find()->count()));

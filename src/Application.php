@@ -8,6 +8,7 @@
 namespace App;
 
 use App\Core\Auth\Middleware\TenantSession;
+use App\Core\Campaigns\Middleware\RecordCampaignVisit;
 use App\Core\Features\Middleware\CheckFeature;
 use App\Core\Files\Middleware\LimitUploads;
 use App\Core\Tenancy\Middleware\CheckArea;
@@ -33,6 +34,8 @@ class Application extends BaseApplication {
  * 2. TenantErrorPages: errors from here on show the freguesia's identity
  *    (neutral on the platform host).
  * 3. TenantSession: destroys sessions of another freguesia or another area.
+ * 3a. RecordCampaignVisit: a page of a freguesia with ?utm_source= records
+ *    the visit and goes to the address without the utm_* parameters.
  * 4. Routing.
  * 5. CheckArea: platform routes only on the platform host, and vice versa.
  * 6. CheckFeature: 404 on the routes of disabled features.
@@ -50,6 +53,7 @@ class Application extends BaseApplication {
         $middlewareQueue->add(new ResolveTenant());
         $middlewareQueue->add(new TenantErrorPages());
         $middlewareQueue->add(new TenantSession());
+        $middlewareQueue->add(new RecordCampaignVisit());
         $middlewareQueue->add(new Routing(['configDir' => $this->_configDir]));
         $middlewareQueue->add(new CheckArea());
         $middlewareQueue->add(new CheckFeature());

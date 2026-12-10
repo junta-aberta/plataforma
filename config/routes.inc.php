@@ -44,6 +44,7 @@ use Nata\Routing\Router;
             Router::connect('/freguesias/:id/modulos', ['controller' => 'tenants', 'action' => 'features'], ['pass' => ['id'], 'id' => '[0-9]+']);
             Router::connect('/freguesias/:id/contas/nova', ['controller' => 'tenants', 'action' => 'invite'], ['pass' => ['id'], 'id' => '[0-9]+']);
             Router::connect('/freguesias/:id/estado', ['controller' => 'tenants', 'action' => 'state'], ['pass' => ['id'], 'id' => '[0-9]+']);
+            Router::connect('/campanhas', ['controller' => 'campaigns', 'action' => 'index']);
             Router::connect('/auditoria', ['controller' => 'audit', 'action' => 'index']);
             Router::connect('/plataforma', ['controller' => 'auth', 'action' => 'oldAddress']);
             Router::connect('/plataforma/*', ['controller' => 'auth', 'action' => 'oldAddress']);
