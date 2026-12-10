@@ -23,6 +23,12 @@ CREATE TABLE `activity_entries` (
   `image_width` smallint unsigned DEFAULT NULL,
   `image_height` smallint unsigned DEFAULT NULL,
   `published` tinyint(1) NOT NULL DEFAULT 1,
+  -- The freguesia's Facebook page (Activity\ActivityFacebook): marked to
+  -- be posted, once, when it is on the site; the post or the error.
+  `facebook_share` tinyint(1) NOT NULL DEFAULT 0,
+  `facebook_post_id` varchar(100) DEFAULT NULL,
+  `facebook_posted_at` datetime DEFAULT NULL,
+  `facebook_error` varchar(500) DEFAULT NULL,
   `created` datetime DEFAULT NULL,
   `updated` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),

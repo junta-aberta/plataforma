@@ -8,11 +8,20 @@
  * @license EUPL-1.2
  */
 
+use Activity\Service\ActivityFacebook;
 use App\Core\Home\HomeSections;
 use App\Core\Navigation\PublicMenu;
+use App\Core\Scheduler\ScheduledJobs;
 use App\Core\Search\SearchProviders;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
+
+    Configure::write('Activity', [
+        // An entry marked «Publicar também no Facebook» of a later day is posted
+        // by the job activity.facebook when its day comes; one of more than
+        // these days ago waits for «Publicar agora no Facebook» in the editor.
+        'facebookCatchUpDays' => 3,
+    ]);
 
     PublicMenu::add('news', 'activity', 30, 'Atividade da junta', '/atividade');
     Configure::write('Features.adminUrls.activity', '/gestao/atividade');
@@ -27,6 +36,11 @@ use Nata\ORM\TableRegistry;
 
         return $entries === [] ? null : ['entries' => $entries];
     });
+
+/**
+ * The entries marked «Publicar também no Facebook» whose day came.
+ */
+    ScheduledJobs::register('activity.facebook', 'activity', fn (): ?string => ActivityFacebook::publishDue());
 
 /**
  * Search: the published work, by its title, place and text.

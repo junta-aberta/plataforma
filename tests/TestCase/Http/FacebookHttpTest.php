@@ -14,6 +14,8 @@ use App\Core\Auth\Roles;
 use App\Core\Auth\Secrets;
 use App\Core\Social\FacebookPage;
 use App\Core\Tenancy\Model\Entity\Tenant;
+use DateTimeImmutable;
+use DateTimeZone;
 use Nata\Console\Arguments;
 use Nata\Console\Io;
 use Nata\Console\Output;
@@ -70,7 +72,7 @@ class FacebookHttpTest extends HttpTestCase {
     protected function setUp(): void {
         parent::setUp();
         $this->_tenant = $this->createTenant('facebook', ['name' => 'Freguesia de Teste do Facebook', 'domain' => self::HOST]);
-        $this->setFeatures($this->_tenant, ['news' => true]);
+        $this->setFeatures($this->_tenant, ['news' => true, 'activity' => true]);
         $this->_account('admin@exemplo.pt', Roles::JUNTA_ADMIN);
         $this->_account('executivo@exemplo.pt', Roles::EXECUTIVO);
         $this->_account('funcionario@exemplo.pt', Roles::STAFF);
@@ -295,6 +297,87 @@ class FacebookHttpTest extends HttpTestCase {
     }
 
 /**
+ * The work of the junta: posted once at the save when it is on the site (the
+ * title and the first paragraph, the address of the entry); not a hidden one;
+ * one of a later day by scheduled_run when its day comes; a failure stays on
+ * the entry, with "Tentar de novo". Only for who publishes.
+ *
+ * @return void
+ */
+    public function testActivityPosted(): void {
+        $this->_connectPage();
+        $this->_login('funcionario@exemplo.pt');
+        $this->get(self::HOST, '/gestao/atividade/novo');
+        $this->assertStringNotContainsString('Publicar também no Facebook', $this->body(), 'Staff does not publish.');
+        $this->post(self::HOST, '/gestao/atividade/novo', ['activity_entry__main' => $this->_activityFields('Pelo funcionário', '-1 day')]);
+        $this->assertSame(0, (int)$this->_activity('Pelo funcionário')->facebook_share, 'Staff cannot mark it.');
+
+        $this->_login('executivo@exemplo.pt');
+        $this->get(self::HOST, '/gestao/atividade/novo');
+        $this->assertStringContainsString('Publicar também no Facebook', $this->body());
+        $this->assertStringContainsString('Na página «Junta de Freguesia de Vale Exemplo», quando o trabalho estiver no site.', $this->body());
+
+        // On the site: posted at the save.
+        $this->post(self::HOST, '/gestao/atividade/novo', ['activity_entry__main' => $this->_activityFields('Limpeza do ribeiro', '-1 day')]);
+        $this->assertSame(303, $this->statusCode());
+        $entry = $this->_activity('Limpeza do ribeiro');
+        $posts = $this->_posts();
+        $this->assertCount(1, $posts);
+        $this->assertSame("Limpeza do ribeiro\n\nO que foi feito.", $posts[0]['parameters']['message']);
+        $this->assertSame('https://' . self::HOST . '/atividade/' . $entry->id, $posts[0]['parameters']['link']);
+        $this->assertNotEmpty($entry->facebook_post_id);
+        $this->get(self::HOST, '/gestao/atividade');
+        $this->assertStringContainsString('Trabalho guardado. Também foi publicado no Facebook.', $this->body());
+        $this->get(self::HOST, '/gestao/atividade/' . $entry->id . '/editar');
+        $this->assertStringContainsString('Publicado no Facebook a ', $this->body());
+
+        // Saved again: never twice.
+        $this->post(self::HOST, '/gestao/atividade/' . $entry->id . '/editar', ['activity_entry__main' => $this->_activityFields('Limpeza do ribeiro', '-1 day', ['facebook_share' => '0'])]);
+        $this->assertCount(1, $this->_posts());
+        $this->assertSame(1, (int)$this->_activity('Limpeza do ribeiro')->facebook_share);
+
+        // Hidden, or of a later day: not yet.
+        $hidden = $this->_activityFields('Rascunho', '-1 day');
+        unset($hidden['published']);
+        $this->post(self::HOST, '/gestao/atividade/novo', ['activity_entry__main' => $hidden]);
+        $this->post(self::HOST, '/gestao/atividade/novo', ['activity_entry__main' => $this->_activityFields('Amanhã', '+1 day')]);
+        $this->assertCount(1, $this->_posts());
+        $this->assertSame('', trim($this->_runScheduled()), 'Its day has not come.');
+
+        // Its day came: the job posts it.
+        $this->withTenant($this->_tenant, function (): void {
+            TableRegistry::get('Activity.ActivityEntries')->updateAll(['done_on' => gmdate('Y-m-d', time() - 86400)], ['title' => 'Amanhã']);
+        });
+        $this->assertStringContainsString('activity.facebook, 1 de 1 trabalhos publicados no Facebook', $this->_runScheduled());
+        $this->assertCount(2, $this->_posts());
+
+        // A failure stays on the entry; "Tentar de novo" posts it.
+        $this->configureServer(['FakeFacebook.error' => ['Temporary failure.', 2]]);
+        $this->post(self::HOST, '/gestao/atividade/novo', ['activity_entry__main' => $this->_activityFields('Poda das árvores', '-2 days')]);
+        $this->assertSame(303, $this->statusCode(), 'A failure never stops the save.');
+        $failed = $this->_activity('Poda das árvores');
+        $this->assertStringContainsString('Temporary failure.', (string)$failed->facebook_error);
+        $this->get(self::HOST, '/gestao/atividade/' . $failed->id . '/editar');
+        $this->assertStringContainsString('Não foi publicado no Facebook: Temporary failure.', $this->body());
+        $this->assertStringContainsString('Tentar de novo', $this->body());
+        $this->configureServer(['FakeFacebook.error' => null]);
+        $this->post(self::HOST, '/gestao/atividade/' . $failed->id . '/facebook', []);
+        $this->assertSame(303, $this->statusCode());
+        $failed = $this->_activity('Poda das árvores');
+        $this->assertNotEmpty($failed->facebook_post_id);
+        $this->assertNull($failed->facebook_error);
+        $this->assertCount(4, $this->_posts(), 'The failed attempt and the retry.');
+        $this->get(self::HOST, '/gestao/atividade/' . $failed->id . '/editar');
+        $this->assertStringContainsString('Trabalho publicado no Facebook.', $this->body());
+
+        // Staff cannot use the button.
+        $this->_login('funcionario@exemplo.pt');
+        $draft = $this->_activity('Rascunho');
+        $this->post(self::HOST, '/gestao/atividade/' . $draft->id . '/facebook', []);
+        $this->assertNull($this->_activity('Rascunho')->facebook_post_id);
+    }
+
+/**
  * Disconnecting: the page goes (audited), the box goes from the editor.
  *
  * @return void
@@ -359,6 +442,42 @@ class FacebookHttpTest extends HttpTestCase {
         $this->assertNotNull($item, $title);
 
         return $item;
+    }
+
+/**
+ * A piece of work of the test tenant by title.
+ *
+ * @param string $title Title.
+ * @return \Nata\ORM\Entity
+ */
+    private function _activity(string $title): Entity {
+        $entry = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Activity.ActivityEntries')->find()->andWhere(['ActivityEntries.title' => $title])->first());
+        $this->assertNotNull($entry, $title);
+
+        return $entry;
+    }
+
+/**
+ * Fields of the activity form, marked "Publicar também no Facebook".
+ *
+ * @param string $title Title.
+ * @param string $day Relative day (Lisbon time).
+ * @param array $overrides Other values.
+ * @return array
+ */
+    private function _activityFields(string $title, string $day, array $overrides = []): array {
+        return $overrides + [
+            'title' => $title,
+            'category' => 'works',
+            'done_on' => (new DateTimeImmutable($day, new DateTimeZone('Europe/Lisbon')))->format('Y-m-d'),
+            'place' => 'Rua Nova',
+            'body' => "O que foi feito.\n\nE para quê.",
+            'published' => ['1'],
+            'facebook_share' => '1',
+            'image_alt' => '',
+            'image_decorative' => '0',
+            'image_focus' => '50-50',
+        ];
     }
 
 /**

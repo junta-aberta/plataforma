@@ -20,4 +20,5 @@ use Nata\Routing\Router;
         Router::connect('/novo', ['action' => 'add']);
         Router::connect('/:id/editar', ['action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/:id/apagar', ['action' => 'delete'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/:id/facebook', ['action' => 'facebook'], ['pass' => ['id'], 'id' => '[0-9]+']);
     });

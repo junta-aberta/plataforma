@@ -74,6 +74,16 @@ class Main extends App {
                 'label' => 'Publicação',
                 'options' => [1 => 'Visível no site'],
             ],
+            [
+                'type' => 'checkbox',
+                'name' => 'facebook_share',
+                'label' => '',
+                'description' => '',
+                'options' => [1 => 'Publicar também no Facebook'],
+                'multiple' => false,
+                'required' => false,
+                'layout' => 'checkbox_described',
+            ],
         ], $this->fieldsImage()));
     }
 
