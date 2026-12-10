@@ -12,7 +12,10 @@
 use App\Core\Auth\Roles;
 use App\Core\Files\FilePolicy;
 use App\Core\Home\HomeTasks;
+use App\Core\Inbox\InboxStatistics;
 use App\Core\Inbox\InboxTypes;
+use App\Core\Inbox\Model\Table\InboxItems;
+use App\Core\Indicators\PublicIndicators;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Privacy\PrivacyNotices;
 use App\Core\Retention\RetentionJobs;
@@ -20,6 +23,7 @@ use Issues\Model\Table\IssuePhotos;
 use Issues\Model\Table\Issues;
 use Issues\Service\IssueReports;
 use Nata\Core\Configure;
+use Nata\ORM\TableRegistry;
 
     PublicMenu::add('issues', 'issues', 10, 'Ocorrências', '/ocorrencias');
     HomeTasks::register('issues.report', 'issues', 20, 'Reportar uma ocorrência', 'Buraco na estrada, iluminação avariada, lixo por recolher.', '/ocorrencias/nova', 'pin');
@@ -83,3 +87,38 @@ use Nata\Core\Configure;
         'basis' => 'Exercício de funções de interesse público da junta (artigo 6.º, n.º 1, alínea e), do RGPD).',
         'retention' => sprintf('Uma ocorrência que não seja confirmada pelo link enviado por email é apagada ao fim de %d dias, com as fotografias. As confirmadas são guardadas enquanto forem precisas para o tratamento e pelo prazo de arquivo a que a junta está obrigada.', (int)Configure::read('Issues.unconfirmedDays')),
     ]);
+
+/**
+ * Public indicators: the confirmed issues of the period by category, and how
+ * many were resolved (only counts).
+ */
+    PublicIndicators::register('issues.categories', 'issues', 20, function (DateTimeImmutable $from, DateTimeImmutable $to): ?array {
+        $issues = TableRegistry::get('Issues.Issues')->find('confirmed')
+            ->select(['Issues.id', 'Issues.category'])
+            ->andWhere([
+                'Issues.confirmed_at >=' => $from->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
+                'Issues.confirmed_at <' => $to->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
+            ])
+            ->hydrate(false)
+            ->toArray();
+        if ($issues === []) {
+            return null;
+        }
+        $statuses = InboxStatistics::statuses(Issues::INBOX_TYPE, array_map(fn (array $issue): int => (int)$issue['id'], $issues));
+        $counts = [];
+        foreach ($issues as $issue) {
+            $category = (string)$issue['category'];
+            $counts[$category] ??= ['received' => 0, 'done' => 0];
+            $counts[$category]['received']++;
+            if (($statuses[(int)$issue['id']] ?? '') === InboxItems::DONE) {
+                $counts[$category]['done']++;
+            }
+        }
+        uasort($counts, fn (array $first, array $second): int => $second['received'] <=> $first['received']);
+        $rows = [];
+        foreach ($counts as $category => $count) {
+            $rows[] = [(string)(Configure::read('Issues.categories.' . $category) ?? $category), $count['received'], $count['done']];
+        }
+
+        return ['title' => 'Ocorrências por categoria', 'columns' => ['Categoria', 'Reportadas', 'Resolvidas'], 'rows' => $rows];
+    });

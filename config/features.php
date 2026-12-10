@@ -18,6 +18,7 @@ return [
     'orgaos' => 'Órgãos',
     'meetings' => 'Reuniões e sessões',
     'activity' => 'Atividade da junta',
+    'indicators' => 'Indicadores',
     'services' => 'Serviços',
     'directory' => 'Diretório',
     'streets' => 'Ruas',

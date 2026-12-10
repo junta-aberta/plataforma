@@ -33,6 +33,7 @@
             "Pharmacies\\": "plugins/Pharmacies/src/",
             "Meetings\\": "plugins/Meetings/src/",
             "Activity\\": "plugins/Activity/src/",
+            "Indicators\\": "plugins/Indicators/src/",
             "Outages\\": "plugins/Outages/src/",
             "Inventory\\": "plugins/Inventory/src/",
             "Weather\\": "plugins/Weather/src/",
