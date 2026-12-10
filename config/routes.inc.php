@@ -110,6 +110,9 @@ Router::connect('/gestao/pedidos/:id/concluir', ['prefix' => 'admin', 'controlle
  * Streets of the freguesia (core, feature 'streets').
  */
     Router::connect('/ruas', ['controller' => 'streets', 'action' => 'index', 'feature' => 'streets']);
+    // The street nearest to a point of the map (the issue form): it depends on
+    // the freguesia's map (freguesia_map), not on the list of /ruas.
+    Router::connect('/mapa/rua', ['controller' => 'streets', 'action' => 'nearest']);
     Router::scope('/gestao/ruas', ['prefix' => 'admin', 'controller' => 'streets', 'feature' => 'streets'], function () {
         Router::connect('/', ['action' => 'index']);
         Router::connect('/nova', ['action' => 'add']);

@@ -18,6 +18,9 @@
                             <br><a href="{$issue->mapUrl()|escape}" rel="noopener noreferrer" target="_blank">Ver a localização no OpenStreetMap<span class="sr-only"> (abre noutra janela)</span></a>
                             {if $issue->location_accuracy}<span class="admin-muted"> (precisão de cerca de {$issue->location_accuracy} m)</span>{/if}
                             {/if}
+                            {if $street_map}
+                            <div class="mt-8">{include file='shared/_street_map.tpl' readonly=true}</div>
+                            {/if}
                         </dd>
                         <dt>Reportada por</dt>
                         <dd>{$issue->reporter_name|escape}<br><a href="mailto:{$issue->reporter_email|escape}">{$issue->reporter_email|escape}</a></dd>

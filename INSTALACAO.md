@@ -147,6 +147,18 @@ A plataforma guarda só o acesso à página (cifrado com o `SECRETS_ENCRYPTION_K
 
 As notícias agendadas são publicadas pelo comando `scheduled_run`, a cada 5 minutos, no `/etc/cron.d/juntaaberta`.
 
+## Mapa de uma freguesia (opcional)
+
+Com o mapa, o formulário das ocorrências tem um mapa para marcar o local (e a gestão mostra o ponto). Sem ele, o formulário fica como antes. O mapa importa-se uma vez por freguesia, com o id da relação da freguesia no OpenStreetMap (procurar a freguesia em openstreetmap.org: o endereço é `/relation/<id>`):
+
+```sh
+sudo -u juntaaberta-php -- sh -c 'cd /var/www/junta-aberta.pt && php bin/nata.php freguesia_map --tenant=<slug> --relation=<id>'
+```
+
+O comando lê o limite da API do OpenStreetMap e só a parte necessária da build diária do Protomaps (pedidos Range, alguns MB), e grava os mosaicos em `public/tenants/<id>/map/` (menos de 1 MB numa freguesia rural). Para atualizar o mapa, correr de novo sem `--relation`. Os visitantes nunca fazem pedidos ao OpenStreetMap nem ao Protomaps.
+
+O Apache serve os `.pmtiles` com pedidos Range (é o comportamento normal de um ficheiro estático); o `public/.htaccess` dá-lhes o tipo, nunca os comprime (a compressão estragaria os Range) e serve os `.mjs` como JavaScript. Se a Cloudflare estiver à frente, não pode haver regras que transformem os `.pmtiles`.
+
 ## Cópias de segurança
 
 O `/etc/cron.d/juntaaberta` guarda todos os dias, em `var/backups/` (14 dias), a base de dados (`mysqldump`) e os ficheiros das freguesias (`storage/tenants/` e `public/tenants/`). Ficam no mesmo servidor: copiá-las também para fora dele. O `.env` não entra nestas cópias (as chaves do gestor de palavras-passe substituem-no).

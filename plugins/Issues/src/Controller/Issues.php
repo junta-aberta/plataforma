@@ -70,6 +70,7 @@ class Issues extends App {
         $this->set([
             'street_suggestions' => StreetList::suggestions(),
         ]);
+        $this->_streetMap();
         if (!$form->isValid()) {
             return null;
         }

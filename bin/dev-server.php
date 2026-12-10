@@ -77,6 +77,45 @@ HTML;
 }
 
 if ($requestPath !== '/' && !str_contains($requestPath, '..') && is_file($public . str_replace('/', DIRECTORY_SEPARATOR, $requestPath))) {
+    $file = $public . str_replace('/', DIRECTORY_SEPARATOR, $requestPath);
+    // What Apache does and PHP's server does not: the JavaScript modules of
+    // the map with a JavaScript type (browsers refuse a module of another
+    // type), and the ranges of the map tiles (PMTiles is read in ranges).
+    if (str_ends_with($requestPath, '.mjs')) {
+        header('Content-Type: text/javascript');
+        readfile($file);
+
+        return true;
+    }
+    if (str_ends_with($requestPath, '.pmtiles')) {
+        $size = (int)filesize($file);
+        header('Accept-Ranges: bytes');
+        header('Content-Type: application/octet-stream');
+        if (preg_match('/^bytes=(\d+)-(\d*)$/', (string)($_SERVER['HTTP_RANGE'] ?? ''), $range)) {
+            $first = (int)$range[1];
+            $last = $range[2] === '' ? $size - 1 : min((int)$range[2], $size - 1);
+            if ($first > $last) {
+                http_response_code(416);
+                header('Content-Range: bytes */' . $size);
+
+                return true;
+            }
+            http_response_code(206);
+            header(sprintf('Content-Range: bytes %d-%d/%d', $first, $last, $size));
+            header('Content-Length: ' . ($last - $first + 1));
+            $handle = fopen($file, 'rb');
+            fseek($handle, $first);
+            echo fread($handle, $last - $first + 1);
+            fclose($handle);
+
+            return true;
+        }
+        header('Content-Length: ' . $size);
+        readfile($file);
+
+        return true;
+    }
+
     return false;
 }
 

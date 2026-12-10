@@ -9,17 +9,30 @@
                 {Form->field name='category'}
                 {Form->field name='description'}
 
+                {* Shown by junta-aberta.js only when the browser has geolocation. *}
+                {capture name='geolocation'}
+                    <div data-geolocation hidden>
+                        <button type="button" class="button button-secondary" data-geolocation-button>Usar a minha localização</button>
+                        <p class="mt-8 text-s-regular text-neutral-800" data-geolocation-status role="status" aria-live="polite"></p>
+                    </div>
+                {/capture}
                 <div class="flex flex-col gap-24">
+                    {* With the freguesia's map: the phone's location and the
+                       pin come first, and write the nearest street in the
+                       address; without it (or without JavaScript), the address
+                       and then the phone's location. *}
+                    {if $street_map}
+                    {$smarty.capture.geolocation nofilter}
+                    {include file='shared/_street_map.tpl'}
+                    {/if}
                     {Form->field name='address'}
                     {Form->field name='landmark'}
                     {Form->field name='latitude'}
                     {Form->field name='longitude'}
                     {Form->field name='location_accuracy'}
-                    {* Shown by junta-aberta.js only when the browser has geolocation. *}
-                    <div data-geolocation hidden>
-                        <button type="button" class="button button-secondary" data-geolocation-button>Usar a minha localização</button>
-                        <p class="mt-8 text-s-regular text-neutral-800" data-geolocation-status role="status" aria-live="polite"></p>
-                    </div>
+                    {if !$street_map}
+                    {$smarty.capture.geolocation nofilter}
+                    {/if}
                 </div>
 
                 {Form->field name='photos'}

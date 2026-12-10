@@ -25,9 +25,10 @@
 
 /*
  * "Usar a minha localização" (issue form): the browser's geolocation fills the
- * hidden latitude, longitude and accuracy fields of the same form. No map is
- * loaded (no third-party resources); the junta gets a link to the point. The
- * button only shows when the browser has geolocation.
+ * hidden latitude, longitude and accuracy fields of the same form, and tells
+ * the freguesia's map, when there is one (event junta:location on the form,
+ * heard by public/js/street-map.js, which puts the pin there). The junta gets
+ * a link to the point. The button only shows when the browser has geolocation.
  */
 (function () {
     'use strict';
@@ -71,10 +72,13 @@
                 accuracy.value = Math.round(position.coords.accuracy);
                 status.textContent = describe(position.coords.accuracy);
                 button.disabled = false;
+                form.dispatchEvent(new CustomEvent('junta:location', {
+                    detail: { latitude: position.coords.latitude, longitude: position.coords.longitude, accuracy: position.coords.accuracy },
+                }));
             }, function (error) {
                 status.textContent = error.code === 1
-                    ? 'Sem autorização para usar a localização. Pode escrever o local no campo acima.'
-                    : 'Não foi possível obter a localização. Escreva o local no campo acima.';
+                    ? 'Sem autorização para usar a localização. Pode escrever o local no campo «Onde é?».'
+                    : 'Não foi possível obter a localização. Escreva o local no campo «Onde é?».';
                 button.disabled = false;
             }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
         });
