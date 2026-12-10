@@ -131,7 +131,7 @@ class News extends App {
         ]);
         $this->_openGraph([
             'type' => 'article',
-            'image' => OpenGraph::image($item->image_path, $item->image_width ? (int)$item->image_width : null, $item->image_height ? (int)$item->image_height : null, (string)($item->image_alt ?: $item->title)),
+            'image' => OpenGraph::photo($item->cover(), (string)$item->title),
             // Stored in UTC.
             'published_time' => $item->published_at instanceof DateTimeInterface ? $item->published_at : ($item->published_at ? new DateTimeImmutable((string)$item->published_at, new DateTimeZone('UTC')) : null),
         ]);

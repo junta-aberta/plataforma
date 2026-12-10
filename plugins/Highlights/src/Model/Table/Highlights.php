@@ -7,16 +7,29 @@
 
 namespace Highlights\Model\Table;
 
+use App\Core\Files\Photos;
 use App\Core\Tenancy\TenantScopedTable;
 use Nata\ORM\Query;
 
 /**
  * Highlights of the home page: table highlights (domain table, scoped by tenant).
+ * The photo of a highlight is the association 'Photos' (App\Core\Files\Photos).
  */
 class Highlights extends TenantScopedTable {
 
 /**
- * Published highlights, in their order.
+ * The photo of a highlight (App\Core\Files\Photos).
+ *
+ * @param array $config Table configuration.
+ * @return void
+ */
+    public function initialize($config) {
+        parent::initialize($config);
+        Photos::associate($this);
+    }
+
+/**
+ * Published highlights, in their order, with their photos.
  *
  * @param \Nata\ORM\Query $query Query.
  * @param array $options Options.
@@ -25,6 +38,7 @@ class Highlights extends TenantScopedTable {
     public function findPublished(Query $query, array $options): Query {
         return $query
             ->where(['Highlights.published' => 1])
+            ->contain([Photos::ASSOCIATION])
             ->order(['Highlights.position' => 'ASC', 'Highlights.id' => 'ASC']);
     }
 

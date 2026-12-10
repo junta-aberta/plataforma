@@ -23,10 +23,11 @@
             {if $item->acquisition_value !== null}<dt class="font-semibold">Valor de aquisição</dt><dd>{$item->acquisition_value|number_format:2:',':' '} €</dd>{/if}
             {if $item->legacy_code}<dt class="font-semibold">Código anterior</dt><dd>{$item->legacy_code|escape}</dd>{/if}
         </dl>
-        {if $item->image_path}<div>{Images->img row=$item sizes='(min-width: 1280px) 600px, 100vw' class='w-full rounded'}</div>{/if}
+        {if $item->cover()}<div>{Images->img of=$item title=$item->name sizes='(min-width: 1280px) 600px, 100vw' class='w-full rounded'}</div>{/if}
     </div>
     {if $item->description}<div class="mt-24 max-w-prose text-m-regular">{Content->paragraphs text=$item->description}</div>{/if}
     {if $item->notes}<div class="mt-16 max-w-prose text-m-regular text-neutral-800">{Content->paragraphs text=$item->notes}</div>{/if}
+    {include file='shared/_gallery.tpl' photos=$item->galleryPhotos() title=$item->name}
 
     <section aria-labelledby="inventory-history" class="mt-48">
         <div class="flex flex-wrap items-center justify-between gap-16">

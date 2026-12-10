@@ -7,9 +7,11 @@
 
 namespace App\Core\Content;
 
+use App\Core\Files\FileStorage;
 use App\Core\Files\ResponsiveImages;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use DateTimeInterface;
+use Nata\ORM\Entity;
 
 /**
  * Open Graph (and the matching Twitter card) of a public page: what Facebook,
@@ -58,6 +60,22 @@ class OpenGraph {
     }
 
 /**
+ * The image of a page from a photo of its content (App\Core\Files\Photos):
+ * the cover, described by its description or, without one, by the title.
+ *
+ * @param \Nata\ORM\Entity|null $photo Photo (null: none).
+ * @param string $title Title of the content.
+ * @return array|null See image().
+ */
+    public static function photo(?Entity $photo, string $title): ?array {
+        if ($photo === null) {
+            return null;
+        }
+
+        return self::image((string)$photo->path, $photo->width ? (int)$photo->width : null, $photo->height ? (int)$photo->height : null, trim((string)$photo->description) ?: $title);
+    }
+
+/**
  * The tags of a page, in order, as [attribute, property, content]: the
  * attribute of the meta is "name" for twitter:*, "property" for the others.
  *
@@ -87,7 +105,7 @@ class OpenGraph {
             $tags[] = ['og:description', $description];
         }
         if ($image !== null) {
-            $tags[] = ['og:image', 'https://' . $tenant->domain . '/' . ltrim($image['path'], '/')];
+            $tags[] = ['og:image', FileStorage::absoluteUrl($image['path'], 'https://' . $tenant->domain)];
             if ($image['width'] && $image['height']) {
                 $tags[] = ['og:image:width', (string)$image['width']];
                 $tags[] = ['og:image:height', (string)$image['height']];

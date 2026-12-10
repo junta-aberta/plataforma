@@ -3,7 +3,7 @@
     <p class="text-s-regular"><a href="/dar-e-receber">← Dar e receber</a></p>
     <div class="mt-16 grid gap-48 md:grid-cols-2">
         <div>
-            {if $item->image_path}{Images->img row=$item sizes='(min-width: 768px) 50vw, 100vw' class='w-full rounded' decorative=true}{/if}
+            {if $item->cover()}{Images->img of=$item sizes='(min-width: 768px) 50vw, 100vw' class='w-full rounded' decorative=true}{/if}
         </div>
         <div class="max-w-prose">
             <h1 class="text-2xl-bold text-neutral-900">{$item->title|escape}</h1>

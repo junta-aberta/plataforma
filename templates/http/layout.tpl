@@ -55,8 +55,8 @@
         {* The icon of the freguesia (its coat of arms); the symbol of the
            platform only when the freguesia has none. *}
         {if $tenant->coat_of_arms_path}
-        <link rel="icon" href="/{$tenant->coat_of_arms_path|escape}">
-        <link rel="apple-touch-icon" href="/{$tenant->coat_of_arms_path|escape}">
+        <link rel="icon" href="{Images->url path=$tenant->coat_of_arms_path}">
+        <link rel="apple-touch-icon" href="{Images->url path=$tenant->coat_of_arms_path}">
         {else}
         {include file='shared/_platform_icons.tpl'}
         {/if}
@@ -86,7 +86,7 @@
             <div class="content site-header-row">
                 <a href="/" class="site-brand"{if $is_home} aria-current="page"{/if}>
                     {if $tenant->coat_of_arms_path}
-                    <img src="/{$tenant->coat_of_arms_path|escape}" alt="" width="48" height="56" class="site-brand-arms">
+                    <img src="{Images->url path=$tenant->coat_of_arms_path}" alt="" width="48" height="56" class="site-brand-arms">
                     {/if}
                     <span class="site-brand-text">
                         <span class="site-brand-name">{$tenant->name|escape}</span>

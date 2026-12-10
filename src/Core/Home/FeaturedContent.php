@@ -18,8 +18,7 @@ use Closure;
  * module registers a provider in its bootstrap (`FeaturedContent::register()`)
  * that returns null (nothing marked) or the entry: `title`, `url`, optionally
  * `label` (the kicker, e.g. "Notícia") and `subtitle` (one sentence), and
- * `row`, the row with the image columns of the contents (image_path,
- * image_alt, ...; App\Core\Files\HasImageTrait), for the image. The first
+ * `row`, the content (with App\Core\Files\HasPhotosTrait), for its cover. The first
  * provider of an enabled feature that returns an entry wins, by position.
  */
 class FeaturedContent {

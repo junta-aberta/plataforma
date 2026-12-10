@@ -8,6 +8,7 @@
 namespace App\Controller;
 
 use App\Core\Features\Features;
+use App\Core\Files\FileStorage;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use App\Core\Tenancy\TenantContext;
 use App\Core\Theme\AppIcons;
@@ -178,7 +179,7 @@ class WebApp extends App {
             $files[] = '/fonts/noto-sans/' . basename($font);
         }
         if ((string)$tenant->coat_of_arms_path !== '') {
-            $files[] = '/' . $tenant->coat_of_arms_path;
+            $files[] = FileStorage::url((string)$tenant->coat_of_arms_path);
         }
 
         return $files;

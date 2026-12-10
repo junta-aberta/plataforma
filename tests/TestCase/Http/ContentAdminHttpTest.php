@@ -10,6 +10,8 @@ namespace TestCase\Http;
 use App\Command\App as ConsoleCommand;
 use App\Core\Auth\Actor;
 use App\Core\Auth\Roles;
+use App\Core\Files\FileStorage;
+use App\Core\Files\Photos;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
@@ -193,6 +195,33 @@ class ContentAdminHttpTest extends HttpTestCase {
         $this->assertSame(303, $this->statusCode());
         $this->get(self::HOST, '/paginas/a-freguesia');
         $this->assertSame(404, $this->statusCode());
+    }
+
+/**
+ * The photos of a page (App\Core\Files\Photos), sent without JavaScript: the
+ * first is the cover, large at the top and in the share (og:image); the
+ * other is the gallery, a link to the photo for the lightbox. Deleting the
+ * page deletes them.
+ *
+ * @return void
+ */
+    public function testPagePhotos(): void {
+        $png = ['name' => 'foto.png', 'type' => 'image/png', 'content' => base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==')];
+        $this->get(self::HOST, '/gestao/paginas/nova');
+        $this->postMultipart(self::HOST, '/gestao/paginas/nova', ['_photos_without_js' => ['photos' => '1'], 'page__main' => ['title' => 'O Largo', 'body' => 'História.', 'published' => '1', 'image_focus' => '50-50']], ['photos' => [$png, $png]]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $page = $this->_first('Pages.Pages');
+        [$cover, $other] = $this->withTenant($this->_tenant, fn () => Photos::of($page));
+
+        $this->get(self::HOST, '/paginas/o-largo');
+        $this->assertStringContainsString('class="news-hero-image"', $this->body());
+        $this->assertStringContainsString('<meta property="og:image" content="https://' . self::HOST . '/' . $cover->path . '">', $this->body());
+        $this->assertStringContainsString('<a href="/' . $other->path . '" class="photo-gallery-link" data-gallery-item data-caption="Fotografia 2 de O Largo">', $this->body());
+
+        $this->post(self::HOST, '/gestao/paginas/' . $page->id . '/apagar');
+        $this->assertSame(303, $this->statusCode());
+        $this->assertSame([], $this->withTenant($this->_tenant, fn () => Photos::of($page)));
+        $this->assertFileDoesNotExist(FileStorage::publicDir() . $cover->path);
     }
 
 /**

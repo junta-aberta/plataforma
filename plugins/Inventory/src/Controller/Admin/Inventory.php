@@ -9,9 +9,10 @@ namespace Inventory\Controller\Admin;
 
 use App\Controller\Admin\App;
 use App\Controller\Admin\Traits\ManagesContent;
-use App\Controller\Admin\Traits\ManagesImage;
+use App\Controller\Admin\Traits\ManagesPhotos;
 use App\Core\Calendar\BusinessDays;
 use App\Core\Content\Sequence;
+use App\Core\Files\Photos;
 use App\Core\Mail\TenantMail;
 use App\Core\Search\SearchProviders;
 use chillerlan\QRCode\QRCode;
@@ -29,14 +30,14 @@ use NotFoundException;
 
 /**
  * Inventory and registry of the freguesia's assets (/gestao/inventario): the
- * list with filters and the maintenance due soon, each asset with its photo,
+ * list with filters and the maintenance due soon, each asset with its photos,
  * history and QR label, and the export for the accounting software. Only the
  * operational side: no valuation nor depreciation.
  */
 class Inventory extends App {
 
     use ManagesContent;
-    use ManagesImage;
+    use ManagesPhotos;
 
 /**
  * Columns of the export (CSV), in order: column => header.
@@ -113,8 +114,6 @@ class Inventory extends App {
  * @return mixed
  */
     public function add() {
-        $this->_setImageVars(null, 'aparecer em grande');
-
         return $this->_contentEdit(null);
     }
 
@@ -125,8 +124,6 @@ class Inventory extends App {
  * @return mixed
  */
     public function edit($id = null) {
-        $this->_setImageVars($this->_contentRow(TableRegistry::get('Inventory.InventoryItems'), (int)$id), 'aparecer em grande');
-
         return $this->_contentEdit((int)$id);
     }
 
@@ -297,34 +294,34 @@ class Inventory extends App {
     }
 
 /**
- * The image fields (ManagesImage).
+ * The photos and the point of interest of the cover (ManagesPhotos).
  *
  * @param \Nata\ORM\Entity $entity Asset.
  * @return void
  */
     protected function _beforeContentForm(Entity $entity): void {
-        $this->_imageForm($entity);
+        $this->_photosPrepare($entity);
     }
 
 /**
- * The box of the image says when a new one replaces the current one.
+ * The photos field without JavaScript, and the warning about the cover's size.
  *
  * @param \Nata\Form\Form $form Form.
  * @param \Nata\ORM\Entity $entity Asset.
  * @return void
  */
     protected function _contentFormReady(Form $form, Entity $entity): void {
-        $this->_imageFormReady($form, $entity->isNew() ? null : $entity);
+        $this->_photosFormReady($form, $entity, 'aparecer em grande');
     }
 
 /**
- * Category, value and write-off, besides the image.
+ * Category, value and write-off, besides the photos.
  *
  * @param \Nata\ORM\Entity $entity Asset.
  * @return array<string, string>
  */
     protected function _contentErrors(Entity $entity): array {
-        $errors = $this->_imageErrors($entity, $this->_contentForm);
+        $errors = $this->_photosErrors($entity, $this->_contentForm, Photos::MAX);
         if (!isset(InventoryItems::CATEGORIES[(string)$entity->get('category')])) {
             $errors['category'] = 'Escolha a categoria.';
         }
@@ -347,8 +344,7 @@ class Inventory extends App {
     }
 
 /**
- * The number of a new asset, empty values as null, the value as a decimal,
- * the image.
+ * The number of a new asset, empty values as null, the value as a decimal.
  *
  * @param \Nata\ORM\Entity $entity Asset.
  * @param \Nata\ORM\Table $table Table.
@@ -367,17 +363,17 @@ class Inventory extends App {
         }
         $value = str_replace([' ', '€', ','], ['', '', '.'], trim((string)$entity->get('acquisition_value')));
         $entity->set('acquisition_value', $value === '' ? null : number_format((float)$value, 2, '.', ''));
-        $this->_imageBeforeSave($entity, 'inventory');
+        $this->_photosBeforeSave($entity);
     }
 
 /**
- * After saving: the replaced image goes.
+ * After saving: the photos (new, kept, removed).
  *
  * @param \Nata\ORM\Entity $entity Asset.
  * @return void
  */
     protected function _afterContentSave(Entity $entity): void {
-        $this->_imageAfterSave();
+        $this->_photosAfterSave($entity, 'inventory');
     }
 
 /**
@@ -391,13 +387,13 @@ class Inventory extends App {
     }
 
 /**
- * After deleting: the image goes (the history goes with the row).
+ * After deleting: the photos go (the history goes with the row).
  *
  * @param \Nata\ORM\Entity $entity Asset.
  * @return void
  */
     protected function _afterContentDelete(Entity $entity): void {
-        $this->_imageAfterDelete($entity);
+        $this->_photosAfterDelete($entity);
     }
 
 /**

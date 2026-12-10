@@ -13,6 +13,7 @@ use App\Core\Tenancy\Model\Entity\Tenant;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use Nata\ORM\Entity;
 use XMLWriter;
 
 /**
@@ -82,10 +83,11 @@ class NewsFeed {
             if ($item->category_id && isset($categories[(int)$item->category_id])) {
                 $writer->writeElement('category', $categories[(int)$item->category_id]);
             }
-            $image = self::_image((string)$item->image_path);
+            $cover = $item->cover();
+            $image = self::_image($cover);
             if ($image !== null) {
                 $writer->startElement('enclosure');
-                $writer->writeAttribute('url', $base . '/' . $item->image_path);
+                $writer->writeAttribute('url', FileStorage::absoluteUrl((string)$cover->path, $base));
                 $writer->writeAttribute('length', (string)$image['length']);
                 $writer->writeAttribute('type', $image['type']);
                 $writer->endElement();
@@ -136,19 +138,18 @@ class NewsFeed {
     }
 
 /**
- * Size and type of a public image, null when there is none.
+ * Size and type of the cover of a news item, null when there is none.
  *
- * @param string $path Path relative to public/.
+ * @param \Nata\ORM\Entity|null $cover Cover (App\Core\Files\Photos).
  * @return array{length: int, type: string}|null
  */
-    private static function _image(string $path): ?array {
-        $type = self::IMAGE_TYPES[strtolower(pathinfo($path, PATHINFO_EXTENSION))] ?? null;
-        $file = FileStorage::publicDir() . str_replace('/', DS, $path);
-        if ($path === '' || $type === null || !is_file($file)) {
+    private static function _image(?Entity $cover): ?array {
+        $type = $cover === null ? null : (self::IMAGE_TYPES[strtolower(pathinfo((string)$cover->path, PATHINFO_EXTENSION))] ?? null);
+        if ($type === null) {
             return null;
         }
 
-        return ['length' => (int)filesize($file), 'type' => $type];
+        return ['length' => (int)$cover->size, 'type' => $type];
     }
 
 }

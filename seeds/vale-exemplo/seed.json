@@ -94,12 +94,9 @@
                 "body": "<p>O novo parque infantil do Largo da Feira abre ao público no sábado de manhã, depois de três meses de obra. Substitui os equipamentos antigos, que já não cumpriam as regras de segurança.</p><p>O espaço tem um escorrega, baloiços, um deles adaptado a crianças com mobilidade reduzida, e piso amortecedor em toda a área de jogo. Foram plantadas quatro árvores e instalados bancos e um bebedouro.</p><p>A obra foi paga pelo orçamento da junta, com o apoio da câmara municipal. Pedimos a todos que ajudem a manter o parque limpo e que comuniquem qualquer avaria em Ocorrências.</p>",
                 "status": "published",
                 "published_at": "@-1 day 10:00",
-                "image_alt": "Ilustração de um parque infantil com escorrega, baloiço e piso vermelho.",
-                "public_file": {
-                    "path": "assets/parque-infantil.png",
-                    "category": "news",
-                    "column": "image_path"
-                },
+                "photos": [
+                    {"path": "assets/parque-infantil.png", "description": "Ilustração de um parque infantil com escorrega, baloiço e piso vermelho."}
+                ],
                 "category_slug": "obras",
                 "author_email": "presidente@vale-exemplo.example",
                 "featured": 1
@@ -121,12 +118,9 @@
                 "body": "<p>A equipa da junta concluiu a limpeza dos caminhos florestais do lugar do Outeiro, num total de sete quilómetros. Os trabalhos incluíram o corte de mato, a desobstrução das valetas e a reparação dos troços mais degradados.</p><p>Foi também limpa a faixa de gestão de combustível à volta das casas mais próximas da mancha florestal, como manda a lei.</p><p>Lembramos os proprietários de terrenos que a limpeza dos terrenos junto às habitações é da sua responsabilidade. Em caso de dúvida, contacte a junta.</p>",
                 "status": "published",
                 "published_at": "@-6 days 11:00",
-                "image_alt": "Ilustração de um caminho de terra entre pinheiros e colinas.",
-                "public_file": {
-                    "path": "assets/caminho-florestal.png",
-                    "category": "news",
-                    "column": "image_path"
-                },
+                "photos": [
+                    {"path": "assets/caminho-florestal.png", "description": "Ilustração de um caminho de terra entre pinheiros e colinas."}
+                ],
                 "category_slug": "ambiente",
                 "author_email": "presidente@vale-exemplo.example"
             },
@@ -147,12 +141,9 @@
                 "body": "<p>O jardim do Largo da Junta já está aberto, depois da requalificação feita durante o outono. Foram plantadas doze árvores de espécies autóctones, como o carvalho-alvarinho e o medronheiro.</p><p>Parte da relva deu lugar a canteiros com plantas que precisam de pouca água, regadas por um sistema gota a gota.</p><p>Os bancos foram restaurados e há um novo bebedouro junto à entrada.</p>",
                 "status": "published",
                 "published_at": "@-14 days 10:00",
-                "image_alt": "Ilustração de um jardim com quatro árvores sobre a relva.",
-                "public_file": {
-                    "path": "assets/jardim.png",
-                    "category": "news",
-                    "column": "image_path"
-                },
+                "photos": [
+                    {"path": "assets/jardim.png", "description": "Ilustração de um jardim com quatro árvores sobre a relva."}
+                ],
                 "category_slug": "obras",
                 "author_email": "presidente@vale-exemplo.example"
             },
@@ -1291,12 +1282,9 @@
                 "link_url": "/avisos",
                 "position": 1,
                 "featured": 1,
-                "image_alt": "Ilustração de uma rua em obras, com passeio novo, candeeiros e um cone.",
-                "public_file": {
-                    "path": "assets/obras-rua.png",
-                    "category": "highlights",
-                    "column": "image_path"
-                }
+                "photos": [
+                    {"path": "assets/obras-rua.png", "description": "Ilustração de uma rua em obras, com passeio novo, candeeiros e um cone."}
+                ]
             },
             {
                 "title": "Feira de Natal com presépio ao vivo no Largo da Feira",
@@ -1304,12 +1292,9 @@
                 "subtitle": "Artesanato, doces da época e o rancho folclórico.",
                 "link_url": "/agenda",
                 "position": 2,
-                "image_alt": "Ilustração de bancas de feira com toldos às riscas e luzes de Natal.",
-                "public_file": {
-                    "path": "assets/feira-natal.png",
-                    "category": "highlights",
-                    "column": "image_path"
-                }
+                "photos": [
+                    {"path": "assets/feira-natal.png", "description": "Ilustração de bancas de feira com toldos às riscas e luzes de Natal."}
+                ]
             },
             {
                 "title": "Atestados e declarações pela internet",
@@ -1994,7 +1979,6 @@
         "giveaway_items": [
             {
                 "user_email": "ana.fregues@exemplo.example",
-                "image_decorative": 1,
                 "title": "Berço de madeira com colchão",
                 "category": "children",
                 "description": "Berço de pinho, desmontável, com o colchão (lavado). Os filhos já cresceram.\n\nÉ preciso vir buscar de carro.",
@@ -2004,7 +1988,6 @@
             },
             {
                 "user_email": "ana.fregues@exemplo.example",
-                "image_decorative": 1,
                 "title": "Vasos de barro e terra para plantar",
                 "category": "garden",
                 "description": "Seis vasos de barro de vários tamanhos e dois sacos de terra por abrir.",
@@ -2014,7 +1997,6 @@
             },
             {
                 "user_email": "ana.fregues@exemplo.example",
-                "image_decorative": 1,
                 "title": "Livros escolares do 5.º ano",
                 "category": "books",
                 "description": "Manuais de Português, Matemática e Ciências do 5.º ano, em bom estado, sem nada escrito.",

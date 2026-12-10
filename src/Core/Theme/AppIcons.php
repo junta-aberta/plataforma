@@ -77,27 +77,29 @@ class AppIcons {
  */
     public static function forTenant(Tenant $tenant): array {
         $path = (string)$tenant->coat_of_arms_path;
-        if ($path === '' || !is_file(self::_file($path))) {
+        if ($path === '' || !FileStorage::exists($path, FileStorage::PUBLIC)) {
             return self::PLATFORM_ICONS;
         }
         if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'svg') {
-            return [['src' => '/' . $path, 'sizes' => 'any', 'type' => 'image/svg+xml']];
+            return [['src' => FileStorage::url($path), 'sizes' => 'any', 'type' => 'image/svg+xml']];
         }
         $icons = [];
         foreach (self::SIZES as $size) {
             $iconPath = self::iconPath($path, 'app', $size);
             if (self::_make($path, $iconPath, $size, self::FILL)) {
-                $icons[] = ['src' => '/' . $iconPath, 'sizes' => $size . 'x' . $size, 'type' => 'image/png', 'purpose' => 'any'];
+                $icons[] = ['src' => FileStorage::url($iconPath), 'sizes' => $size . 'x' . $size, 'type' => 'image/png', 'purpose' => 'any'];
             }
         }
         $maskablePath = self::iconPath($path, 'maskable', self::MASKABLE_SIZE);
         if (self::_make($path, $maskablePath, self::MASKABLE_SIZE, self::MASKABLE_FILL)) {
             $size = self::MASKABLE_SIZE . 'x' . self::MASKABLE_SIZE;
-            $icons[] = ['src' => '/' . $maskablePath, 'sizes' => $size, 'type' => 'image/png', 'purpose' => 'maskable'];
+            $icons[] = ['src' => FileStorage::url($maskablePath), 'sizes' => $size, 'type' => 'image/png', 'purpose' => 'maskable'];
         }
 
         // An image GD cannot read: the coat of arms as it is.
-        return $icons !== [] ? $icons : [['src' => '/' . $path, 'sizes' => 'any', 'type' => (string)(@getimagesize(self::_file($path))['mime'] ?? 'image/png')]];
+        $coatOfArms = FileStorage::localPath($path, FileStorage::PUBLIC);
+
+        return $icons !== [] ? $icons : [['src' => FileStorage::url($path), 'sizes' => 'any', 'type' => (string)(($coatOfArms !== null ? @getimagesize($coatOfArms) : false)['mime'] ?? 'image/png')]];
     }
 
 /**
@@ -126,11 +128,10 @@ class AppIcons {
  * @return bool Whether the icon exists.
  */
     private static function _make(string $source, string $target, int $size, float $fill): bool {
-        $targetFile = self::_file($target);
-        if (is_file($targetFile)) {
+        if (FileStorage::exists($target, FileStorage::PUBLIC)) {
             return true;
         }
-        $image = @imagecreatefromstring((string)file_get_contents(self::_file($source)));
+        $image = @imagecreatefromstring((string)FileStorage::readKey($source, FileStorage::PUBLIC));
         if (!$image instanceof GdImage) {
             return false;
         }
@@ -156,23 +157,15 @@ class AppIcons {
             $height
         );
 
-        // Written aside and renamed: a request at the same time never reads half an icon.
-        $temporary = $targetFile . '.' . bin2hex(random_bytes(4)) . '.tmp';
-        if (!imagepng($icon, $temporary, 8)) {
+        ob_start();
+        $encoded = imagepng($icon, null, 8);
+        $contents = (string)ob_get_clean();
+        if (!$encoded || $contents === '') {
             return false;
         }
+        FileStorage::putKey($contents, $target, FileStorage::PUBLIC, 'image/png');
 
-        return rename($temporary, $targetFile);
-    }
-
-/**
- * Absolute path of a public file.
- *
- * @param string $path Path relative to public/.
- * @return string
- */
-    private static function _file(string $path): string {
-        return FileStorage::publicDir() . str_replace('/', DS, $path);
+        return true;
     }
 
 }

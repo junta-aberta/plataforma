@@ -159,6 +159,17 @@ O comando lê o limite da API do OpenStreetMap e só a parte necessária da buil
 
 O Apache serve os `.pmtiles` com pedidos Range (é o comportamento normal de um ficheiro estático); o `public/.htaccess` dá-lhes o tipo, nunca os comprime (a compressão estragaria os Range) e serve os `.mjs` como JavaScript. Se a Cloudflare estiver à frente, não pode haver regras que transformem os `.pmtiles`.
 
+## Ficheiros num armazenamento de objetos (opcional)
+
+Por omissão, os ficheiros das freguesias ficam no disco do servidor (`storage/tenants/` e `public/tenants/`). Podem ir para um armazenamento de objetos compatível com S3 (Cloudflare R2, Hetzner, DigitalOcean Spaces, Amazon S3): cada ficheiro guarda o store (`public` ou `private`) e a chave, e tudo passa pelos stores do NataPHP.
+
+1. `composer require aws/aws-sdk-php` (os adaptadores do NataPHP precisam dele).
+2. Dois buckets: um público, com um domínio público (`FILES_PUBLIC_HOST`, por exemplo `https://ficheiros.junta-aberta.pt`), e um privado, sem acesso público.
+3. No `.env`, `FILES_STORE_ADAPTER` e as outras variáveis `FILES_*` do `.env.example`.
+4. Copiar os ficheiros que já existem com as mesmas chaves: o conteúdo de `public/` que está em `tenants/` para o bucket público (chaves `tenants/<id>/…`) e o de `storage/tenants/` para o privado (chaves `<id>/…`).
+
+Os ficheiros privados continuam a passar por `/ficheiros/<uuid>`, que verifica a permissão e redireciona para um endereço assinado válido por 5 minutos (`Files.signedUrlExpires`). Continuam no disco: os envios temporários dos formulários (`storage/tenants/<id>/uploads/tmp/`) as imagens do texto das notícias e os mosaicos do mapa (`public/tenants/<id>/map/`). A reposição noturna da demonstração só limpa os ficheiros antigos no disco.
+
 ## Cópias de segurança
 
 O `/etc/cron.d/juntaaberta` guarda todos os dias, em `var/backups/` (14 dias), a base de dados (`mysqldump`) e os ficheiros das freguesias (`storage/tenants/` e `public/tenants/`). Ficam no mesmo servidor: copiá-las também para fora dele. O `.env` não entra nestas cópias (as chaves do gestor de palavras-passe substituem-no).

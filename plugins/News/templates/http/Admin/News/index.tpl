@@ -47,7 +47,7 @@
     </form>
 
     {if $state == 'lixo'}
-    <p class="admin-muted text-s-regular">As notícias ficam no lixo {$trash_days} dias e depois são apagadas de vez, com a imagem.</p>
+    <p class="admin-muted text-s-regular">As notícias ficam no lixo {$trash_days} dias e depois são apagadas de vez, com as fotografias.</p>
     {/if}
 
     {if $rows}
@@ -74,7 +74,7 @@
                         <a href="{$content_url}/{$row->id}/editar" class="admin-list-title">{$row->title|escape}</a>
                         {/if}
                         {if $row->featured} <span class="admin-tag admin-tag-scheduled">Destacada</span>{/if}
-                        {if $row->lacksImageDescription()} <span class="admin-tag admin-tag-draft">Descrição da imagem em falta</span>{/if}
+                        {if $row->lacksImageDescription()} <span class="admin-tag admin-tag-draft">Fotografia sem descrição</span>{/if}
                         <span class="admin-row-actions">
                             {if $row_state == 'trash'}
                             <button type="submit" form="{$action_form_id|escape}" formaction="{$content_url}/{$row->id}/repor" class="admin-link-button">Repor<span class="sr-only"> «{$row->title|escape}»</span></button>

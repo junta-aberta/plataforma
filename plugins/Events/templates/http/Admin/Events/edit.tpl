@@ -11,6 +11,7 @@
                 {Form->field name='starts_at'}
                 {Form->field name='ends_at'}
                 {Form->field name='description'}
+                {include file='Admin/shared/_photos_field.tpl'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>
                     <a href="{$content_url}" class="button button-secondary">Cancelar</a>

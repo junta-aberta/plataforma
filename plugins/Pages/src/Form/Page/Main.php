@@ -7,12 +7,17 @@
 
 namespace Pages\Form\Page;
 
+use App\Core\Files\Photos;
 use App\Form\App;
+use App\Form\Traits\ImageFieldsTrait;
 
 /**
- * Create and edit an institutional page (management area).
+ * Create and edit an institutional page (management area), with its photos
+ * (App\Core\Files\Photos; ManagesPhotos in the controller).
  */
 class Main extends App {
+
+    use ImageFieldsTrait;
 
 /**
  * Loads the elements.
@@ -21,8 +26,10 @@ class Main extends App {
  */
     public function initialize() {
         parent::initialize();
+        // Without JavaScript the photos go as a multipart POST.
+        $this->allowFiles(true);
 
-        $this->elements()->loadAll([
+        $this->elements()->loadAll(array_merge([
             [
                 'type' => 'text',
                 'name' => 'title',
@@ -45,7 +52,7 @@ class Main extends App {
                 'multiple' => false,
                 'required' => false,
             ],
-        ]);
+        ], $this->fieldsPhotos(Photos::MAX)));
     }
 
 }

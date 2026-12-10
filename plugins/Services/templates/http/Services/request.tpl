@@ -59,7 +59,7 @@
         {if $attachments}
         <h2 class="mt-32 text-l-bold">Documentos enviados</h2>
         <ul class="mt-16 list-disc pl-24 text-m-regular">
-            {foreach $attachments as $file}<li>{$file->original_name|escape}</li>{/foreach}
+            {foreach $attachments as $file}<li>{$file->name|escape}</li>{/foreach}
         </ul>
         {/if}
     </div>

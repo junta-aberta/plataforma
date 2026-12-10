@@ -8,7 +8,7 @@
     <legend class="text-l-bold">{if isset($image_legend)}{$image_legend|escape}{else}Imagem{/if}</legend>
     {if $current_image}
     <div class="focus-preview" data-focus-preview>
-        <img src="/{$current_image|escape}" alt="Imagem atual">
+        <img src="{Images->url path=$current_image}" alt="Imagem atual">
         <span class="focus-marker" aria-hidden="true"></span>
     </div>
     {/if}

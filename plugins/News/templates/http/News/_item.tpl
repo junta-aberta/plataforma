@@ -3,8 +3,8 @@
    decorative here (the title says what the news is about; its description is
    read on the news item's page); without one the text takes the whole row.
    Only the title is a link. *}
-<article class="news-item{if $item->image_path} news-item-with-image{/if}">
-    {Images->img row=$item sizes='(min-width: 768px) 240px, 100vw' class='news-item-image'}
+<article class="news-item{if $item->cover()} news-item-with-image{/if}">
+    {Images->img of=$item sizes='(min-width: 768px) 240px, 100vw' class='news-item-image'}
     <div>
         {if isset($category_names) && $item->category_id && isset($category_names[$item->category_id])}<p class="kicker">{$category_names[$item->category_id]|escape}</p>{/if}
         <{$heading} class="{if $heading === 'h2'}text-xl-bold{else}text-l-bold{/if}"><a href="/noticias/{$item->slug|escape}">{$item->title|escape}</a></{$heading}>

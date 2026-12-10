@@ -45,9 +45,17 @@ class Uploads {
  * Files accepted from the request ('temporary': a file of the uploads store,
  * deleted once stored).
  *
- * @var array<int, array{path: string, name: string, mime: string, extension: string, temporary: bool}>
+ * @var array<int, array{path: string, name: string, mime: string, extension: string, temporary: bool, posted: array}>
  */
     private array $_files = [];
+
+/**
+ * Files the record already has that came back in the field (their keys),
+ * with what the field posted for each (featured, position, description).
+ *
+ * @var array<string, array>
+ */
+    private array $_kept = [];
 
 /**
  * Accepted types (MIME type => extension).
@@ -134,9 +142,12 @@ class Uploads {
  * @param int $maxFiles Maximum number of files.
  * @param int $maxBytes Maximum size of each file.
  * @param array|null $files $_FILES (tests), or null for the request's.
+ * @param array<int, string> $current Keys of the files the record already has
+ *   (the photos of a content): when one comes back in the field it is kept
+ *   (kept()), counted in the maximum, and never taken for a new upload.
  * @return self
  */
-    public static function fromForm(Form $form, string $field, array $allowedTypes, int $maxFiles, int $maxBytes, ?array $files = null): self {
+    public static function fromForm(Form $form, string $field, array $allowedTypes, int $maxFiles, int $maxBytes, ?array $files = null, array $current = []): self {
         $uploads = new self($field, $allowedTypes, $maxFiles, $maxBytes, $files);
         if ($uploads->_error !== null) {
             return $uploads;
@@ -146,6 +157,16 @@ class Uploads {
             return $uploads;
         }
         foreach (self::_postedFiles($element->files()) as $posted) {
+            if (in_array((string)($posted['path'] ?? ''), $current, true)) {
+                if (count($uploads->_files) + count($uploads->_kept) >= $maxFiles) {
+                    $uploads->_error = sprintf('Pode ter no máximo %d ficheiros.', $maxFiles);
+
+                    return $uploads;
+                }
+                $uploads->_kept[(string)$posted['path']] = $posted;
+
+                continue;
+            }
             $path = FileStorage::uploadedPath((string)($posted['path'] ?? ''));
             if ($path === null || (string)($posted['store'] ?? '') !== FileStorage::uploadsStore() || !is_file($path)) {
                 $uploads->_error = 'Um dos ficheiros já não está disponível. Escolha-o de novo.';
@@ -153,12 +174,62 @@ class Uploads {
                 return $uploads;
             }
             $name = (string)($posted['name'] ?? $posted['basename'] ?? basename($path));
-            if (!$uploads->_add($path, $name, (int)filesize($path), true)) {
+            if (!$uploads->_add($path, $name, (int)filesize($path), true, $posted)) {
                 return $uploads;
             }
         }
 
         return $uploads;
+    }
+
+/**
+ * A refused field: no files, only the message.
+ *
+ * @param string $message Message (pt-PT).
+ * @return self
+ */
+    public static function failed(string $message): self {
+        $uploads = new self('', [], 0, 0, []);
+        $uploads->_error = $message;
+
+        return $uploads;
+    }
+
+/**
+ * Files the record already has that came back in the field: key => what the
+ * field posted for it (featured, position, description).
+ *
+ * @return array<string, array>
+ */
+    public function kept(): array {
+        return $this->_kept;
+    }
+
+/**
+ * The accepted new files, with what the field posted for each (featured,
+ * position, description; empty for a file of the plain file input).
+ *
+ * @return array<int, array{path: string, name: string, mime: string, extension: string, temporary: bool, posted: array}>
+ */
+    public function accepted(): array {
+        return $this->_files;
+    }
+
+/**
+ * Stores one accepted file as a public file of the current tenant (see
+ * storePublic()), with the options of FileStorage::storePublic(), and
+ * deletes the temporary upload.
+ *
+ * @param array $file An entry of accepted().
+ * @param string $category File category.
+ * @param array $options Options of FileStorage::storePublic().
+ * @return \Nata\ORM\Entity Record in files.
+ */
+    public static function storePublicFile(array $file, string $category, array $options = []): Entity {
+        $stored = FileStorage::storePublic($file['path'], pathinfo($file['name'], PATHINFO_FILENAME) . '.' . $file['extension'], $category, $file['mime'], $options);
+        self::_discard($file);
+
+        return $stored;
     }
 
 /**
@@ -186,10 +257,11 @@ class Uploads {
  * @param string $name Name given by whoever sent it.
  * @param int $size Size in bytes.
  * @param bool $temporary Whether it is a file of the uploads store.
+ * @param array $posted What the field posted for it (featured, position, description).
  * @return bool False when it is refused ($_error is set).
  */
-    private function _add(string $path, string $name, int $size, bool $temporary): bool {
-        if (count($this->_files) >= $this->_maxFiles) {
+    private function _add(string $path, string $name, int $size, bool $temporary, array $posted = []): bool {
+        if (count($this->_files) + count($this->_kept) >= $this->_maxFiles) {
             $this->_error = $this->_maxFiles === 1 ? 'Pode enviar só um ficheiro.' : sprintf('Pode enviar no máximo %d ficheiros.', $this->_maxFiles);
 
             return false;
@@ -205,7 +277,7 @@ class Uploads {
 
             return false;
         }
-        $this->_files[] = ['path' => $path, 'name' => $name, 'mime' => $mime, 'extension' => $this->_allowedTypes[$mime], 'temporary' => $temporary];
+        $this->_files[] = ['path' => $path, 'name' => $name, 'mime' => $mime, 'extension' => $this->_allowedTypes[$mime], 'temporary' => $temporary, 'posted' => $posted];
 
         return true;
     }

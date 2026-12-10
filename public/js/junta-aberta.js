@@ -206,8 +206,11 @@
         var warning = fieldset.querySelector('[data-image-size-warning]');
         var minWidth = parseInt(fieldset.getAttribute('data-large-min-width'), 10);
         var minHeight = parseInt(fieldset.getAttribute('data-large-min-height'), 10);
-        if (warning && window.URL && URL.createObjectURL) {
-            fieldset.addEventListener('nata:form:upload:change', function (event) {
+        // The photos field may be outside the box (the news editor): the events come up to the form.
+        // With a saved cover, a new photo is not the cover: no warning.
+        var source = fieldset.closest('form') || fieldset;
+        if (warning && window.URL && URL.createObjectURL && !fieldset.hasAttribute('data-has-image')) {
+            source.addEventListener('nata:form:upload:change', function (event) {
                 var type = event.detail && event.detail.type;
                 if (type !== 'added' && type !== 'removed' && type !== 'error') {
                     return;
@@ -407,9 +410,13 @@
             });
         }
         if (preview && window.URL && URL.createObjectURL) {
-            // The file sent by the uploader is previewed under the dots; removing
-            // it brings back the current image (or the empty box).
-            box.addEventListener('nata:form:upload:change', function (event) {
+            // Without a saved cover, the photo sent by the uploader is previewed
+            // under the dots (it becomes the cover); removing it brings back the
+            // empty box. The field is in the main column: the events come up to the root.
+            root.addEventListener('nata:form:upload:change', function (event) {
+                if (hasImage) {
+                    return;
+                }
                 var type = event.detail && event.detail.type;
                 if (type !== 'added' && type !== 'removed' && type !== 'error') {
                     return;
@@ -1008,4 +1015,101 @@
             // Without the service worker the site works as before.
         });
     });
+}());
+
+/*
+ * Photo gallery of a content (shared/_gallery.tpl): each photo is a link to
+ * a large copy, and here it opens in a lightbox (a native <dialog>) with the
+ * description, "Anterior"/"Seguinte" (also the arrow keys), and "Fechar"
+ * (also Escape, and a click outside the photo). Without JavaScript the link
+ * opens the photo in the browser.
+ */
+(function () {
+    'use strict';
+
+    function setUp(gallery) {
+        var links = Array.prototype.slice.call(gallery.querySelectorAll('[data-gallery-item]'));
+        if (links.length === 0 || typeof HTMLDialogElement !== 'function') {
+            return;
+        }
+        var dialog = document.createElement('dialog');
+        dialog.className = 'lightbox';
+        dialog.setAttribute('aria-label', gallery.getAttribute('data-gallery-label') || 'Fotografias');
+        dialog.innerHTML = '<figure class="lightbox-figure"><img class="lightbox-image" alt=""><figcaption class="lightbox-caption text-s-regular"></figcaption></figure>'
+            + '<p class="lightbox-count text-s-regular" aria-live="polite"></p>'
+            + '<button type="button" class="lightbox-button lightbox-previous" data-lightbox-previous>Anterior</button>'
+            + '<button type="button" class="lightbox-button lightbox-next" data-lightbox-next>Seguinte</button>'
+            + '<button type="button" class="lightbox-button lightbox-close" data-lightbox-close>Fechar</button>';
+        document.body.appendChild(dialog);
+        var image = dialog.querySelector('.lightbox-image');
+        var caption = dialog.querySelector('.lightbox-caption');
+        var count = dialog.querySelector('.lightbox-count');
+        var previous = dialog.querySelector('[data-lightbox-previous]');
+        var next = dialog.querySelector('[data-lightbox-next]');
+        var current = 0;
+        var opener = null;
+
+        function show(index) {
+            current = (index + links.length) % links.length;
+            var link = links[current];
+            var thumbnail = link.querySelector('img');
+            var text = link.getAttribute('data-caption') || (thumbnail ? thumbnail.alt : '');
+            image.src = link.href;
+            image.alt = text;
+            caption.textContent = text;
+            count.textContent = 'Fotografia ' + (current + 1) + ' de ' + links.length;
+            previous.hidden = links.length < 2;
+            next.hidden = links.length < 2;
+        }
+
+        links.forEach(function (link, index) {
+            link.addEventListener('click', function (event) {
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) {
+                    return;
+                }
+                event.preventDefault();
+                opener = link;
+                show(index);
+                dialog.showModal();
+            });
+        });
+        previous.addEventListener('click', function () {
+            show(current - 1);
+        });
+        next.addEventListener('click', function () {
+            show(current + 1);
+        });
+        dialog.querySelector('[data-lightbox-close]').addEventListener('click', function () {
+            dialog.close();
+        });
+        dialog.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowLeft') {
+                show(current - 1);
+            } else if (event.key === 'ArrowRight') {
+                show(current + 1);
+            }
+        });
+        // A click on the backdrop (the dialog itself, outside the photo and the buttons).
+        dialog.addEventListener('click', function (event) {
+            if (event.target === dialog) {
+                dialog.close();
+            }
+        });
+        dialog.addEventListener('close', function () {
+            image.removeAttribute('src');
+            if (opener) {
+                opener.focus();
+            }
+        });
+    }
+
+    function init() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-gallery]'), setUp);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
 }());

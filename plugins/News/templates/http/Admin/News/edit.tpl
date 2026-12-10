@@ -2,9 +2,9 @@
    de gestão", DesktopEditor): the title, the formatted text and the summary;
    on the side, the box "Publicar" (state, when, visibility, save a draft,
    preview, move to the trash, publish/schedule or send for review), the
-   featured image (point of interest over the preview, description or
-   "decorativa", replace, remove) and the options (featured on the home page,
-   category).
+   cover (its point of interest over the preview) and the options (featured
+   on the home page, category). The photos (the cover, the order, the
+   description of each) are a field of the main column.
 
    Each submit button says what the save does with its formaction
    (?acao=rascunho|publicar|rever); the first, invisible one, is the default of
@@ -13,7 +13,7 @@
    Action form (rendered once, outside this one).
    public/js/junta-aberta.js: the automatic save of a draft, the dates of
    "Agendar" and the label of the main button, the counter of the summary, the
-   preview of a chosen image, the description of a decorative image. *}
+   preview of a chosen photo while there is no cover. *}
 {block name='content'}
 {Form->open form='News.NewsItem/Action'}{$action_form_id = "form-`$form->id()`"}{Form->close}
 {$state = $entity->state()}
@@ -36,6 +36,7 @@
                     <div class="admin-editor-title">{Form->field name='title'}</div>
                     <div class="admin-editor-body">{Form->field name='body'}</div>
                     {Form->field name='summary'}
+                    {Form->field name='photos'}
                 </div>
 
                 <aside aria-label="Publicação e opções" class="flex flex-col gap-16">
@@ -112,24 +113,14 @@
                     </section>
 
                     <section class="admin-box" aria-labelledby="news-image-title" data-image-field data-large-min-width="{$image_large_min.width}" data-large-min-height="{$image_large_min.height}"{if $current_image} data-has-image{/if}>
-                        <h2 id="news-image-title" class="admin-box-title">Imagem de destaque</h2>
+                        <h2 id="news-image-title" class="admin-box-title">Capa</h2>
                         <div class="admin-box-body flex flex-col gap-16">
                             {Form->field name='image_focus'}
                             <p id="news-image-focus-help" class="field-description" data-focus-help{if !$current_image} hidden{/if}>Escolha o ponto de interesse: é a parte que nunca fica cortada nas listas e no telemóvel. Agora: <strong class="text-neutral-900" data-focus-current>{$focus_label|escape}</strong>.</p>
+                            {if !$current_image}<p class="field-description" data-focus-empty>A capa é a fotografia marcada como capa em «Fotografias» (sem nenhuma marcada, a primeira).</p>{/if}
                             {if $image_warning}<p class="field-warning">{$image_warning|escape}</p>{/if}
                             <p id="content-image-size" class="field-warning" data-image-size-warning aria-live="polite" hidden></p>
-                            {Form->field name='image'}
                             <p class="field-description">Para {$image_large_use|escape}, pelo menos {$image_large_min.width} × {$image_large_min.height} píxeis, na horizontal.</p>
-                            {* Without an image, public/js/junta-aberta.js hides the description until a file is sent (without JavaScript it stays visible). *}
-                            <div class="flex flex-col gap-16" data-image-details>
-                                {Form->field name='image_alt'}
-                                {Form->field name='image_decorative'}
-                            </div>
-                            {if $current_image}
-                            <div class="admin-image-actions">
-                                {Form->field name='remove_image'}
-                            </div>
-                            {/if}
                         </div>
                     </section>
 

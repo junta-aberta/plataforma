@@ -8,6 +8,7 @@
 namespace Pages\Controller;
 
 use App\Controller\App;
+use App\Core\Content\OpenGraph;
 use Nata\ORM\TableRegistry;
 use NotFoundException;
 
@@ -55,6 +56,8 @@ class Pages extends App {
 
         $this->_title((string)$page->title);
         $this->set('page', $page);
+        // Shared on the social networks with its cover.
+        $this->_openGraph(['image' => OpenGraph::photo($page->cover(), (string)$page->title)]);
     }
 
 }

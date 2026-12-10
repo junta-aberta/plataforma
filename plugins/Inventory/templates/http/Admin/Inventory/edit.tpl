@@ -11,7 +11,7 @@
                 {Form->field name='location'}
                 {Form->field name='responsible'}
                 {Form->field name='description'}
-                {include file='Admin/shared/_image_field.tpl'}
+                {include file='Admin/shared/_photos_field.tpl'}
                 {Form->field name='brand_model'}
                 {Form->field name='serial_number'}
                 {Form->field name='acquired_on'}

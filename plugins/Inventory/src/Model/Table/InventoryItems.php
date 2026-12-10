@@ -7,13 +7,26 @@
 
 namespace Inventory\Model\Table;
 
+use App\Core\Files\Photos;
 use App\Core\Tenancy\TenantScopedTable;
 
 /**
  * The assets of the freguesia: table inventory_items (domain table, scoped by
- * tenant).
+ * tenant). The photos of an asset are the association 'Photos'
+ * (App\Core\Files\Photos).
  */
 class InventoryItems extends TenantScopedTable {
+
+/**
+ * The photos of an asset (App\Core\Files\Photos).
+ *
+ * @param array $config Table configuration.
+ * @return void
+ */
+    public function initialize($config) {
+        parent::initialize($config);
+        Photos::associate($this);
+    }
 
 /**
  * Kinds of assets: stored value => label (pt-PT). The same for every junta.

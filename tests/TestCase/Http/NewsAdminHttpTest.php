@@ -11,6 +11,7 @@ use App\Command\App as ConsoleCommand;
 use App\Core\Auth\Actor;
 use App\Core\Auth\Roles;
 use App\Core\Files\FileStorage;
+use App\Core\Files\Photos;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use DateTimeInterface;
 use Nata\ORM\Entity;
@@ -448,71 +449,93 @@ class NewsAdminHttpTest extends HttpTestCase {
     }
 
 /**
- * The optional image: refused when it is not an image; stored, replaced (the
- * old file deleted), its preview with the point of interest, decorative,
- * removed, kept in the trash and deleted with the news item.
+ * The photos (App\Core\Files\Photos): without JavaScript, a file that is not
+ * an image is refused and several photos are added (the first is the cover);
+ * the page shows the cover large and the others as a gallery for the
+ * lightbox. With the uploader, a new photo comes in, the cover changes and
+ * each photo gets its description and its place; a photo left out of the
+ * field is deleted, and so is one with "Retirar" checked without JavaScript.
+ * The photos stay in the trash and go with the news item.
  *
  * @return void
  */
-    public function testImage(): void {
-        $this->_login('funcionario@exemplo.pt');
-        $fields = ['title' => 'Com imagem', 'summary' => '', 'body' => '<p>Texto.</p>', 'image_alt' => ' Uma praça ', 'when' => 'now'];
+    public function testPhotos(): void {
+        $this->_account('executivo@exemplo.pt', Roles::EXECUTIVO);
+        $this->_login('executivo@exemplo.pt');
+        $fields = ['title' => 'Com fotografias', 'summary' => '', 'body' => '<p>Texto.</p>', 'when' => 'now', 'visibility' => 'public'];
+        $withoutJavaScript = ['_photos_without_js' => ['photos' => '1']];
 
         $this->get(self::HOST, '/gestao/noticias/nova');
         $this->assertStringContainsString('enctype="multipart/form-data"', $this->body());
-        $this->postMultipart(self::HOST, '/gestao/noticias/nova', [self::FORM => $fields], ['image' => [['name' => 'imagem.png', 'type' => 'image/png', 'content' => 'não é uma imagem']]]);
+        $this->assertStringContainsString('name="_photos_without_js[photos]" value="1"', $this->body(), 'The <noscript> says the form went without JavaScript.');
+        $this->postMultipart(self::HOST, '/gestao/noticias/nova?acao=publicar', $withoutJavaScript + [self::FORM => $fields], ['photos' => [['name' => 'imagem.png', 'type' => 'image/png', 'content' => 'não é uma imagem']]]);
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('Só são aceites ficheiros JPG, PNG ou WebP.', $this->body());
         $this->assertSame(0, $this->_count());
 
-        $this->postMultipart(self::HOST, '/gestao/noticias/nova', [self::FORM => $fields], $this->_image());
+        $this->postMultipart(self::HOST, '/gestao/noticias/nova?acao=publicar', $withoutJavaScript + [self::FORM => $fields], ['photos' => [$this->_image()['image'][0], $this->_image()['image'][0]]]);
         $this->assertSame(303, $this->statusCode(), $this->body());
-        $item = $this->_find('Com imagem');
-        $this->assertSame('Uma praça', $item->image_alt);
-        $firstImage = FileStorage::publicDir() . (string)$item->image_path;
-        $this->assertFileExists($firstImage);
-        $this->assertStringEndsWith('.png', $firstImage);
+        $item = $this->_find('Com fotografias');
+        [$first, $second] = $this->_photos($item);
+        $this->assertSame([1, 0], [(int)$first->featured, (int)$second->featured], 'The first photo is the cover.');
+        $this->assertSame([0, 1], [(int)$first->position, (int)$second->position]);
+        $this->assertSame(['News.NewsItems', 'Photos', 'public'], [$first->attached_to_model, $first->attached_to_association, $first->store]);
+        $firstFile = FileStorage::publicDir() . (string)$first->path;
+        $secondFile = FileStorage::publicDir() . (string)$second->path;
+        $this->assertFileExists($firstFile);
+        $this->assertStringEndsWith('.png', $firstFile);
+
+        $this->get(self::HOST, '/noticias/com-fotografias');
+        $this->assertStringContainsString('class="news-hero-image"', $this->body());
+        $this->assertStringContainsString('alt="Fotografia 1 de Com fotografias"', $this->body(), 'Without a description, the alt says which photo it is.');
+        $this->assertStringContainsString('data-gallery', $this->body());
+        $this->assertStringContainsString('<a href="/' . $second->path . '" class="photo-gallery-link" data-gallery-item', $this->body(), 'The other photo opens in the lightbox (or in the browser).');
 
         $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
-        $this->assertStringContainsString('<img src="/' . $item->image_path . '" alt="" class="focus-grid-image" data-focus-image>', $this->body(), 'The preview under the dots of the point of interest.');
-        $this->assertStringContainsString('Agora: <strong class="text-neutral-900" data-focus-current>ao centro</strong>', $this->body());
-        $this->assertStringContainsString('>Escolher outra imagem</span>', $this->body(), 'The uploader replaces the current image.');
-        $this->assertStringContainsString('<span>Remover</span>', $this->body());
+        $this->assertStringContainsString('<img src="/' . $first->path . '" alt="" class="focus-grid-image" data-focus-image>', $this->body(), 'The cover under the dots of the point of interest.');
+        $this->assertStringContainsString('name="_photos_remove[photos][]" value="' . $second->id . '"', $this->body(), 'Without JavaScript, each photo has "Retirar".');
 
-        // Decorative: no description needed; the point of interest is kept.
-        $this->postMultipart(self::HOST, '/gestao/noticias/' . $item->id . '/editar', [self::FORM => ['image_alt' => '', 'image_decorative' => '1', 'image_focus' => '100-0'] + $fields]);
+        // With the uploader: a third photo, the cover on the second, descriptions and order.
+        $new = $this->uploadToField(self::HOST, self::FORM . '-photos', $this->_image()['image'][0]);
+        $kept = fn (Entity $photo, array $changes) => $changes + ['id' => $photo->id, 'path' => $photo->path, 'store' => $photo->store, 'name' => $photo->name, 'mime' => $photo->mime, 'size' => $photo->size];
+        $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/editar', [self::FORM => $fields + ['image_focus' => '100-0', 'photos' => [
+            $kept($second, ['featured' => 1, 'position' => 0, 'description' => ' O largo novo ']),
+            $new + ['featured' => 0, 'position' => 1, 'description' => 'A fonte'],
+            $kept($first, ['featured' => 0, 'position' => 2, 'description' => '']),
+        ]]]);
         $this->assertSame(303, $this->statusCode(), $this->body());
-        $decorative = $this->_find('Com imagem');
-        $this->assertSame(1, (int)$decorative->image_decorative);
-        $this->assertSame([100, 0], [(int)$decorative->image_focus_x, (int)$decorative->image_focus_y]);
+        $photos = $this->_photos($item);
+        $this->assertCount(3, $photos);
+        $this->assertSame([(int)$second->id, (int)$first->id], [(int)$photos[0]->id, (int)$photos[2]->id]);
+        $this->assertSame([1, 0, 0], array_map(fn ($photo) => (int)$photo->featured, $photos));
+        $this->assertSame(['O largo novo', 'A fonte', null], array_map(fn ($photo) => $photo->description, $photos));
+        $this->assertSame(['focus_x' => 100, 'focus_y' => 0], array_intersect_key((array)(is_string($photos[0]->metadata) ? json_decode($photos[0]->metadata, true) : $photos[0]->metadata), ['focus_x' => 1, 'focus_y' => 1]), 'The point of interest of the cover.');
+        $this->assertFileDoesNotExist(FileStorage::privateDir() . $this->_tenant->id . DS . str_replace('/', DS, $new['path']), 'The temporary copy is gone.');
 
-        // The new image sent through the uploader (with JavaScript).
+        // A photo left out of the field is deleted.
         $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
-        $posted = $this->uploadToField(self::HOST, self::FORM . '-image', $this->_image()['image'][0]);
-        $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/editar', [self::FORM => $fields + ['image' => $posted]]);
+        $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/editar', [self::FORM => $fields + ['photos' => [
+            $kept($photos[0], ['featured' => 1, 'position' => 0, 'description' => 'O largo novo']),
+            $kept($photos[1], ['featured' => 0, 'position' => 1, 'description' => 'A fonte']),
+        ]]]);
         $this->assertSame(303, $this->statusCode(), $this->body());
-        $secondImage = FileStorage::publicDir() . (string)$this->_find('Com imagem')->image_path;
-        $this->assertFileDoesNotExist($firstImage, 'The replaced image is deleted.');
-        $this->assertFileExists($secondImage);
-        $this->assertFileDoesNotExist(FileStorage::privateDir() . $this->_tenant->id . DS . str_replace('/', DS, $posted['path']), 'The temporary copy is gone.');
+        $this->assertCount(2, $this->_photos($item));
+        $this->assertFileDoesNotExist($firstFile);
 
+        // Without JavaScript: "Retirar".
         $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
-        $this->postMultipart(self::HOST, '/gestao/noticias/' . $item->id . '/editar', [self::FORM => ['remove_image' => '1'] + $fields]);
+        $this->postMultipart(self::HOST, '/gestao/noticias/' . $item->id . '/editar', $withoutJavaScript + ['_photos_remove' => ['photos' => [(string)$photos[1]->id]], self::FORM => $fields]);
         $this->assertSame(303, $this->statusCode(), $this->body());
-        $removed = $this->_find('Com imagem');
-        $this->assertNull($removed->image_path);
-        $this->assertNull($removed->image_alt);
-        $this->assertFileDoesNotExist($secondImage);
+        $left = $this->_photos($item);
+        $this->assertSame([(int)$second->id], array_map(fn ($photo) => (int)$photo->id, $left));
+        $this->assertSame(1, (int)$left[0]->featured);
 
-        $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
-        $this->postMultipart(self::HOST, '/gestao/noticias/' . $item->id . '/editar', [self::FORM => $fields], $this->_image());
-        $thirdImage = FileStorage::publicDir() . (string)$this->_find('Com imagem')->image_path;
-        $this->assertFileExists($thirdImage);
         $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/lixo', [self::ACTION => ['confirm' => 1]]);
-        $this->assertFileExists($thirdImage, 'Kept in the trash.');
+        $this->assertFileExists($secondFile, 'Kept in the trash.');
         $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/apagar');
         $this->assertSame(303, $this->statusCode());
-        $this->assertFileDoesNotExist($thirdImage, 'Deleted with the news item.');
+        $this->assertFileDoesNotExist($secondFile, 'Deleted with the news item.');
+        $this->assertSame([], $this->_photos($item));
     }
 
 /**
@@ -525,17 +548,19 @@ class NewsAdminHttpTest extends HttpTestCase {
     public function testOpenGraphAndShare(): void {
         $this->_account('executivo@exemplo.pt', Roles::EXECUTIVO);
         $this->_login('executivo@exemplo.pt');
-        $fields = ['title' => 'Obras no largo', 'summary' => 'O largo fecha ao trânsito na próxima semana.', 'body' => '<p>Texto.</p>', 'image_alt' => 'O largo', 'when' => 'now', 'visibility' => 'public'];
+        $fields = ['title' => 'Obras no largo', 'summary' => 'O largo fecha ao trânsito na próxima semana.', 'body' => '<p>Texto.</p>', 'when' => 'now', 'visibility' => 'public'];
 
         $this->get(self::HOST, '/gestao/noticias/nova');
-        $this->postMultipart(self::HOST, '/gestao/noticias/nova?acao=rascunho', [self::FORM => $fields], $this->_image());
+        $this->postMultipart(self::HOST, '/gestao/noticias/nova?acao=rascunho', ['_photos_without_js' => ['photos' => '1'], self::FORM => $fields], ['photos' => $this->_image()['image']]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $item = $this->_find('Obras no largo');
         $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
         $this->assertStringNotContainsString('Partilhar no Facebook', $this->body(), 'A draft is not shared.');
 
-        $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/editar?acao=publicar', [self::FORM => $fields]);
+        $cover = $this->_photos($item)[0];
+        $this->postMultipart(self::HOST, '/gestao/noticias/' . $item->id . '/editar?acao=publicar', ['_photos_without_js' => ['photos' => '1'], self::FORM => $fields]);
         $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->withTenant($this->_tenant, fn () => TableRegistry::get('Files.Files')->save($cover->set('description', 'O largo')));
         $this->get(self::HOST, '/gestao/noticias/' . $item->id . '/editar');
         $this->assertStringContainsString('<a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2F' . self::HOST . '%2Fnoticias%2Fobras-no-largo" target="_blank" rel="noopener">Partilhar no Facebook', $this->body());
 
@@ -547,7 +572,7 @@ class NewsAdminHttpTest extends HttpTestCase {
             '<meta property="og:title" content="Obras no largo">',
             '<meta property="og:url" content="https://' . self::HOST . '/noticias/obras-no-largo">',
             '<meta property="og:description" content="O largo fecha ao trânsito na próxima semana.">',
-            '<meta property="og:image" content="https://' . self::HOST . '/' . $this->_find('Obras no largo')->image_path . '">',
+            '<meta property="og:image" content="https://' . self::HOST . '/' . $cover->path . '">',
             '<meta property="og:image:alt" content="O largo">',
             '<meta property="article:published_time" content="',
             '<meta name="twitter:card" content="',
@@ -635,6 +660,16 @@ class NewsAdminHttpTest extends HttpTestCase {
         $png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
         return ['image' => [['name' => 'imagem.png', 'type' => 'image/png', 'content' => base64_decode($png)]]];
+    }
+
+/**
+ * The photos of a news item, in order.
+ *
+ * @param \Nata\ORM\Entity $item News item.
+ * @return array<int, \Nata\ORM\Entity>
+ */
+    private function _photos(Entity $item): array {
+        return $this->withTenant($this->_tenant, fn () => Photos::of($item));
     }
 
 /**

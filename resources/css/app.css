@@ -4307,6 +4307,135 @@
     border-radius: var(--radius-8);
   }
 
+  /* Gallery of a content (shared/_gallery.tpl): the photos other than the
+     cover, as a grid of thumbnails cropped by their point of interest. */
+  .photo-gallery {
+    margin-top: var(--spacing-32);
+  }
+
+  .photo-gallery-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-8);
+    margin-top: var(--spacing-16);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .photo-gallery-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--spacing-16);
+    }
+  }
+
+  .photo-gallery-link {
+    display: block;
+    border-radius: var(--radius-8);
+  }
+
+  .photo-gallery-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-8);
+  }
+
+  .photo-gallery-link:hover .photo-gallery-image {
+    opacity: 0.9;
+  }
+
+  /* The lightbox of the gallery (public/js/junta-aberta.js): a native
+     <dialog> over a dark backdrop, the photo as large as the screen allows. */
+  .lightbox {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: var(--spacing-16);
+    border: 0;
+    background: transparent;
+    color: #fff;
+  }
+
+  .lightbox::backdrop {
+    background: rgb(0 0 0 / 0.88);
+  }
+
+  .lightbox[open] {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--spacing-8);
+    align-items: center;
+  }
+
+  .lightbox-figure {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-height: 0;
+    height: 100%;
+    margin: 0;
+  }
+
+  .lightbox-image {
+    max-width: 100%;
+    max-height: calc(100dvh - 160px);
+    object-fit: contain;
+  }
+
+  .lightbox-caption {
+    max-width: 60ch;
+    text-align: center;
+  }
+
+  .lightbox-count {
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+
+  .lightbox-button {
+    min-height: 44px;
+    padding: 0 var(--spacing-16);
+    border: 1px solid rgb(255 255 255 / 0.6);
+    border-radius: var(--radius-8);
+    background: rgb(0 0 0 / 0.4);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .lightbox-button:hover {
+    background: rgb(255 255 255 / 0.16);
+  }
+
+  .lightbox-button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .lightbox-close {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .lightbox-previous {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .lightbox-next {
+    grid-column: 3;
+    grid-row: 3;
+  }
+
   @media (min-width: 768px) {
     .news-item-with-image {
       grid-template-columns: 240px 1fr;
@@ -5828,6 +5957,29 @@ html:not(.js) .upload-field-box > .icon {
 
 .upload-field-fallback {
   margin-top: var(--spacing-8);
+}
+
+/* Without JavaScript: the photos the record has, each with "Retirar". */
+.upload-field-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.upload-field-photos li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.upload-field-photos img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 4px;
 }
 
 /* A sent file: a row with the thumbnail (images) or a file icon, the name

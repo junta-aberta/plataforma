@@ -113,7 +113,7 @@ class SeedTest extends DatabaseTestCase {
             // The demonstration shows every part of the home page, whenever it is seeded.
             $news = TableRegistry::get('News.NewsItems')->find('published')->toArray();
             $this->assertGreaterThanOrEqual(6, count($news));
-            $this->assertSame(3, count(array_filter($news, fn ($item) => (string)$item->image_path !== '' && (string)$item->image_alt !== '')));
+            $this->assertSame(3, count(array_filter($news, fn ($item) => $item->cover() !== null && (string)$item->cover()->description !== '')), 'Three news items with a described cover.');
             $large = Highlights::forHomePage(TableRegistry::get('Highlights.Highlights')->find('published')->toArray())['large'];
             $this->assertNotNull($large);
             $this->assertTrue($large->hasLargeImage(), 'The large highlight has a photo good for it.');
