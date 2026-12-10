@@ -8,8 +8,8 @@
     {foreach $items as $document}
     <li>
         {include file='shared/_icon.tpl' name='document' size=20}
-        <span><a href="/ficheiros/{$document.file->uuid|escape}">{if $kind === 'other'}{$document.file->original_name|escape}{else}{$kind_labels[$kind]}{if isset($meeting)}<span class="sr-only"> da {$meeting->titleInSentence()|escape}, {Content->date value=$meeting->starts_at}</span>{/if}{/if}</a>
-        <span class="text-s-regular text-neutral-700">({Content->fileInfo name=$document.file->original_name bytes=$document.file->size})</span></span>
+        <span><a href="/ficheiros/{$document.file->uuid|escape}">{if $kind === 'other'}{$document.file->name|escape}{else}{$kind_labels[$kind]}{if isset($meeting)}<span class="sr-only"> da {$meeting->titleInSentence()|escape}, {Content->date value=$meeting->starts_at}</span>{/if}{/if}</a>
+        <span class="text-s-regular text-neutral-700">({Content->fileInfo name=$document.file->name bytes=$document.file->size})</span></span>
     </li>
     {/foreach}
     {/foreach}

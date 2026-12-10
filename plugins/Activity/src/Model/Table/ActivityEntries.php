@@ -8,13 +8,14 @@
 namespace Activity\Model\Table;
 
 use App\Core\Calendar\BusinessDays;
+use App\Core\Files\Photos;
 use App\Core\Tenancy\TenantScopedTable;
 use DateTimeInterface;
 use Nata\ORM\Query;
 
 /**
  * Work done by the junta: table activity_entries (domain table, scoped by
- * tenant).
+ * tenant). Its photos are the association 'Photos' (App\Core\Files\Photos).
  */
 class ActivityEntries extends TenantScopedTable {
 
@@ -40,8 +41,19 @@ class ActivityEntries extends TenantScopedTable {
     public const MONTHS = [1 => 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 /**
+ * The photos of a piece of work (App\Core\Files\Photos).
+ *
+ * @param array $config Table configuration.
+ * @return void
+ */
+    public function initialize($config) {
+        parent::initialize($config);
+        Photos::associate($this);
+    }
+
+/**
  * Published entries of work already done (never a future day), the latest
- * first.
+ * first, with their photos.
  *
  * @param \Nata\ORM\Query $query Query.
  * @param array $options Options.
@@ -50,6 +62,7 @@ class ActivityEntries extends TenantScopedTable {
     public function findPublished(Query $query, array $options): Query {
         return $query
             ->where(['ActivityEntries.published' => 1, 'ActivityEntries.done_on <=' => BusinessDays::today()])
+            ->contain([Photos::ASSOCIATION])
             ->order(['ActivityEntries.done_on' => 'DESC', 'ActivityEntries.id' => 'DESC']);
     }
 

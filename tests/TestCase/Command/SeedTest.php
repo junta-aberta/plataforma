@@ -118,7 +118,7 @@ class SeedTest extends DatabaseTestCase {
             $this->assertCount(7, $activity);
             $this->assertEqualsCanonicalizing(['cleaning', 'events', 'support', 'works'], array_values(array_unique(array_map(fn ($entry) => (string)$entry->category, $activity))));
             $this->assertGreaterThanOrEqual(2, count(array_unique(array_map(fn ($entry) => $entry->month(), $activity))));
-            $this->assertCount(3, array_filter($activity, fn ($entry) => (string)$entry->image_path !== '' && (string)$entry->image_alt !== ''));
+            $this->assertCount(3, array_filter($activity, fn ($entry) => $entry->cover() !== null && !$entry->lacksImageDescription()));
             $this->assertSame(6, TableRegistry::get('Directory.DirectoryEntries')->find('published')->andWhere(['DirectoryEntries.on_home' => 1, 'DirectoryEntries.category !=' => 'public_services'])->count(), 'Useful contacts.');
             $this->assertSame(5, TableRegistry::get('Directory.DirectoryEntries')->find('published')->andWhere(['DirectoryEntries.on_home' => 1, 'DirectoryEntries.category' => 'public_services'])->count(), 'Public services online.');
             $this->assertSame(3, TableRegistry::get('Directory.DirectoryEntries')->find('published')->andWhere(['DirectoryEntries.category' => 'business'])->count(), 'Local businesses.');

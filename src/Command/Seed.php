@@ -82,6 +82,7 @@ class Seed extends App {
         'giveaway_items' => 'giveaways',
         'inventory_items' => 'inventory',
         'gallery_albums' => 'gallery',
+        'activity_entries' => 'activity',
     ];
 
 /**

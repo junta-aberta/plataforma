@@ -182,9 +182,9 @@ class Meetings extends App {
             $current = $documents[$kind][0]['file'] ?? null;
             if ($current !== null) {
                 $form->currentUpload($kind, [
-                    'name' => (string)$current->original_name,
+                    'name' => (string)$current->name,
                     'url' => '/ficheiros/' . $current->uuid,
-                    'info' => strtoupper((string)pathinfo((string)$current->original_name, PATHINFO_EXTENSION)) . ', ' . Content::formatBytes((int)$current->size),
+                    'info' => strtoupper((string)pathinfo((string)$current->name, PATHINFO_EXTENSION)) . ', ' . Content::formatBytes((int)$current->size),
                 ], $choose);
             }
         }

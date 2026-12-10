@@ -11,6 +11,7 @@ use App\Command\App as ConsoleCommand;
 use App\Core\Auth\Actor;
 use App\Core\Auth\Roles;
 use App\Core\Files\FileStorage;
+use App\Core\Files\Photos;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -47,6 +48,13 @@ class ActivityHttpTest extends HttpTestCase {
  * @var string
  */
     private const PASSWORD = 'uma frase longa de teste';
+
+/**
+ * The photos field sent without JavaScript (the plain file input).
+ *
+ * @var array
+ */
+    private const WITHOUT_JS = [Photos::WITHOUT_JS_INPUT => ['photos' => '1']];
 
 /**
  * A 1x1 PNG.
@@ -98,19 +106,20 @@ class ActivityHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/gestao/atividade/novo');
         $this->assertSame(200, $this->statusCode());
 
-        // A photo needs its description.
-        $this->postMultipart(self::HOST, '/gestao/atividade/novo', [self::FORM => $this->_fields('Repavimentação da Rua Nova', 'works', '-1 day')], $this->_image());
-        $this->assertSame(200, $this->statusCode());
-        $this->assertStringContainsString('Descreva a imagem ou marque-a como decorativa.', $this->body());
-        $this->postMultipart(self::HOST, '/gestao/atividade/novo', [self::FORM => $this->_fields('Repavimentação da Rua Nova', 'works', '-1 day', ['image_alt' => 'Rua com alcatrão novo'])], $this->_image());
+        // A photo (without JavaScript), then its description.
+        $this->postMultipart(self::HOST, '/gestao/atividade/novo', self::WITHOUT_JS + [self::FORM => $this->_fields('Repavimentação da Rua Nova', 'works', '-1 day')], $this->_image());
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $works = $this->_entry('Repavimentação da Rua Nova');
+        $photo = $this->_photo($works);
+        $this->assertNotNull($photo);
+        $this->postMultipart(self::HOST, '/gestao/atividade/' . $works->id . '/editar', self::WITHOUT_JS + [Photos::DESCRIPTION_INPUT => ['photos' => [(string)$photo->id => 'Rua com alcatrão novo']], self::FORM => $this->_fields('Repavimentação da Rua Nova', 'works', '-1 day')]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->postMultipart(self::HOST, '/gestao/atividade/novo', [self::FORM => $this->_fields('Limpeza das valetas', 'cleaning', 'first day of last month')]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->postMultipart(self::HOST, '/gestao/atividade/novo', [self::FORM => $this->_fields('Festa de amanhã', 'events', '+1 day')]);
         $this->postMultipart(self::HOST, '/gestao/atividade/novo', [self::FORM => $this->_fields('Trabalho por rever', 'works', '-2 days', ['published' => []])]);
         $this->assertSame(303, $this->statusCode(), $this->body());
-        $works = $this->_entry('Repavimentação da Rua Nova');
-        $this->assertNotEmpty($works->image_path);
+        $this->assertSame('Rua com alcatrão novo', $this->_photo($works)->description);
 
         $this->get(self::HOST, '/gestao/atividade');
         $this->assertStringContainsString('Trabalho por rever', $this->body());
@@ -165,11 +174,11 @@ class ActivityHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/pesquisa?q=valetas');
         $this->assertStringContainsString('Limpeza das valetas', $this->body());
 
-        // Deleted with its photo.
-        $imagePath = FileStorage::publicDir() . (string)$works->image_path;
+        // Deleted with its photos.
+        $imagePath = FileStorage::publicDir() . (string)$photo->path;
         $this->assertFileExists($imagePath);
         $this->get(self::HOST, '/gestao/atividade/' . $works->id . '/apagar');
-        $this->assertStringContainsString('com a fotografia', $this->body());
+        $this->assertStringContainsString('com as fotografias', $this->body());
         $this->post(self::HOST, '/gestao/atividade/' . $works->id . '/apagar');
         $this->assertSame(303, $this->statusCode());
         $this->assertFileDoesNotExist($imagePath);
@@ -216,8 +225,6 @@ class ActivityHttpTest extends HttpTestCase {
             'place' => 'Rua Nova',
             'body' => "O que foi feito.\n\nE para quê.",
             'published' => ['1'],
-            'image_alt' => '',
-            'image_decorative' => '0',
             'image_focus' => '50-50',
         ];
     }
@@ -238,7 +245,17 @@ class ActivityHttpTest extends HttpTestCase {
  * @return array
  */
     private function _image(): array {
-        return ['image' => [['name' => 'rua.png', 'type' => 'image/png', 'content' => base64_decode(self::PNG)]]];
+        return ['photos' => [['name' => 'rua.png', 'type' => 'image/png', 'content' => base64_decode(self::PNG)]]];
+    }
+
+/**
+ * The cover of a piece of work.
+ *
+ * @param \Nata\ORM\Entity $entry Piece of work.
+ * @return \Nata\ORM\Entity|null
+ */
+    private function _photo(Entity $entry): ?Entity {
+        return $this->withTenant($this->_tenant, fn () => Photos::cover($entry));
     }
 
 /**

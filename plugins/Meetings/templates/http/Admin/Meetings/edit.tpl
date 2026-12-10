@@ -42,11 +42,11 @@
             {foreach $items as $document}
             <li class="flex flex-wrap items-center gap-16">
                 <span><span class="text-s-semibold">{if $kind === 'convocation'}Convocatória{elseif $kind === 'minutes'}Ata{else}Outro documento{/if}:</span>
-                <a href="/ficheiros/{$document.file->uuid|escape}">{$document.file->original_name|escape}</a>
-                <span class="text-s-regular text-neutral-700">({Content->fileInfo name=$document.file->original_name bytes=$document.file->size})</span></span>
+                <a href="/ficheiros/{$document.file->uuid|escape}">{$document.file->name|escape}</a>
+                <span class="text-s-regular text-neutral-700">({Content->fileInfo name=$document.file->name bytes=$document.file->size})</span></span>
                 <form method="post" action="{$content_url}/documentos/{$document.row->id}/apagar">
                     <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
-                    <button type="submit" class="button button-secondary">Remover<span class="sr-only"> {$document.file->original_name|escape}</span></button>
+                    <button type="submit" class="button button-secondary">Remover<span class="sr-only"> {$document.file->name|escape}</span></button>
                 </form>
             </li>
             {/foreach}

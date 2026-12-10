@@ -11,9 +11,10 @@ use Activity\Model\Table\ActivityEntries;
 use Activity\Service\ActivityFacebook;
 use App\Controller\Admin\App;
 use App\Controller\Admin\Traits\ManagesContent;
-use App\Controller\Admin\Traits\ManagesImage;
+use App\Controller\Admin\Traits\ManagesPhotos;
 use App\Core\Auth\Roles;
 use App\Core\Calendar\BusinessDays;
+use App\Core\Files\Photos;
 use App\Core\Social\FacebookPage;
 use MethodNotAllowedException;
 use Nata\Form\Form;
@@ -23,8 +24,8 @@ use Nata\ORM\TableRegistry;
 
 /**
  * Activity of the junta: management (/gestao/atividade). Each piece of work
- * has its category, day, place, a short text and an optional photo
- * (ManagesImage: with its description or marked as decorative).
+ * has its category, day, place, a short text and optional photos
+ * (ManagesPhotos: the cover, the order and the description of each).
  *
  * With the freguesia's Facebook page connected, the executivo and the
  * administrador da junta can mark "Publicar também no Facebook": the entry is
@@ -35,10 +36,10 @@ use Nata\ORM\TableRegistry;
 class Activity extends App {
 
     use ManagesContent;
-    use ManagesImage;
+    use ManagesPhotos;
 
 /**
- * What the large use of an image is, for the warning of the image field.
+ * What the large use of the cover is, for the warning of the photos field.
  *
  * @var string
  */
@@ -73,8 +74,6 @@ class Activity extends App {
  * @return mixed
  */
     public function add() {
-        $this->_setImageVars(null, self::LARGE_USE);
-
         return $this->_contentEdit(null);
     }
 
@@ -85,13 +84,11 @@ class Activity extends App {
  * @return mixed
  */
     public function edit($id = null) {
-        $this->_setImageVars($this->_contentRow(TableRegistry::get('Activity.ActivityEntries'), (int)$id), self::LARGE_USE);
-
         return $this->_contentEdit((int)$id);
     }
 
 /**
- * Delete a piece of work and its photo (confirmation, then POST).
+ * Delete a piece of work and its photos (confirmation, then POST).
  *
  * @param string|null $id Id.
  * @return mixed
@@ -157,25 +154,26 @@ class Activity extends App {
     }
 
 /**
- * The point of interest of the photo as the form's value.
+ * The photos and the point of interest of the cover as the form's values.
  *
  * @param \Nata\ORM\Entity $entity Piece of work.
  * @return void
  */
     protected function _beforeContentForm(Entity $entity): void {
-        $this->_imageForm($entity);
+        $this->_photosPrepare($entity);
         $this->_storedFacebookShare = (int)(bool)$entity->get('facebook_share');
     }
 
 /**
- * The box of the photo says when a new one replaces the current one.
+ * The photos field without JavaScript, the warning about the cover's size
+ * and the Facebook box.
  *
  * @param \Nata\Form\Form $form Form.
  * @param \Nata\ORM\Entity $entity Piece of work.
  * @return void
  */
     protected function _contentFormReady(Form $form, Entity $entity): void {
-        $this->_imageFormReady($form, $entity->isNew() ? null : $entity);
+        $this->_photosFormReady($form, $entity, self::LARGE_USE);
         $facebookPage = $this->_facebookPage();
         if ($facebookPage !== null) {
             $form->elements()->get('facebook_share')->description(sprintf('Na página «%s», quando o trabalho estiver no site.', $facebookPage->page_name));
@@ -189,14 +187,13 @@ class Activity extends App {
     }
 
 /**
- * The category is of the list; the photo, when one is sent or kept, is
- * acceptable and described (or decorative).
+ * The category is of the list; the photos sent are acceptable.
  *
  * @param \Nata\ORM\Entity $entity Piece of work.
  * @return array<string, string>
  */
     protected function _contentErrors(Entity $entity): array {
-        $errors = $this->_imageErrors($entity, $this->_contentForm);
+        $errors = $this->_photosErrors($entity, $this->_contentForm, Photos::MAX);
         if (!isset(ActivityEntries::CATEGORIES[(string)$entity->get('category')])) {
             $errors['category'] = 'Escolha a categoria.';
         }
@@ -205,7 +202,7 @@ class Activity extends App {
     }
 
 /**
- * Cleans the fields and stores the photo.
+ * Cleans the fields (the photos are saved after the record).
  *
  * @param \Nata\ORM\Entity $entity Piece of work.
  * @param \Nata\ORM\Table $table Table.
@@ -225,17 +222,17 @@ class Activity extends App {
             $share = $entity->get('facebook_share');
             $entity->set('facebook_share', (int)(is_array($share) ? in_array('1', array_map('strval', $share), true) : (bool)$share));
         }
-        $this->_imageBeforeSave($entity, 'activity');
+        $this->_photosBeforeSave($entity);
     }
 
 /**
- * Deletes the photo a new one replaced (or that was removed).
+ * Saves the photos (new, removed, the cover) and posts on Facebook when due.
  *
  * @param \Nata\ORM\Entity $entity Piece of work.
  * @return void
  */
     protected function _afterContentSave(Entity $entity): void {
-        $this->_imageAfterSave();
+        $this->_photosAfterSave($entity, 'activity');
         if ($this->_facebookPage() !== null && ActivityFacebook::isDue($entity)) {
             $this->_facebookNote = ActivityFacebook::publish($entity) ? ' Também foi publicado no Facebook.' : ' Não foi publicado no Facebook: veja o motivo no trabalho.';
         }
@@ -275,13 +272,13 @@ class Activity extends App {
     }
 
 /**
- * Deletes the photo of a deleted piece of work.
+ * Deletes the photos of a deleted piece of work.
  *
  * @param \Nata\ORM\Entity $entity Piece of work.
  * @return void
  */
     protected function _afterContentDelete(Entity $entity): void {
-        $this->_imageAfterDelete($entity);
+        $this->_photosAfterDelete($entity);
     }
 
 }

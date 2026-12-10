@@ -96,7 +96,7 @@ class Activity extends App {
             'type' => 'article',
             'title' => $entry->title,
             'description' => mb_strimwidth($description, 0, 300, '…'),
-            'image' => OpenGraph::image($entry->image_path, $entry->image_width ? (int)$entry->image_width : null, $entry->image_height ? (int)$entry->image_height : null, (string)($entry->image_alt ?: $entry->title)),
+            'image' => OpenGraph::photo($entry->cover(), (string)$entry->title),
         ]);
         $this->set([
             'entry' => $entry,

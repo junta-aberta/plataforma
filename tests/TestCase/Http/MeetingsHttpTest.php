@@ -185,7 +185,7 @@ class MeetingsHttpTest extends HttpTestCase {
         ]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->assertFileDoesNotExist(FileStorage::absolutePath($firstMinutes));
-        $this->assertSame('ata-corrigida.pdf', $this->_document((int)$meeting->id, 'minutes')->original_name);
+        $this->assertSame('ata-corrigida.pdf', $this->_document((int)$meeting->id, 'minutes')->name);
         $this->get(self::HOST, '/reunioes/' . $meeting->id);
         $this->assertStringContainsString('anexo-2.pdf', $this->body());
         $this->assertStringNotContainsString('A ata é publicada aqui depois de aprovada', $this->body());

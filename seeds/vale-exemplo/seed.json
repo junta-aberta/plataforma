@@ -2282,12 +2282,9 @@
                 "done_on": "@-2 days 12:00",
                 "place": "Largo da Feira",
                 "body": "Ficaram instalados os baloiços, um deles adaptado, o escorrega e o piso amortecedor. Foram plantadas quatro árvores.\n\nO parque abre ao público no sábado.",
-                "image_alt": "Ilustração de um parque infantil com escorrega, baloiço e piso vermelho.",
-                "public_file": {
-                    "path": "assets/parque-infantil.png",
-                    "category": "activity",
-                    "column": "image_path"
-                },
+                "photos": [
+                    {"path": "assets/parque-infantil.png", "description": "Ilustração de um parque infantil com escorrega, baloiço e piso vermelho."}
+                ],
                 "published": 1
             },
             {
@@ -2319,12 +2316,9 @@
                 "done_on": "@-40 days 12:00",
                 "place": "Caminho da Bouça",
                 "body": "O caminho foi regularizado e coberto com tout-venant, para o acesso dos bombeiros e dos proprietários.",
-                "image_alt": "Ilustração de um caminho de terra entre pinheiros e colinas.",
-                "public_file": {
-                    "path": "assets/caminho-florestal.png",
-                    "category": "activity",
-                    "column": "image_path"
-                },
+                "photos": [
+                    {"path": "assets/caminho-florestal.png", "description": "Ilustração de um caminho de terra entre pinheiros e colinas."}
+                ],
                 "published": 1
             },
             {
@@ -2333,12 +2327,9 @@
                 "done_on": "@-63 days 12:00",
                 "place": "Jardim da junta",
                 "body": "Poda das árvores, corte da relva e substituição de dois bancos partidos.",
-                "image_alt": "Ilustração de um jardim com quatro árvores sobre a relva.",
-                "public_file": {
-                    "path": "assets/jardim.png",
-                    "category": "activity",
-                    "column": "image_path"
-                },
+                "photos": [
+                    {"path": "assets/jardim.png", "description": "Ilustração de um jardim com quatro árvores sobre a relva."}
+                ],
                 "published": 1
             },
             {

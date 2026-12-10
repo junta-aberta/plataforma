@@ -215,7 +215,7 @@ use Nata\ORM\TableRegistry;
                 'title' => $meeting->minutesTitle(),
                 'date' => $meeting->starts_at,
                 'file_uuid' => (string)$file->uuid,
-                'file_name' => (string)$file->original_name,
+                'file_name' => (string)$file->name,
                 'file_size' => (int)$file->size,
                 'page_url' => '/reunioes/' . $meeting->id,
             ];

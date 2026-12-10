@@ -9,11 +9,13 @@ namespace Activity\Form\ActivityEntry;
 
 use Activity\Model\Table\ActivityEntries;
 use App\Form\App;
+use App\Core\Files\Photos;
 use App\Form\Traits\ImageFieldsTrait;
 
 /**
- * Register and edit a piece of work of the junta (management area), with an
- * optional photo (App\Controller\Admin\Traits\ManagesImage).
+ * Register and edit a piece of work of the junta (management area), with
+ * optional photos (App\Core\Files\Photos, checked by the controller with
+ * App\Controller\Admin\Traits\ManagesPhotos).
  */
 class Main extends App {
 
@@ -84,7 +86,7 @@ class Main extends App {
                 'required' => false,
                 'layout' => 'checkbox_described',
             ],
-        ], $this->fieldsImage()));
+        ], $this->fieldsPhotos(Photos::MAX)));
     }
 
 }

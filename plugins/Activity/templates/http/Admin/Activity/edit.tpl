@@ -33,7 +33,7 @@
                 {Form->field name='done_on'}
                 {Form->field name='place'}
                 {Form->field name='body'}
-                {include file='Admin/shared/_image_field.tpl'}
+                {include file='Admin/shared/_photos_field.tpl'}
                 {Form->field name='published'}
                 {if $facebook_page && !$entity->facebook_post_id && !$entity->facebook_error}{Form->field name='facebook_share'}{/if}
                 <div class="flex flex-wrap gap-16">

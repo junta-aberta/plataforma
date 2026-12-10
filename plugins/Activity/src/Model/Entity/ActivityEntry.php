@@ -9,12 +9,15 @@ namespace Activity\Model\Entity;
 
 use Activity\Model\Table\ActivityEntries;
 use DateTimeInterface;
+use App\Core\Files\HasPhotosTrait;
 use Nata\ORM\Entity;
 
 /**
- * A piece of work done by the junta.
+ * A piece of work done by the junta, with its photos (HasPhotosTrait).
  */
 class ActivityEntry extends Entity {
+
+    use HasPhotosTrait;
 
 /**
  * Label of its category (pt-PT).
