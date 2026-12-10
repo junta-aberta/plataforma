@@ -33,5 +33,5 @@ return [
     'outages' => 'Cortes de luz e água',
     'pharmacies' => 'Farmácia de serviço',
     'gallery' => 'Galeria de fotografias',
-    'transit' => 'Próximos autocarros',
+    'transit' => 'Próximos autocarros e comboios',
 ];

@@ -2610,8 +2610,8 @@
             "eredes_parish": "União das freguesias de Oliveira, São Paio e São Sebastião"
         },
         "transit": {
-            "network": "guimaraes",
-            "default_stops": ["508", "466", "542"]
+            "networks": ["guimaraes", "cp"],
+            "default_stops": {"guimaraes": ["508", "466", "542"], "cp": ["94_24000"]}
         }
     }
 }

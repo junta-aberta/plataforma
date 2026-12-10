@@ -35,4 +35,22 @@ class GtfsTextTest extends TestCase {
         $this->assertSame('', GtfsText::tidy('  '));
     }
 
+/**
+ * The accents a feed left out: whole words only, a word in small letters
+ * too; a word not in the list stays.
+ *
+ * @return void
+ */
+    public function testAccents(): void {
+        $words = require dirname(__DIR__, 3) . '/plugins/Transit/config/accents.php';
+        $this->assertSame('Porto Campanhã', GtfsText::accents('Porto Campanha', $words));
+        $this->assertSame('Guimarães', GtfsText::accents('Guimaraes', $words));
+        $this->assertSame('Vila Nova de Famalicão', GtfsText::accents('Vila Nova de Famalicao', $words));
+        $this->assertSame('Porto São Bento', GtfsText::accents('Porto Sao Bento', $words));
+        $this->assertSame('Vila Franca de Xira', GtfsText::accents('Vila Franca de Xira', $words), 'Franca has no accent.');
+        $this->assertSame('Linha de guimarães', GtfsText::accents('Linha de guimaraes', $words), 'A word in small letters.');
+        $this->assertSame('Saoirse', GtfsText::accents('Saoirse', $words), 'Only whole words.');
+        $this->assertSame('Porto Campanha', GtfsText::accents('Porto Campanha', []));
+    }
+
 }

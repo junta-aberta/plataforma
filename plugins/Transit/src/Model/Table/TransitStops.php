@@ -11,7 +11,7 @@ use App\Core\Tenancy\TenantScopedTable;
 use Nata\ORM\Query;
 
 /**
- * Stops of the network of the freguesia: table transit_stops (domain table,
+ * Stops of the networks of the freguesia: table transit_stops (domain table,
  * scoped by tenant), written by the import (Transit\Service\TransitImport);
  * the junta chooses the ones shown on the site (selected).
  */

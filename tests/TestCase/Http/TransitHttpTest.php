@@ -22,13 +22,15 @@ use TestCase\HttpTestCase;
 use Transit\Service\TransitImport;
 
 /**
- * The next buses through real requests, with a fictitious network read from
- * local files (nothing leaves the machine): the junta chooses the network
- * (imported at once) and a stop among two of the same name; the site shows
- * its next departures, with the source and the licence, and the home page
- * too; the source down keeps the last good departures with their date; an
- * expired schedule hides the block; a freguesia without a network shows
- * nothing and never the other's stops; 404 with the feature off.
+ * The next buses and trains through real requests, with fictitious networks
+ * read from local files (nothing leaves the machine): the junta chooses the
+ * networks (imported at once) and a stop among two of the same name; the
+ * site shows the departures left today, with the source and the licence, and
+ * the home page too; a railway beside the buses (the train's kind and
+ * number, the accents of the station names); the source down keeps the last
+ * good departures with their date; an expired schedule hides the block; a
+ * freguesia without a network shows nothing and never the other's stops;
+ * 404 with the feature off.
  */
 class TransitHttpTest extends HttpTestCase {
 
@@ -75,6 +77,14 @@ class TransitHttpTest extends HttpTestCase {
     private string $_folder;
 
 /**
+ * The departures of the test networks from now (30 minutes, 70 minutes and
+ * tomorrow).
+ *
+ * @var array<int, \DateTimeImmutable>
+ */
+    private array $_departures;
+
+/**
  * Two freguesias with the feature, an administrator of the junta in each,
  * and the network of the test (departures in 30 minutes, in 1 hour and
  * tomorrow).
@@ -91,26 +101,28 @@ class TransitHttpTest extends HttpTestCase {
         }
         $this->_folder = TMP . 'gtfs-http' . DS . bin2hex(random_bytes(6)) . DS;
         $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-        $this->_network('rede.zip', [$now->modify('+30 minutes'), $now->modify('+70 minutes'), $now->modify('+1 day +2 hours')], '-1 day', '+30 days');
+        $this->_departures = [$now->modify('+30 minutes'), $now->modify('+70 minutes'), $now->modify('+1 day +2 hours')];
+        $this->_network('rede.zip', $this->_departures, '-1 day', '+30 days');
     }
 
 /**
  * Normal data: the network chosen and imported, a stop chosen (two have the
- * same name: the code tells them apart), its departures on the page and on
- * the home page, with the source; the daily job.
+ * same name: the code tells them apart), the departures left today on the
+ * page (the nearest as «dentro de N min») and on the home page, with the
+ * source; the daily job.
  *
  * @return void
  */
     public function testNextBuses(): void {
         $this->get(self::HOST, '/autocarros');
         $this->assertSame(200, $this->statusCode());
-        $this->assertStringContainsString('Os horários dos autocarros não estão disponíveis de momento.', $this->body(), 'No network yet.');
+        $this->assertStringContainsString('Os horários não estão disponíveis de momento.', $this->body(), 'No network yet.');
 
         $this->_login(self::HOST);
-        $this->post(self::HOST, '/gestao/autocarros', ['transit_settings__main' => ['network' => 'teste']]);
+        $this->post(self::HOST, '/gestao/autocarros', ['transit_settings__main' => ['networks' => ['teste']]]);
         $this->assertSame(303, $this->statusCode());
         $this->get(self::HOST, '/gestao/autocarros?procurar=igreja');
-        $this->assertStringContainsString('Rede guardada. Procure e escolha as paragens da freguesia.', $this->body());
+        $this->assertStringContainsString('Redes guardadas. Procure e escolha as paragens da freguesia.', $this->body());
         $this->assertStringContainsString('3 paragens na rede Rede de Teste.', $this->body(), 'Not the station, nor the stop no line serves.');
         $this->assertSame(2, substr_count($this->body(), '/escolher"'), 'Both stops named "Largo da Igreja".');
         $this->assertStringContainsString('openstreetmap.org/?mlat=41.400000', $this->body());
@@ -124,15 +136,30 @@ class TransitHttpTest extends HttpTestCase {
 
         $this->get(self::HOST, '/autocarros');
         $body = $this->body();
+        $this->assertStringContainsString('<h1 class="text-2xl-bold text-neutral-900">Próximos autocarros</h1>', $body);
         $this->assertStringContainsString('Largo da Igreja', $body);
-        $this->assertSame(2, substr_count($body, 'linha 10, para Centro'), 'The two departures of the next hours; not tomorrow\'s, nor S2\'s.');
-        $this->assertStringContainsString($this->_localTime('+30 minutes'), $body);
+        $today = $this->_todayCount();
+        $this->assertSame($today, substr_count($body, 'data-departure='), 'The departures left today; not tomorrow\'s, nor S2\'s.');
+        if ($today === 0) {
+            $this->assertStringContainsString('Hoje já não há partidas. A próxima é amanhã', $body, 'Near midnight.');
+        } else {
+            $this->assertStringContainsString('Linha</th><th scope="col">Destino</th><th scope="col">Parte', $body);
+            $this->assertMatchesRegularExpression('/dentro de (29|30) min/', $body, 'The nearest, as minutes.');
+            $this->assertStringContainsString('<td class="font-semibold">10</td>', $body);
+            $this->assertStringContainsString('<td>Centro</td>', $body);
+        }
+        if ($today === 2) {
+            $this->assertStringContainsString('data-time="' . $this->_localTime('+70 minutes') . '"', $body);
+            $this->assertStringContainsString('>' . $this->_localTime('+70 minutes') . '</time>', $body, 'Past half an hour, the time.');
+        }
         $this->assertStringContainsString('Fonte: <a href="https://autocarros.example/dados">Autocarros de Exemplo</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt">CC BY 4.0</a>', $body);
         $this->assertStringContainsString('em vigor até', $body);
 
-        $this->get(self::HOST, '/');
-        $this->assertStringContainsString('Próximos autocarros', $this->body());
-        $this->assertStringContainsString('href="/autocarros"', $this->body());
+        if ($today > 0) {
+            $this->get(self::HOST, '/');
+            $this->assertStringContainsString('Próximos autocarros', $this->body());
+            $this->assertStringContainsString('href="/autocarros"', $this->body());
+        }
 
         $summary = $this->withTenant($this->_tenant, fn () => TransitImport::run());
         $this->assertSame('3 paragens, 3 partidas', $summary, 'The daily job: today\'s two and tomorrow\'s.');
@@ -151,12 +178,13 @@ class TransitHttpTest extends HttpTestCase {
         $this->_login(self::HOST);
         $this->post(self::HOST, '/gestao/autocarros/atualizar', []);
         $this->get(self::HOST, '/gestao/autocarros');
-        $this->assertStringContainsString('Os horários não foram atualizados: Erro: The catalogue of the network could not be read', $this->body());
+        $this->assertStringContainsString('Nem todos os horários foram atualizados: Erro: The catalogue of the network could not be read', $this->body());
         $this->assertStringContainsString('A última atualização falhou', $this->body());
         $this->assertStringContainsString('O site continua a mostrar os horários da atualização anterior.', $this->body());
 
         $this->get(self::HOST, '/autocarros');
-        $this->assertSame(2, substr_count($this->body(), 'linha 10, para Centro'));
+        $this->assertStringContainsString('Largo da Igreja', $this->body());
+        $this->assertSame($this->_todayCount(), substr_count($this->body(), 'data-departure='));
         $this->assertStringContainsString('Atualizados a ', $this->body());
     }
 
@@ -172,9 +200,70 @@ class TransitHttpTest extends HttpTestCase {
         $this->withTenant($this->_tenant, fn () => TransitImport::run());
 
         $this->get(self::HOST, '/autocarros');
-        $this->assertStringContainsString('Os horários dos autocarros não estão disponíveis de momento.', $this->body());
+        $this->assertStringContainsString('Os horários não estão disponíveis de momento.', $this->body());
         $this->get(self::HOST, '/');
         $this->assertStringNotContainsString('Próximos autocarros', $this->body());
+    }
+
+/**
+ * Buses and trains together: the railway beside the bus network, its
+ * station chosen; the trains in their table (the time, the kind and number
+ * of the train, the destination with its accents), the title and the menu
+ * say both, each network has its source; taking the railway out takes its
+ * stations with it.
+ *
+ * @return void
+ */
+    public function testBusesAndTrains(): void {
+        $timezone = new DateTimeZone('Europe/Lisbon');
+        $railway = GtfsFixture::zip($this->_folder . 'comboios.zip', GtfsFixture::railway($this->_departures, (new DateTimeImmutable('-1 day', $timezone))->format('Y-m-d'), (new DateTimeImmutable('+30 days', $timezone))->format('Y-m-d')));
+        $this->_configureNetwork(GtfsFixture::package($this->_folder . 'rede.zip.json', $this->_folder . 'rede.zip'), ['comboios' => [
+            'label' => 'Comboios de Teste',
+            'mode' => 'rail',
+            'zip' => GtfsFixture::url($railway),
+            'source' => 'Comboios de Exemplo',
+            'sourceUrl' => 'https://comboios.example/dados',
+            'licence' => 'sem licença declarada',
+            'licenceUrl' => 'https://comboios.example/dados',
+            'accents' => true,
+            'routeNames' => ['R' => 'Regional', 'Linha *' => 'Urbano'],
+        ]]);
+        $this->_login(self::HOST);
+        $this->post(self::HOST, '/gestao/autocarros', ['transit_settings__main' => ['networks' => ['teste', 'comboios']]]);
+        $this->assertSame(303, $this->statusCode());
+        $this->get(self::HOST, '/gestao/autocarros?procurar=guimar');
+        $this->assertStringContainsString('2 paragens na rede Comboios de Teste.', $this->body(), 'Both stations, only the served ones.');
+        $this->assertStringContainsString('Estação de comboios', $this->body());
+        $this->assertStringContainsString('Guimarães', $this->body(), 'The accents the feed left out.');
+        $station = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Transit.TransitStops')->find()->andWhere(['TransitStops.network' => 'comboios', 'TransitStops.stop_code' => 'C1'])->first());
+        $this->assertSame('rail', (string)$station->mode);
+        $this->post(self::HOST, '/gestao/autocarros/paragens/' . $this->_stop('S1')->id . '/escolher', []);
+        $this->post(self::HOST, '/gestao/autocarros/paragens/' . $station->id . '/escolher', []);
+
+        $this->get(self::HOST, '/autocarros');
+        $body = $this->body();
+        $this->assertStringContainsString('<h1 class="text-2xl-bold text-neutral-900">Próximos autocarros e comboios</h1>', $body);
+        $this->assertStringContainsString('<title>Próximos autocarros e comboios', $body);
+        $this->assertStringContainsString('Estação · Comboios de Teste', $body);
+        $today = $this->_todayCount();
+        if ($today > 0) {
+            $this->assertStringContainsString('Hora</th><th scope="col">Comboio</th><th scope="col">Destino', $body);
+            $this->assertStringContainsString('<td>Regional 860</td>', $body);
+            $this->assertStringContainsString('<td>Porto Campanhã</td>', $body);
+        } else {
+            $this->assertStringContainsString('Regional 860, para Porto Campanhã.', $body, 'Near midnight: the next one, tomorrow.');
+        }
+        $this->assertSame(2 * $today, substr_count($body, 'data-departure='), 'The bus stop and the station.');
+        $this->assertLessThan(strpos($body, 'Guimarães'), strpos($body, 'Largo da Igreja'), 'The bus stops first.');
+        $this->assertStringContainsString('Horários da rede Rede de Teste', $body);
+        $this->assertStringContainsString('Horários da rede Comboios de Teste', $body);
+        $this->assertStringContainsString('licença <a href="https://comboios.example/dados">sem licença declarada</a>', $body);
+
+        $this->post(self::HOST, '/gestao/autocarros', ['transit_settings__main' => ['networks' => ['teste']]]);
+        $this->assertSame(0, $this->withTenant($this->_tenant, fn () => TableRegistry::get('Transit.TransitStops')->find()->andWhere(['TransitStops.network' => 'comboios'])->count()), 'The railway\'s stations go with it.');
+        $this->get(self::HOST, '/autocarros');
+        $this->assertStringContainsString('<h1 class="text-2xl-bold text-neutral-900">Próximos autocarros</h1>', $this->body());
+        $this->assertStringNotContainsString('Guimarães', $this->body());
     }
 
 /**
@@ -187,7 +276,7 @@ class TransitHttpTest extends HttpTestCase {
         $this->_chooseFirstStop();
 
         $this->get(self::OTHER_HOST, '/autocarros');
-        $this->assertStringContainsString('Os horários dos autocarros não estão disponíveis de momento.', $this->body());
+        $this->assertStringContainsString('Os horários não estão disponíveis de momento.', $this->body());
         $this->assertStringNotContainsString('Largo da Igreja', $this->body());
         $this->get(self::OTHER_HOST, '/');
         $this->assertStringNotContainsString('Próximos autocarros', $this->body());
@@ -206,7 +295,9 @@ class TransitHttpTest extends HttpTestCase {
 /**
  * The stops of the configuration's default_stops (the seed of the
  * demonstration) are chosen when they first come in, and the import runs
- * after a seed (ImportJobs, afterSeed); the others are not.
+ * after a seed (ImportJobs, afterSeed); the others are not. The older form
+ * of the configuration (one network, a list of stops) is still read, and
+ * the import writes the current one.
  *
  * @return void
  */
@@ -220,6 +311,11 @@ class TransitHttpTest extends HttpTestCase {
         $this->assertSame('3 paragens, 3 partidas', $results['transit.gtfs']['summary'], 'S2, 2 minutes after S1: today\'s two and tomorrow\'s.');
         $this->assertSame(1, (int)$this->_stop('S2')->selected);
         $this->assertSame(0, (int)$this->_stop('S1')->selected);
+        $config = $this->withTenant($this->_tenant, fn (): array => Features::config('transit'));
+        $this->assertSame(['teste'], $config['networks']);
+        $this->assertSame(['teste' => ['S2']], $config['default_stops']);
+        $this->assertArrayNotHasKey('network', $config);
+        $this->assertNotNull($config['state']['teste']['batch']);
         $this->get(self::HOST, '/autocarros');
         $this->assertStringContainsString('Largo da Igreja', $this->body());
     }
@@ -232,7 +328,7 @@ class TransitHttpTest extends HttpTestCase {
  */
     private function _chooseFirstStop(): void {
         $this->withTenant($this->_tenant, function (): void {
-            TransitImport::saveNetwork('teste');
+            TransitImport::saveNetworks(['teste']);
             TransitImport::run();
             TableRegistry::get('Transit.TransitStops')->updateAll(['selected' => 1], ['stop_code' => 'S1']);
             TransitImport::run();
@@ -259,9 +355,10 @@ class TransitHttpTest extends HttpTestCase {
  * Points the network of the test to a catalogue (here and in the server).
  *
  * @param string $package Address of the catalogue.
+ * @param array<string, array> $others Other networks offered.
  * @return void
  */
-    private function _configureNetwork(string $package): void {
+    private function _configureNetwork(string $package, array $others = []): void {
         $networks = ['teste' => [
             'label' => 'Rede de Teste',
             'package' => $package,
@@ -269,7 +366,7 @@ class TransitHttpTest extends HttpTestCase {
             'sourceUrl' => 'https://autocarros.example/dados',
             'licence' => 'CC BY 4.0',
             'licenceUrl' => 'https://creativecommons.org/licenses/by/4.0/deed.pt',
-        ]];
+        ]] + $others;
         Configure::write('Transit.networks', $networks);
         $this->configureServer(['Transit.networks' => $networks]);
     }
@@ -285,6 +382,19 @@ class TransitHttpTest extends HttpTestCase {
         $this->assertNotNull($stop, $code);
 
         return $stop;
+    }
+
+/**
+ * How many of the departures of the test (30 and 70 minutes from now) are
+ * still today in Lisbon: near midnight, fewer.
+ *
+ * @return int
+ */
+    private function _todayCount(): int {
+        $timezone = new DateTimeZone('Europe/Lisbon');
+        $today = (new DateTimeImmutable('now', $timezone))->format('Y-m-d');
+
+        return count(array_filter(array_slice($this->_departures, 0, 2), fn (DateTimeImmutable $moment): bool => $moment->setTimezone($timezone)->format('Y-m-d') === $today));
     }
 
 /**

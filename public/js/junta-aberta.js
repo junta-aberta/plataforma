@@ -1113,3 +1113,51 @@
         init();
     }
 }());
+
+/*
+ * Next buses and trains (/autocarros and the home page): every minute, the
+ * time of a near departure says how long until it leaves («dentro de 4 min»,
+ * «agora», up to the minutes of its data-relative) and a departure that left
+ * more than a minute ago is hidden. Without JavaScript the page shows the
+ * times as they were when it was loaded.
+ */
+(function () {
+    function update() {
+        var now = Date.now();
+        Array.prototype.forEach.call(document.querySelectorAll('[data-departure]'), function (row) {
+            var moment = Date.parse(row.getAttribute('data-departure'));
+            if (!isNaN(moment) && now - moment > 60000) {
+                row.hidden = true;
+            }
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('time[data-relative]'), function (time) {
+            var moment = Date.parse(time.getAttribute('datetime'));
+            var limit = parseInt(time.getAttribute('data-relative'), 10);
+            if (isNaN(moment)) {
+                return;
+            }
+            var seconds = (moment - now) / 1000;
+            var minutes = Math.floor(Math.max(0, seconds) / 60);
+            if (seconds < 60) {
+                time.textContent = 'agora';
+            } else if (!isNaN(limit) && minutes <= limit) {
+                time.textContent = 'dentro de ' + minutes + ' min';
+            } else {
+                time.textContent = time.getAttribute('data-time');
+            }
+        });
+    }
+
+    function init() {
+        if (document.querySelector('[data-departure]')) {
+            update();
+            window.setInterval(update, 30000);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+}());

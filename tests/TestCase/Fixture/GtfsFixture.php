@@ -130,6 +130,39 @@ class GtfsFixture {
     }
 
 /**
+ * The files of a test railway, the shape of CP's feed: station names without
+ * accents ("Guimaraes", "Porto Campanha"), the kind of train as the
+ * route_short_name (R), the number of the train as the trip_short_name and
+ * the destination as the trip_headsign; trains leave C1 at some local moments.
+ *
+ * @param array<int, \DateTimeImmutable> $departures Moments a train leaves C1.
+ * @param string $from First day of the service (Y-m-d).
+ * @param string $until Last day of the service (Y-m-d).
+ * @return array<string, array<int, array<int, string>>>
+ */
+    public static function railway(array $departures, string $from, string $until): array {
+        $files = self::network($departures, $from, $until);
+        $files['stops.txt'] = [
+            ['stop_id', 'stop_name', 'stop_lat', 'stop_lon'],
+            ['C1', 'Guimaraes', '41.440000', '-8.290000'],
+            ['C2', 'Porto Campanha', '41.150000', '-8.580000'],
+        ];
+        $files['routes.txt'] = [['route_id', 'agency_id', 'route_short_name', 'route_long_name', 'route_type'], ['R10', 'A', 'R', 'Regional', '2']];
+        $files['trips.txt'] = array_map(fn (array $row): array => $row[0] === 'route_id' ? [...$row, 'trip_short_name'] : [$row[0], $row[1], $row[2], 'Porto Campanha', (string)(860 + 2 * (int)substr($row[2], 1))], $files['trips.txt']);
+        $stopTimes = [array_shift($files['stop_times.txt'])];
+        foreach ($files['stop_times.txt'] as $row) {
+            if ($row[3] === 'S1') {
+                $stopTimes[] = [$row[0], $row[1], $row[2], 'C1', '1', '0'];
+            } elseif ($row[3] === 'S3') {
+                $stopTimes[] = [$row[0], $row[1], $row[2], 'C2', '2', '0'];
+            }
+        }
+        $files['stop_times.txt'] = $stopTimes;
+
+        return $files;
+    }
+
+/**
  * Seconds as a GTFS time (can pass 24:00).
  *
  * @param int $seconds Seconds.

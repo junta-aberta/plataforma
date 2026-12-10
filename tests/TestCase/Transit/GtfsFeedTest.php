@@ -7,6 +7,8 @@
 
 namespace TestCase\Transit;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use TestCase\Fixture\GtfsFixture;
@@ -102,10 +104,10 @@ class GtfsFeedTest extends TestCase {
     public function testDepartures(): void {
         $departures = $this->_feed()->departures(['S1', 'S2', 'S3'], '2026-12-07', 3);
         $this->assertSame([
-            ['stop_code' => 'S1', 'departs_at' => '2026-12-07 08:00:00', 'route' => '10', 'headsign' => 'Centro', 'circular' => false],
-            ['stop_code' => 'S1', 'departs_at' => '2026-12-08 01:10:00', 'route' => 'Linha Noturna', 'headsign' => 'Centro', 'circular' => false],
-            ['stop_code' => 'S1', 'departs_at' => '2026-12-08 10:00:00', 'route' => '10', 'headsign' => 'Centro (feriado)', 'circular' => false],
-            ['stop_code' => 'S1', 'departs_at' => '2026-12-09 08:00:00', 'route' => '10', 'headsign' => 'Centro', 'circular' => false],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-07 08:00:00', 'route' => '10', 'mode' => 'bus', 'trip_name' => null, 'headsign' => 'Centro', 'circular' => false],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-08 01:10:00', 'route' => 'Linha Noturna', 'mode' => 'bus', 'trip_name' => null, 'headsign' => 'Centro', 'circular' => false],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-08 10:00:00', 'route' => '10', 'mode' => 'bus', 'trip_name' => null, 'headsign' => 'Centro (feriado)', 'circular' => false],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-09 08:00:00', 'route' => '10', 'mode' => 'bus', 'trip_name' => null, 'headsign' => 'Centro', 'circular' => false],
         ], $departures, 'No service on Sunday 6 (no night trip on Monday 7); Monday 7\'s night trip at 01:10 of Tuesday 8; Tuesday 8 only the special trip; Wednesday 9\'s night trip is on Thursday 10, outside. December: Lisbon is UTC.');
         $this->assertSame([], $this->_feed()->departures(['S1'], '2027-01-04', 7), 'After the end of the service.');
         $this->assertSame([], $this->_feed()->departures([], '2026-12-07', 3));
@@ -123,13 +125,33 @@ class GtfsFeedTest extends TestCase {
  */
     public function testDestinations(): void {
         $this->assertSame([
-            ['stop_code' => 'S1', 'departs_at' => '2026-12-10 01:10:00', 'route' => 'Linha Noturna', 'headsign' => 'Centro', 'circular' => false],
-            ['stop_code' => 'S1', 'departs_at' => '2026-12-10 08:00:00', 'route' => '10', 'headsign' => 'Centro', 'circular' => false],
-            ['stop_code' => 'S1', 'departs_at' => '2026-12-10 12:00:00', 'route' => '30', 'headsign' => 'Centro', 'circular' => false],
-            ['stop_code' => 'S1', 'departs_at' => '2026-12-10 13:00:00', 'route' => '30', 'headsign' => 'Circular do Vale (via Centro)', 'circular' => true],
-            ['stop_code' => 'S3', 'departs_at' => '2026-12-10 13:20:00', 'route' => '30', 'headsign' => 'Circular do Vale (via Centro)', 'circular' => true],
-            ['stop_code' => 'S1', 'departs_at' => '2026-12-10 14:00:00', 'route' => '30', 'headsign' => 'Circular do Vale (via Centro)', 'circular' => true],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-10 01:10:00', 'route' => 'Linha Noturna', 'mode' => 'bus', 'trip_name' => null, 'headsign' => 'Centro', 'circular' => false],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-10 08:00:00', 'route' => '10', 'mode' => 'bus', 'trip_name' => null, 'headsign' => 'Centro', 'circular' => false],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-10 12:00:00', 'route' => '30', 'mode' => 'bus', 'trip_name' => null, 'headsign' => 'Centro', 'circular' => false],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-10 13:00:00', 'route' => '30', 'mode' => 'bus', 'trip_name' => null, 'headsign' => 'Circular do Vale (via Centro)', 'circular' => true],
+            ['stop_code' => 'S3', 'departs_at' => '2026-12-10 13:20:00', 'route' => '30', 'mode' => 'bus', 'trip_name' => null, 'headsign' => 'Circular do Vale (via Centro)', 'circular' => true],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-10 14:00:00', 'route' => '30', 'mode' => 'bus', 'trip_name' => null, 'headsign' => 'Circular do Vale (via Centro)', 'circular' => true],
         ], $this->_feed()->departures(['S1', 'S3'], '2026-12-10', 1));
+    }
+
+/**
+ * A railway (CP's shape): the stations are rail stops, each departure has
+ * the number of the train, and the names come back with their accents when
+ * the feed is read with the list of words.
+ *
+ * @return void
+ */
+    public function testRailway(): void {
+        $path = GtfsFixture::zip(TMP . 'gtfs-test' . DS . 'comboios-' . bin2hex(random_bytes(4)) . '.zip', GtfsFixture::railway([new DateTimeImmutable('2026-12-10 09:00:00', new DateTimeZone('Europe/Lisbon'))], '2026-12-01', '2026-12-31'));
+        $feed = new GtfsFeed($path, 200000000, ['Campanha' => 'Campanhã', 'Guimaraes' => 'Guimarães']);
+        $this->assertSame(['C1' => ['routes' => ['R'], 'mode' => 'rail'], 'C2' => ['routes' => ['R'], 'mode' => 'rail']], $feed->servedStops());
+        $this->assertSame('Guimarães', $feed->stops()['C1']['name']);
+        $this->assertSame([
+            ['stop_code' => 'C1', 'departs_at' => '2026-12-10 09:00:00', 'route' => 'R', 'mode' => 'rail', 'trip_name' => '860', 'headsign' => 'Porto Campanhã', 'circular' => false],
+        ], $feed->departures(['C1'], '2026-12-10', 1));
+        $this->assertSame('Porto Campanha', (new GtfsFeed($path))->departures(['C1'], '2026-12-10', 1)[0]['headsign'], 'Without the list, as the feed writes it.');
+        $this->assertSame('bus', GtfsFeed::mode('3'));
+        $this->assertSame('rail', GtfsFeed::mode('106'));
     }
 
 /**

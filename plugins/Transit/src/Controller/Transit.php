@@ -9,11 +9,12 @@ namespace Transit\Controller;
 
 use App\Controller\App;
 use Transit\Service\NextBuses;
+use Transit\Service\TransitImport;
 
 /**
- * Next buses (/autocarros): the departures of the next hours at the stops the
- * junta chose, from the published schedule of the network (not in real
- * time), with the source and the licence.
+ * Next buses and trains (/autocarros): the departures left today at the
+ * stops and stations the junta chose, from the published schedules of the
+ * networks (not in real time), with the sources and the licences.
  */
 class Transit extends App {
 
@@ -35,12 +36,16 @@ class Transit extends App {
  * @return void
  */
     public function index(): void {
-        $this->_title('Próximos autocarros');
+        $title = TransitImport::title();
+        $this->_title($title);
         $buses = new NextBuses();
+        $stops = $buses->stops();
         $this->set([
-            'description' => 'Os próximos autocarros nas paragens da freguesia, pelos horários publicados.',
-            'stops' => $buses->stops(),
-            'source' => $buses->source(),
+            'description' => $title . ' na freguesia, pelos horários publicados.',
+            'page_title' => $title,
+            'stops' => $stops,
+            'has_buses' => in_array('bus', array_column($stops, 'mode'), true),
+            'sources' => $buses->sources(),
         ]);
     }
 

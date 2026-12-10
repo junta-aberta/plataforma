@@ -42,13 +42,23 @@ class GtfsFeed {
     private int $_maxEntryBytes;
 
 /**
+ * Words written without their accents in the feed, and how they are written
+ * (GtfsText::accents()): some feeds (CP) leave the accents out.
+ *
+ * @var array<string, string>
+ */
+    private array $_accents;
+
+/**
  * Opens a feed.
  *
  * @param string $path ZIP file.
  * @param int $maxEntryBytes Biggest file of the ZIP read, in bytes.
+ * @param array<string, string> $accents Words to write with their accents (word => word).
  * @throws \RuntimeException Not a ZIP with stops.txt and stop_times.txt.
  */
-    public function __construct(string $path, int $maxEntryBytes = 200000000) {
+    public function __construct(string $path, int $maxEntryBytes = 200000000, array $accents = []) {
+        $this->_accents = $accents;
         $this->_zip = new ZipArchive();
         if ($this->_zip->open($path, ZipArchive::RDONLY) !== true) {
             throw new RuntimeException('The GTFS feed is not a ZIP file.');
@@ -148,7 +158,7 @@ class GtfsFeed {
             $latitude = trim((string)($row['stop_lat'] ?? ''));
             $longitude = trim((string)($row['stop_lon'] ?? ''));
             $stops[mb_substr($code, 0, 64)] = [
-                'name' => mb_substr(GtfsText::tidy((string)($row['stop_name'] ?? '')) ?: $code, 0, 200),
+                'name' => mb_substr($this->_name((string)($row['stop_name'] ?? '')) ?: $code, 0, 200),
                 'latitude' => is_numeric($latitude) ? (float)$latitude : null,
                 'longitude' => is_numeric($longitude) ? (float)$longitude : null,
             ];
@@ -164,40 +174,73 @@ class GtfsFeed {
  * @return array<string, array<int, string>>
  */
     public function routesByStop(): array {
+        return array_map(fn (array $stop): array => $stop['routes'], $this->servedStops());
+    }
+
+/**
+ * The stops some line serves: stop_id => its lines (route_short_name, in
+ * order) and its mode ('rail' when a train stops there, else 'bus').
+ *
+ * @return array<string, array{routes: array<int, string>, mode: string}>
+ */
+    public function servedStops(): array {
         $routes = [];
         foreach ($this->_rows('routes.txt') as $row) {
-            $routes[(string)($row['route_id'] ?? '')] = trim((string)($row['route_short_name'] ?? '')) ?: trim((string)($row['route_long_name'] ?? ''));
+            $routes[(string)($row['route_id'] ?? '')] = [
+                'name' => GtfsText::accents(trim((string)($row['route_short_name'] ?? '')) ?: trim((string)($row['route_long_name'] ?? '')), $this->_accents),
+                'mode' => self::mode((string)($row['route_type'] ?? '')),
+            ];
         }
         $tripRoutes = [];
         foreach ($this->_rows('trips.txt') as $row) {
-            $tripRoutes[(string)($row['trip_id'] ?? '')] = $routes[(string)($row['route_id'] ?? '')] ?? '';
+            $tripRoutes[(string)($row['trip_id'] ?? '')] = $routes[(string)($row['route_id'] ?? '')] ?? null;
         }
         $byStop = [];
+        $modes = [];
         foreach ($this->_rows('stop_times.txt') as $row) {
-            $route = $tripRoutes[(string)($row['trip_id'] ?? '')] ?? '';
-            if ($route !== '') {
-                $byStop[(string)($row['stop_id'] ?? '')][$route] = true;
+            $route = $tripRoutes[(string)($row['trip_id'] ?? '')] ?? null;
+            if ($route === null || $route['name'] === '') {
+                continue;
+            }
+            $stop = (string)($row['stop_id'] ?? '');
+            $byStop[$stop][$route['name']] = true;
+            if ($route['mode'] === 'rail') {
+                $modes[$stop] = 'rail';
             }
         }
         $result = [];
         foreach ($byStop as $stop => $names) {
-            $names = array_keys($names);
+            $names = array_map('strval', array_keys($names));
             sort($names, SORT_NATURAL);
-            $result[(string)$stop] = array_map('strval', $names);
+            $result[(string)$stop] = ['routes' => $names, 'mode' => $modes[$stop] ?? 'bus'];
         }
 
         return $result;
     }
 
 /**
+ * The mode of a route_type: 'rail' for trains (2, and 100 to 199 of the
+ * extended types), else 'bus'.
+ *
+ * @param string $routeType route_type.
+ * @return string
+ */
+    public static function mode(string $routeType): string {
+        $type = (int)trim($routeType);
+
+        return $type === 2 || ($type >= 100 && $type <= 199) ? 'rail' : 'bus';
+    }
+/**
  * The departures of some stops, on the days from one (local) for a number of
  * days, by time. headsign is where the bus goes (_destination()); on a
- * circular trip (circular true) it is the name of the line, or null.
+ * circular trip (circular true) it is the name of the line, or null. mode is
+ * 'rail' or 'bus' (route_type), trip_name the trip_short_name (the number of
+ * a train), or null.
  *
  * @param array<int, string> $stopCodes stop_id of the stops.
  * @param string $firstDay First day (Y-m-d, in the feed's timezone).
  * @param int $days Number of days.
- * @return array<int, array{stop_code: string, departs_at: string, route: string, headsign: string|null, circular: bool}> departs_at in UTC (Y-m-d H:i:s).
+ * @return array<int, array{stop_code: string, departs_at: string, route: string, mode: string, trip_name: string|null, headsign: string|null, circular: bool}> departs_at in UTC (Y-m-d H:i:s).
  */
     public function departures(array $stopCodes, string $firstDay, int $days): array {
         $wanted = array_fill_keys($stopCodes, true);
@@ -218,9 +261,9 @@ class GtfsFeed {
 
         $routes = [];
         foreach ($this->_rows('routes.txt') as $row) {
-            $longName = GtfsText::tidy((string)($row['route_long_name'] ?? ''));
-            $name = trim((string)($row['route_short_name'] ?? '')) ?: $longName;
-            $routes[(string)($row['route_id'] ?? '')] = ['name' => mb_substr($name, 0, 100), 'long_name' => $longName];
+            $longName = $this->_name((string)($row['route_long_name'] ?? ''));
+            $name = GtfsText::accents(trim((string)($row['route_short_name'] ?? '')), $this->_accents) ?: $longName;
+            $routes[(string)($row['route_id'] ?? '')] = ['name' => mb_substr($name, 0, 100), 'long_name' => $longName, 'mode' => self::mode((string)($row['route_type'] ?? ''))];
         }
         $trips = [];
         foreach ($this->_rows('trips.txt') as $row) {
@@ -228,11 +271,14 @@ class GtfsFeed {
             if (!isset($running[$service])) {
                 continue;
             }
-            $route = $routes[(string)($row['route_id'] ?? '')] ?? ['name' => '', 'long_name' => ''];
+            $route = $routes[(string)($row['route_id'] ?? '')] ?? ['name' => '', 'long_name' => '', 'mode' => 'bus'];
+            $tripName = trim((string)($row['trip_short_name'] ?? ''));
             $trips[(string)($row['trip_id'] ?? '')] = [
                 'service' => $service,
                 'route' => $route['name'],
                 'long_name' => $route['long_name'],
+                'mode' => $route['mode'],
+                'trip_name' => $tripName === '' ? null : mb_substr($tripName, 0, 50),
                 'headsign' => trim((string)($row['trip_headsign'] ?? '')),
             ];
         }
@@ -288,7 +334,7 @@ class GtfsFeed {
                 if (!$destination['circular'] && $destination['headsign'] !== null && mb_strtolower($destination['headsign']) === ($here[$stop] ?? null)) {
                     $destination = ['headsign' => $trips[$trip]['long_name'] === '' ? null : mb_substr($trips[$trip]['long_name'], 0, 200), 'circular' => true];
                 }
-                $departures[] = ['stop_code' => $stop, 'departs_at' => $moment, 'route' => $trips[$trip]['route']] + $destination;
+                $departures[] = ['stop_code' => $stop, 'departs_at' => $moment, 'route' => $trips[$trip]['route'], 'mode' => $trips[$trip]['mode'], 'trip_name' => $trips[$trip]['trip_name']] + $destination;
             }
         }
         usort($departures, fn (array $first, array $second): int => [$first['departs_at'], $first['stop_code'], $first['route']] <=> [$second['departs_at'], $second['stop_code'], $second['route']]);
@@ -324,11 +370,22 @@ class GtfsFeed {
                 $destination = $stopNames[$ends[$trip]['last'] ?? ''] ?? '';
                 $circular = $destination !== '' && $destination === $first;
             }
-            $text = $circular ? $trips[$trip]['long_name'] : GtfsText::tidy($destination);
+            $text = $circular ? $trips[$trip]['long_name'] : $this->_name($destination);
             $destinations[$trip] = ['headsign' => $text === '' ? null : mb_substr($text, 0, 200), 'circular' => $circular];
         }
 
         return $destinations;
+    }
+
+/**
+ * A name of the feed as the site shows it: in the usual form
+ * (GtfsText::tidy()) and with the accents the feed left out.
+ *
+ * @param string $text Name.
+ * @return string
+ */
+    private function _name(string $text): string {
+        return GtfsText::accents(GtfsText::tidy($text), $this->_accents);
     }
 
 /**

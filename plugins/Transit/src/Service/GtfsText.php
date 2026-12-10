@@ -61,6 +61,34 @@ class GtfsText {
     }
 
 /**
+ * The accents a feed left out ("Porto Campanha" → "Porto Campanhã"): each
+ * whole word found in the list is written as the list says; a word in small
+ * letters matches its form with a capital ("de Famalicao").
+ *
+ * @param string $text Name.
+ * @param array<string, string> $words Word without accents => word with them.
+ * @return string
+ */
+    public static function accents(string $text, array $words): string {
+        if ($words === []) {
+            return $text;
+        }
+
+        return (string)preg_replace_callback('/\p{L}+/u', function (array $match) use ($words): string {
+            $word = $match[0];
+            if (isset($words[$word])) {
+                return $words[$word];
+            }
+            $capital = mb_strtoupper(mb_substr($word, 0, 1)) . mb_substr($word, 1);
+            if ($word === mb_strtolower($word) && isset($words[$capital])) {
+                return mb_strtolower($words[$capital]);
+            }
+
+            return $word;
+        }, $text);
+    }
+
+/**
  * One word of a name in capitals.
  *
  * @param string $word Word.

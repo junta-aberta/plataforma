@@ -16,101 +16,210 @@ use RuntimeException;
 use Throwable;
 
 /**
- * The import of the next buses of the current tenant (job transit.gtfs of
- * imports_run, and at once when the junta changes the network or the stops).
+ * The import of the next buses and trains of the current tenant (job
+ * transit.gtfs of imports_run, and at once when the junta changes the
+ * networks or the stops).
  *
- * The network is one of Transit.networks (only feeds whose licence allows
- * this use, with the attribution they ask for). Its GTFS ZIP is found in the
- * catalogue of the publisher (CKAN package_show: the newest ZIP resource, as
- * the address changes every year) or given directly, downloaded by the server
- * into a cache shared by the freguesias (TMP/transit/, Transit.cacheHours) and
- * read by GtfsFeed. Kept per tenant: the stops of the network (to choose from)
- * and the departures of the chosen ones for Transit.days days, written as a
- * new batch; the site reads the batch named in the feature's configuration,
- * which changes only when the new one is complete, so a failure (the source
- * down, a broken file) leaves the last good departures, with their date.
+ * A freguesia uses one or more of Transit.networks (buses and trains
+ * together; only feeds whose licence allows this use, or that the operator
+ * decided to use, with the attribution they ask for). Each GTFS ZIP is found
+ * in the catalogue of the publisher (CKAN package_show: the newest ZIP
+ * resource, as the address changes every year) or given directly, downloaded
+ * by the server into a cache shared by the freguesias (TMP/transit/,
+ * Transit.cacheHours) and read by GtfsFeed. Kept per tenant and network: the
+ * stops of the network (to choose from) and the departures of the chosen
+ * ones for Transit.days days, written as a new batch; the site reads the
+ * batch named in the network's state (feature configuration), which changes
+ * only when the new one is complete, so a failure (the source down, a broken
+ * file) leaves the last good departures, with their date. Each network is
+ * imported on its own: one failing never stops the others.
+ *
+ * The feature configuration: networks (keys, in order), default_stops (key
+ * => stop codes chosen when they first come in, as the seed of a
+ * demonstration says) and state (key => batch, imported_at, valid_until,
+ * error, error_at). The older form (one network, its state at the top and a
+ * list of default_stops) is still read.
  */
 class TransitImport {
 
 /**
+ * Keys of the older configuration (one network).
+ *
+ * @var array<int, string>
+ */
+    private const LEGACY_KEYS = ['network', 'batch', 'imported_at', 'valid_until', 'error', 'error_at'];
+
+/**
  * The networks offered: key => definition.
  *
- * @return array<string, array{label: string, package?: string, zip?: string, source: string, sourceUrl: string, licence: string, licenceUrl: string}>
+ * @return array<string, array{label: string, mode?: string, package?: string, zip?: string, source: string, sourceUrl: string, licence: string, licenceUrl: string, accents?: bool, routeNames?: array<string, string>}>
  */
     public static function networks(): array {
         return (array)Configure::read('Transit.networks');
     }
 
 /**
- * The state of the current tenant: the network, the batch the site reads,
- * when it was imported, until when the schedule is valid, and the last error.
+ * The configuration of the current tenant: the networks used (only those
+ * still offered), the stops chosen when they first come in and the state of
+ * each network's import.
  *
- * @return array{network: string, batch: string|null, imported_at: string|null, valid_until: string|null, error: string|null, error_at: string|null}
+ * @return array{networks: array<int, string>, default_stops: array<string, array<int, string>>, state: array<string, array{batch: string|null, imported_at: string|null, valid_until: string|null, error: string|null, error_at: string|null}>}
  */
     public static function settings(): array {
         $config = Features::config('transit');
-        $network = (string)($config['network'] ?? '');
-
-        return [
-            'network' => isset(self::networks()[$network]) ? $network : '',
-            'batch' => isset($config['batch']) ? (string)$config['batch'] : null,
-            'imported_at' => isset($config['imported_at']) ? (string)$config['imported_at'] : null,
-            'valid_until' => isset($config['valid_until']) ? (string)$config['valid_until'] : null,
-            'error' => isset($config['error']) ? (string)$config['error'] : null,
-            'error_at' => isset($config['error_at']) ? (string)$config['error_at'] : null,
-        ];
-    }
-
-/**
- * The definition of the current tenant's network, or null.
- *
- * @return array|null
- */
-    public static function network(): ?array {
-        $key = self::settings()['network'];
-
-        return $key === '' ? null : self::networks()[$key];
-    }
-
-/**
- * Changes the network of the current tenant: the stops and departures of the
- * other one go (their codes mean nothing in this one).
- *
- * @param string $network Key of Transit.networks ('' for none).
- * @return void
- */
-    public static function saveNetwork(string $network): void {
-        if ($network !== '' && !isset(self::networks()[$network])) {
-            return;
+        $offered = self::networks();
+        $keys = isset($config['networks']) && is_array($config['networks']) ? array_map('strval', $config['networks']) : [];
+        $states = isset($config['state']) && is_array($config['state']) ? $config['state'] : [];
+        $defaults = isset($config['default_stops']) && is_array($config['default_stops']) ? $config['default_stops'] : [];
+        $legacy = (string)($config['network'] ?? '');
+        if ($legacy !== '' && !in_array($legacy, $keys, true)) {
+            array_unshift($keys, $legacy);
+            $states[$legacy] ??= array_intersect_key($config, array_flip(['batch', 'imported_at', 'valid_until', 'error', 'error_at']));
         }
-        if ($network === self::settings()['network']) {
-            return;
+        if (array_is_list($defaults)) {
+            $defaults = $keys === [] ? [] : [$keys[0] => $defaults];
         }
-        TableRegistry::get('Transit.TransitDepartures')->deleteAll(['id >' => 0]);
-        TableRegistry::get('Transit.TransitStops')->deleteAll(['id >' => 0]);
-        self::_saveConfig(['network' => $network, 'batch' => null, 'imported_at' => null, 'valid_until' => null, 'error' => null, 'error_at' => null]);
+        $keys = array_values(array_unique(array_filter($keys, fn (string $key): bool => isset($offered[$key]))));
+        $settings = ['networks' => $keys, 'default_stops' => [], 'state' => []];
+        foreach ($keys as $key) {
+            $state = is_array($states[$key] ?? null) ? $states[$key] : [];
+            $settings['default_stops'][$key] = array_map('strval', (array)($defaults[$key] ?? []));
+            foreach (['batch', 'imported_at', 'valid_until', 'error', 'error_at'] as $name) {
+                $settings['state'][$key][$name] = isset($state[$name]) && $state[$name] !== '' ? (string)$state[$name] : null;
+            }
+        }
+
+        return $settings;
     }
 
 /**
- * Imports the network of the current tenant.
+ * The networks of the current tenant: key => definition plus its state.
  *
+ * @return array<string, array>
+ */
+    public static function chosen(): array {
+        $settings = self::settings();
+        $offered = self::networks();
+        $chosen = [];
+        foreach ($settings['networks'] as $key) {
+            $chosen[$key] = $offered[$key] + ['state' => $settings['state'][$key]];
+        }
+
+        return $chosen;
+    }
+
+/**
+ * The mode of a network: 'rail' or 'bus' (the omission).
+ *
+ * @param array $network Definition (Transit.networks).
+ * @return string
+ */
+    public static function mode(array $network): string {
+        return ($network['mode'] ?? 'bus') === 'rail' ? 'rail' : 'bus';
+    }
+
+/**
+ * The title of the page and of the menu entry, from the networks of the
+ * current tenant: «Próximos autocarros», «Próximos comboios» or both.
+ *
+ * @return string
+ */
+    public static function title(): string {
+        $modes = array_values(array_unique(array_map(fn (array $network): string => self::mode($network), self::chosen())));
+        if ($modes === ['rail']) {
+            return 'Próximos comboios';
+        }
+
+        return count($modes) > 1 ? 'Próximos autocarros e comboios' : 'Próximos autocarros';
+    }
+
+/**
+ * Changes the networks of the current tenant: the stops and departures of a
+ * network left go (its codes mean nothing in the others); a new one starts
+ * without state.
+ *
+ * @param array<int, string> $networks Keys of Transit.networks.
+ * @return array<int, string> The networks added.
+ */
+    public static function saveNetworks(array $networks): array {
+        $offered = self::networks();
+        $keys = [];
+        foreach (array_keys($offered) as $key) {
+            if (in_array((string)$key, array_map('strval', $networks), true)) {
+                $keys[] = (string)$key;
+            }
+        }
+        $settings = self::settings();
+        foreach (array_diff($settings['networks'], $keys) as $removed) {
+            TableRegistry::get('Transit.TransitDepartures')->deleteAll(['network' => $removed]);
+            TableRegistry::get('Transit.TransitStops')->deleteAll(['network' => $removed]);
+            unset($settings['state'][$removed]);
+        }
+        $added = array_values(array_diff($keys, $settings['networks']));
+        $settings['networks'] = $keys;
+        self::_writeConfig($settings);
+
+        return $added;
+    }
+
+/**
+ * Imports the networks of the current tenant (or one of them).
+ *
+ * @param string|null $only Key of the one network to import.
  * @return string|null Summary for the log (null: no network).
  */
-    public static function run(): ?string {
-        $network = self::network();
-        if ($network === null) {
+    public static function run(?string $only = null): ?string {
+        $chosen = self::chosen();
+        if ($only !== null) {
+            $chosen = array_intersect_key($chosen, [$only => true]);
+        }
+        if ($chosen === []) {
             return null;
         }
+        $summaries = [];
+        foreach ($chosen as $key => $network) {
+            $summary = self::_runNetwork((string)$key, $network);
+            $summaries[] = count($chosen) > 1 ? $network['label'] . ': ' . $summary : $summary;
+        }
+
+        return implode('; ', $summaries);
+    }
+
+/**
+ * The labels of the networks of the current tenant whose last import failed.
+ *
+ * @return array<string, string> key => label.
+ */
+    public static function failed(): array {
+        $failed = [];
+        foreach (self::chosen() as $key => $network) {
+            if ($network['state']['error'] !== null) {
+                $failed[(string)$key] = (string)$network['label'];
+            }
+        }
+
+        return $failed;
+    }
+
+/**
+ * Imports one network.
+ *
+ * @param string $key Key.
+ * @param array $network Definition.
+ * @return string Summary («N paragens, M partidas» or «Erro: …»).
+ */
+    private static function _runNetwork(string $key, array $network): string {
         try {
-            $feed = new GtfsFeed(self::download($network), (int)Configure::read('Transit.maxEntryBytes'));
-            $stops = self::_syncStops($feed);
-            $departures = self::_writeDepartures($feed);
-            self::_saveConfig(['valid_until' => $feed->validUntil(), 'error' => null, 'error_at' => null]);
+            $accents = empty($network['accents']) ? [] : (array)require dirname(__DIR__, 2) . DS . 'config' . DS . 'accents.php';
+            $feed = new GtfsFeed(self::download($network), (int)Configure::read('Transit.maxEntryBytes'), $accents);
+            $stops = self::_syncStops($feed, $key);
+            $departures = self::_writeDepartures($feed, $key);
+            self::_saveState($key, ['valid_until' => $feed->validUntil(), 'error' => null, 'error_at' => null]);
 
             return sprintf('%d paragens, %d partidas', $stops, $departures);
         } catch (Throwable $throwable) {
-            Log::write('warning', sprintf('Transit: import failed: %s', $throwable->getMessage()));
-            self::_saveConfig(['error' => mb_substr($throwable->getMessage(), 0, 300), 'error_at' => gmdate('Y-m-d H:i:s')]);
+            Log::write('warning', sprintf('Transit: import of %s failed: %s', $key, $throwable->getMessage()));
+            self::_saveState($key, ['error' => mb_substr($throwable->getMessage(), 0, 300), 'error_at' => gmdate('Y-m-d H:i:s')]);
 
             return 'Erro: ' . $throwable->getMessage();
         }
@@ -226,22 +335,23 @@ class TransitImport {
     }
 
 /**
- * Brings the stops of the tenant in line with the feed: only the stops some
- * line serves (a regional feed lists many more); new ones in (chosen at once
- * when their code is in the configuration's default_stops, as the seed of a
- * demonstration says), names, places and lines updated; one no longer in the
- * feed goes, or, if chosen, stays marked as missing.
+ * Brings the stops of one network of the tenant in line with the feed: only
+ * the stops some line serves (a regional feed lists many more); new ones in
+ * (chosen at once when their code is in the configuration's default_stops),
+ * names, places, lines and mode updated; one no longer in the feed goes, or,
+ * if chosen, stays marked as missing.
  *
  * @param \Transit\Service\GtfsFeed $feed Feed.
+ * @param string $network Key of the network.
  * @return int Stops kept.
  */
-    private static function _syncStops(GtfsFeed $feed): int {
+    private static function _syncStops(GtfsFeed $feed, string $network): int {
         $table = TableRegistry::get('Transit.TransitStops');
-        $routes = $feed->routesByStop();
-        $stops = array_intersect_key($feed->stops(), $routes);
-        $defaults = array_fill_keys(array_map('strval', (array)(Features::config('transit')['default_stops'] ?? [])), true);
+        $served = $feed->servedStops();
+        $stops = array_intersect_key($feed->stops(), $served);
+        $defaults = array_fill_keys(self::settings()['default_stops'][$network] ?? [], true);
         $existing = [];
-        foreach ($table->find()->toArray() as $stop) {
+        foreach ($table->find()->andWhere(['TransitStops.network' => $network])->toArray() as $stop) {
             $existing[(string)$stop->stop_code] = $stop;
         }
         foreach ($stops as $code => $stop) {
@@ -249,16 +359,18 @@ class TransitImport {
                 'name' => $stop['name'],
                 'latitude' => $stop['latitude'],
                 'longitude' => $stop['longitude'],
-                'routes' => isset($routes[$code]) ? mb_strimwidth(implode(', ', $routes[$code]), 0, 255, '…') : null,
+                'routes' => $served[$code]['routes'] === [] ? null : mb_strimwidth(implode(', ', $served[$code]['routes']), 0, 255, '…'),
+                'mode' => $served[$code]['mode'],
                 'missing' => 0,
             ];
             $current = $existing[(string)$code] ?? null;
             if ($current === null) {
-                $table->save($values + ['stop_code' => (string)$code, 'selected' => isset($defaults[(string)$code]) ? 1 : 0]);
+                $table->save($values + ['network' => $network, 'stop_code' => (string)$code, 'selected' => isset($defaults[(string)$code]) ? 1 : 0]);
                 continue;
             }
             $changed = (string)$current->name !== $values['name']
                 || (string)$current->routes !== (string)$values['routes']
+                || (string)$current->mode !== $values['mode']
                 || (int)$current->missing !== 0
                 || self::_coordinate($current->latitude) !== self::_coordinate($values['latitude'])
                 || self::_coordinate($current->longitude) !== self::_coordinate($values['longitude']);
@@ -281,25 +393,29 @@ class TransitImport {
     }
 
 /**
- * Writes the departures of the chosen stops as a new batch, makes it the one
- * the site reads and deletes the older ones.
+ * Writes the departures of the chosen stops of one network as a new batch,
+ * makes it the one the site reads and deletes the network's older ones.
  *
  * @param \Transit\Service\GtfsFeed $feed Feed.
+ * @param string $network Key of the network.
  * @return int Departures written.
  */
-    private static function _writeDepartures(GtfsFeed $feed): int {
+    private static function _writeDepartures(GtfsFeed $feed, string $network): int {
         $codes = [];
-        foreach (TableRegistry::get('Transit.TransitStops')->find()->andWhere(['TransitStops.selected' => 1, 'TransitStops.missing' => 0])->toArray() as $stop) {
+        $stops = TableRegistry::get('Transit.TransitStops')->find()
+            ->andWhere(['TransitStops.network' => $network, 'TransitStops.selected' => 1, 'TransitStops.missing' => 0])
+            ->toArray();
+        foreach ($stops as $stop) {
             $codes[] = (string)$stop->stop_code;
         }
         $departures = $feed->departures($codes, BusinessDays::today(), max(1, (int)Configure::read('Transit.days')));
         $batch = bin2hex(random_bytes(8));
         $table = TableRegistry::get('Transit.TransitDepartures');
         foreach ($departures as $departure) {
-            $table->save($departure + ['batch' => $batch]);
+            $table->save($departure + ['network' => $network, 'batch' => $batch]);
         }
-        self::_saveConfig(['batch' => $batch, 'imported_at' => gmdate('Y-m-d H:i:s')]);
-        $table->deleteAll(['batch !=' => $batch]);
+        self::_saveState($network, ['batch' => $batch, 'imported_at' => gmdate('Y-m-d H:i:s')]);
+        $table->deleteAll(['network' => $network, 'batch !=' => $batch]);
 
         return count($departures);
     }
@@ -315,13 +431,34 @@ class TransitImport {
     }
 
 /**
- * Writes values into the feature's configuration (the rest stays).
+ * Writes values into the state of one network (the rest stays).
  *
+ * @param string $network Key of the network.
  * @param array $values Values.
  * @return void
  */
-    private static function _saveConfig(array $values): void {
-        Features::set('transit', Features::enabled('transit'), $values + Features::config('transit'));
+    private static function _saveState(string $network, array $values): void {
+        $settings = self::settings();
+        if (!in_array($network, $settings['networks'], true)) {
+            return;
+        }
+        $settings['state'][$network] = $values + $settings['state'][$network];
+        self::_writeConfig($settings);
+    }
+
+/**
+ * Writes the configuration in its current form: the older keys go, any
+ * other key of the feature's configuration stays.
+ *
+ * @param array $settings Settings (settings()).
+ * @return void
+ */
+    private static function _writeConfig(array $settings): void {
+        $config = array_diff_key(Features::config('transit'), array_flip(self::LEGACY_KEYS));
+        $config['networks'] = array_values($settings['networks']);
+        $config['default_stops'] = array_intersect_key($settings['default_stops'], array_flip($settings['networks']));
+        $config['state'] = array_intersect_key($settings['state'], array_flip($settings['networks']));
+        Features::set('transit', Features::enabled('transit'), $config);
     }
 
 }

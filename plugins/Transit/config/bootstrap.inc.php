@@ -1,11 +1,12 @@
 <?php
 /**
- * Transit module (next buses): bootstrap.
+ * Transit module (next buses and trains): bootstrap.
  *
- * The networks offered (only open GTFS feeds whose licence allows this use,
- * with the attribution they ask for), the limits of the import, the entries of
- * the menus, the next buses in the side column of the home page and the daily
- * import (imports_run). No personal data: no privacy notice.
+ * The networks offered (open GTFS feeds, with the attribution they ask for),
+ * the limits of the import, the entries of the menus (the label says buses,
+ * trains or both, from the freguesia's networks), the next departures in the
+ * side column of the home page and the daily import (imports_run). No
+ * personal data: no privacy notice.
  *
  * @license EUPL-1.2
  */
@@ -17,15 +18,19 @@ use Nata\Core\Configure;
 use Transit\Service\NextBuses;
 use Transit\Service\TransitImport;
 
-    PublicMenu::add('services', 'transit', 75, 'Próximos autocarros', '/autocarros');
+    PublicMenu::addProvider('services', 'transit', 75, fn (): array => [['label' => TransitImport::title(), 'url' => '/autocarros']]);
     Configure::write('Features.adminUrls.transit', '/gestao/autocarros');
     Configure::write('Features.adminGroups.transit', 'freguesia');
 
     Configure::write('Transit', [
-        // key => label, the catalogue of the publisher (CKAN package_show: the
-        // newest ZIP is used, as its address changes every year) or a fixed
-        // ZIP ('zip'), who publishes and the licence. A network enters here
-        // only after its licence was checked.
+        // key => label, the mode ('bus', the omission, or 'rail'), the
+        // catalogue of the publisher (CKAN package_show: the newest ZIP is
+        // used, as its address changes every year) or a fixed ZIP ('zip'), who
+        // publishes and the licence. A network enters here only after its
+        // licence was checked. 'accents' restores the accents the feed leaves
+        // out (config/accents.php); 'routeNames' names the kinds of train
+        // (route_short_name => name; 'Linha *' for the lines of the suburban
+        // trains), shown with the number of the train.
         'networks' => [
             // Licence checked on 2026-12-10: CC BY 4.0 (catalogue and NAP of IMT).
             'guimaraes' => [
@@ -54,13 +59,31 @@ use Transit\Service\TransitImport;
                 'licence' => 'CC BY 4.0',
                 'licenceUrl' => 'https://creativecommons.org/licenses/by/4.0/deed.pt',
             ],
+            // Checked on 2026-12-10: the NAP of IMT lists the feed with «Sem
+            // licença - Sem contrato» (no licence declared). The operator of
+            // Junta Aberta decided to use it anyway, as public information of
+            // a public operator shown to the public with its source; if CP
+            // objects, the network comes out of this list.
+            'cp' => [
+                'label' => 'CP (comboios)',
+                'mode' => 'rail',
+                'zip' => 'https://publico.cp.pt/gtfs/gtfs.zip',
+                'source' => 'CP - Comboios de Portugal',
+                'sourceUrl' => 'https://nap-portugal.imt-ip.pt/nap/multimodalsupplydetail/176',
+                'licence' => 'sem licença declarada',
+                'licenceUrl' => 'https://nap-portugal.imt-ip.pt/nap/multimodalsupplydetail/176',
+                'accents' => true,
+                'routeNames' => ['AP' => 'Alfa Pendular', 'IC' => 'Intercidades', 'IR' => 'InterRegional', 'R' => 'Regional', 'U' => 'Urbano', 'Linha *' => 'Urbano'],
+            ],
         ],
         // Days of departures kept from today (the import is daily).
         'days' => 3,
-        // The page shows the departures of the next hours, at most perStop
-        // per stop (or the next one, later).
-        'windowHours' => 3,
-        'perStop' => 4,
+        // The page shows every departure left today, the first perStop of
+        // each stop at once and the others behind «Ver todas» (the last of
+        // the day always in sight); with none today, the next one. Up to
+        // relativeMinutes away, the time is «dentro de N min».
+        'perStop' => 5,
+        'relativeMinutes' => 30,
         // Stops a freguesia can choose.
         'maxStops' => 10,
         // The downloaded feed is shared by the freguesias for these hours.
@@ -74,17 +97,18 @@ use Transit\Service\TransitImport;
     ]);
 
 /**
- * Home page: the next buses of the chosen stops, in the side column; hidden
- * without a schedule ahead.
+ * Home page: the next departures of the chosen stops, in the side column;
+ * hidden without departures left today.
  */
     HomeSections::register('transit', 'transit', 4, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
         $next = (new NextBuses())->next(4);
 
-        return $next === [] ? null : ['departures' => $next];
+        return $next === [] ? null : ['departures' => $next, 'title' => TransitImport::title()];
     }, HomeSections::REGION_ASIDE);
 
 /**
- * The daily import of the network's schedule; also right after a seed (the
- * demonstration, reset every night, would have no buses until the next one).
+ * The daily import of the networks' schedules; also right after a seed (the
+ * demonstration, reset every night, would have no departures until the next
+ * one).
  */
     ImportJobs::register('transit.gtfs', 'transit', fn (): ?string => TransitImport::run(), true);
