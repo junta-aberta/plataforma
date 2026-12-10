@@ -226,17 +226,20 @@ class TransitImport {
     }
 
 /**
- * Brings the stops of the tenant in line with the feed: new ones in, names,
- * places and lines updated; one no longer in the feed goes, or, if chosen,
- * stays marked as missing.
+ * Brings the stops of the tenant in line with the feed: only the stops some
+ * line serves (a regional feed lists many more); new ones in (chosen at once
+ * when their code is in the configuration's default_stops, as the seed of a
+ * demonstration says), names, places and lines updated; one no longer in the
+ * feed goes, or, if chosen, stays marked as missing.
  *
  * @param \Transit\Service\GtfsFeed $feed Feed.
- * @return int Stops of the feed.
+ * @return int Stops kept.
  */
     private static function _syncStops(GtfsFeed $feed): int {
         $table = TableRegistry::get('Transit.TransitStops');
-        $stops = $feed->stops();
         $routes = $feed->routesByStop();
+        $stops = array_intersect_key($feed->stops(), $routes);
+        $defaults = array_fill_keys(array_map('strval', (array)(Features::config('transit')['default_stops'] ?? [])), true);
         $existing = [];
         foreach ($table->find()->toArray() as $stop) {
             $existing[(string)$stop->stop_code] = $stop;
@@ -251,7 +254,7 @@ class TransitImport {
             ];
             $current = $existing[(string)$code] ?? null;
             if ($current === null) {
-                $table->save($values + ['stop_code' => (string)$code, 'selected' => 0]);
+                $table->save($values + ['stop_code' => (string)$code, 'selected' => isset($defaults[(string)$code]) ? 1 : 0]);
                 continue;
             }
             $changed = (string)$current->name !== $values['name']

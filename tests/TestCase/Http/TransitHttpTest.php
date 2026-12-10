@@ -10,6 +10,8 @@ namespace TestCase\Http;
 use App\Core\Auth\Actor;
 use App\Command\App as ConsoleCommand;
 use App\Core\Auth\Roles;
+use App\Core\Features\Features;
+use App\Core\Imports\ImportJobs;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -109,7 +111,7 @@ class TransitHttpTest extends HttpTestCase {
         $this->assertSame(303, $this->statusCode());
         $this->get(self::HOST, '/gestao/autocarros?procurar=igreja');
         $this->assertStringContainsString('Rede guardada. Procure e escolha as paragens da freguesia.', $this->body());
-        $this->assertStringContainsString('3 paragens na rede Rede de Teste.', $this->body(), 'The station is not a stop.');
+        $this->assertStringContainsString('3 paragens na rede Rede de Teste.', $this->body(), 'Not the station, nor the stop no line serves.');
         $this->assertSame(2, substr_count($this->body(), '/escolher"'), 'Both stops named "Largo da Igreja".');
         $this->assertStringContainsString('openstreetmap.org/?mlat=41.400000', $this->body());
 
@@ -199,6 +201,27 @@ class TransitHttpTest extends HttpTestCase {
         $this->setFeatures($this->_otherTenant, ['transit' => false]);
         $this->get(self::OTHER_HOST, '/autocarros');
         $this->assertSame(404, $this->statusCode());
+    }
+
+/**
+ * The stops of the configuration's default_stops (the seed of the
+ * demonstration) are chosen when they first come in, and the import runs
+ * after a seed (ImportJobs, afterSeed); the others are not.
+ *
+ * @return void
+ */
+    public function testDefaultStopsAfterSeed(): void {
+        $results = $this->withTenant($this->_tenant, function (): array {
+            Features::set('transit', true, ['network' => 'teste', 'default_stops' => ['S2']]);
+
+            return ImportJobs::runForCurrentTenant(true);
+        });
+        $this->assertSame(['transit.gtfs'], array_keys($results), 'Only the jobs registered for after a seed.');
+        $this->assertSame('3 paragens, 3 partidas', $results['transit.gtfs']['summary'], 'S2, 2 minutes after S1: today\'s two and tomorrow\'s.');
+        $this->assertSame(1, (int)$this->_stop('S2')->selected);
+        $this->assertSame(0, (int)$this->_stop('S1')->selected);
+        $this->get(self::HOST, '/autocarros');
+        $this->assertStringContainsString('Largo da Igreja', $this->body());
     }
 
 /**

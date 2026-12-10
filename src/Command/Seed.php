@@ -17,6 +17,7 @@ use App\Core\Auth\Roles;
 use App\Core\Features\Features;
 use App\Core\Files\FileStorage;
 use App\Core\Files\ResponsiveImages;
+use App\Core\Imports\ImportJobs;
 use App\Core\Inbox\Inbox;
 use App\Core\Inbox\Model\Table\InboxEvents;
 use App\Core\Inbox\Model\Table\InboxItems;
@@ -207,6 +208,15 @@ class Seed extends App {
         }
         foreach ($created['warnings'] as $warning) {
             $io->warning('Cores: ' . $warning);
+        }
+        // The imports a fresh tenant needs at once (ImportJobs, $afterSeed), after the
+        // commit: a failure never undoes the seed, it waits for imports_run.
+        foreach (TenantRunner::run($tenant, fn () => ImportJobs::runForCurrentTenant(true)) as $name => $result) {
+            if ($result['error'] !== null) {
+                $io->warning(sprintf('Importação %s falhou: %s', $name, $result['error']->getMessage()));
+            } elseif ($result['summary'] !== null) {
+                $io->out(sprintf('  Importação %s: %s', $name, $result['summary']));
+            }
         }
 
         return Command::CODE_SUCCESS;

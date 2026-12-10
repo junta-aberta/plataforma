@@ -18,7 +18,8 @@ use ZipArchive;
  * to it, both as local files (file://, Transit.allowFileUrls in the tests).
  *
  * The network: line 10, from "Largo da Igreja" (two stops of the same name,
- * S1 and S2) to "Centro" (S3, the last stop); a station (not a stop); service
+ * S1 and S2) to "Centro" (S3, the last stop); a station (not a stop); a stop
+ * no line serves (S9, as in a regional feed); service
  * WEEK every day of a period.
  */
 class GtfsFixture {
@@ -117,6 +118,7 @@ class GtfsFixture {
                 ['S2', 'Largo da Igreja', '41.400100', '-8.300100', ''],
                 ['S3', 'Centro', '41.410000', '-8.310000', '0'],
                 ['E1', 'Estação de Exemplo', '41.420000', '-8.320000', '1'],
+                ['S9', 'Paragem de Outra Rede', '41.430000', '-8.330000', '0'],
             ],
             'routes.txt' => [['route_id', 'agency_id', 'route_short_name', 'route_long_name', 'route_type'], ['R10', 'A', '10', 'Igreja - Centro', '3']],
             'trips.txt' => $trips,

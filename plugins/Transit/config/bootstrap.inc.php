@@ -36,6 +36,24 @@ use Transit\Service\TransitImport;
                 'licence' => 'CC BY 4.0',
                 'licenceUrl' => 'https://creativecommons.org/licenses/by/4.0/deed.pt',
             ],
+            // Licence checked on 2026-12-10: CC BY 4.0 (catalogue and NAP of IMT).
+            'barcelos' => [
+                'label' => 'TUBA (Barcelos)',
+                'package' => 'https://minhoaccesspoint.eu/api/3/action/package_show?id=paragem-de-passageiros-de-barcelos',
+                'source' => 'Município de Barcelos / Pentágono Urbano',
+                'sourceUrl' => 'https://minhoaccesspoint.eu/dataset/paragem-de-passageiros-de-barcelos',
+                'licence' => 'CC BY 4.0',
+                'licenceUrl' => 'https://creativecommons.org/licenses/by/4.0/deed.pt',
+            ],
+            // Licence checked on 2026-12-10: CC BY 4.0 (catalogue and NAP of IMT).
+            'famalicao' => [
+                'label' => 'MobiAve (Vila Nova de Famalicão)',
+                'package' => 'https://minhoaccesspoint.eu/api/3/action/package_show?id=veiculo-de-transporte-de-passageiros-de-vila-nova-de-famalicao',
+                'source' => 'Município de Vila Nova de Famalicão / Pentágono Urbano',
+                'sourceUrl' => 'https://minhoaccesspoint.eu/dataset/veiculo-de-transporte-de-passageiros-de-vila-nova-de-famalicao',
+                'licence' => 'CC BY 4.0',
+                'licenceUrl' => 'https://creativecommons.org/licenses/by/4.0/deed.pt',
+            ],
         ],
         // Days of departures kept from today (the import is daily).
         'days' => 3,
@@ -66,6 +84,7 @@ use Transit\Service\TransitImport;
     }, HomeSections::REGION_ASIDE);
 
 /**
- * The daily import of the network's schedule.
+ * The daily import of the network's schedule; also right after a seed (the
+ * demonstration, reset every night, would have no buses until the next one).
  */
-    ImportJobs::register('transit.gtfs', 'transit', fn (): ?string => TransitImport::run());
+    ImportJobs::register('transit.gtfs', 'transit', fn (): ?string => TransitImport::run(), true);
