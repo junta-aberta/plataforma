@@ -142,20 +142,72 @@ class ServicesHttpTest extends HttpTestCase {
         $this->_login('ana@exemplo.test');
         $this->assertStringEndsWith('/servicos/declaracao-de-exemplo/pedir', (string)$this->location());
 
-        $this->get(self::HOST, '/servicos/declaracao-de-exemplo/pedir');
-        $this->assertSame(200, $this->statusCode());
-        $this->assertStringContainsString('enctype="multipart/form-data"', $this->body());
-        $this->assertStringContainsString('Testemunha 2', $this->body());
-        $this->assertStringNotContainsString('name="service_request__main[email]"', $this->body());
+        // A service with witnesses is asked in steps, one page each.
+        $base = '/servicos/declaracao-de-exemplo/pedir';
+        $this->get(self::HOST, $base);
+        $this->assertSame(303, $this->statusCode());
+        $this->assertStringEndsWith($base . '/dados', (string)$this->location());
+        $this->get(self::HOST, $base . '/testemunhas');
+        $this->assertSame(303, $this->statusCode());
+        $this->assertStringEndsWith($base . '/dados', (string)$this->location());
 
-        $this->postMultipart(self::HOST, '/servicos/declaracao-de-exemplo/pedir', ['service_request__main' => ['field_nif' => '123456780'] + $this->_requestFields()]);
+        $this->get(self::HOST, $base . '/dados');
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('<title>Passo 1 de 4: Os seus dados – Pedir: Declaração de exemplo', $this->body());
+        $this->assertStringContainsString('aria-current="step"', $this->body());
+        $this->assertStringContainsString('Antes de começar, tenha à mão', $this->body());
+        $this->assertStringContainsString('Comprovativo de morada', $this->body());
+        $this->assertStringContainsString('Os dados de 2 testemunhas (nome completo, n.º do documento de identificação)', $this->body());
+        $this->assertStringNotContainsString('name="service_request__main[email]"', $this->body());
+        $this->assertStringNotContainsString('name="service_request__main[field_nif]"', $this->body());
+        $this->post(self::HOST, $base . '/dados', ['service_request__main' => ['name' => 'Ana Exemplo', 'phone' => '']]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->assertStringEndsWith($base . '/pedido', (string)$this->location());
+
+        $this->get(self::HOST, $base . '/pedido');
+        $this->assertStringContainsString('<title>Passo 2 de 4: O pedido', $this->body());
+        $this->assertStringContainsString('href="' . $base . '/dados"', $this->body());
+        $this->post(self::HOST, $base . '/pedido', ['service_request__main' => ['field_nif' => '123456780', 'field_escola' => 'Escola da Serra']]);
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('Tem de ser um NIF válido.', $this->body());
-        $this->postMultipart(self::HOST, '/servicos/declaracao-de-exemplo/pedir', ['service_request__main' => ['witness2_id_number' => ''] + $this->_requestFields()]);
+        $this->post(self::HOST, $base . '/pedido', ['service_request__main' => ['field_nif' => self::NIF, 'field_escola' => 'Escola da Serra']]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->assertStringEndsWith($base . '/testemunhas', (string)$this->location());
+
+        // Going back keeps what was written.
+        $this->get(self::HOST, $base . '/pedido');
+        $this->assertStringContainsString('Escola da Serra" selected', str_replace("selected=\"selected\"", 'selected', $this->body()));
+
+        $this->get(self::HOST, $base . '/testemunhas');
+        $this->assertStringContainsString('Testemunha 2', $this->body());
+        $this->assertStringContainsString('recenseadas nesta freguesia', $this->body());
+        $witnesses = array_intersect_key($this->_requestFields(), array_flip(['witness1_name', 'witness1_id_number', 'witness2_name', 'witness2_id_number']));
+        $this->post(self::HOST, $base . '/testemunhas', ['service_request__main' => ['witness2_id_number' => ''] + $witnesses]);
         $this->assertSame(200, $this->statusCode());
+        $this->post(self::HOST, $base . '/testemunhas', ['service_request__main' => $witnesses]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->assertStringEndsWith($base . '/rever', (string)$this->location());
+
+        $this->get(self::HOST, $base . '/rever');
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('<title>Passo 4 de 4: Rever e enviar', $this->body());
+        $this->assertStringContainsString('enctype="multipart/form-data"', $this->body());
+        $this->assertStringContainsString('Escola da Serra', $this->body());
+        $this->assertStringContainsString('Rita Testemunha', $this->body());
+        $this->assertStringContainsString('href="' . $base . '/pedido?rever=1"', $this->body());
         $this->assertSame(0, $this->_requestCount());
 
-        $this->postMultipart(self::HOST, '/servicos/declaracao-de-exemplo/pedir', ['service_request__main' => $this->_requestFields()], [
+        // A part changed from the review comes back to it; nothing else is lost.
+        $this->get(self::HOST, $base . '/pedido?rever=1');
+        $this->assertStringContainsString('Guardar e voltar a rever', $this->body());
+        $this->post(self::HOST, $base . '/pedido?rever=1', ['service_request__main' => ['field_nif' => self::NIF, 'field_escola' => 'Escola do Vale']]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->assertStringEndsWith($base . '/rever', (string)$this->location());
+        $this->get(self::HOST, $base . '/rever');
+        $this->assertStringContainsString('Escola do Vale', $this->body());
+        $this->assertStringContainsString('Rita Testemunha', $this->body());
+
+        $this->postMultipart(self::HOST, $base . '/rever', ['service_request__main' => ['confirm' => '1']], [
             'attachments' => [['name' => 'comprovativo.pdf', 'type' => 'application/pdf', 'content' => "%PDF-1.4\n%comprovativo de teste\n"]],
         ]);
         $this->assertSame(303, $this->statusCode(), $this->body());
@@ -165,8 +217,11 @@ class ServicesHttpTest extends HttpTestCase {
         $this->assertSame('ana@exemplo.test', $request->email);
         $this->assertNotNull($request->confirmed_at);
         $this->assertSame(self::NIF, $request->answer('nif'));
-        $this->assertSame('Escola da Serra', $request->answer('escola'));
+        $this->assertSame('Escola do Vale', $request->answer('escola'));
         $this->assertSame(['Nome completo' => 'Rui Testemunha', 'N.º do documento de identificação' => '11111111'], $request->witnessList()[0]);
+        // Sent: the draft is gone, a new request starts empty.
+        $this->get(self::HOST, $base . '/rever');
+        $this->assertStringEndsWith($base . '/dados', (string)$this->location());
         $recipients = array_column($this->sentEmails(), 'to');
         $this->assertContains('ana@exemplo.test', $recipients);
         $this->assertContains('geral@servicos.example', $recipients);
@@ -174,7 +229,7 @@ class ServicesHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/servicos/pedidos');
         $this->assertStringContainsString('Declaração de exemplo', $this->body());
         $this->get(self::HOST, '/servicos/pedidos/' . $request->id);
-        $this->assertStringContainsString('Escola da Serra', $this->body());
+        $this->assertStringContainsString('Escola do Vale', $this->body());
         $attachment = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Services.ServiceRequestFiles')->filesOf((int)$request->id))[0];
         $this->get(self::HOST, '/ficheiros/' . $attachment->uuid);
         $this->assertSame(200, $this->statusCode());
@@ -233,12 +288,57 @@ class ServicesHttpTest extends HttpTestCase {
         $this->post(self::HOST, $link, ['confirm' => '1']);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->assertNotNull($this->_serviceRequest()->confirmed_at);
-        $emails = $this->sentEmails();
-        $this->assertSame('geral@servicos.example', end($emails)['to']);
+        // The junta is told; the person gets the follow-up code.
+        $emails = array_slice($this->sentEmails(), 1);
+        $this->assertSame(['geral@servicos.example', 'beatriz@exemplo.test'], array_column($emails, 'to'));
+        $this->assertMatchesRegularExpression('/use o código [A-Z2-9]{5}-[A-Z2-9]{5}, com o seu email/', $emails[1]['body']);
 
         $this->_login('staff@servicos.example');
         $this->get(self::HOST, '/gestao/servicos/pedidos/' . $request->id);
         $this->assertSame(200, $this->statusCode());
+    }
+
+/**
+ * A long service asked without an account: the email is on the first step,
+ * the review shows it, and sending works like the single page (the email to
+ * confirm). A short service has no steps.
+ *
+ * @return void
+ */
+    public function testLongRequestWithoutAccountInSteps(): void {
+        $service = $this->_createService(['identity_check' => 'none', 'witnesses' => 1, 'witness_fields' => [], 'title' => 'Prova de vida']);
+        $short = $this->_createService(['identity_check' => 'none', 'title' => 'Cartão de residente']);
+        $this->get(self::HOST, '/servicos/' . $short->slug . '/pedir/dados');
+        $this->assertSame(404, $this->statusCode());
+
+        $base = '/servicos/' . $service->slug . '/pedir';
+        $this->get(self::HOST, $base . '/dados');
+        $this->assertStringContainsString('<title>Passo 1 de 3: Os seus dados', $this->body());
+        $this->assertStringContainsString('Os dados de uma testemunha (nome completo)', $this->body());
+        $this->post(self::HOST, $base . '/dados', ['service_request__main' => ['name' => 'Beatriz Exemplo', 'email' => 'não é um email', 'phone' => '']]);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('aria-invalid="true"', $this->body());
+        $this->post(self::HOST, $base . '/dados', ['service_request__main' => ['name' => 'Beatriz Exemplo', 'email' => 'beatriz@exemplo.test', 'phone' => '']]);
+        $this->assertStringEndsWith($base . '/testemunhas', (string)$this->location());
+
+        $this->get(self::HOST, $base . '/testemunhas');
+        $this->assertStringContainsString('<title>Passo 2 de 3: Testemunha', $this->body());
+        $this->assertStringContainsString('A testemunha vem à junta consigo', $this->body());
+        $this->post(self::HOST, $base . '/testemunhas', ['service_request__main' => ['witness1_name' => 'Rui Testemunha']]);
+        $this->assertStringEndsWith($base . '/rever', (string)$this->location());
+
+        $this->get(self::HOST, $base . '/rever');
+        $this->assertStringContainsString('beatriz@exemplo.test', $this->body());
+        $this->assertStringContainsString('Não indicado', $this->body());
+        $this->assertStringContainsString('Rui Testemunha', $this->body());
+        $this->post(self::HOST, $base . '/rever', ['service_request__main' => ['confirm' => '1']]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->assertStringEndsWith('/servicos/enviado', (string)$this->location());
+        $request = $this->_serviceRequest();
+        $this->assertNull($request->confirmed_at);
+        $this->assertSame('beatriz@exemplo.test', $request->email);
+        $this->assertSame(['Nome completo' => 'Rui Testemunha'], $request->witnessList()[0]);
+        $this->assertSame(['beatriz@exemplo.test'], array_column($this->sentEmails(), 'to'));
     }
 
 /**

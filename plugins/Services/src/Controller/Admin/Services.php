@@ -21,6 +21,7 @@ use Services\Model\Table\ServiceFields;
 use Services\Model\Table\ServiceRequests;
 use Services\Model\Table\Services as ServicesTable;
 use Services\Service\DocumentPdf;
+use Services\Service\ServiceTemplates;
 use MethodNotAllowedException;
 use Nata\ORM\Entity;
 use Nata\ORM\Table;
@@ -44,6 +45,7 @@ class Services extends App {
     public function index(): void {
         $this->_contentIndex();
         $this->set([
+            'available_templates' => ServiceTemplates::available(),
             'is_admin' => $this->_isJuntaAdmin(),
             'has_signatory' => DocumentPdf::settings()['signatory_name'] !== '',
         ]);
@@ -56,6 +58,32 @@ class Services extends App {
  */
     public function add() {
         return $this->_contentEdit(null);
+    }
+
+/**
+ * Ready-made services (ServiceTemplates): the list of those not used yet; a
+ * POST with `template` adds that one, hidden, and opens its page to review it.
+ *
+ * @return \Nata\Http\Response|null
+ */
+    public function templates() {
+        $available = ServiceTemplates::available();
+        if ($this->request->is('post')) {
+            $key = (string)$this->request->data('template');
+            if (!isset($available[$key])) {
+                $this->_putFlash('Este modelo já foi usado ou não existe.');
+
+                return $this->_redirectTo('/gestao/servicos/modelos');
+            }
+            $service = ServiceTemplates::create($key);
+            $this->_putFlash(sprintf('Serviço «%s» criado a partir do modelo. Ainda não está no site: reveja-o e, em «Editar», marque «Visível no site».', $service->title));
+
+            return $this->_redirectTo('/gestao/servicos/' . $service->id);
+        }
+        $this->_title('Serviços prontos a usar');
+        $this->set(['templates' => $available, 'flash' => $this->_takeFlash()]);
+
+        return null;
     }
 
 /**

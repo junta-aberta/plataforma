@@ -29,6 +29,8 @@ use TestCase\HttpTestCase;
  */
 class ServiceDocumentsHttpTest extends HttpTestCase {
 
+    use RequestsServices;
+
 /**
  * Host of the test tenant.
  *
@@ -329,8 +331,7 @@ class ServiceDocumentsHttpTest extends HttpTestCase {
  */
     private function _apply(Entity $service, array $fields): int {
         $this->_login('ana@exemplo.test');
-        $this->get(self::HOST, '/servicos/' . $service->slug . '/pedir');
-        $this->postMultipart(self::HOST, '/servicos/' . $service->slug . '/pedir', ['service_request__main' => $fields + ['name' => 'Ana Exemplo', 'phone' => '']]);
+        $this->_sendServiceRequest(self::HOST, (string)$service->slug, $fields + ['name' => 'Ana Exemplo', 'phone' => '']);
         $this->assertSame(303, $this->statusCode(), $this->body());
         preg_match('#/servicos/pedidos/(\d+)$#', (string)$this->location(), $match);
         $this->assertNotEmpty($match);

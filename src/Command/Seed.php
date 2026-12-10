@@ -96,6 +96,8 @@ class Seed extends App {
         'pharmacies' => 'Pharmacies.Pharmacies',
         'inventory_items' => 'Inventory.InventoryItems',
         'outages' => 'Outages.Outages',
+        'meetings' => 'Meetings.Meetings',
+        'activity_entries' => 'Activity.ActivityEntries',
     ];
 
 /**
@@ -370,14 +372,7 @@ class Seed extends App {
                     $record['user_id'] = (int)$user->id;
                     unset($record['user_email']);
                 }
-                if (isset($record['file'])) {
-                    $path = $baseDir . DS . str_replace(['..', '/'], ['', DS], (string)$record['file']['path']);
-                    if (!is_file($path)) {
-                        throw new InvalidArgumentException(sprintf('Seed: missing file %s.', $record['file']['path']));
-                    }
-                    $record['file_id'] = (int)FileStorage::storePrivate($path, basename($path), (string)$record['file']['category'])->id;
-                    unset($record['file']);
-                }
+                $record = self::_storeFile($record, $baseDir);
                 if (isset($record['public_file'])) {
                     $path = self::seedFile($baseDir, (string)$record['public_file']['path']);
                     $column = (string)$record['public_file']['column'];
@@ -423,7 +418,7 @@ class Seed extends App {
                 $children = (array)($record['children'] ?? []);
                 unset($record['members'], $record['fields'], $record['inbox'], $record['children']);
                 $saved = $table->save($record);
-                $this->_saveChildren($children, (int)$saved->id);
+                $this->_saveChildren($children, (int)$saved->id, $baseDir);
                 foreach (array_values($fields) as $position => $field) {
                     TableRegistry::get('Services.ServiceFields')->save(['service_id' => (int)$saved->id, 'position' => $position + 1] + (array)$field);
                 }
@@ -447,14 +442,16 @@ class Seed extends App {
  * have its own `children` and its `inbox` (as a record's: the applications
  * of a market or a garden), and `refs` {column: {table, where}} for a row
  * saved before it (the plot of an application, by its code); a row with an
- * empty `token_hash` gets a random one. Relative dates work as in the records.
+ * empty `token_hash` gets a random one, and a `file` is stored as a record's
+ * (the minutes of a meeting). Relative dates work as in the records.
  *
  * @param array $children Groups of child rows.
  * @param int $parentId Id of the parent row.
+ * @param string $baseDir Folder of the seed (for the files).
  * @return void
  * @throws \InvalidArgumentException A group without table, foreign key or rows.
  */
-    private function _saveChildren(array $children, int $parentId): void {
+    private function _saveChildren(array $children, int $parentId, string $baseDir): void {
         foreach ($children as $group) {
             $group = (array)$group;
             if (empty($group['table']) || empty($group['foreign_key']) || !isset($group['rows'])) {
@@ -472,13 +469,37 @@ class Seed extends App {
                 if (array_key_exists('token_hash', $row) && empty($row['token_hash'])) {
                     $row['token_hash'] = hash('sha256', random_bytes(32));
                 }
+                $row = self::_storeFile($row, $baseDir);
                 $saved = $table->save([(string)$group['foreign_key'] => $parentId] + $row);
-                $this->_saveChildren($grandChildren, (int)$saved->id);
+                $this->_saveChildren($grandChildren, (int)$saved->id, $baseDir);
                 if ($inbox !== null) {
                     $this->_openInboxItem($inbox, (int)$saved->id);
                 }
             }
         }
+    }
+
+/**
+ * Stores the private file of a seed row (`file`: {path, category}, relative
+ * to the seed's folder) and puts its id in `file_id`.
+ *
+ * @param array $row Record or child row.
+ * @param string $baseDir Folder of the seed.
+ * @return array The row, with `file_id` instead of `file`.
+ * @throws \InvalidArgumentException The file does not exist.
+ */
+    private static function _storeFile(array $row, string $baseDir): array {
+        if (!isset($row['file'])) {
+            return $row;
+        }
+        $path = $baseDir . DS . str_replace(['..', '/'], ['', DS], (string)$row['file']['path']);
+        if (!is_file($path)) {
+            throw new InvalidArgumentException(sprintf('Seed: missing file %s.', $row['file']['path']));
+        }
+        $row['file_id'] = (int)FileStorage::storePrivate($path, basename($path), (string)$row['file']['category'])->id;
+        unset($row['file']);
+
+        return $row;
     }
 
 /**

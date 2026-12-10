@@ -29,6 +29,13 @@ use Nata\ORM\TableRegistry;
 class Inbox {
 
 /**
+ * Public page where a person follows a request with its code and email.
+ *
+ * @var string
+ */
+    public const LOOKUP_PATH = '/consultar-pedido';
+
+/**
  * Puts a request in the inbox (status 'new'). The deadline counts the
  * business days from today.
  *
@@ -57,7 +64,65 @@ class Inbox {
             'name' => mb_substr((string)$data['name'], 0, 150),
             'email' => (string)$data['email'],
             'follow_path' => $data['follow_path'] ?? null,
+            'follow_code' => self::_unusedFollowCode(),
         ]);
+    }
+
+/**
+ * The follow-up code of a request, as shown to people ("ABCDE-FGHJK"). A
+ * request that reached the junta before the codes gets one now.
+ *
+ * @param \Nata\ORM\Entity $item Request.
+ * @return string
+ */
+    public static function followCode(Entity $item): string {
+        if ((string)$item->follow_code === '') {
+            $table = TableRegistry::get('Inbox.InboxItems');
+            // Only if it still has none: two pages at once keep the same code.
+            $table->updateAll(['follow_code' => self::_unusedFollowCode()], ['id' => (int)$item->id, 'follow_code IS' => null]);
+            $saved = $table->find()->where(['InboxItems.id' => (int)$item->id])->first();
+            $item->set('follow_code', $saved === null ? null : $saved->follow_code);
+        }
+
+        return $item->formattedFollowCode();
+    }
+
+/**
+ * The sentence of the emails that tells the person how to follow the request
+ * with its code (pt-PT).
+ *
+ * @param \Nata\ORM\Entity $item Request.
+ * @return string
+ */
+    public static function followSentence(Entity $item): string {
+        return sprintf('Para acompanhar o pedido, use o código %s, com o seu email, em %s.', self::followCode($item), TenantMail::url(self::LOOKUP_PATH));
+    }
+
+/**
+ * What the person sees of the history of a request, oldest first: its
+ * receipt, the changes of status and the messages of the junta (never the
+ * internal notes, the assignee nor who did it). Each one has `at` (UTC),
+ * `text` (pt-PT) and `body` (a message, or null).
+ *
+ * @param \Nata\ORM\Entity $item Request.
+ * @return array<int, array{at: mixed, text: string, body: string|null}>
+ */
+    public static function publicHistory(Entity $item): array {
+        $history = [['at' => $item->created, 'text' => 'Pedido recebido pela junta', 'body' => null]];
+        $events = TableRegistry::get('Inbox.InboxEvents')->find()
+            ->where(['InboxEvents.inbox_item_id' => (int)$item->id, 'InboxEvents.kind IN' => [InboxEvents::STATUS, InboxEvents::MESSAGE]])
+            ->order(['InboxEvents.created' => 'ASC', 'InboxEvents.id' => 'ASC'])
+            ->toArray();
+        foreach ($events as $event) {
+            if ((string)$event->kind === InboxEvents::STATUS) {
+                $label = InboxItems::PUBLIC_LABELS[(string)$event->status] ?? (string)$event->status;
+                $history[] = ['at' => $event->created, 'text' => sprintf('Passou a «%s»', $label), 'body' => null];
+            } else {
+                $history[] = ['at' => $event->created, 'text' => 'Mensagem da junta', 'body' => (string)$event->body];
+            }
+        }
+
+        return $history;
     }
 
 /**
@@ -206,12 +271,8 @@ class Inbox {
             sprintf('A junta escreveu-lhe sobre %s («%s»):', $item->reference, $item->title),
             $message,
         ];
-        $button = null;
-        if ($item->follow_path) {
-            $button = ['label' => 'Ver o pedido', 'url' => TenantMail::url((string)$item->follow_path)];
-        } else {
-            $paragraphs[] = 'Pode acompanhar o pedido no link do primeiro email que recebeu.';
-        }
+        $paragraphs[] = self::followSentence($item);
+        $button = $item->follow_path ? ['label' => 'Ver o pedido', 'url' => TenantMail::url((string)$item->follow_path)] : null;
         TenantMail::send(self::recipient($item), sprintf('%s: mensagem da junta', $item->reference), $paragraphs, $button);
         self::record($item, InboxEvents::MESSAGE, $userId, ['body' => $message, 'emailed' => true]);
     }
@@ -323,12 +384,8 @@ class Inbox {
             $paragraphs[] = 'Foi encaminhado: ' . $item->external_reference . '.';
         }
         array_push($paragraphs, ...$extra);
-        $button = null;
-        if ($item->follow_path) {
-            $button = ['label' => 'Ver o pedido', 'url' => TenantMail::url((string)$item->follow_path)];
-        } else {
-            $paragraphs[] = 'Pode acompanhá-lo no link do primeiro email que recebeu.';
-        }
+        $paragraphs[] = self::followSentence($item);
+        $button = $item->follow_path ? ['label' => 'Ver o pedido', 'url' => TenantMail::url((string)$item->follow_path)] : null;
         TenantMail::send(self::recipient($item), sprintf('%s: %s', $item->reference, $item->publicStatusLabel()), $paragraphs, $button);
     }
 
@@ -388,6 +445,20 @@ class Inbox {
         return TableRegistry::get('Inbox.InboxItems')->find()
             ->where(['InboxItems.type IN' => $types])
             ->andWhere($conditions);
+    }
+
+/**
+ * A follow-up code no request of the tenant has yet.
+ *
+ * @return string
+ */
+    private static function _unusedFollowCode(): string {
+        $table = TableRegistry::get('Inbox.InboxItems');
+        do {
+            $code = InboxItems::newFollowCode();
+        } while ($table->exists(['InboxItems.follow_code' => $code]));
+
+        return $code;
     }
 
 /**

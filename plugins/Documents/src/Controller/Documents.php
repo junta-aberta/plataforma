@@ -8,6 +8,8 @@
 namespace Documents\Controller;
 
 use App\Controller\App;
+use App\Core\Content\Minutes;
+use App\View\Helper\Content;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
@@ -39,6 +41,14 @@ class Documents extends App {
         $table = TableRegistry::get('Documents.Documents');
         $categories = (array)Configure::read('Documents.categories');
         $years = $table->publishedYears();
+        // With the meetings on, the minutes belong to their meetings: the
+        // category shows them (each one in a single place), with their years.
+        $meetingMinutes = Minutes::ownedMinutes();
+        foreach ($meetingMinutes as $minutes) {
+            $years[] = (int)Content::toDisplayTimezone($minutes['date'])?->format('Y');
+        }
+        $years = array_values(array_unique($years));
+        rsort($years);
 
         $category = (string)$this->request->query('categoria');
         $category = isset($categories[$category]) ? $category : '';
@@ -59,7 +69,15 @@ class Documents extends App {
         $pagination = $this->_pagination('Documents');
         $pagination['query'] = http_build_query(array_filter(['categoria' => $category, 'ano' => $year ?: null]));
 
+        if ($category !== 'minutes') {
+            $meetingMinutes = [];
+        } elseif ($year > 0) {
+            $meetingMinutes = array_values(array_filter($meetingMinutes, fn (array $minutes) => (int)Content::toDisplayTimezone($minutes['date'])?->format('Y') === $year));
+        }
+
         $this->set([
+            'meeting_minutes' => $meetingMinutes,
+            'minutes_url' => Minutes::ownerUrl(),
             'documents' => $documents,
             'files' => $table->filesOf($documents),
             'categories' => $categories,

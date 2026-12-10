@@ -38,6 +38,17 @@ class InboxItem extends Entity {
     }
 
 /**
+ * The follow-up code as shown to people: "ABCDE-FGHJK" ('' without one).
+ *
+ * @return string
+ */
+    public function formattedFollowCode(): string {
+        $code = (string)$this->get('follow_code');
+
+        return $code === '' ? '' : implode('-', str_split($code, intdiv(strlen($code) + 1, 2)));
+    }
+
+/**
  * Whether it is still open.
  *
  * @return bool

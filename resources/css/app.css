@@ -383,6 +383,172 @@
     background-color: var(--color-danger-50);
   }
 
+  /* Meetings and sessions (plugins/Meetings): where one stands («Hoje»,
+     «Data marcada», «Já decorreu», «Cancelada»), like the status of a
+     request; the text says it, the colour only helps. */
+  .meeting-status {
+    display: inline-block;
+    padding: 0 var(--spacing-8);
+    border-radius: var(--radius-8);
+    border: 1px solid var(--color-neutral-300);
+    background-color: var(--color-neutral-50);
+    color: var(--color-neutral-900);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .meeting-status-today {
+    border-color: var(--color-success-300);
+    background-color: var(--color-success-50);
+  }
+
+  .meeting-status-scheduled {
+    border-color: var(--color-informative-300);
+    background-color: var(--color-informative-50);
+  }
+
+  .meeting-status-cancelled {
+    border-color: var(--color-danger-300);
+    background-color: var(--color-danger-50);
+  }
+
+  /* When, where and whether the public can attend: label above the value. */
+  .meeting-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-16) var(--spacing-40);
+  }
+
+  .meeting-facts dt {
+    @apply text-s-semibold;
+    color: var(--color-neutral-700);
+  }
+
+  .meeting-facts dd {
+    @apply text-m-regular;
+    color: var(--color-neutral-900);
+  }
+
+  .meeting-agenda {
+    @apply text-m-regular;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    padding-left: var(--spacing-24);
+    list-style: decimal;
+    color: var(--color-neutral-900);
+  }
+
+  .meeting-documents {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    list-style: none;
+  }
+
+  .meeting-documents li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+  }
+
+  .meeting-documents svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Online request in steps (plugins/Services, RequestSteps): «Passo 2 de 4»
+     above the title, the list of steps (not links: the current one is
+     aria-current, the done ones say so to screen readers), what to have at
+     hand and the review, with «Alterar» on each part. */
+  .request-step-count {
+    @apply text-m-regular;
+    display: block;
+    color: var(--color-neutral-700);
+  }
+
+  .request-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8) var(--spacing-24);
+    list-style: none;
+  }
+
+  .request-step {
+    @apply text-s-regular;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--color-neutral-700);
+  }
+
+  .request-step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-24);
+    height: var(--spacing-24);
+    border: 1px solid var(--color-neutral-500);
+    border-radius: 50%;
+    font-weight: 600;
+  }
+
+  .request-step-current {
+    @apply text-s-semibold;
+    color: var(--color-neutral-900);
+  }
+
+  .request-step-current .request-step-number {
+    border-color: var(--tenant-primary);
+    background-color: var(--tenant-primary);
+    color: var(--tenant-primary-contrast);
+  }
+
+  .request-step-done .request-step-number {
+    border-color: var(--color-success-500);
+    background-color: var(--color-success-50);
+  }
+
+  .request-needs {
+    padding: var(--spacing-16) var(--spacing-24);
+    border-left: 4px solid var(--color-informative-500);
+    background-color: var(--color-informative-50);
+  }
+
+  .request-review-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-8) var(--spacing-16);
+    padding-bottom: var(--spacing-8);
+    border-bottom: 1px solid var(--color-neutral-300);
+  }
+
+  .request-review-list > div {
+    display: grid;
+    gap: 0 var(--spacing-24);
+    padding: var(--spacing-8) 0;
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+
+  @variant md {
+    .request-review-list > div {
+      grid-template-columns: 2fr 3fr;
+    }
+  }
+
+  .request-review-list dt {
+    @apply text-m-semibold;
+    color: var(--color-neutral-800);
+  }
+
+  .request-review-list dd {
+    @apply text-m-regular;
+    color: var(--color-neutral-900);
+    overflow-wrap: anywhere;
+  }
+
   /* ----- Platform administration (/plataforma): same components as the
      management of a freguesia (panels, tables, badges), plus the tiles of the
      dashboard, the data lists and the colour swatches. */

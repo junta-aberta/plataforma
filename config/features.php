@@ -16,6 +16,8 @@ return [
     'documents' => 'Documentos',
     'pages' => 'Páginas',
     'orgaos' => 'Órgãos',
+    'meetings' => 'Reuniões e sessões',
+    'activity' => 'Atividade da junta',
     'services' => 'Serviços',
     'directory' => 'Diretório',
     'streets' => 'Ruas',

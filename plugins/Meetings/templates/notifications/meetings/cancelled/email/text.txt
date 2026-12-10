@@ -1,0 +1,5 @@
+A {{ title_in_sentence }} marcada para {{ when }} foi cancelada.
+
+{{ reason }}
+
+Recebe este email porque se inscreveu nos avisos das reuniões {{ orgaos }}. Para mudar ou deixar de os receber: {{ manage_url }}

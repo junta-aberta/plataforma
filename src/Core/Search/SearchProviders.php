@@ -9,6 +9,7 @@ namespace App\Core\Search;
 
 use App\Core\Features\Features;
 use Closure;
+use Normalizer;
 
 /**
  * Search of the public content (/pesquisa). The core does not know the
@@ -120,6 +121,27 @@ class SearchProviders {
     }
 
 /**
+ * Whether a text has every word, as conditions() matches in the database
+ * (anywhere in the text, case and accents ignored): for what a provider
+ * generates instead of reading from a column (a date written out, a name made
+ * of several columns).
+ *
+ * @param array<int, string> $words Words of the search.
+ * @param string $text Text.
+ * @return bool
+ */
+    public static function matchesAll(array $words, string $text): bool {
+        $haystack = self::_fold($text);
+        foreach ($words as $word) {
+            if (!str_contains($haystack, self::_fold((string)$word))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+/**
  * A short excerpt of a text (plain), around nothing in particular: the start.
  *
  * @param string|null $text Text.
@@ -142,6 +164,19 @@ class SearchProviders {
  */
     public static function reset(): void {
         self::$_providers = [];
+    }
+
+/**
+ * A text in lower case and without accents, to compare as the collation of
+ * the database does.
+ *
+ * @param string $text Text.
+ * @return string
+ */
+    private static function _fold(string $text): string {
+        $decomposed = (string)Normalizer::normalize(mb_strtolower($text), Normalizer::FORM_D);
+
+        return (string)preg_replace('/\p{Mn}+/u', '', $decomposed);
     }
 
 }

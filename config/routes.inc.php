@@ -65,6 +65,7 @@ use Nata\Routing\Router;
     Router::connect('/sem-ligacao', ['controller' => 'web_app', 'action' => 'offline']);
     Router::connect('/balcao', ['controller' => 'account', 'action' => 'index']);
     Router::connect('/balcao/documentos', ['controller' => 'account', 'action' => 'documents']);
+    Router::connect('/consultar-pedido', ['controller' => 'request_status', 'action' => 'index']);
 
 /**
  * Accounts of the tenants.

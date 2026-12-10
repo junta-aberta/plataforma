@@ -11,6 +11,7 @@
 
 use App\Core\Admin\Attention;
 use App\Core\Auth\Roles;
+use App\Core\Content\Minutes;
 use App\Core\Files\FilePolicy;
 use App\Core\Home\HomeSections;
 use App\Core\Navigation\PublicMenu;
@@ -80,6 +81,29 @@ use Nata\ORM\TableRegistry;
         }
 
         return ['items' => $items, 'files' => $table->filesOf($items)];
+    });
+
+/**
+ * The minutes (category 'minutes') are the archive of App\Core\Content\Minutes:
+ * with the meetings on, each minutes belongs to its meeting, and the ones
+ * still here are handed over to a meeting (the record goes, the file stays).
+ */
+    Minutes::registerArchive('documents', function (): array {
+        $minutes = [];
+        foreach (TableRegistry::get('Documents.Documents')->find()->where(['Documents.category' => 'minutes'])->order(['Documents.published_at' => 'DESC', 'Documents.id' => 'DESC'])->toArray() as $document) {
+            $minutes[] = ['id' => (int)$document->id, 'title' => (string)$document->title, 'date' => $document->published_at, 'published' => $document->published_at !== null];
+        }
+
+        return $minutes;
+    }, function (int $id): ?int {
+        $table = TableRegistry::get('Documents.Documents');
+        $document = $table->find()->where(['Documents.id' => $id, 'Documents.category' => 'minutes'])->first();
+        if ($document === null) {
+            return null;
+        }
+        $table->delete($document);
+
+        return (int)$document->file_id;
     });
 
 /**

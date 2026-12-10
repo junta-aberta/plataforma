@@ -26,6 +26,29 @@
         <button type="submit" class="button">Filtrar</button>
     </form>
 
+    {if $category === 'minutes' && $minutes_url}
+    {* With the meetings on, each minutes belongs to its meeting: shown here
+       too (the same file), never copied. *}
+    <p class="mt-32 max-w-prose text-m-regular text-neutral-800">As atas estão também em <a href="{$minutes_url|escape}">Reuniões e sessões</a>, cada uma com a sua reunião ou sessão, a ordem do dia e os outros documentos.</p>
+    {if $meeting_minutes}
+    <ul class="mt-24 flex flex-col gap-24 list-none">
+        {foreach $meeting_minutes as $minutes}
+        <li class="panel">
+            <article>
+                <p class="text-s-semibold text-neutral-800">Atas</p>
+                <h2 class="mt-8 text-l-bold"><a href="/ficheiros/{$minutes.file_uuid|escape}">{$minutes.title|escape}</a></h2>
+                <p class="mt-8 text-s-regular text-neutral-700">
+                    <time datetime="{Content->isoDate value=$minutes.date}">{Content->date value=$minutes.date}</time>
+                    · {Content->fileInfo name=$minutes.file_name bytes=$minutes.file_size}
+                    · <a href="{$minutes.page_url|escape}">Ver a reunião<span class="sr-only">: {$minutes.title|escape}</span></a>
+                </p>
+            </article>
+        </li>
+        {/foreach}
+    </ul>
+    {/if}
+    {/if}
+
     {if $documents}
     <ul class="mt-32 flex flex-col gap-24 list-none">
         {foreach $documents as $document}
@@ -44,7 +67,7 @@
         {/foreach}
     </ul>
     {include file='shared/_pagination.tpl'}
-    {else}
+    {elseif !$meeting_minutes}
     <p class="mt-32 text-m-regular text-neutral-800">{if $category || $year}Não há documentos com estes filtros.{else}Ainda não há documentos publicados.{/if}</p>
     {/if}
 </div>

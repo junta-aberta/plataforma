@@ -9,6 +9,13 @@
     </div>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">O catálogo do site. Cada serviço diz como se pede, que documentos são precisos e, se se pedir online, o que o formulário pergunta.</p>
     {include file='shared/_flash.tpl'}
+    {if $available_templates}
+    <div class="mt-16 panel max-w-prose">
+        <p class="text-m-semibold">Serviços prontos a usar</p>
+        <p class="mt-8 text-m-regular">{foreach $available_templates as $template}{$template.title|escape}{if !$template@last}, {/if}{/foreach}: já com a descrição e o formulário online, para acrescentar ao catálogo e rever.</p>
+        <p class="mt-16"><a href="/gestao/servicos/modelos" class="button button-secondary">Ver os serviços prontos a usar</a></p>
+    </div>
+    {/if}
     {if $is_admin}
     <p class="mt-16 text-m-regular"><a href="/gestao/servicos/assinatura">Assinatura dos documentos</a>{if !$has_signatory} <span class="text-neutral-800">(ainda não definida: os serviços que emitem documento não o podem emitir)</span>{/if}</p>
     {elseif !$has_signatory}

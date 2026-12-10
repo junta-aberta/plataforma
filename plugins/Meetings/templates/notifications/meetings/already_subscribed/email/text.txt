@@ -1,0 +1,5 @@
+Este email já recebe os avisos das reuniões {{ orgaos }}.
+
+Para mudar a escolha ou deixar de os receber, use o link abaixo.
+
+Se não fez este pedido, ignore este email.

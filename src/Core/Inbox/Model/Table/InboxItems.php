@@ -8,6 +8,7 @@
 namespace App\Core\Inbox\Model\Table;
 
 use App\Core\Tenancy\TenantScopedTable;
+use Nata\ORM\Entity;
 
 /**
  * The inbox (caixa de pedidos): table inbox_items (domain table, scoped by
@@ -98,5 +99,65 @@ class InboxItems extends TenantScopedTable {
  * @var array<int, string>
  */
     public const CLOSED = [self::DONE, self::REJECTED];
+
+/**
+ * Letters of the follow-up codes (no 0/O nor 1/I: easy to read aloud and to
+ * type).
+ *
+ * @var string
+ */
+    public const FOLLOW_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+/**
+ * Length of a follow-up code (10 letters of 32, 50 bits; the lookup also asks
+ * for the email and is limited per IP).
+ *
+ * @var int
+ */
+    public const FOLLOW_CODE_LENGTH = 10;
+
+/**
+ * A new random follow-up code.
+ *
+ * @return string
+ */
+    public static function newFollowCode(): string {
+        $code = '';
+        $last = strlen(self::FOLLOW_CODE_ALPHABET) - 1;
+        for ($index = 0; $index < self::FOLLOW_CODE_LENGTH; $index++) {
+            $code .= self::FOLLOW_CODE_ALPHABET[random_int(0, $last)];
+        }
+
+        return $code;
+    }
+
+/**
+ * A follow-up code as typed by a person (with or without the dash, spaces, in
+ * any case) in its stored form, or null if it cannot be one.
+ *
+ * @param string $typed Code as typed.
+ * @return string|null
+ */
+    public static function normalizeFollowCode(string $typed): ?string {
+        $code = strtoupper((string)preg_replace('/[^A-Za-z0-9]/', '', $typed));
+        $pattern = sprintf('/^[%s]{%d}$/', self::FOLLOW_CODE_ALPHABET, self::FOLLOW_CODE_LENGTH);
+
+        return preg_match($pattern, $code) ? $code : null;
+    }
+
+/**
+ * The request of a follow-up code, or null.
+ *
+ * @param string $typed Code as typed.
+ * @return \Nata\ORM\Entity|null
+ */
+    public function byFollowCode(string $typed): ?Entity {
+        $code = self::normalizeFollowCode($typed);
+        if ($code === null) {
+            return null;
+        }
+
+        return $this->find()->where(['InboxItems.follow_code' => $code])->first() ?: null;
+    }
 
 }

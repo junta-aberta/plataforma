@@ -747,6 +747,95 @@
                         "required": 0
                     }
                 ]
+            },
+            {
+                "slug": "pedido-de-reuniao-com-o-executivo",
+                "template": "meeting",
+                "title": "Pedido de reunião com o executivo",
+                "summary": "Marque uma reunião com o presidente ou outro membro da junta.",
+                "description": "Diga-nos o assunto e com quem quer falar. A junta responde com uma proposta de dia e hora.\n\nSe preferir, a conversa pode ser por telefone.",
+                "request_mode": "both",
+                "identity_check": "none",
+                "witnesses": 0,
+                "witness_fields": [],
+                "handled_in": "platform",
+                "issues_document": 0,
+                "restricted": 0,
+                "published": 1,
+                "response_days": 10,
+                "retention_months": 12,
+                "fee": "Gratuito",
+                "fields": [
+                    {
+                        "field_key": "assunto",
+                        "label": "Assunto",
+                        "type": "text",
+                        "description": "Em poucas palavras, o que quer tratar.",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "pormenores",
+                        "label": "Mais pormenores",
+                        "type": "textarea",
+                        "description": "O que ajuda a junta a preparar a reunião.",
+                        "required": 0
+                    },
+                    {
+                        "field_key": "com_quem",
+                        "label": "Com quem quer falar",
+                        "type": "choice",
+                        "options": "Presidente da Junta\nOutro membro do executivo\nQualquer membro do executivo",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "como",
+                        "label": "Como prefere a reunião",
+                        "type": "choice",
+                        "options": "Na junta\nPor telefone",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "disponibilidade",
+                        "label": "Dias e horas que lhe dão jeito",
+                        "type": "text",
+                        "description": "Por exemplo: terças de manhã, ou depois das 17h00.",
+                        "required": 0
+                    }
+                ]
+            },
+            {
+                "slug": "acesso-a-documentos-administrativos",
+                "template": "document_access",
+                "title": "Acesso a documentos administrativos",
+                "summary": "Peça para consultar ou receber cópia de documentos da junta.",
+                "description": "Qualquer pessoa pode pedir acesso aos documentos administrativos da junta, sem ter de dizer para quê (Lei n.º 26/2016, de 22 de agosto). A junta responde no prazo de 10 dias úteis.\n\nA consulta é gratuita. As cópias podem ter custo, segundo a tabela de taxas da junta: se for o caso, a junta diz-lhe o valor antes de as fazer.\n\nOs documentos com dados pessoais de outras pessoas só podem ser mostrados em certos casos; a junta explica-lhe se for o caso.",
+                "request_mode": "both",
+                "identity_check": "none",
+                "witnesses": 0,
+                "witness_fields": [],
+                "handled_in": "platform",
+                "issues_document": 0,
+                "restricted": 0,
+                "published": 1,
+                "response_days": 10,
+                "retention_months": 24,
+                "fee": "Consulta gratuita; as cópias seguem a tabela de taxas",
+                "fields": [
+                    {
+                        "field_key": "documentos",
+                        "label": "Que documentos pretende",
+                        "type": "textarea",
+                        "description": "Seja o mais concreto possível. Por exemplo: a ata da reunião do executivo de 12 de março de 2026.",
+                        "required": 1
+                    },
+                    {
+                        "field_key": "forma",
+                        "label": "Como quer aceder",
+                        "type": "choice",
+                        "options": "Consulta presencial, na junta\nCópia digital, por email\nCópia em papel",
+                        "required": 1
+                    }
+                ]
             }
         ],
         "service_requests": [
@@ -921,6 +1010,78 @@
                     "due_on": "@+6 days 12:00",
                     "received_at": "@-1 day 11:20"
                 }
+            },
+            {
+                "number": 5,
+                "service_slug": "pedido-de-reuniao-com-o-executivo",
+                "name": "Joaquim Fictício",
+                "email": "joaquim@exemplo.example",
+                "answers": [
+                    {
+                        "key": "assunto",
+                        "label": "Assunto",
+                        "value": "Muro de suporte caído no Caminho do Ribeiro"
+                    },
+                    {
+                        "key": "com_quem",
+                        "label": "Com quem quer falar",
+                        "value": "Presidente da Junta"
+                    },
+                    {
+                        "key": "como",
+                        "label": "Como prefere a reunião",
+                        "value": "Na junta"
+                    },
+                    {
+                        "key": "disponibilidade",
+                        "label": "Dias e horas que lhe dão jeito",
+                        "value": "Depois das 17h00"
+                    }
+                ],
+                "confirmed_at": "@-4 days 19:10",
+                "inbox": {
+                    "type": "services",
+                    "reference": "Pedido n.º 5",
+                    "title": "Pedido de reunião com o executivo",
+                    "name": "Joaquim Fictício",
+                    "email": "joaquim@exemplo.example",
+                    "status": "in_progress",
+                    "response": "O presidente pode recebê-lo na quinta-feira às 17h30, na sede da junta. Se não lhe der jeito, diga-nos outro dia.",
+                    "due_on": "@+6 days 12:00",
+                    "assignee_email": "presidente@vale-exemplo.example",
+                    "received_at": "@-4 days 19:10"
+                }
+            },
+            {
+                "number": 6,
+                "service_slug": "acesso-a-documentos-administrativos",
+                "name": "Teresa Fictícia",
+                "email": "teresa@exemplo.example",
+                "answers": [
+                    {
+                        "key": "documentos",
+                        "label": "Que documentos pretende",
+                        "value": "O contrato da obra do parque infantil do Largo da Feira."
+                    },
+                    {
+                        "key": "forma",
+                        "label": "Como quer aceder",
+                        "value": "Cópia digital, por email"
+                    }
+                ],
+                "confirmed_at": "@-9 days 09:40",
+                "inbox": {
+                    "type": "services",
+                    "reference": "Pedido n.º 6",
+                    "title": "Acesso a documentos administrativos",
+                    "name": "Teresa Fictícia",
+                    "email": "teresa@exemplo.example",
+                    "status": "done",
+                    "response": "Enviamos em anexo a cópia digital do contrato. A consulta e a cópia digital são gratuitas.",
+                    "assignee_email": "balcao@vale-exemplo.example",
+                    "received_at": "@-9 days 09:40",
+                    "closed_at": "@-5 days 15:00"
+                }
             }
         ],
         "documents": [
@@ -931,15 +1092,6 @@
                 "published_at": "2026-11-27 10:00:00",
                 "file": {
                     "path": "documentos/edital-assembleia.pdf",
-                    "category": "documents"
-                }
-            },
-            {
-                "title": "Ata da reunião ordinária do executivo",
-                "category": "minutes",
-                "published_at": "2026-11-15 09:00:00",
-                "file": {
-                    "path": "documentos/ata-executivo.pdf",
                     "category": "documents"
                 }
             },
@@ -969,26 +1121,6 @@
                 "published_at": null,
                 "file": {
                     "path": "documentos/regulamento-hortas.pdf",
-                    "category": "documents"
-                }
-            },
-            {
-                "title": "Ata da reunião ordinária do executivo de dezembro",
-                "category": "minutes",
-                "description": "Aprovação da proposta de orçamento para 2027.",
-                "published_at": null,
-                "file": {
-                    "path": "documentos/ata-executivo-dezembro.pdf",
-                    "category": "documents"
-                }
-            },
-            {
-                "title": "Ata da sessão ordinária da Assembleia de Freguesia de setembro",
-                "category": "minutes",
-                "description": "Informação do presidente, inventário e intervenção do público.",
-                "published_at": "@-60 days 10:00",
-                "file": {
-                    "path": "documentos/ata-assembleia-setembro.pdf",
                     "category": "documents"
                 }
             },
@@ -2154,6 +2286,213 @@
                 "source_key": "a0bf2e8886dbc1d952ac6010a5eb2d4bf3301e33a77e1ad12e458446b88bab18",
                 "review": "pending",
                 "source_seen_at": "@-0 days 08:15"
+            }
+        ],
+        "activity_entries": [
+            {
+                "title": "Parque infantil do Largo da Feira concluído",
+                "category": "works",
+                "done_on": "@-2 days 12:00",
+                "place": "Largo da Feira",
+                "body": "Ficaram instalados os baloiços, um deles adaptado, o escorrega e o piso amortecedor. Foram plantadas quatro árvores.\n\nO parque abre ao público no sábado.",
+                "image_alt": "Ilustração de um parque infantil com escorrega, baloiço e piso vermelho.",
+                "public_file": {
+                    "path": "assets/parque-infantil.png",
+                    "category": "activity",
+                    "column": "image_path"
+                },
+                "published": 1
+            },
+            {
+                "title": "Limpeza das bermas na Rua do Moinho",
+                "category": "cleaning",
+                "done_on": "@-5 days 12:00",
+                "place": "Rua do Moinho",
+                "body": "A equipa da junta cortou a vegetação e limpou as valetas ao longo de dois quilómetros, antes das chuvas.",
+                "published": 1
+            },
+            {
+                "title": "Cabazes de Natal entregues a 24 famílias",
+                "category": "support",
+                "done_on": "@-9 days 12:00",
+                "body": "Com a ajuda do comércio local e da conferência vicentina, a junta entregou cabazes com bens alimentares e de higiene às famílias acompanhadas pela ação social.",
+                "published": 1
+            },
+            {
+                "title": "Magusto da freguesia no adro",
+                "category": "events",
+                "done_on": "@-32 days 12:00",
+                "place": "Adro da igreja",
+                "body": "Cerca de 300 pessoas passaram pelo magusto, com castanhas assadas, vinho novo e a atuação do rancho folclórico.",
+                "published": 1
+            },
+            {
+                "title": "Repavimentação do caminho florestal da Bouça",
+                "category": "works",
+                "done_on": "@-40 days 12:00",
+                "place": "Caminho da Bouça",
+                "body": "O caminho foi regularizado e coberto com tout-venant, para o acesso dos bombeiros e dos proprietários.",
+                "image_alt": "Ilustração de um caminho de terra entre pinheiros e colinas.",
+                "public_file": {
+                    "path": "assets/caminho-florestal.png",
+                    "category": "activity",
+                    "column": "image_path"
+                },
+                "published": 1
+            },
+            {
+                "title": "Manutenção do jardim da junta",
+                "category": "cleaning",
+                "done_on": "@-63 days 12:00",
+                "place": "Jardim da junta",
+                "body": "Poda das árvores, corte da relva e substituição de dois bancos partidos.",
+                "image_alt": "Ilustração de um jardim com quatro árvores sobre a relva.",
+                "public_file": {
+                    "path": "assets/jardim.png",
+                    "category": "activity",
+                    "column": "image_path"
+                },
+                "published": 1
+            },
+            {
+                "title": "Transporte para a natação sénior",
+                "category": "support",
+                "done_on": "@-70 days 12:00",
+                "body": "A carrinha da junta passou a levar os seniores às aulas de natação na piscina municipal, às terças e quintas.",
+                "published": 1
+            },
+            {
+                "title": "Sinalização nova junto à escola",
+                "category": "works",
+                "done_on": "@-1 day 12:00",
+                "place": "Rua da Escola",
+                "body": "Passadeira repintada e dois sinais de limite de velocidade.",
+                "published": 0
+            }
+        ],
+        "meetings": [
+            {
+                "orgao": "executivo",
+                "kind": "ordinary",
+                "starts_at": "@wednesday 18:00",
+                "place": "Salão nobre da junta",
+                "public": 1,
+                "agenda": "Aprovação da ata da reunião anterior\nApoio às associações para as festas de Natal\nLimpeza das bermas na Rua do Moinho\nInformações da presidente",
+                "notes": "O período de intervenção do público é no fim da reunião. Quem quiser intervir inscreve-se à entrada.",
+                "published": 1
+            },
+            {
+                "orgao": "assembleia",
+                "kind": "ordinary",
+                "starts_at": "@friday +1 week 21:00",
+                "place": "Auditório do centro cívico",
+                "public": 1,
+                "agenda": "Período de antes da ordem do dia\nInformação escrita da presidente da junta sobre a atividade da junta\nOrçamento e plano de atividades para 2027\nMapa de pessoal para 2027\nRegulamento das Hortas Comunitárias: abertura da consulta pública",
+                "notes": "Sessão aberta ao público. Há um período para intervenção do público no fim da sessão.",
+                "published": 1,
+                "children": [
+                    {
+                        "table": "Meetings.MeetingFiles",
+                        "foreign_key": "meeting_id",
+                        "rows": [
+                            {
+                                "kind": "convocation",
+                                "position": 1,
+                                "file": {
+                                    "path": "documentos/edital-assembleia.pdf",
+                                    "category": "meetings"
+                                }
+                            },
+                            {
+                                "kind": "other",
+                                "position": 2,
+                                "file": {
+                                    "path": "documentos/orcamento.pdf",
+                                    "category": "meetings"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "orgao": "executivo",
+                "kind": "ordinary",
+                "starts_at": "@wednesday -2 weeks 18:00",
+                "place": "Salão nobre da junta",
+                "public": 1,
+                "agenda": "Aprovação da ata da reunião anterior\nProposta de orçamento e plano de atividades para 2027\nPedidos de apoio de associações\nInformações da presidente",
+                "published": 1,
+                "children": [
+                    {
+                        "table": "Meetings.MeetingFiles",
+                        "foreign_key": "meeting_id",
+                        "rows": [
+                            {
+                                "kind": "minutes",
+                                "position": 1,
+                                "file": {
+                                    "path": "documentos/ata-executivo-dezembro.pdf",
+                                    "category": "meetings"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "orgao": "executivo",
+                "kind": "extraordinary",
+                "starts_at": "@thursday -3 weeks 17:30",
+                "place": "Salão nobre da junta",
+                "public": 0,
+                "agenda": "Danos causados pela tempestade e pedido de apoio à câmara municipal",
+                "published": 1
+            },
+            {
+                "orgao": "executivo",
+                "kind": "ordinary",
+                "starts_at": "@wednesday -4 weeks 18:00",
+                "place": "Salão nobre da junta",
+                "public": 1,
+                "agenda": "Aprovação da ata da reunião anterior\nObras no Largo da Feira",
+                "cancelled": 1,
+                "cancel_reason": "Adiada por falta de quórum. Os pontos passaram para a reunião seguinte.",
+                "published": 1
+            },
+            {
+                "orgao": "executivo",
+                "kind": "ordinary",
+                "starts_at": "@wednesday -9 weeks 18:00",
+                "place": "Salão nobre da junta",
+                "public": 1,
+                "agenda": "Aprovação da ata da reunião anterior\nParque infantil do Largo da Feira: adjudicação da obra\nCalendário das feiras de 2027",
+                "published": 1
+            },
+            {
+                "orgao": "assembleia",
+                "kind": "ordinary",
+                "starts_at": "@friday -11 weeks 21:00",
+                "place": "Auditório do centro cívico",
+                "public": 1,
+                "agenda": "Período de antes da ordem do dia\nInformação escrita da presidente da junta sobre a atividade da junta\nRevisão do orçamento de 2026",
+                "published": 1,
+                "children": [
+                    {
+                        "table": "Meetings.MeetingFiles",
+                        "foreign_key": "meeting_id",
+                        "rows": [
+                            {
+                                "kind": "minutes",
+                                "position": 1,
+                                "file": {
+                                    "path": "documentos/ata-assembleia-setembro.pdf",
+                                    "category": "meetings"
+                                }
+                            }
+                        ]
+                    }
+                ]
             }
         ],
         "pharmacies": [

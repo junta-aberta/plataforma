@@ -1,0 +1,11 @@
+Foi marcada a {{ title_in_sentence }} para {{ when }}.
+
+Local: {{ place }}.
+
+{{ agenda }}
+
+{{ notes }}
+
+É aberta ao público: pode assistir.
+
+Recebe este email porque se inscreveu nos avisos das reuniões {{ orgaos }}. Para mudar ou deixar de os receber: {{ manage_url }}

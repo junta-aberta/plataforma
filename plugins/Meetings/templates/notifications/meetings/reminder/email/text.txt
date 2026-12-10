@@ -1,0 +1,9 @@
+Lembrete: a {{ title_in_sentence }} é amanhã, {{ when }}.
+
+Local: {{ place }}.
+
+{{ agenda }}
+
+{{ notes }}
+
+Recebe este email porque se inscreveu nos avisos das reuniões {{ orgaos }}. Para mudar ou deixar de os receber: {{ manage_url }}

@@ -9,6 +9,7 @@ namespace Documents\Controller\Admin;
 
 use App\Controller\Admin\App;
 use App\Controller\Admin\Traits\ManagesContent;
+use App\Core\Content\Minutes;
 use App\Core\Files\FileStorage;
 use App\Core\Files\Uploads;
 use App\Core\Search\SearchProviders;
@@ -205,6 +206,12 @@ class Documents extends App {
         $errors = [];
         if (!array_key_exists((string)$entity->get('category'), (array)Configure::read('Documents.categories'))) {
             $errors['category'] = 'Escolha a categoria.';
+        }
+        // With the meetings on, each minutes belongs to its meeting: no new
+        // minutes here (the ones already here can still be edited).
+        $wasMinutes = !$entity->isNew() && (string)$entity->getOriginal('category') === 'minutes';
+        if ((string)$entity->get('category') === 'minutes' && !$wasMinutes && Minutes::owned()) {
+            $errors['category'] = 'A ata acrescenta-se na reunião ou sessão, em «Reuniões e sessões»: assim fica num só sítio e aparece também aqui, em «Atas».';
         }
         $this->_upload = Uploads::fromForm($this->_contentForm, 'file', DocumentsTable::FILE_TYPES, 1, (int)Configure::read('Documents.maxFileBytes'));
         $fileError = $this->_upload->error();

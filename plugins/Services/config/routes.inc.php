@@ -21,11 +21,13 @@ use Nata\Routing\Router;
         Router::connect('/verificar/:code', ['action' => 'verify'], ['pass' => ['code'], 'code' => '[A-Za-z0-9-]{12,14}']);
         Router::connect('/:slug', ['action' => 'view'], ['pass' => ['slug'], 'slug' => '[a-z0-9-]+']);
         Router::connect('/:slug/pedir', ['action' => 'apply'], ['pass' => ['slug'], 'slug' => '[a-z0-9-]+']);
+        Router::connect('/:slug/pedir/:step', ['action' => 'apply'], ['pass' => ['slug', 'step'], 'slug' => '[a-z0-9-]+', 'step' => 'dados|pedido|testemunhas|rever']);
     });
 
     Router::scope('/gestao/servicos', ['prefix' => 'admin', 'plugin' => 'Services', 'controller' => 'services', 'feature' => 'services'], function () {
         Router::connect('/', ['action' => 'index']);
         Router::connect('/novo', ['action' => 'add']);
+        Router::connect('/modelos', ['action' => 'templates']);
         Router::connect('/assinatura', ['action' => 'signature']);
         Router::connect('/:id', ['action' => 'view'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/:id/editar', ['action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);

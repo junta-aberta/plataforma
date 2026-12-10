@@ -12,6 +12,7 @@ use App\Core\Admin\Attention;
 use App\Core\Auth\Permissions;
 use App\Core\Auth\Roles;
 use App\Core\Calendar\BusinessDays;
+use App\Core\Content\Minutes;
 use App\Core\Features\Features;
 use App\Core\Files\FileStorage;
 use App\Core\Home\HomeTasks;
@@ -50,10 +51,10 @@ class SeedTest extends DatabaseTestCase {
             // A special day of the junta in the next week: the notice of the home page, whenever it is seeded.
             $this->assertNotEmpty($tenant->openingHours()->upcomingSpecialDays(7));
             $this->assertSame(4, TableRegistry::get('Issues.Issues')->find()->count());
-            $this->assertSame(9, TableRegistry::get('Services.Services')->find('published')->count());
+            $this->assertSame(11, TableRegistry::get('Services.Services')->find('published')->count());
             $this->assertSame(5, TableRegistry::get('Services.Services')->find()->where(['Services.issues_document' => 1])->count());
-            $this->assertSame(4, TableRegistry::get('Services.ServiceRequests')->find()->count());
-            $this->assertSame(18, TableRegistry::get('Inbox.InboxItems')->find()->count());
+            $this->assertSame(6, TableRegistry::get('Services.ServiceRequests')->find()->count());
+            $this->assertSame(20, TableRegistry::get('Inbox.InboxItems')->find()->count());
             // The inbox shows every status and deadline, whenever it is seeded.
             $inboxItems = TableRegistry::get('Inbox.InboxItems')->find()->toArray();
             $statuses = array_unique(array_map(fn ($item) => (string)$item->status, $inboxItems));
@@ -71,9 +72,13 @@ class SeedTest extends DatabaseTestCase {
             $this->assertSame(['allotments', 'issues', 'markets', 'requests', 'services'], $types);
             $weekAgo = gmdate('Y-m-d H:i:s', time() - 7 * 86400);
             $this->assertNotEmpty(array_filter($inboxItems, fn ($item) => $item->closed_at !== null && (string)$item->closed_at >= $weekAgo), 'A request closed this week.');
-            $this->assertSame(6, TableRegistry::get('Documents.Documents')->find('published')->count());
-            $this->assertSame(2, TableRegistry::get('Documents.Documents')->find()->where(['Documents.published_at IS' => null])->count(), 'Documents still being prepared.');
+            $this->assertSame(4, TableRegistry::get('Documents.Documents')->find('published')->count());
+            $this->assertSame(1, TableRegistry::get('Documents.Documents')->find()->where(['Documents.published_at IS' => null])->count(), 'A document still being prepared.');
             $this->assertSame(1, TableRegistry::get('Documents.Documents')->find()->where(['Documents.published_at >' => gmdate('Y-m-d H:i:s')])->count(), 'A scheduled document.');
+            // The minutes are only in the meetings (each one in a single place).
+            $this->assertSame(0, TableRegistry::get('Documents.Documents')->find()->where(['Documents.category' => 'minutes'])->count());
+            $this->assertCount(2, Minutes::ownedMinutes());
+            $this->assertSame([], Minutes::unattached());
             $this->assertSame(7, TableRegistry::get('Orgaos.OrgaoMembers')->find()->count());
             $this->assertTrue((bool)TableRegistry::get('Orgaos.OfficeTerms')->current()->president_message_on_home, 'The message of the president on the home page.');
             $this->assertSame(3, TableRegistry::get('Requests.ContactRequests')->find()->count());
@@ -91,6 +96,17 @@ class SeedTest extends DatabaseTestCase {
             $this->assertSame(4, TableRegistry::get('Inventory.InventoryEvents')->find()->count());
             $this->assertSame(2, TableRegistry::get('Outages.Outages')->find('current')->count());
             $this->assertCount(1, TableRegistry::get('Pharmacies.PharmacyShifts')->onDay(BusinessDays::today()));
+            // Meetings: the next public one for the home page, a cancelled one, minutes on the site.
+            $this->assertNotNull(TableRegistry::get('Meetings.Meetings')->nextPublic(), 'A public meeting coming up.');
+            $this->assertSame(2, TableRegistry::get('Meetings.Meetings')->find('upcoming')->count());
+            $this->assertSame(1, TableRegistry::get('Meetings.Meetings')->find()->where(['Meetings.cancelled' => 1])->count());
+            $this->assertSame(2, TableRegistry::get('Meetings.MeetingFiles')->find()->where(['MeetingFiles.kind' => 'minutes'])->count());
+            // Activity: every category, more than one month, some with a photo.
+            $activity = TableRegistry::get('Activity.ActivityEntries')->find('published')->toArray();
+            $this->assertCount(7, $activity);
+            $this->assertEqualsCanonicalizing(['cleaning', 'events', 'support', 'works'], array_values(array_unique(array_map(fn ($entry) => (string)$entry->category, $activity))));
+            $this->assertGreaterThanOrEqual(2, count(array_unique(array_map(fn ($entry) => $entry->month(), $activity))));
+            $this->assertCount(3, array_filter($activity, fn ($entry) => (string)$entry->image_path !== '' && (string)$entry->image_alt !== ''));
             $this->assertSame(6, TableRegistry::get('Directory.DirectoryEntries')->find('published')->andWhere(['DirectoryEntries.on_home' => 1, 'DirectoryEntries.category !=' => 'public_services'])->count(), 'Useful contacts.');
             $this->assertSame(5, TableRegistry::get('Directory.DirectoryEntries')->find('published')->andWhere(['DirectoryEntries.on_home' => 1, 'DirectoryEntries.category' => 'public_services'])->count(), 'Public services online.');
             $this->assertSame(3, TableRegistry::get('Directory.DirectoryEntries')->find('published')->andWhere(['DirectoryEntries.category' => 'business'])->count(), 'Local businesses.');
@@ -106,7 +122,7 @@ class SeedTest extends DatabaseTestCase {
             $this->assertSame(1, TableRegistry::get('Outages.Outages')->find()->where(['Outages.review' => 'pending'])->count(), 'An E-REDES outage waiting for approval.');
             $this->assertSame(3, TableRegistry::get('Allotments.AllotmentApplications')->find()->where(['AllotmentApplications.plot_id IS NOT' => null])->count(), 'Plots given.');
             $attention = array_column(Attention::forCurrentTenant(), 'title');
-            foreach (['2 avisos saem do site esta semana', '2 documentos por publicar', '1 notícia à espera de revisão'] as $title) {
+            foreach (['2 avisos saem do site esta semana', '1 documento por publicar', '1 notícia à espera de revisão', '1 reunião sem ata no site'] as $title) {
                 $this->assertContains($title, $attention);
             }
 
@@ -191,7 +207,7 @@ class SeedTest extends DatabaseTestCase {
         $this->withTenant($replaced, function () use ($hash, $accountIds) {
             $this->assertSame($accountIds, $this->_accountIds(), 'The accounts keep their ids.');
             $this->assertSame(4, TableRegistry::get('Issues.Issues')->find()->count());
-            $this->assertSame(18, TableRegistry::get('Inbox.InboxItems')->find()->count());
+            $this->assertSame(20, TableRegistry::get('Inbox.InboxItems')->find()->count());
             $president = TableRegistry::get('Auth.Users')->find()->where(['Users.email' => 'presidente@vale-exemplo.example'])->first();
             $this->assertSame($hash, $president->password_hash);
             $this->assertSame([Roles::JUNTA_ADMIN], Roles::forUser((int)$president->id));

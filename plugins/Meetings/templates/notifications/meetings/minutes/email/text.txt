@@ -1,0 +1,3 @@
+A ata da {{ title_in_sentence }} de {{ date }} já está publicada no site.
+
+Recebe este email porque se inscreveu nos avisos das reuniões {{ orgaos }}. Para mudar ou deixar de os receber: {{ manage_url }}

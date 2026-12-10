@@ -10,6 +10,7 @@
 
 use App\Core\Files\FileStorage;
 use App\Core\Navigation\PublicMenu;
+use App\Core\Notify\Notifications;
 use App\Core\Privacy\PrivacyNotices;
 use App\Core\Retention\RetentionJobs;
 use Nata\Cache\Cache;
@@ -216,6 +217,13 @@ use Nata\I18n\I18n;
         'uploadsKeepHours' => 24,
     ]);
     RetentionJobs::register('files.uploads', fn (): int => FileStorage::purgeUploads((int)Configure::read('Files.uploadsKeepHours') * 3600));
+
+/**
+ * Notifications of the modules (App\Core\Notify, nataphp/notify): the days
+ * the Notify ledger keeps each send.
+ */
+    Configure::write('Notify.keepDays', 90);
+    RetentionJobs::register('notify.deliveries', fn (): int => Notifications::purgeDeliveries());
 
 /**
  * Core and modules (each module is a local plugin in plugins/).

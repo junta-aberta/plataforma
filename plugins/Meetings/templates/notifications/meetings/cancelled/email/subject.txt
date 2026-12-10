@@ -1,0 +1,1 @@
+Cancelada: {{ title }} de {{ date }}

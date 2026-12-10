@@ -9,9 +9,7 @@
         <h1 class="text-2xl-bold text-neutral-900">Serviços</h1>
         <p class="mt-16 text-m-regular text-neutral-800">O que a junta trata, os documentos de que precisa e como pedir. Alguns serviços pedem-se pelo site.</p>
         {/if}
-        {if $auth_user_requests}
-        <p class="mt-16 text-m-regular"><a href="/servicos/pedidos">Os meus pedidos</a></p>
-        {/if}
+        <p class="mt-16 text-m-regular">{if $auth_user_requests}<a href="/servicos/pedidos">Os meus pedidos</a> · {/if}<a href="/consultar-pedido">Consultar um pedido com o código</a></p>
     </div>
 
     {if $services}

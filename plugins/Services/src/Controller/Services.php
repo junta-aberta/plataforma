@@ -15,6 +15,8 @@ use App\Core\Streets\StreetList;
 use Services\Form\ServiceRequest\Main as RequestForm;
 use Services\Model\Table\ServiceRequests;
 use Services\Service\OnlineRequests;
+use Services\Service\RequestSteps;
+use DateTimeImmutable;
 use MethodNotAllowedException;
 use Nata\Core\Configure;
 use Nata\Form\Form;
@@ -74,13 +76,16 @@ class Services extends App {
     }
 
 /**
- * Online request of a service (plain multipart POST, with documents).
+ * Online request of a service: one page for a short service, otherwise one
+ * page per step (RequestSteps), with the answers waiting in the session until
+ * the last step sends them.
  *
  * @param string|null $slug Slug.
+ * @param string|null $step Step (RequestSteps), for a request in steps.
  * @return \Nata\Http\Response|null
- * @throws \NotFoundException A service that cannot be requested online.
+ * @throws \NotFoundException A service that cannot be requested online, or an unknown step.
  */
-    public function apply($slug = null) {
+    public function apply($slug = null, $step = null) {
         $service = $this->_service((string)$slug);
         if (!$service->allowsOnline()) {
             throw new NotFoundException('Este serviço não se pede online.');
@@ -92,9 +97,17 @@ class Services extends App {
             return $this->_redirectTo('/entrar');
         }
         $this->response->header(['Cache-Control' => 'private, no-store']);
-        $this->_title('Pedir: ' . $service->title);
 
         $fields = TableRegistry::get('Services.ServiceFields')->ofService((int)$service->id);
+        $steps = RequestSteps::of($service, $fields);
+        if ($steps !== []) {
+            return $this->_applyStep($service, $fields, $user, $steps, $step === null ? null : (string)$step);
+        }
+        if ($step !== null) {
+            throw new NotFoundException('Este serviço pede-se numa só página.');
+        }
+        $this->_title('Pedir: ' . $service->title);
+
         $form = $this->Form->get('Services.ServiceRequest/Main', [
             'action' => '/servicos/' . $service->slug . '/pedir',
             'service' => $service,
@@ -105,10 +118,9 @@ class Services extends App {
         if ($this->_trapsBot($form, 'services.request')) {
             return $this->_redirectTo('/servicos/enviado');
         }
-        $settings = (array)Configure::read('Services');
         $this->set([
             'service' => $service,
-            'field_names' => array_map(fn ($field) => RequestForm::fieldName((string)$field->field_key), $fields),
+            'field_names' => $this->_fieldNames($fields),
             'witness_names' => $this->_witnessNames($service),
             'street_suggestions' => StreetList::suggestions(),
         ]);
@@ -120,6 +132,120 @@ class Services extends App {
         if (!$this->_checkAnswers($form, $fields, $data)) {
             return null;
         }
+
+        return $this->_send($form, $service, $fields, $data, $user);
+    }
+
+/**
+ * A step of a request in steps. Without a step, the first one; a step whose
+ * earlier steps are not done sends the person back to the first missing one.
+ * Each step saves its answers in the session and goes to the next (or back to
+ * the review, `?rever=1`); the review shows everything, with "Alterar" for
+ * each part, takes the documents and sends the request.
+ *
+ * @param \Nata\ORM\Entity $service Service.
+ * @param array<int, \Nata\ORM\Entity> $fields Fields of the service.
+ * @param \Nata\ORM\Entity|null $user Logged-in account.
+ * @param array<string, string> $steps Steps (RequestSteps::of()).
+ * @param string|null $step Step asked for.
+ * @return \Nata\Http\Response|null
+ * @throws \NotFoundException An unknown step.
+ */
+    private function _applyStep(Entity $service, array $fields, ?Entity $user, array $steps, ?string $step) {
+        $basePath = '/servicos/' . $service->slug . '/pedir';
+        if ($step === null) {
+            return $this->_redirectTo($basePath . '/' . array_key_first($steps));
+        }
+        if (!isset($steps[$step])) {
+            throw new NotFoundException('Este passo não existe neste pedido.');
+        }
+        $session = $this->request->getSession();
+        $draft = RequestSteps::draft($session, $service, $user === null ? null : (int)$user->id);
+        if ($step === RequestSteps::REVIEW && isset($steps[RequestSteps::QUESTIONS]) && $this->_missingRequired($fields, $draft['data'])) {
+            RequestSteps::reopen($session, $service, $draft, RequestSteps::QUESTIONS);
+            $draft = RequestSteps::draft($session, $service, $user === null ? null : (int)$user->id);
+        }
+        $missing = RequestSteps::firstMissing($steps, $draft, $step);
+        if ($missing !== null) {
+            return $this->_redirectTo($basePath . '/' . $missing);
+        }
+
+        $keys = array_keys($steps);
+        $position = (int)array_search($step, $keys, true);
+        $toReview = $step !== RequestSteps::REVIEW && (string)$this->request->query('rever') === '1';
+        $this->_title(sprintf('Passo %d de %d: %s – Pedir: %s', $position + 1, count($steps), $steps[$step], $service->title));
+
+        $defaults = $user === null ? [] : ['name' => (string)$user->name];
+        $form = $this->Form->get('Services.ServiceRequest/Main', [
+            'action' => $basePath . '/' . $step . ($toReview ? '?rever=1' : ''),
+            'service' => $service,
+            'fields' => $fields,
+            'askContact' => $user === null,
+            'step' => $step,
+            'data' => $draft['data'] + $defaults,
+        ]);
+        if ($step === RequestSteps::REVIEW && $this->_trapsBot($form, 'services.request')) {
+            return $this->_redirectTo('/servicos/enviado');
+        }
+        $fieldNames = $this->_fieldNames($fields);
+        $witnessNames = $this->_witnessNames($service);
+        $this->viewBuilder()->template('apply_step');
+        $this->set([
+            'service' => $service,
+            'steps' => $steps,
+            'step' => $step,
+            'step_number' => $position + 1,
+            'back_url' => $toReview ? $basePath . '/' . RequestSteps::REVIEW : ($position === 0 ? '/servicos/' . $service->slug : $basePath . '/' . $keys[$position - 1]),
+            'back_label' => $toReview ? 'Voltar a rever o pedido' : ($position === 0 ? (string)$service->title : 'Voltar'),
+            'step_items' => $this->_stepItems($steps, $step, $draft['done']),
+            'to_review' => $toReview,
+            'field_names' => $fieldNames,
+            'witness_names' => $witnessNames,
+            'needs' => $step === RequestSteps::CONTACT ? $this->_needs($service) : [],
+            'summary' => $step === RequestSteps::REVIEW ? $this->_summary($service, $fields, $steps, $draft['data'], $user === null) : [],
+            'street_suggestions' => StreetList::suggestions(),
+        ]);
+        if (!$form->isValid()) {
+            return null;
+        }
+        $data = (array)$form->data();
+
+        if ($step !== RequestSteps::REVIEW) {
+            if (!$this->_checkAnswers($form, $fields, $data)) {
+                return null;
+            }
+            $names = match ($step) {
+                RequestSteps::CONTACT => $user === null ? ['name', 'email', 'phone'] : ['name', 'phone'],
+                RequestSteps::QUESTIONS => $fieldNames,
+                default => array_merge([], ...array_values($witnessNames)),
+            };
+            RequestSteps::saveStep($session, $service, $draft, $step, RequestSteps::answers($data, $names));
+            $next = $toReview ? RequestSteps::REVIEW : $keys[$position + 1];
+
+            return $this->_redirectTo($basePath . '/' . $next);
+        }
+
+        $response = $this->_send($form, $service, $fields, $draft['data'], $user);
+        if ($response !== null) {
+            RequestSteps::clear($session, $service);
+        }
+
+        return $response;
+    }
+
+/**
+ * Sends a request whose answers are valid: the documents of the form, the
+ * limit per IP or account, then the request (OnlineRequests::submit()).
+ *
+ * @param \Nata\Form\Form $form Form (with the documents; gets the errors).
+ * @param \Nata\ORM\Entity $service Service.
+ * @param array<int, \Nata\ORM\Entity> $fields Fields of the service.
+ * @param array $data Answers.
+ * @param \Nata\ORM\Entity|null $user Logged-in account.
+ * @return \Nata\Http\Response|null The redirect, or null with an error on the form.
+ */
+    private function _send(Form $form, Entity $service, array $fields, array $data, ?Entity $user) {
+        $settings = (array)Configure::read('Services');
         $attachments = Uploads::fromForm($form, 'attachments', Uploads::DOCUMENTS, (int)$settings['maxAttachments'], (int)$settings['maxAttachmentBytes']);
         if ($attachments->error() !== null) {
             $form->fieldError('attachments', (string)$attachments->error());
@@ -254,12 +380,15 @@ class Services extends App {
     private function _showRequest(Entity $request): void {
         $this->_title(sprintf('Pedido n.º %d', $request->number));
         $document = TableRegistry::get('Services.ServiceDocuments')->ofRequest((int)$request->id);
+        $item = Inbox::forSource(ServiceRequests::INBOX_TYPE, (int)$request->id);
         $this->viewBuilder()->template('request');
         $this->set([
             'service_request' => $request,
             'service' => TableRegistry::get('Services.Services')->find()->where(['Services.id' => (int)$request->service_id])->first(),
             'attachments' => TableRegistry::get('Services.ServiceRequestFiles')->filesOf((int)$request->id),
-            'inbox_item' => Inbox::forSource(ServiceRequests::INBOX_TYPE, (int)$request->id),
+            'inbox_item' => $item,
+            'follow_code' => $item === null ? null : Inbox::followCode($item),
+            'lookup_path' => Inbox::LOOKUP_PATH,
             'document' => $document,
             'document_file' => $document === null || !$document->file_id || !$request->user_id ? null : TableRegistry::get('Files.Files')->find()->where(['Files.id' => (int)$document->file_id])->first(),
             'flash' => $this->_takeFlash(),
@@ -316,6 +445,122 @@ class Services extends App {
         }
 
         return $names;
+    }
+
+/**
+ * The steps for the progress list: title and state (current, done, to do).
+ *
+ * @param array<string, string> $steps Steps.
+ * @param string $current Current step.
+ * @param array<int, string> $done Steps done.
+ * @return array<int, array{title: string, state: string}>
+ */
+    private function _stepItems(array $steps, string $current, array $done): array {
+        $items = [];
+        foreach ($steps as $key => $title) {
+            $state = $key === $current ? 'current' : (in_array($key, $done, true) ? 'done' : 'todo');
+            $items[] = ['title' => $title, 'state' => $state];
+        }
+
+        return $items;
+    }
+
+/**
+ * Element names of the fields of a service.
+ *
+ * @param array<int, \Nata\ORM\Entity> $fields Fields.
+ * @return array<int, string>
+ */
+    private function _fieldNames(array $fields): array {
+        return array_map(fn ($field) => RequestForm::fieldName((string)$field->field_key), $fields);
+    }
+
+/**
+ * Whether a required question has no answer in a draft (the junta added one
+ * while the person was filling in the request).
+ *
+ * @param array<int, \Nata\ORM\Entity> $fields Fields of the service.
+ * @param array<string, string> $data Answers of the draft.
+ * @return bool
+ */
+    private function _missingRequired(array $fields, array $data): bool {
+        foreach ($fields as $field) {
+            if ($field->required && trim((string)($data[RequestForm::fieldName((string)$field->field_key)] ?? '')) === '') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+/**
+ * What the person needs to have at hand, said on the first step so nobody
+ * finds out halfway through: the documents and the data of the witnesses.
+ *
+ * @param \Nata\ORM\Entity $service Service.
+ * @return array<int, string>
+ */
+    private function _needs(Entity $service): array {
+        $needs = $service->requiredDocumentList();
+        $witnesses = (int)$service->witnesses;
+        if ($witnesses > 0) {
+            $labels = array_map(fn (string $key) => mb_strtolower(ServiceRequests::WITNESS_FIELDS[$key]), $service->witnessFieldKeys());
+            $needs[] = sprintf(
+                '%s (%s)',
+                $witnesses === 1 ? 'Os dados de uma testemunha' : sprintf('Os dados de %d testemunhas', $witnesses),
+                implode(', ', $labels)
+            );
+        }
+
+        return $needs;
+    }
+
+/**
+ * What the review shows, part by part: the step to change it, a title and
+ * label => value rows (an empty optional answer says so).
+ *
+ * @param \Nata\ORM\Entity $service Service.
+ * @param array<int, \Nata\ORM\Entity> $fields Fields of the service.
+ * @param array<string, string> $steps Steps.
+ * @param array<string, string> $data Answers of the draft.
+ * @param bool $askContact Whether the email was asked.
+ * @return array<int, array{step: string, title: string, rows: array<int, array{label: string, value: string}>}>
+ */
+    private function _summary(Entity $service, array $fields, array $steps, array $data, bool $askContact): array {
+        $notGiven = 'Não indicado';
+        $contact = [['label' => 'Nome completo', 'value' => (string)($data['name'] ?? '')]];
+        if ($askContact) {
+            $contact[] = ['label' => 'Email', 'value' => (string)($data['email'] ?? '')];
+        }
+        $contact[] = ['label' => 'Telefone', 'value' => ($data['phone'] ?? '') !== '' ? (string)$data['phone'] : $notGiven];
+        $parts = [['step' => RequestSteps::CONTACT, 'title' => $steps[RequestSteps::CONTACT], 'rows' => $contact]];
+
+        if (isset($steps[RequestSteps::QUESTIONS])) {
+            $rows = [];
+            foreach ($fields as $field) {
+                $value = OnlineRequests::normalize((string)$field->type, $data[RequestForm::fieldName((string)$field->field_key)] ?? '');
+                if ($value !== '' && $field->type === 'date') {
+                    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+                    $value = $date === false ? $value : $date->format('d/m/Y');
+                }
+                $rows[] = ['label' => (string)$field->label, 'value' => $value === '' ? $notGiven : $value];
+            }
+            $parts[] = ['step' => RequestSteps::QUESTIONS, 'title' => $steps[RequestSteps::QUESTIONS], 'rows' => $rows];
+        }
+
+        for ($number = 1; $number <= (int)$service->witnesses; $number++) {
+            $rows = [];
+            foreach ($service->witnessFieldKeys() as $key) {
+                $rows[] = ['label' => ServiceRequests::WITNESS_FIELDS[$key], 'value' => (string)($data[RequestForm::witnessName($number, $key)] ?? '')];
+            }
+            $parts[] = [
+                'step' => RequestSteps::WITNESSES,
+                'title' => (int)$service->witnesses === 1 ? 'Testemunha' : sprintf('Testemunha %d', $number),
+                'rows' => $rows,
+            ];
+        }
+
+        return $parts;
     }
 
 /**

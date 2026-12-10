@@ -1,0 +1,5 @@
+Pediu para receber por email os avisos das reuniões {{ orgaos }}: quando uma reunião aberta ao público é marcada, na véspera, se for cancelada e quando a ata é publicada.
+
+Para começar a recebê-los, confirme no link abaixo.
+
+Se não fez este pedido, ignore este email.

@@ -99,7 +99,12 @@ class OnlineRequests {
         $request->confirmed_at = $now;
         $service = TableRegistry::get('Services.Services')->find()->where(['Services.id' => (int)$request->service_id])->first();
         if ($service !== null) {
-            $this->_reachJunta($service, $request);
+            $item = $this->_reachJunta($service, $request);
+            TenantMail::send((string)$request->email, sprintf('Pedido n.º %d confirmado', $request->number), [
+                sprintf('Olá %s,', $request->name),
+                sprintf('O seu pedido de «%s» chegou à junta. Vai receber um email quando o estado mudar.', $service->title),
+                Inbox::followSentence($item),
+            ]);
         }
 
         return true;
@@ -370,11 +375,12 @@ class OnlineRequests {
  * @return void
  */
     private function _received(Entity $service, Entity $request): void {
+        $item = $this->_reachJunta($service, $request);
         TenantMail::send((string)$request->email, sprintf('Pedido n.º %d recebido', $request->number), [
             sprintf('Olá %s,', $request->name),
             sprintf('O seu pedido de «%s» chegou à junta. Vai receber um email quando o estado mudar.', $service->title),
+            Inbox::followSentence($item),
         ], ['label' => 'Ver o pedido', 'url' => TenantMail::url('/servicos/pedidos/' . $request->id)]);
-        $this->_reachJunta($service, $request);
     }
 
 /**
@@ -385,10 +391,10 @@ class OnlineRequests {
  *
  * @param \Nata\ORM\Entity $service Service.
  * @param \Nata\ORM\Entity $request Request.
- * @return void
+ * @return \Nata\ORM\Entity The request in the inbox.
  */
-    private function _reachJunta(Entity $service, Entity $request): void {
-        Inbox::open(ServiceRequests::INBOX_TYPE, (int)$request->id, [
+    private function _reachJunta(Entity $service, Entity $request): Entity {
+        $item = Inbox::open(ServiceRequests::INBOX_TYPE, (int)$request->id, [
             'reference' => $request->reference(),
             'title' => (string)$service->title,
             'name' => (string)$request->name,
@@ -399,12 +405,13 @@ class OnlineRequests {
             'response_days' => (int)$service->response_days,
         ]);
         $juntaEmail = (string)TenantContext::current()->email;
-        if ($juntaEmail === '') {
-            return;
+        if ($juntaEmail !== '') {
+            TenantMail::send($juntaEmail, sprintf('Novo pedido n.º %d: %s', $request->number, $service->title), [
+                sprintf('%s pediu «%s».', $request->name, $service->title),
+            ], ['label' => 'Ver na gestão', 'url' => TenantMail::url('/gestao/servicos/pedidos/' . $request->id)], (string)$request->email);
         }
-        TenantMail::send($juntaEmail, sprintf('Novo pedido n.º %d: %s', $request->number, $service->title), [
-            sprintf('%s pediu «%s».', $request->name, $service->title),
-        ], ['label' => 'Ver na gestão', 'url' => TenantMail::url('/gestao/servicos/pedidos/' . $request->id)], (string)$request->email);
+
+        return $item;
     }
 
 }

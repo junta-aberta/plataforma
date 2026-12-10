@@ -12,6 +12,7 @@ use App\Core\Streets\StreetList;
 use App\Form\App;
 use App\Form\Traits\UploadFieldTrait;
 use Services\Model\Table\ServiceRequests;
+use Services\Service\RequestSteps;
 use Nata\Core\Configure;
 use Nata\ORM\Entity;
 
@@ -21,7 +22,9 @@ use Nata\ORM\Entity;
  * account), one element per field of the service (field_<key>), the data of
  * each witness (witness<n>_<key>). The controller passes the service
  * (`service`), its fields (`fields`) and whether a contact is asked
- * (`askContact`) as options of the form.
+ * (`askContact`) as options of the form; `step` (RequestSteps) loads only the
+ * elements of one step of a request in steps (the documents are on the
+ * review step).
  *
  * Sent by AJAX like the other forms, with the documents in an upload field
  * (without JavaScript, a multipart POST with its file input), read by
@@ -41,8 +44,10 @@ class Main extends App {
         $this->allowFiles(true);
 
         $service = $this->config('service');
-        $elements = [
-            [
+        $step = $this->config('step');
+        $elements = [];
+        if ($step === null || $step === RequestSteps::CONTACT) {
+            $elements[] = [
                 'type' => 'text',
                 'name' => 'name',
                 'label' => 'Nome completo',
@@ -50,31 +55,33 @@ class Main extends App {
                 'maxLength' => 150,
                 'required' => true,
                 'attrs' => ['autocomplete' => 'name'],
-            ],
-        ];
-        if ($this->config('askContact')) {
+            ];
+            if ($this->config('askContact')) {
+                $elements[] = [
+                    'type' => 'email',
+                    'name' => 'email',
+                    'label' => 'Email',
+                    'description' => 'Recebe um link para confirmar o pedido e acompanhá-lo.',
+                    'maxLength' => 254,
+                    'required' => true,
+                    'attrs' => ['autocomplete' => 'email', 'spellcheck' => 'false'],
+                ];
+            }
             $elements[] = [
-                'type' => 'email',
-                'name' => 'email',
-                'label' => 'Email',
-                'description' => 'Recebe um link para confirmar o pedido e acompanhá-lo.',
-                'maxLength' => 254,
-                'required' => true,
-                'attrs' => ['autocomplete' => 'email', 'spellcheck' => 'false'],
+                'type' => 'text',
+                'name' => 'phone',
+                'label' => 'Telefone',
+                'description' => 'Se preferir que a junta lhe ligue.',
+                'maxLength' => 30,
+                'attrs' => ['autocomplete' => 'tel', 'inputmode' => 'tel'],
             ];
         }
-        $elements[] = [
-            'type' => 'text',
-            'name' => 'phone',
-            'label' => 'Telefone',
-            'description' => 'Se preferir que a junta lhe ligue.',
-            'maxLength' => 30,
-            'attrs' => ['autocomplete' => 'tel', 'inputmode' => 'tel'],
-        ];
-        foreach ((array)$this->config('fields') as $field) {
-            $elements[] = self::fieldElement($field);
+        if ($step === null || $step === RequestSteps::QUESTIONS) {
+            foreach ((array)$this->config('fields') as $field) {
+                $elements[] = self::fieldElement($field);
+            }
         }
-        if ($service instanceof Entity) {
+        if (($step === null || $step === RequestSteps::WITNESSES) && $service instanceof Entity) {
             for ($number = 1; $number <= (int)$service->witnesses; $number++) {
                 foreach ($service->witnessFieldKeys() as $key) {
                     $elements[] = self::witnessElement($number, $key);
@@ -82,12 +89,18 @@ class Main extends App {
             }
         }
 
-        $maxFiles = (int)Configure::read('Services.maxAttachments');
-        $maxBytes = (int)Configure::read('Services.maxAttachmentBytes');
-        $elements[] = $this->uploadField('attachments', 'Documentos', Uploads::DOCUMENTS, $maxBytes, $maxFiles, [
-            'choose' => 'Escolher documentos',
-            'hint' => sprintf('Até %d ficheiros (%s, até %d MB cada).', $maxFiles, Uploads::typeList(Uploads::DOCUMENTS), intdiv($maxBytes, 1024 * 1024)),
-        ]);
+        if ($step === null || $step === RequestSteps::REVIEW) {
+            $maxFiles = (int)Configure::read('Services.maxAttachments');
+            $maxBytes = (int)Configure::read('Services.maxAttachmentBytes');
+            $elements[] = $this->uploadField('attachments', 'Documentos', Uploads::DOCUMENTS, $maxBytes, $maxFiles, [
+                'choose' => 'Escolher documentos',
+                'hint' => sprintf('Até %d ficheiros (%s, até %d MB cada).', $maxFiles, Uploads::typeList(Uploads::DOCUMENTS), intdiv($maxBytes, 1024 * 1024)),
+            ]);
+        }
+        if ($step === RequestSteps::REVIEW) {
+            // The review may be sent without documents: a field that is always there.
+            $elements[] = ['type' => 'hidden', 'name' => 'confirm', 'value' => 1, 'readOnly' => true];
+        }
 
         $this->elements()->loadAll($elements);
     }
