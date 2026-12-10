@@ -40,7 +40,7 @@
             </table>
         </div>
         {else}
-        <p class="mt-8 text-m-regular text-neutral-800">Não há turnos a partir de hoje. Acrescente-os a partir da escala publicada; sem turno, o site indica o SNS 24 e a escala publicada.</p>
+        <p class="mt-8 text-m-regular text-neutral-800">Não há turnos a partir de hoje. Acrescente-os a partir da escala publicada; sem turno, o site indica a escala publicada e o SNS 24 (a Linha 1400 está sempre na página).</p>
         {/if}
     </section>
 

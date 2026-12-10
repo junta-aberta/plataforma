@@ -21,6 +21,9 @@
         {else}
         <p class="mt-8 text-m-regular text-neutral-800">A junta ainda não tem a farmácia de serviço de hoje.{if $source.url} Consulte a <a href="{$source.url|escape}">escala publicada</a>.{/if} Em caso de dúvida sobre a sua saúde, ligue para o SNS 24: <a href="tel:808242424">808 24 24 24</a>.</p>
         {/if}
+        {if $help_line.number}
+        <p class="mt-16 text-m-regular text-neutral-800">A Linha {$help_line.number|escape} indica, 24 horas por dia, a farmácia de serviço mais próxima: <a href="tel:{$help_line.number|escape}">{$help_line.number|escape}</a> ({$help_line.cost|escape}).</p>
+        {/if}
     </section>
 
     {if $upcoming}

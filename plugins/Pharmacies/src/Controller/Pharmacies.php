@@ -43,6 +43,7 @@ class Pharmacies extends App {
             'upcoming' => $duty->upcoming((int)Configure::read('Pharmacies.upcomingDays')),
             'pharmacies' => array_values(TableRegistry::get('Pharmacies.Pharmacies')->byId()),
             'source' => $duty->source(),
+            'help_line' => (array)Configure::read('Pharmacies.helpLine'),
         ]);
     }
 

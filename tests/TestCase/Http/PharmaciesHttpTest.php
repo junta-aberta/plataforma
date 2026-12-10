@@ -99,6 +99,8 @@ class PharmaciesHttpTest extends HttpTestCase {
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('ainda não tem a farmácia de serviço de hoje', $this->body());
         $this->assertStringContainsString('https://escala.example/turnos', $this->body());
+        $this->assertStringContainsString('<a href="tel:1400">1400</a> (chamada gratuita das 19h às 9h', $this->body(), 'The Linha 1400, with what a call costs.');
+        $this->assertStringContainsString('0,10 € por minuto, de qualquer rede', $this->body());
         $this->get(self::HOST, '/');
         $this->assertStringNotContainsString('Farmácia de serviço hoje', $this->body());
 

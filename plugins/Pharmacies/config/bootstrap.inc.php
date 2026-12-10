@@ -21,6 +21,13 @@ use Nata\Core\Configure;
     Configure::write('Pharmacies', [
         // Days after today of the schedule shown on the public page.
         'upcomingDays' => 14,
+        // The pharmacies' line (ANF, 24 hours a day): the duty pharmacy nearest
+        // to the caller. Its cost, as the line publishes it, is shown next to
+        // the number (Decreto-Lei n.º 59/2021).
+        'helpLine' => [
+            'number' => '1400',
+            'cost' => 'chamada gratuita das 19h às 9h e aos sábados, domingos e feriados nacionais; das 9h às 19h, 0,10 € por minuto, de qualquer rede',
+        ],
     ]);
 
     HomeSections::register('pharmacies', 'pharmacies', 3, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
