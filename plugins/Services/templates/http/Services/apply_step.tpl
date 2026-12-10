@@ -9,14 +9,7 @@
         <p class="mt-16 text-m-regular text-neutral-800">Pedir: {$service->title|escape}</p>
         <h1 class="mt-8 text-2xl-bold"><span class="request-step-count">Passo {$step_number} de {$steps|count}<span class="sr-only">:</span></span> {$steps[$step]|escape}</h1>
 
-        <ol class="request-steps mt-24" aria-label="Passos do pedido">
-            {foreach $step_items as $item}
-            <li class="request-step request-step-{$item.state}"{if $item.state == 'current'} aria-current="step"{/if}>
-                <span class="request-step-number" aria-hidden="true">{$item@iteration}</span>
-                <span>{$item.title|escape}{if $item.state == 'done'}<span class="sr-only"> (preenchido)</span>{/if}</span>
-            </li>
-            {/foreach}
-        </ol>
+        {include file='shared/_form_steps.tpl' steps_label='Passos do pedido'}
     </div>
 
     <div class="mt-32 max-w-prose">

@@ -7,6 +7,7 @@
 
 namespace Services\Service;
 
+use App\Core\Http\FormSteps;
 use Nata\Http\Session;
 use Nata\ORM\Entity;
 
@@ -36,13 +37,6 @@ final class RequestSteps {
     public const REVIEW = 'rever';
 
 /**
- * Session key of the drafts (service id appended).
- *
- * @var string
- */
-    private const SESSION_KEY = 'Services.requestDraft';
-
-/**
  * Steps of the online request of a service, in order: path => title. Empty
  * for a short service (no witnesses, no documents to bring and fewer than
  * MIN_FIELDS questions), which keeps the single page. A step with nothing to
@@ -70,8 +64,8 @@ final class RequestSteps {
     }
 
 /**
- * The draft of a service in this session: the answers and the steps done.
- * A draft of another account (or of no account, after a login) is dropped.
+ * The draft of a service in this session: the answers and the steps done
+ * (App\Core\Http\FormSteps).
  *
  * @param \Nata\Http\Session $session Session.
  * @param \Nata\ORM\Entity $service Service.
@@ -79,16 +73,7 @@ final class RequestSteps {
  * @return array{user: int|null, data: array<string, string>, done: array<int, string>}
  */
     public static function draft(Session $session, Entity $service, ?int $userId): array {
-        $draft = $session->read(self::_key($service));
-        if (!is_array($draft) || ($draft['user'] ?? null) !== $userId) {
-            return ['user' => $userId, 'data' => [], 'done' => []];
-        }
-
-        return [
-            'user' => $userId,
-            'data' => array_map('strval', (array)($draft['data'] ?? [])),
-            'done' => array_values(array_map('strval', (array)($draft['done'] ?? []))),
-        ];
+        return FormSteps::draft($session, self::_key($service), $userId);
     }
 
 /**
@@ -102,9 +87,7 @@ final class RequestSteps {
  * @return void
  */
     public static function saveStep(Session $session, Entity $service, array $draft, string $step, array $answers): void {
-        $draft['data'] = $answers + $draft['data'];
-        $draft['done'] = array_values(array_unique(array_merge($draft['done'], [$step])));
-        $session->write(self::_key($service), $draft);
+        FormSteps::saveStep($session, self::_key($service), $draft, $step, $answers);
     }
 
 /**
@@ -117,8 +100,7 @@ final class RequestSteps {
  * @return void
  */
     public static function reopen(Session $session, Entity $service, array $draft, string $step): void {
-        $draft['done'] = array_values(array_diff($draft['done'], [$step]));
-        $session->write(self::_key($service), $draft);
+        FormSteps::reopen($session, self::_key($service), $draft, $step);
     }
 
 /**
@@ -129,12 +111,11 @@ final class RequestSteps {
  * @return void
  */
     public static function clear(Session $session, Entity $service): void {
-        $session->delete(self::_key($service));
+        FormSteps::clear($session, self::_key($service));
     }
 
 /**
- * The first step before $step that is not done yet (the person cannot skip
- * one), or null.
+ * The first step before $step that is not done yet, or null.
  *
  * @param array<string, string> $steps Steps (from of()).
  * @param array $draft Draft.
@@ -142,16 +123,7 @@ final class RequestSteps {
  * @return string|null
  */
     public static function firstMissing(array $steps, array $draft, string $step): ?string {
-        foreach (array_keys($steps) as $earlier) {
-            if ($earlier === $step) {
-                return null;
-            }
-            if (!in_array($earlier, $draft['done'], true)) {
-                return $earlier;
-            }
-        }
-
-        return null;
+        return FormSteps::firstMissing($steps, $draft, $step);
     }
 
 /**
@@ -171,13 +143,13 @@ final class RequestSteps {
     }
 
 /**
- * Session key of the draft of a service.
+ * Key of the draft of a service (App\Core\Http\FormSteps).
  *
  * @param \Nata\ORM\Entity $service Service.
  * @return string
  */
     private static function _key(Entity $service): string {
-        return self::SESSION_KEY . '.' . (int)$service->id;
+        return 'services.' . (int)$service->id;
     }
 
 }

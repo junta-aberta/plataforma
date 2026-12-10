@@ -13,6 +13,7 @@ use Nata\Routing\Router;
     Router::scope('/ocorrencias', ['plugin' => 'Issues', 'controller' => 'issues', 'feature' => 'issues'], function () {
         Router::connect('/', ['action' => 'index']);
         Router::connect('/nova', ['action' => 'report']);
+        Router::connect('/nova/:step', ['action' => 'report'], ['pass' => ['step'], 'step' => 'problema|contacto|rever']);
         Router::connect('/enviada', ['action' => 'sent']);
         Router::connect('/acompanhar/:token', ['action' => 'follow'], ['pass' => ['token'], 'token' => '[A-Za-z0-9_-]{43}']);
     });

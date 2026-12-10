@@ -18,11 +18,13 @@ use Nata\ORM\TableRegistry;
 use TestCase\HttpTestCase;
 
 /**
- * Issues through real requests: reported without an account (with a photo and
- * the location), confirmed through the emailed link, followed by the junta,
+ * Issues through real requests: reported without an account, step by step
+ * (with a photo and the location), confirmed through the emailed link, followed by the junta,
  * and the answer seen by the reporter.
  */
 class IssuesHttpTest extends HttpTestCase {
+
+    use ReportsIssues;
 
 /**
  * Host of the test tenant.
@@ -87,11 +89,18 @@ class IssuesHttpTest extends HttpTestCase {
     public function testReportConfirmFollowAndAnswer(): void {
         $this->get(self::HOST, '/ocorrencias/nova');
         $this->assertSame(200, $this->statusCode());
-        $this->assertStringContainsString('enctype="multipart/form-data"', $this->body());
-        $this->assertMatchesRegularExpression('/<form[^>]*class="[^"]*\bform-ajax\b/', $this->body(), 'Sent by nata.form.js (multipart only without JavaScript).');
+        $this->assertStringContainsString('Passo 1 de 4: Onde é?', $this->body());
         $this->assertStringContainsString('data-geolocation', $this->body());
 
-        $this->postMultipart(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report()], [
+        $this->_fillIssueSteps(self::HOST, $this->_report());
+        $body = $this->body();
+        $this->assertStringContainsString('Passo 4 de 4: Rever e enviar', $body);
+        $this->assertStringContainsString('enctype="multipart/form-data"', $body);
+        $this->assertMatchesRegularExpression('/<form[^>]*class="[^"]*\bform-ajax\b/', $body, 'Sent by nata.form.js (multipart only without JavaScript).');
+        foreach (['Avenida Central, 10', 'Em frente à farmácia', 'Local marcado', 'Buraco grande no meio da estrada.', 'Ana@Exemplo.test', 'href="/ocorrencias/nova/problema?rever=1"'] as $text) {
+            $this->assertStringContainsString($text, $body);
+        }
+        $this->postMultipart(self::HOST, '/ocorrencias/nova/rever', [self::FORM => ['confirm' => '1']], [
             'photos' => [['name' => 'buraco.png', 'type' => 'image/png', 'content' => base64_decode(self::PNG)]],
         ]);
         $this->assertSame(303, $this->statusCode(), $this->body());
@@ -171,30 +180,79 @@ class IssuesHttpTest extends HttpTestCase {
     }
 
 /**
- * A logged-in user reporting with the account's email skips the confirmation.
+ * The steps: none is skipped, a step sent with nothing chosen stays with the
+ * error, "Alterar" goes back to the review, and the draft waits in the
+ * session until it is sent.
+ *
+ * @return void
+ */
+    public function testStepsInOrder(): void {
+        $this->get(self::HOST, '/ocorrencias/nova/rever');
+        $this->assertSame(303, $this->statusCode());
+        $this->assertStringEndsWith('/ocorrencias/nova', (string)$this->location());
+        $this->get(self::HOST, '/ocorrencias/nova/outro');
+        $this->assertSame(404, $this->statusCode());
+
+        $this->get(self::HOST, '/ocorrencias/nova');
+        $this->assertStringContainsString('aria-current="step"', $this->body());
+        $this->post(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report()]);
+        $this->assertStringEndsWith('/ocorrencias/nova/problema', (string)$this->location());
+        $this->get(self::HOST, '/ocorrencias/nova/contacto');
+        $this->assertStringEndsWith('/ocorrencias/nova/problema', (string)$this->location(), 'The problem first.');
+
+        $this->get(self::HOST, '/ocorrencias/nova/problema');
+        $this->assertStringContainsString('Passo 2 de 4: O que se passa?', $this->body());
+        $this->assertStringContainsString('(preenchido)', $this->body());
+        $this->post(self::HOST, '/ocorrencias/nova/problema', [self::FORM => ['category' => ''] + $this->_report()]);
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('aria-invalid="true"', $this->body());
+
+        $this->_fillIssueSteps(self::HOST, $this->_report());
+        $this->get(self::HOST, '/ocorrencias/nova/problema?rever=1');
+        $this->assertStringContainsString('Guardar e voltar a rever', $this->body());
+        $this->post(self::HOST, '/ocorrencias/nova/problema?rever=1', [self::FORM => ['description' => 'Afinal são dois buracos.'] + $this->_report()]);
+        $this->assertStringEndsWith('/ocorrencias/nova/rever', (string)$this->location());
+        $this->get(self::HOST, '/ocorrencias/nova/rever');
+        $this->assertStringContainsString('Afinal são dois buracos.', $this->body());
+        $this->assertSame(0, $this->withTenant($this->_tenant, fn () => TableRegistry::get('Issues.Issues')->find()->count()), 'Nothing saved before the review.');
+
+        $this->postMultipart(self::HOST, '/ocorrencias/nova/rever', [self::FORM => ['confirm' => '1']]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->assertSame('Afinal são dois buracos.', (string)$this->_issue()->description);
+        $this->get(self::HOST, '/ocorrencias/nova/rever');
+        $this->assertStringEndsWith('/ocorrencias/nova', (string)$this->location(), 'The draft went with the report.');
+    }
+
+/**
+ * A logged-in user has no contacts step: the account's name and email go
+ * with the report, which is confirmed at once.
  *
  * @return void
  */
     public function testAccountEmailIsConfirmedAtOnce(): void {
         $this->_login();
         $this->get(self::HOST, '/ocorrencias/nova');
-        $this->assertStringContainsString('value="staff@ocorrencias.example"', $this->body());
-        $this->postMultipart(self::HOST, '/ocorrencias/nova', [self::FORM => ['reporter_email' => 'staff@ocorrencias.example'] + $this->_report()]);
+        $this->assertStringContainsString('Passo 1 de 3', $this->body());
+        $this->_fillIssueSteps(self::HOST, $this->_report());
+        $this->assertStringContainsString('Passo 3 de 3', $this->body());
+        $this->assertStringContainsString('staff@ocorrencias.example', $this->body());
+        $this->assertStringNotContainsString('Ana@Exemplo.test', $this->body());
+        $this->postMultipart(self::HOST, '/ocorrencias/nova/rever', [self::FORM => ['confirm' => '1']]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->assertStringContainsString('/ocorrencias/acompanhar/', (string)$this->location());
+        $this->assertSame('staff@ocorrencias.example', $this->_issue()->reporter_email);
         $this->assertNotNull($this->_issue()->confirmed_at);
         $this->assertSame('new', $this->_inboxItem()->status);
     }
 
 /**
- * A file that is not an image is refused and nothing is saved; the other
- * fields come back filled.
+ * A file that is not an image is refused and nothing is saved; the review
+ * comes back with the answers.
  *
  * @return void
  */
     public function testRefusesFilesThatAreNotImages(): void {
-        $this->get(self::HOST, '/ocorrencias/nova');
-        $this->postMultipart(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report()], [
+        $this->_sendIssue(self::HOST, $this->_report(), [
             'photos' => [['name' => 'foto.jpg', 'type' => 'image/jpeg', 'content' => '<?php echo 1;']],
         ]);
         $this->assertSame(200, $this->statusCode());
@@ -213,21 +271,26 @@ class IssuesHttpTest extends HttpTestCase {
  * @return void
  */
     public function testPhotosSentByTheUploader(): void {
+        // Sent as nata.form.js does: a step answers with Nata-Location, a
+        // refusal comes back as JSON, with the error on the field.
         $this->get(self::HOST, '/ocorrencias/nova');
-        $this->assertMatchesRegularExpression('/class="[^"]*\bform-file-uploader\b/', $this->body());
-        $first = $this->uploadToField(self::HOST, self::FORM . '-photos', ['name' => 'buraco.png', 'type' => 'image/png', 'content' => base64_decode(self::PNG)]);
-        $second = $this->uploadToField(self::HOST, self::FORM . '-photos', ['name' => 'passeio.png', 'type' => 'image/png', 'content' => base64_decode(self::PNG) . "\0"]);
-        $this->assertSame('uploads_' . $this->_tenant->id, $first['store']);
-
-        // Sent as nata.form.js does: a refusal comes back as JSON, with the
-        // error on the field; the save answers with Nata-Location.
-        $this->postAjax(self::HOST, '/ocorrencias/nova', [self::FORM => ['category' => ''] + $this->_report() + ['photos' => [$first, $second]]]);
+        $this->postAjax(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report()]);
+        $this->assertSame(201, $this->statusCode(), $this->body());
+        $this->assertStringEndsWith('/ocorrencias/nova/problema', (string)$this->header('Nata-Location'));
+        $this->get(self::HOST, '/ocorrencias/nova/problema');
+        $this->postAjax(self::HOST, '/ocorrencias/nova/problema', [self::FORM => ['category' => ''] + $this->_report()]);
         $this->assertSame(200, $this->statusCode(), $this->body());
         $this->assertStringStartsWith('application/json', (string)$this->header('Content-Type'));
         $state = json_decode($this->body(), true);
         $this->assertFalse($state['form']['isValid']);
         $this->assertNotEmpty($state['form']['elements'][self::FORM . '-category']['error']);
-        $this->postAjax(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report() + ['photos' => [$first, $second]]]);
+
+        $this->_fillIssueSteps(self::HOST, $this->_report());
+        $this->assertMatchesRegularExpression('/class="[^"]*\bform-file-uploader\b/', $this->body());
+        $first = $this->uploadToField(self::HOST, self::FORM . '-photos', ['name' => 'buraco.png', 'type' => 'image/png', 'content' => base64_decode(self::PNG)]);
+        $second = $this->uploadToField(self::HOST, self::FORM . '-photos', ['name' => 'passeio.png', 'type' => 'image/png', 'content' => base64_decode(self::PNG) . "\0"]);
+        $this->assertSame('uploads_' . $this->_tenant->id, $first['store']);
+        $this->postAjax(self::HOST, '/ocorrencias/nova/rever', [self::FORM => ['confirm' => '1', 'photos' => [$first, $second]]]);
         $this->assertSame(201, $this->statusCode(), $this->body());
         $this->assertStringEndsWith('/ocorrencias/enviada', (string)$this->header('Nata-Location'));
         $issue = $this->_issue();
@@ -237,8 +300,10 @@ class IssuesHttpTest extends HttpTestCase {
             $this->assertFileDoesNotExist(FileStorage::privateDir() . $this->_tenant->id . DS . str_replace('/', DS, $posted['path']), 'Taken out of uploads/tmp/.');
         }
 
-        // An abandoned upload is deleted by the retention job.
-        $this->get(self::HOST, '/ocorrencias/nova');
+        // An abandoned upload is deleted by the retention job (the folder
+        // first emptied of what earlier runs, with the same tenant id, left).
+        $this->withTenant($this->_tenant, fn () => FileStorage::purgeUploads(0));
+        $this->_fillIssueSteps(self::HOST, $this->_report());
         $abandoned = $this->uploadToField(self::HOST, self::FORM . '-photos', ['name' => 'esquecida.png', 'type' => 'image/png', 'content' => base64_decode(self::PNG) . "\1"]);
         $abandonedPath = FileStorage::privateDir() . $this->_tenant->id . DS . str_replace('/', DS, $abandoned['path']);
         $this->assertFileExists($abandonedPath);
@@ -249,7 +314,7 @@ class IssuesHttpTest extends HttpTestCase {
 
         // Files per IP and per hour: the three above were the limit.
         $this->configureServer(['Files.uploadsPerIpPerHour' => 3]);
-        $this->get(self::HOST, '/ocorrencias/nova');
+        $this->get(self::HOST, '/ocorrencias/nova/rever');
         $this->assertSame(1, preg_match('/data-upload-token="([^"]+)"/', $this->body(), $token));
         $this->_request('POST', self::HOST, '/upload/presigned-form-upload-url', (string)json_encode([
             'name' => 'outra.png',
@@ -270,10 +335,9 @@ class IssuesHttpTest extends HttpTestCase {
  */
     public function testLimitPerIp(): void {
         $this->configureServer(['Issues.limitPerIp' => ['count' => 1, 'seconds' => 3600]]);
-        $this->get(self::HOST, '/ocorrencias/nova');
-        $this->postMultipart(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report()]);
+        $this->_sendIssue(self::HOST, $this->_report());
         $this->assertSame(303, $this->statusCode());
-        $this->postMultipart(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report()]);
+        $this->_sendIssue(self::HOST, $this->_report());
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('Demasiadas ocorrências', $this->body());
     }

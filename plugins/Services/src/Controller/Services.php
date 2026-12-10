@@ -9,6 +9,7 @@ namespace Services\Controller;
 
 use App\Controller\App;
 use App\Core\Files\Uploads;
+use App\Core\Http\FormSteps;
 use App\Core\Http\SubmissionLimit;
 use App\Core\Inbox\Inbox;
 use App\Core\Streets\StreetList;
@@ -197,7 +198,7 @@ class Services extends App {
             'step_number' => $position + 1,
             'back_url' => $toReview ? $basePath . '/' . RequestSteps::REVIEW : ($position === 0 ? '/servicos/' . $service->slug : $basePath . '/' . $keys[$position - 1]),
             'back_label' => $toReview ? 'Voltar a rever o pedido' : ($position === 0 ? (string)$service->title : 'Voltar'),
-            'step_items' => $this->_stepItems($steps, $step, $draft['done']),
+            'step_items' => FormSteps::items($steps, $step, $draft['done']),
             'to_review' => $toReview,
             'field_names' => $fieldNames,
             'witness_names' => $witnessNames,
@@ -445,24 +446,6 @@ class Services extends App {
         }
 
         return $names;
-    }
-
-/**
- * The steps for the progress list: title and state (current, done, to do).
- *
- * @param array<string, string> $steps Steps.
- * @param string $current Current step.
- * @param array<int, string> $done Steps done.
- * @return array<int, array{title: string, state: string}>
- */
-    private function _stepItems(array $steps, string $current, array $done): array {
-        $items = [];
-        foreach ($steps as $key => $title) {
-            $state = $key === $current ? 'current' : (in_array($key, $done, true) ? 'done' : 'todo');
-            $items[] = ['title' => $title, 'state' => $state];
-        }
-
-        return $items;
     }
 
 /**

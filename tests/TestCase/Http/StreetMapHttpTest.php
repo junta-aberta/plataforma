@@ -23,19 +23,14 @@ use TestCase\HttpTestCase;
  */
 class StreetMapHttpTest extends HttpTestCase {
 
+    use ReportsIssues;
+
 /**
  * Host of the test tenant.
  *
  * @var string
  */
     private const HOST = 'mapas.localhost';
-
-/**
- * Field prefix of the report form.
- *
- * @var string
- */
-    private const FORM = 'issue__report';
 
 /**
  * Password of the staff account.
@@ -145,11 +140,9 @@ class StreetMapHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/entrar');
         $this->post(self::HOST, '/entrar', ['auth__login' => ['email' => 'staff@mapas.example', 'password' => self::PASSWORD]]);
 
-        $this->get(self::HOST, '/ocorrencias/nova');
-        $this->postMultipart(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report(['latitude' => '40.000300', 'longitude' => '-8.000000', 'location_accuracy' => ''])]);
+        $this->_sendIssue(self::HOST, $this->_report(['latitude' => '40.000300', 'longitude' => '-8.000000', 'location_accuracy' => '']));
         $this->assertSame(303, $this->statusCode(), $this->body());
-        $this->get(self::HOST, '/ocorrencias/nova');
-        $this->postMultipart(self::HOST, '/ocorrencias/nova', [self::FORM => $this->_report(['latitude' => '', 'longitude' => '', 'location_accuracy' => ''])]);
+        $this->_sendIssue(self::HOST, $this->_report(['latitude' => '', 'longitude' => '', 'location_accuracy' => '']));
         $this->assertSame(303, $this->statusCode(), $this->body());
 
         [$withPoint, $withoutPoint] = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Issues.Issues')->find()->order(['Issues.id' => 'ASC'])->toArray());

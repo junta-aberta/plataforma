@@ -9,14 +9,17 @@ namespace Issues\Controller;
 
 use App\Controller\App;
 use App\Core\Files\Uploads;
+use App\Core\Http\FormSteps;
 use App\Core\Http\SubmissionLimit;
 use App\Core\Streets\StreetList;
 use App\Core\Inbox\Inbox;
 use App\Core\Inbox\Model\Table\InboxItems;
 use Issues\Model\Table\Issues as IssuesTable;
 use Issues\Service\IssueReports;
+use Issues\Service\ReportSteps;
 use MethodNotAllowedException;
 use Nata\Core\Configure;
+use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
 use NotFoundException;
 
@@ -54,33 +57,82 @@ class Issues extends App {
     }
 
 /**
- * Form to report an issue (with photos).
+ * Reporting an issue, one step per page (ReportSteps, App\Core\Http\FormSteps):
+ * where it is, what is wrong, the contact (not for a logged-in account) and
+ * "review and send" with the photos. Each step saves its answers in the
+ * session and goes to the next (or back to the review, `?rever=1`); a step
+ * whose earlier steps are not done sends the person back to the first one
+ * missing. Nothing is saved until the review sends the issue.
  *
+ * @param string|null $step Step (none: the first, /ocorrencias/nova).
  * @return \Nata\Http\Response|null
+ * @throws \NotFoundException An unknown step.
  */
-    public function report() {
-        $this->_title('Reportar uma ocorrência');
+    public function report($step = null) {
+        $step = $step === null ? ReportSteps::PLACE : (string)$step;
         $this->response->header(['Cache-Control' => 'private, no-store']);
         $user = $this->getAuthUser();
-        $defaults = $user === null ? [] : ['reporter_name' => (string)$user->name, 'reporter_email' => (string)$user->email];
-        $form = $this->Form->get('Issues.Issue/Report', ['action' => '/ocorrencias/nova', 'data' => $defaults]);
-        if ($this->_trapsBot($form, 'issues.report')) {
+        $steps = ReportSteps::steps($user === null);
+        if (!isset($steps[$step])) {
+            throw new NotFoundException('Este passo não existe.');
+        }
+        $session = $this->request->getSession();
+        $userId = $user === null ? null : (int)$user->id;
+        $draft = FormSteps::draft($session, ReportSteps::DRAFT, $userId);
+        // A category the junta took away meanwhile: choose again.
+        if ($step === ReportSteps::REVIEW && in_array(ReportSteps::PROBLEM, $draft['done'], true) && !$this->_isCategory((string)($draft['data']['category'] ?? ''))) {
+            FormSteps::reopen($session, ReportSteps::DRAFT, $draft, ReportSteps::PROBLEM);
+            $draft = FormSteps::draft($session, ReportSteps::DRAFT, $userId);
+        }
+        $missing = FormSteps::firstMissing($steps, $draft, $step);
+        if ($missing !== null) {
+            return $this->_redirectTo(ReportSteps::url($missing));
+        }
+
+        $keys = array_keys($steps);
+        $position = (int)array_search($step, $keys, true);
+        $toReview = $step !== ReportSteps::REVIEW && (string)$this->request->query('rever') === '1';
+        $this->_title(sprintf('Passo %d de %d: %s – Reportar uma ocorrência', $position + 1, count($steps), $steps[$step]));
+        $form = $this->Form->get('Issues.Issue/Report', [
+            'action' => ReportSteps::url($step, $toReview),
+            'step' => $step,
+            'data' => $draft['data'],
+        ]);
+        if ($step === ReportSteps::REVIEW && $this->_trapsBot($form, 'issues.report')) {
             return $this->_redirectTo('/ocorrencias/enviada');
         }
         $this->set([
+            'steps' => $steps,
+            'step' => $step,
+            'step_number' => $position + 1,
+            'step_items' => FormSteps::items($steps, $step, $draft['done']),
+            'back_url' => $toReview ? ReportSteps::url(ReportSteps::REVIEW) : ($position === 0 ? '/ocorrencias' : ReportSteps::url($keys[$position - 1])),
+            'back_label' => $toReview ? 'Voltar a rever' : ($position === 0 ? 'Ocorrências' : 'Voltar'),
+            'to_review' => $toReview,
+            'summary' => $step === ReportSteps::REVIEW ? $this->_summary($steps, $draft['data'], $user) : [],
             'street_suggestions' => StreetList::suggestions(),
         ]);
-        $this->_streetMap();
+        if ($step === ReportSteps::PLACE) {
+            $this->_streetMap();
+        } else {
+            $this->set('street_map', null);
+        }
         if (!$form->isValid()) {
             return null;
         }
-
         $data = (array)$form->data();
-        if (!array_key_exists((string)$data['category'], (array)Configure::read('Issues.categories'))) {
-            $form->fieldError('category', 'Escolha o tipo de problema.');
 
-            return null;
+        if ($step !== ReportSteps::REVIEW) {
+            if ($step === ReportSteps::PROBLEM && !$this->_isCategory((string)($data['category'] ?? ''))) {
+                $form->fieldError('category', 'Escolha o tipo de problema.');
+
+                return null;
+            }
+            FormSteps::saveStep($session, ReportSteps::DRAFT, $draft, $step, ReportSteps::answers($step, $data));
+
+            return $this->_redirectTo(ReportSteps::url($toReview ? ReportSteps::REVIEW : $keys[$position + 1]));
         }
+
         $photos = Uploads::fromForm($form, 'photos', Uploads::IMAGES, (int)Configure::read('Issues.maxPhotos'), (int)Configure::read('Issues.maxPhotoBytes'));
         if ($photos->error() !== null) {
             $form->fieldError('photos', (string)$photos->error());
@@ -94,7 +146,13 @@ class Issues extends App {
             return null;
         }
 
-        $result = (new IssueReports())->report($data, $photos, $user?->email);
+        $answers = $draft['data'];
+        if ($user !== null) {
+            $answers['reporter_name'] = (string)$user->name;
+            $answers['reporter_email'] = (string)$user->email;
+        }
+        $result = (new IssueReports())->report($answers, $photos, $user?->email);
+        FormSteps::clear($session, ReportSteps::DRAFT);
         if ($result['confirmed']) {
             $this->_putFlash(sprintf('Ocorrência n.º %d enviada à junta. Enviámos-lhe um email com este link.', $result['issue']->number));
 
@@ -150,6 +208,58 @@ class Issues extends App {
         ]);
 
         return null;
+    }
+
+/**
+ * Whether a category is one of the freguesia's.
+ *
+ * @param string $category Category.
+ * @return bool
+ */
+    private function _isCategory(string $category): bool {
+        return $category !== '' && array_key_exists($category, (array)Configure::read('Issues.categories'));
+    }
+
+/**
+ * What the review shows: each step done with its answers and its "Alterar".
+ *
+ * @param array<string, string> $steps Steps.
+ * @param array<string, string> $data Answers of the draft.
+ * @param \Nata\ORM\Entity|null $user Logged-in account.
+ * @return array<int, array{step: string, title: string, url: string, rows: array<int, array{label: string, value: string}>}>
+ */
+    private function _summary(array $steps, array $data, ?Entity $user): array {
+        $value = fn (string $name): string => trim((string)($data[$name] ?? ''));
+        $place = [['label' => 'Local', 'value' => $value('address')]];
+        if ($value('landmark') !== '') {
+            $place[] = ['label' => 'Ponto de referência', 'value' => $value('landmark')];
+        }
+        $place[] = ['label' => 'No mapa', 'value' => $value('latitude') !== '' && $value('longitude') !== '' ? 'Local marcado' : 'Não marcado'];
+        $parts = [
+            ['step' => ReportSteps::PLACE, 'rows' => $place],
+            ['step' => ReportSteps::PROBLEM, 'rows' => [
+                ['label' => 'Tipo de problema', 'value' => (string)(((array)Configure::read('Issues.categories'))[$value('category')] ?? '')],
+                ['label' => 'Descrição', 'value' => $value('description')],
+            ]],
+        ];
+        if (isset($steps[ReportSteps::CONTACT])) {
+            $parts[] = ['step' => ReportSteps::CONTACT, 'rows' => [
+                ['label' => 'Nome', 'value' => $value('reporter_name')],
+                ['label' => 'Email', 'value' => $value('reporter_email')],
+            ]];
+        } elseif ($user !== null) {
+            $parts[] = ['step' => '', 'rows' => [
+                ['label' => 'Nome', 'value' => (string)$user->name],
+                ['label' => 'Email', 'value' => (string)$user->email],
+            ]];
+        }
+        foreach ($parts as &$part) {
+            $part['title'] = $part['step'] === '' ? 'Os seus contactos' : $steps[$part['step']];
+            $part['url'] = $part['step'] === '' ? '' : ReportSteps::url($part['step'], true);
+        }
+        unset($part);
+
+        return $parts;
     }
 
 }
