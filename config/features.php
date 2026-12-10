@@ -32,4 +32,5 @@ return [
     'inventory' => 'Inventário',
     'outages' => 'Cortes de luz e água',
     'pharmacies' => 'Farmácia de serviço',
+    'transit' => 'Próximos autocarros',
 ];

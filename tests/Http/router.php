@@ -149,6 +149,9 @@ class HttpTestApplication extends Application {
         Configure::write('BotProtection.enabled', false);
         // Nor E-REDES (the suggestions of /gestao/cortes/e-redes stay empty).
         Configure::write('Outages.eredes.baseUrl', 'http://127.0.0.1:9');
+        // Nor the bus networks (as in tests/bootstrap.php).
+        Configure::write('Transit.networks', []);
+        Configure::write('Transit.allowFileUrls', true);
         // Nor Facebook: a fake client (TestCase\Fixture\FakeFacebookClient) answers
         // what the test configures and writes down the requests.
         Configure::write('Facebook.appId', 'test-app');

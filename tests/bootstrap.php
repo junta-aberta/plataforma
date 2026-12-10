@@ -71,6 +71,10 @@ Configure::write('Secrets', [
 Configure::write('Weather.baseUrl', 'http://127.0.0.1:9');
 // Nor E-REDES (the import tests give the client their fixtures).
 Configure::write('Outages.eredes.baseUrl', 'http://127.0.0.1:9');
+// Nor the bus networks: none is offered; the tests write their own, with
+// local files (file://) as the catalogue and the feed.
+Configure::write('Transit.networks', []);
+Configure::write('Transit.allowFileUrls', true);
 // Nor Facebook: a fake client (TestCase\Fixture\FakeFacebookClient) answers
 // what the test configures and writes down the requests.
 Configure::write('Facebook.appId', 'test-app');

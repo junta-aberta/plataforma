@@ -34,6 +34,7 @@
             "Meetings\\": "plugins/Meetings/src/",
             "Activity\\": "plugins/Activity/src/",
             "Indicators\\": "plugins/Indicators/src/",
+            "Transit\\": "plugins/Transit/src/",
             "Outages\\": "plugins/Outages/src/",
             "Inventory\\": "plugins/Inventory/src/",
             "Weather\\": "plugins/Weather/src/",
