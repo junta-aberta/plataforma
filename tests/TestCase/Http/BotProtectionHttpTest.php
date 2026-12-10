@@ -118,7 +118,7 @@ class BotProtectionHttpTest extends HttpTestCase {
  */
     public function testTrapIsHidden(): void {
         $this->get(self::HOST, '/contacto');
-        $this->assertMatchesRegularExpression('/<div aria-hidden="true" style="position:absolute;left:-10000px[^"]*">\s*<label for="[^"]+">Página na internet<\/label>\s*<input type="text"[^>]+tabindex="-1" autocomplete="off">/', $this->body());
+        $this->assertMatchesRegularExpression('/<div class="nata-hp[^"]*" aria-hidden="true" style="position:absolute;left:-10000px[^"]*">\s*<label for="[^"]+">Página na internet<\/label>\s*<input type="text"[^>]+tabindex="-1" autocomplete="off">/', $this->body());
     }
 
 /**
