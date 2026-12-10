@@ -87,12 +87,14 @@ class SeedTest extends DatabaseTestCase {
             $this->assertSame(10, TableRegistry::get('Markets.MarketStalls')->find()->count());
             $this->assertSame(12, TableRegistry::get('Allotments.AllotmentPlots')->find()->count());
             $this->assertSame(3, TableRegistry::get('Giveaways.GiveawayItems')->find('published')->count());
+            $withGallery = array_filter(TableRegistry::get('News.NewsItems')->find('published')->toArray(), fn ($item) => $item->galleryPhotos() !== []);
+            $this->assertCount(3, $withGallery, 'Three news items show a gallery besides their cover.');
             $this->assertSame(2, TableRegistry::get('Gallery.GalleryAlbums')->find('published')->count());
             $photos = [];
             foreach (TableRegistry::get('Gallery.GalleryAlbums')->find('published')->toArray() as $album) {
                 $photos = array_merge($photos, $album->allPhotos());
             }
-            $this->assertCount(5, $photos);
+            $this->assertCount(10, $photos);
             foreach ($photos as $photo) {
                 $this->assertNotEmpty($photo->description, 'Every photo of the demonstration is described.');
                 $this->assertNotEmpty($photo->width, 'The photos have their size (and their copies).');

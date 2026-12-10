@@ -95,7 +95,9 @@
                 "status": "published",
                 "published_at": "@-1 day 10:00",
                 "photos": [
-                    {"path": "assets/parque-infantil.png", "description": "Ilustração de um parque infantil com escorrega, baloiço e piso vermelho."}
+                    {"path": "assets/parque-infantil.png", "description": "Ilustração de um parque infantil com escorrega, baloiço e piso vermelho."},
+                    {"path": "assets/parque-baloico.png", "description": "Ilustração de um baloiço de equilíbrio amarelo e de um baloiço de mola em forma de pássaro."},
+                    {"path": "assets/parque-entrada.png", "description": "Ilustração da vedação do parque com o portão de entrada, uma árvore e um banco."}
                 ],
                 "category_slug": "obras",
                 "author_email": "presidente@vale-exemplo.example",
@@ -119,7 +121,8 @@
                 "status": "published",
                 "published_at": "@-6 days 11:00",
                 "photos": [
-                    {"path": "assets/caminho-florestal.png", "description": "Ilustração de um caminho de terra entre pinheiros e colinas."}
+                    {"path": "assets/caminho-florestal.png", "description": "Ilustração de um caminho de terra entre pinheiros e colinas."},
+                    {"path": "assets/caminho-ponte.png", "description": "Ilustração de uma ponte de madeira sobre o ribeiro, no caminho entre pinheiros."}
                 ],
                 "category_slug": "ambiente",
                 "author_email": "presidente@vale-exemplo.example"
@@ -142,7 +145,9 @@
                 "status": "published",
                 "published_at": "@-14 days 10:00",
                 "photos": [
-                    {"path": "assets/jardim.png", "description": "Ilustração de um jardim com quatro árvores sobre a relva."}
+                    {"path": "assets/jardim.png", "description": "Ilustração de um jardim com quatro árvores sobre a relva."},
+                    {"path": "assets/jardim-canteiros.png", "description": "Ilustração de canteiros floridos com o tubo da rega gota a gota em cada fila."},
+                    {"path": "assets/jardim-fonte.png", "description": "Ilustração do chafariz do jardim, com bancos e sebes à volta."}
                 ],
                 "category_slug": "obras",
                 "author_email": "presidente@vale-exemplo.example"
@@ -2147,7 +2152,10 @@
                 "published": 1,
                 "photos": [
                     {"path": "assets/parque-infantil.png", "description": "Ilustração do parque infantil novo, com escorrega, baloiço e piso vermelho."},
-                    {"path": "assets/jardim.png", "description": "Ilustração do jardim do Largo da Igreja, com canteiros floridos e bancos."},
+                    {"path": "assets/parque-baloico.png", "description": "Ilustração do baloiço de equilíbrio e do baloiço de mola do parque infantil."},
+                    {"path": "assets/parque-entrada.png", "description": "Ilustração da entrada do parque infantil, com a vedação nova e um banco."},
+                    {"path": "assets/jardim-fonte.png", "description": "Ilustração do chafariz do jardim do Largo da Igreja, com bancos à volta."},
+                    {"path": "assets/jardim-canteiros.png", "description": "Ilustração dos canteiros floridos do jardim, com a rega gota a gota."},
                     {"path": "assets/obras-rua.png", "description": "Ilustração da Avenida Central com o passeio novo e os candeeiros LED."}
                 ]
             },
@@ -2159,6 +2167,8 @@
                 "published": 1,
                 "photos": [
                     {"path": "assets/caminho-florestal.png", "description": "Ilustração de um caminho florestal entre pinheiros, limpo de mato."},
+                    {"path": "assets/caminho-ponte.png", "description": "Ilustração da ponte de madeira sobre o ribeiro, a meio do passeio."},
+                    {"path": "assets/caminho-miradouro.png", "description": "Ilustração do banco do miradouro, virado para as colinas."},
                     {"path": "assets/capa.jpg", "description": "Ilustração da aldeia vista do miradouro, com a igreja e as colinas ao fundo."}
                 ]
             }
