@@ -4,10 +4,11 @@
  * icons all served by the installation (public/map/, `npm run build:map`): no
  * request to third parties.
  *
- * In a form (the issue form): a click or a tap puts the pin, which can be
- * dragged; "Marcar o centro do mapa" puts it at the centre (keyboard: the
- * arrows move the map); "Usar a minha localização" (junta-aberta.js, event
- * junta:location) puts it where the phone is. The pin fills the hidden
+ * In a form (the issue form): the pin waits faded in the centre of the map,
+ * with a hint over it, and fills in nothing until it is placed: dragged, a
+ * click or a tap on the map, "Marcar este local" (keyboard: the arrows move
+ * the map and the pin with it) or "Usar a minha localização" (junta-aberta.js,
+ * event junta:location: where the phone is). The placed pin fills the hidden
  * latitude and longitude fields, and the street nearest to it (/mapa/rua,
  * computed by the server from the freguesia's streets) fills the address
  * field when it is empty or still holds the previous suggestion. Without
@@ -148,9 +149,23 @@ function setUpForm(maplibregl, box, map) {
     if (!latitude || !longitude || !accuracy || !address || !status) {
         return;
     }
+    const hint = box.querySelector('[data-map-hint]');
+    // Until the person places it, the pin waits faded in the centre of the
+    // map (and follows it): it shows what to do, but fills in nothing, so a
+    // report never carries a place nobody chose.
     let marker = null;
+    let pending = true;
     let suggestion = '';
     let lookUps = 0;
+
+    function showPending() {
+        pending = true;
+        marker.setLngLat(map.getCenter());
+        marker.addClassName('street-map-marker-pending');
+        if (hint) {
+            hint.hidden = false;
+        }
+    }
 
     async function lookUp(lngLat, suggest) {
         const lookUp = ++lookUps;
@@ -178,13 +193,11 @@ function setUpForm(maplibregl, box, map) {
     }
 
     function place(lngLat, metres, move, suggest) {
-        if (marker === null) {
-            marker = new maplibregl.Marker({ draggable: true, color: tenantColour() }).setLngLat(lngLat).addTo(map);
-            marker.on('dragend', function () {
-                place(marker.getLngLat(), null, false, true);
-            });
-        } else {
-            marker.setLngLat(lngLat);
+        pending = false;
+        marker.removeClassName('street-map-marker-pending');
+        marker.setLngLat(lngLat);
+        if (hint) {
+            hint.hidden = true;
         }
         if (move) {
             map.easeTo({ center: lngLat, zoom: Math.max(map.getZoom(), 17) });
@@ -198,6 +211,16 @@ function setUpForm(maplibregl, box, map) {
         lookUp(lngLat, suggest);
     }
 
+    marker = new maplibregl.Marker({ draggable: true, color: tenantColour() }).setLngLat(map.getCenter()).addTo(map);
+    marker.on('dragend', function () {
+        place(marker.getLngLat(), null, false, true);
+    });
+    showPending();
+    map.on('move', function () {
+        if (pending) {
+            marker.setLngLat(map.getCenter());
+        }
+    });
     map.on('click', function (event) {
         place(event.lngLat, null, false, true);
     });
@@ -208,10 +231,7 @@ function setUpForm(maplibregl, box, map) {
     }
     if (clearButton) {
         clearButton.addEventListener('click', function () {
-            if (marker !== null) {
-                marker.remove();
-                marker = null;
-            }
+            showPending();
             latitude.value = '';
             longitude.value = '';
             accuracy.value = '';

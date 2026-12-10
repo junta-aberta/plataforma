@@ -1375,6 +1375,29 @@
     height: 16rem;
   }
 
+  .street-map-frame {
+    position: relative;
+  }
+
+  /* Over the map until the pin is placed: what to do. */
+  .street-map-hint {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    max-width: calc(100% - 64px);
+    padding: 4px 12px;
+    border-radius: var(--radius-8);
+    background: var(--color-white);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+    pointer-events: none;
+  }
+
+  /* The pin waiting in the centre of the map: not a chosen place yet
+     (on the drawing: MapLibre sets the opacity of the marker inline). */
+  .street-map .street-map-marker-pending svg {
+    opacity: 0.5;
+  }
+
   /* The pin is a control of the map: the focus must show. */
   .street-map .maplibregl-marker:focus-visible,
   .street-map .maplibregl-canvas:focus-visible {

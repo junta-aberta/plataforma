@@ -12,12 +12,15 @@
 <div class="street-map{if $map_readonly} street-map-readonly{/if}" data-street-map data-map-config="{$street_map|escape}"{if $map_readonly} data-map-readonly{/if} hidden>
     {if !$map_readonly}
     <p class="text-m-bold">Marque o local no mapa</p>
-    <p class="mt-4 mb-8 text-s-regular text-neutral-800">Toque ou clique no sítio do problema; depois pode arrastar o marcador. A rua mais próxima fica escrita no campo «Onde é?».</p>
+    <p class="mt-4 mb-8 text-s-regular text-neutral-800">Arraste o marcador até ao sítio do problema, ou toque nesse sítio. A rua mais próxima fica escrita no campo «Onde é?».</p>
     {/if}
-    <div class="street-map-canvas" data-map-canvas></div>
+    <div class="street-map-frame">
+        <div class="street-map-canvas" data-map-canvas></div>
+        {if !$map_readonly}<p class="street-map-hint text-s-bold" data-map-hint>Arraste o marcador ou toque no local</p>{/if}
+    </div>
     {if !$map_readonly}
     <div class="mt-8 flex flex-wrap gap-8">
-        <button type="button" class="button button-secondary" data-map-centre>Marcar o centro do mapa</button>
+        <button type="button" class="button button-secondary" data-map-centre>Marcar este local</button>
         <button type="button" class="button button-secondary" data-map-clear hidden>Tirar o marcador</button>
     </div>
     <p class="mt-8 text-s-regular text-neutral-800" data-map-status role="status" aria-live="polite"></p>
