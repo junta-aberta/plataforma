@@ -8,6 +8,7 @@
 namespace Events\Controller;
 
 use App\Controller\App;
+use App\Core\Content\OpenGraph;
 use DateTimeImmutable;
 use DateTimeZone;
 use Events\MonthCalendar;
@@ -123,6 +124,8 @@ class Events extends App {
 
         $this->_title((string)$event->title);
         $this->set('event', $event);
+        // Shared on the social networks with its cover.
+        $this->_openGraph(['image' => OpenGraph::photo($event->cover(), (string)$event->title)]);
     }
 
 }

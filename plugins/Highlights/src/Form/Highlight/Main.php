@@ -11,9 +11,9 @@ use App\Form\App;
 use App\Form\Traits\ImageFieldsTrait;
 
 /**
- * Create and edit a highlight (management area). A plain multipart POST: the
- * image (optional) is a file input in the template, checked by the controller
- * with App\Controller\Admin\Traits\ManagesImage.
+ * Create and edit a highlight (management area), with its photo (optional;
+ * App\Core\Files\Photos, checked by the controller with
+ * App\Controller\Admin\Traits\ManagesPhotos).
  */
 class Main extends App {
 
@@ -75,7 +75,7 @@ class Main extends App {
                 'multiple' => false,
                 'required' => false,
             ],
-        ], $this->fieldsImage()));
+        ], $this->fieldsPhotos(1, 'Fotografia')));
     }
 
 }

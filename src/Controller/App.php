@@ -17,6 +17,7 @@ use App\Core\Features\Features;
 use App\Core\Hours\OpeningHours;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Search\SearchProviders;
+use App\Core\Streets\StreetMap;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use App\Core\Tenancy\TenantAdministration;
 use App\Core\Tenancy\TenantContext;
@@ -308,6 +309,36 @@ class App extends Controller {
             'nata_form' => self::assetVersion('nata/nata.form.min.js'),
             'app_js' => self::assetVersion('js/junta-aberta.js'),
         ];
+    }
+
+/**
+ * Puts the freguesia's map on the page, when it has one (`street_map`, the
+ * configuration of templates/http/shared/_street_map.tpl, as JSON, and
+ * `street_map_versions`); otherwise `street_map` is null and the page shows
+ * no map.
+ *
+ * @param array{0: float, 1: float}|null $point [lng, lat] of a pin to show (read-only map), or null.
+ * @return void
+ */
+    protected function _streetMap(?array $point = null): void {
+        $config = StreetMap::pageConfig();
+        if ($config !== null) {
+            $config['assets'] = [
+                'maplibre' => '/map/maplibre-gl.mjs?v=' . self::assetVersion('map/maplibre-gl.mjs'),
+                'style' => '/map/style.json?v=' . self::assetVersion('map/style.json'),
+            ];
+            if ($point !== null) {
+                $config['point'] = $point;
+            }
+        }
+        $this->set([
+            'street_map' => $config === null ? null : (string)json_encode($config, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            'street_map_versions' => [
+                'css' => self::assetVersion('map/maplibre-gl.css'),
+                'pmtiles' => self::assetVersion('map/pmtiles.js'),
+                'script' => self::assetVersion('js/street-map.js'),
+            ],
+        ]);
     }
 
 /**

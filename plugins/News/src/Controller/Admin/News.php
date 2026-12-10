@@ -9,15 +9,15 @@ namespace News\Controller\Admin;
 
 use App\Controller\Admin\App;
 use App\Controller\Admin\Traits\ManagesContent;
-use App\Controller\Admin\Traits\ManagesImage;
+use App\Controller\Admin\Traits\ManagesPhotos;
 use App\Core\Auth\Roles;
 use App\Core\Content\RichText;
 use App\Core\Content\Slugs;
 use App\Core\Features\Features;
+use App\Core\Files\Photos;
 use App\Core\Home\UpcomingDays;
 use App\Core\Search\SearchProviders;
 use App\Core\Social\FacebookPage;
-use App\Form\Traits\ImageFieldsTrait;
 use App\View\Helper\Content;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -42,13 +42,14 @@ use NotFoundException;
  *   button decides (?acao=rascunho|publicar|rever); without one (Enter in a
  *   field) the state stays. After a save the editor stays open.
  * - A draft is saved by itself every News.autosaveSeconds (autosave(): text
- *   only, never its state nor its image).
+ *   only, never its state nor its photos).
  * - Pré-visualizar shows the page as the site would, from what is in the form
  *   (POST, nothing is saved) or from what is saved (GET).
  * - Mover para o lixo keeps the news item (restorable) until it is deleted
  *   for good, or the trash is emptied (News.trashDays).
- * - The image (ManagesImage): optional, replaceable or removable, with its
- *   description or marked as decorative and its point of interest.
+ * - The photos (ManagesPhotos): the cover (shown in the lists, large on the
+ *   page and in the shares) with its point of interest, and the others as a
+ *   gallery on the page, each with its description.
  * - With the freguesia's Facebook page connected, who publishes can mark
  *   "Publicar também no Facebook": the news item is posted there when it is
  *   out (NewsFacebook), now or, when scheduled, by the job news.facebook;
@@ -57,7 +58,7 @@ use NotFoundException;
 class News extends App {
 
     use ManagesContent;
-    use ManagesImage;
+    use ManagesPhotos;
 
 /**
  * Tabs of the list: key of ?estado => label.
@@ -145,7 +146,7 @@ class News extends App {
 
         $order = $state === 'lixo' ? ['NewsItems.trashed_at' => 'DESC', 'NewsItems.id' => 'DESC'] : $config['order'];
         $this->paginate = ['limit' => 20, 'maxLimit' => 20, 'whitelist' => ['page']];
-        $rows = $this->paginate($filtered()->andWhere($stateConditions[$state])->order($order))->toArray();
+        $rows = $this->paginate($filtered()->andWhere($stateConditions[$state])->contain([Photos::ASSOCIATION])->order($order))->toArray();
         $pagination = $this->_pagination($table->alias());
         $pagination['query'] = http_build_query(array_filter(['estado' => $state]) + $otherFilters);
 
@@ -231,7 +232,7 @@ class News extends App {
 /**
  * Automatic save of a draft (the editor's script, every
  * News.autosaveSeconds): the title, the text and the summary, never the state
- * nor the image; only drafts and news waiting for review. JSON: `saved`
+ * nor the photos; only drafts and news waiting for review. JSON: `saved`
  * (the time, "10:32") or `error`.
  *
  * @param string|null $id Id.
@@ -308,7 +309,7 @@ class News extends App {
     }
 
 /**
- * Deletes for good a news item in the trash, with its image (confirmation,
+ * Deletes for good a news item in the trash, with its photos (confirmation,
  * then POST). A news item out of the trash goes there first.
  *
  * @param string|null $id Id.
@@ -382,13 +383,13 @@ class News extends App {
     }
 
 /**
- * Deletes the image of a deleted news item.
+ * Deletes the photos of a deleted news item.
  *
  * @param \Nata\ORM\Entity $entity News item.
  * @return void
  */
     protected function _afterContentDelete(Entity $entity): void {
-        $this->_imageAfterDelete($entity);
+        $this->_photosAfterDelete($entity);
     }
 
 /**
@@ -413,14 +414,12 @@ class News extends App {
         $facebookPage = $canPublish && FacebookPage::usable() ? FacebookPage::current() : null;
 
         $this->_title($id === null ? $config['titles']['add'] : $config['titles']['edit']);
-        $this->_setImageVars($id === null ? null : $entity, 'aparecer em grande na página da notícia');
         $this->_prepareEditor($entity);
         $form = $this->Form->get($config['form'], ['data' => $entity]);
-        $form->elements()->get('image_focus')->attrs()->set('data-image', (string)$entity->get('image_path'));
         if ($facebookPage !== null) {
             $form->elements()->get('facebook_share')->description(sprintf('Na página «%s», quando a notícia sair no site. Só as notícias públicas.', $facebookPage->page_name));
         }
-        $this->_imageFormReady($form, $id === null ? null : $entity);
+        $this->_photosFormReady($form, $entity, 'aparecer em grande na página da notícia');
         if ($entity->isPublishedOrScheduled() && !$entity->isFuture()) {
             $whenOptions = $form->elements()->get('when')->options();
             $whenOptions->get('now')->label('Manter a data de publicação');
@@ -436,7 +435,6 @@ class News extends App {
             'people' => $this->_userNames([(int)$entity->get('author_id'), (int)$entity->get('updated_by')]),
             'autosave_seconds' => (int)Configure::read('News.autosaveSeconds'),
             'saved_label' => $this->_savedLabel($entity),
-            'focus_label' => mb_strtolower(ImageFieldsTrait::$imageFocusOptions[(string)$entity->get('image_focus')] ?? 'ao centro'),
             'facebook_page' => $facebookPage,
             'facebook_connected' => FacebookPage::current() !== null,
         ]);
@@ -462,7 +460,7 @@ class News extends App {
             };
         }
 
-        $errors = $this->_imageErrors($entity, $form);
+        $errors = $this->_photosErrors($entity, $form, Photos::MAX);
         $chosenDate = $this->_chosenDate($entity);
         if ($entity->get('when') === 'schedule' && $chosenDate === null && $action !== 'draft') {
             $errors['publish_date'] = 'Indique o dia e a hora da publicação.';
@@ -490,7 +488,7 @@ class News extends App {
         if ($entity->get('featured')) {
             $table->unfeatureOthers((int)$entity->get('id'));
         }
-        $this->_imageAfterSave();
+        $this->_photosAfterSave($entity, 'news');
         $message = $this->_savedMessage($entity, $action, $wasOut);
         if ($facebookPage !== null && NewsFacebook::isDue($entity)) {
             $message .= NewsFacebook::publish($entity) ? ' Também foi publicada no Facebook.' : ' Não foi publicada no Facebook: veja o motivo em «Publicar».';
@@ -503,7 +501,7 @@ class News extends App {
 /**
  * The values of the editor's fields that are not columns: when (now or
  * scheduled), the day and the hour (Lisbon time), the visibility, the point
- * of interest of the image.
+ * of interest of the cover and the photos the news item has (the field).
  *
  * @param \Nata\ORM\Entity $entity News item.
  * @return void
@@ -515,7 +513,7 @@ class News extends App {
         $entity->set('publish_time', $publishedAt?->format('H:i'));
         $entity->set('visibility', $entity->get('status') === NewsItems::STATUS_PRIVATE ? 'private' : 'public');
         $entity->set('category_id', $entity->get('category_id') ? (int)$entity->get('category_id') : '');
-        $this->_imageForm($entity);
+        $this->_photosPrepare($entity);
     }
 
 /**
@@ -572,7 +570,8 @@ class News extends App {
 /**
  * The rest of the save: the text cleaned, the slug of a new one (unique in
  * the tenant; an existing one keeps its address), the category, the author
- * and who changed it, and the image. The fields that are not columns go.
+ * and who changed it. The fields that are not columns go (the photos are
+ * saved after the news item).
  *
  * @param \Nata\ORM\Entity $entity News item.
  * @param \News\Model\Table\NewsItems $table Table.
@@ -594,7 +593,7 @@ class News extends App {
         }
         $entity->set('updated_by', $userId);
         $entity->unsetProperty(['when', 'publish_date', 'publish_time', 'visibility']);
-        $this->_imageBeforeSave($entity, 'news');
+        $this->_photosBeforeSave($entity);
     }
 
 /**

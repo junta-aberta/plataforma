@@ -353,7 +353,7 @@ class Orgaos extends App {
         if ($path === '' || TableRegistry::get('Orgaos.OrgaoMembers')->exists(['OrgaoMembers.photo_path' => $path])) {
             return;
         }
-        $file = TableRegistry::get('Files.Files')->find()->where(['Files.path' => $path, 'Files.is_public' => 1])->first();
+        $file = TableRegistry::get('Files.Files')->find()->where(['Files.path' => $path, 'Files.store' => FileStorage::PUBLIC])->first();
         if ($file !== null) {
             FileStorage::delete($file);
         }

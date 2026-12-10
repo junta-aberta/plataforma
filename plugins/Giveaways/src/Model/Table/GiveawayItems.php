@@ -8,14 +8,27 @@
 namespace Giveaways\Model\Table;
 
 use App\Core\Calendar\BusinessDays;
+use App\Core\Files\Photos;
 use App\Core\Tenancy\TenantScopedTable;
 use Nata\ORM\Query;
 
 /**
  * Objects offered by residents ("Dar e receber"): table giveaway_items
- * (domain table, scoped by tenant).
+ * (domain table, scoped by tenant). The photo of an offer is the association
+ * 'Photos' (App\Core\Files\Photos).
  */
 class GiveawayItems extends TenantScopedTable {
+
+/**
+ * The photo of an offer (App\Core\Files\Photos).
+ *
+ * @param array $config Table configuration.
+ * @return void
+ */
+    public function initialize($config) {
+        parent::initialize($config);
+        Photos::associate($this);
+    }
 
 /**
  * Kinds of objects: stored value => label (pt-PT). The same for every junta.
@@ -59,6 +72,7 @@ class GiveawayItems extends TenantScopedTable {
                 'GiveawayItems.status IN' => ['available', 'reserved'],
                 'GiveawayItems.expires_on >=' => BusinessDays::today(),
             ])
+            ->contain([Photos::ASSOCIATION])
             ->order(['GiveawayItems.created' => 'DESC', 'GiveawayItems.id' => 'DESC']);
     }
 

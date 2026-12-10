@@ -9,10 +9,12 @@ namespace TestCase\Command;
 
 use App\Command\RetentionPurge;
 use App\Core\Files\FileStorage;
+use App\Core\Files\Photos;
 use App\Core\Inbox\Inbox;
 use Nata\Console\Arguments;
 use Nata\Console\Io;
 use Nata\Console\Output;
+use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
 use TestCase\DatabaseTestCase;
 
@@ -92,7 +94,7 @@ class RetentionPurgeTest extends DatabaseTestCase {
 
 /**
  * News in the trash for longer than News.trashDays are deleted with their
- * image; the recent ones in the trash, the others and those of another
+ * photos; the recent ones in the trash, the others and those of another
  * tenant stay.
  *
  * @return void
@@ -105,9 +107,9 @@ class RetentionPurgeTest extends DatabaseTestCase {
         $imagePath = $this->withTenant($tenant, function () use ($old) {
             $source = tempnam(sys_get_temp_dir(), 'img');
             file_put_contents($source, 'imagem');
-            $file = FileStorage::storePublic($source, 'imagem.jpg', 'news', 'image/jpeg');
+            $item = $this->_newsItem('antiga', $old);
+            $file = FileStorage::storePublic($source, 'imagem.jpg', 'news', 'image/jpeg', ['attachedTo' => $item, 'association' => Photos::ASSOCIATION, 'featured' => true]);
             unlink($source);
-            $this->_newsItem('antiga', $old, (string)$file->path);
             $this->_newsItem('recente', gmdate('Y-m-d H:i:s', time() - 86400));
             $this->_newsItem('publicada', null);
 
@@ -133,19 +135,16 @@ class RetentionPurgeTest extends DatabaseTestCase {
  *
  * @param string $slug Slug.
  * @param string|null $trashedAt When it went to the trash (UTC).
- * @param string|null $imagePath Public path of its image.
- * @return void
+ * @return \Nata\ORM\Entity
  */
-    private function _newsItem(string $slug, ?string $trashedAt, ?string $imagePath = null): void {
-        TableRegistry::get('News.NewsItems')->save([
+    private function _newsItem(string $slug, ?string $trashedAt): Entity {
+        return TableRegistry::get('News.NewsItems')->save([
             'title' => 'Notícia ' . $slug,
             'slug' => $slug,
             'body' => '<p>Teste.</p>',
             'status' => 'published',
             'published_at' => gmdate('Y-m-d H:i:s', time() - 40 * 86400),
             'trashed_at' => $trashedAt,
-            'image_path' => $imagePath,
-            'image_decorative' => $imagePath !== null ? 1 : 0,
         ]);
     }
 

@@ -7,14 +7,18 @@
 
 namespace Giveaways\Model\Entity;
 
+use App\Core\Files\HasPhotosTrait;
 use DateTimeInterface;
 use Giveaways\Model\Table\GiveawayItems;
 use Nata\ORM\Entity;
 
 /**
- * An object offered by a resident.
+ * An object offered by a resident, with an optional photo (HasPhotosTrait;
+ * always shown as decorative, beside the title).
  */
 class GiveawayItem extends Entity {
+
+    use HasPhotosTrait;
 
 /**
  * Label of the category.

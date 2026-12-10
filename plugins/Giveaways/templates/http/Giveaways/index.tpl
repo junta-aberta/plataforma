@@ -21,7 +21,7 @@
     <ul class="mt-32 grid gap-24 md:grid-cols-2 xl:grid-cols-3 list-none">
         {foreach $items as $item}
         <li class="panel flex flex-col gap-8">
-            {if $item->image_path}{Images->img row=$item sizes='(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw' class='w-full aspect-[4/3] object-cover rounded' decorative=true}{/if}
+            {if $item->cover()}{Images->img of=$item sizes='(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw' class='w-full aspect-[4/3] object-cover rounded' decorative=true}{/if}
             <h2 class="text-l-bold"><a href="/dar-e-receber/{$item->id}">{$item->title|escape}</a></h2>
             <p class="text-s-regular text-neutral-800">{$item->categoryLabel()|escape}{if $item->place} · {$item->place|escape}{/if}{if $item->status == 'reserved'} · <span class="text-s-semibold">Reservado</span>{/if}</p>
         </li>

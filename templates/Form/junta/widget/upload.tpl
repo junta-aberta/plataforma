@@ -33,4 +33,20 @@
 </div>
 <noscript>
     <input type="file" id="{$uploadId}-file" name="{$element->name()|escape}[]" accept="{$options.fallbackAccept|default:''|escape}"{if $element->multiple()} multiple{/if} class="upload-field-fallback" aria-labelledby="{$uploadId}-label" aria-describedby="{$uploadId}-hint {$uploadId}-error">
+    {if $options.withoutJsInput|default:''}
+    <input type="hidden" name="{$options.withoutJsInput|escape}" value="1">
+    {if $options.photos|default:[]}
+    <ul class="upload-field-photos">
+        {foreach $options.photos as $photo}
+        <li>
+            <img src="{$photo.url|escape}" alt="{$photo.alt|escape}" loading="lazy">
+            <label class="text-s-regular" for="{$uploadId}-description-{$photo.id}">Descrição</label>
+            <input type="text" id="{$uploadId}-description-{$photo.id}" name="{$options.descriptionInput|escape}[{$photo.id}]" value="{$photo.description|escape}" class="field">
+            {if !$options.single}<label class="text-s-regular"><input type="radio" name="{$options.coverInput|escape}" value="{$photo.id}"{if $photo.cover} checked{/if}> Capa</label>{/if}
+            <label class="text-s-regular"><input type="checkbox" name="{$options.removeInput|escape}" value="{$photo.id}"> Retirar</label>
+        </li>
+        {/foreach}
+    </ul>
+    {/if}
+    {/if}
 </noscript>

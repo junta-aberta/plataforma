@@ -155,6 +155,17 @@ AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
 OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
+## Mapa das ocorrências (MapLibre, PMTiles, Protomaps, OpenStreetMap)
+
+Os ficheiros de `public/map/` são gerados por `npm run build:map` (`resources/map/build-map.mjs`):
+
+- **MapLibre GL JS** (pacote npm `maplibre-gl`, versão 6.22.0): `public/map/maplibre-gl.mjs`, `maplibre-gl-worker.mjs` e `maplibre-gl.css`. Licença BSD-3-Clause (indicada no início de `maplibre-gl.mjs`; o texto está no `LICENSE.txt` do pacote).
+- **PMTiles** (pacote npm `pmtiles`, versão 4.5.0, Protomaps): `public/map/pmtiles.js`. Licença BSD-3-Clause.
+- **Estilo do mapa** (pacote npm `@protomaps/basemaps`, versão 5.7.2, sabor `light`): `public/map/style.json`, gerado a partir dele. Licença BSD-3-Clause.
+- **Fontes do mapa** (Noto Sans Regular, Medium e Italic em glifos PBF, do repositório `protomaps/basemaps-assets`, commit `028c18f`): `public/map/fonts/`. Licença SIL Open Font License 1.1 (cópia em `public/map/fonts/OFL.txt`).
+- **Ícones do mapa** (sprites `light` do mesmo repositório): `public/map/sprites/`. Derivados dos ícones `tangrams/icons`, licença MIT.
+- **Dados do mapa:** os mosaicos de cada freguesia (`public/tenants/<id>/map/*.pmtiles`, fora do git) e as ruas da tabela `street_lines` vêm do OpenStreetMap, pelas builds do Protomaps, e o limite da freguesia vem da API do OpenStreetMap. © Contribuidores do OpenStreetMap, sob a Open Database License (ODbL) 1.0; o mapa mostra sempre a atribuição «© OpenStreetMap», com a ligação para https://www.openstreetmap.org/copyright.
+
 ## Simple Icons
 
 - Origem: pacote npm `simple-icons`, versão 16.40.0 (https://simpleicons.org).

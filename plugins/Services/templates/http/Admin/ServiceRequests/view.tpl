@@ -50,7 +50,7 @@
                     {if $attachments}
                     <ul class="inbox-files">
                         {foreach $attachments as $file}
-                        <li>{include file='shared/_icon.tpl' name='document' size=18}<a href="/ficheiros/{$file->uuid|escape}">{$file->original_name|escape}</a> <span class="admin-muted">({Content->fileInfo name=$file->original_name bytes=$file->size})</span></li>
+                        <li>{include file='shared/_icon.tpl' name='document' size=18}<a href="/ficheiros/{$file->uuid|escape}">{$file->name|escape}</a> <span class="admin-muted">({Content->fileInfo name=$file->name bytes=$file->size})</span></li>
                         {/foreach}
                     </ul>
                     {else}

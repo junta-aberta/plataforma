@@ -10,6 +10,7 @@ namespace App\Core\Tenancy;
 use App\Core\Audit\AuditLogger;
 use App\Core\Auth\GlobalAuthorization;
 use App\Core\Files\FileStorage;
+use App\Core\Streets\StreetMap;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use Doctrine\DBAL\Connection;
 use FilesystemIterator;
@@ -38,12 +39,13 @@ use Throwable;
 class DemoReset {
 
 /**
- * Tables never wiped: the tenant itself, the audit trail and the visits
- * that came from a campaign (a flyer pointing at the demonstration).
+ * Tables never wiped: the tenant itself, the audit trail, the visits that
+ * came from a campaign (a flyer pointing at the demonstration) and the map of
+ * the freguesia (imported once from OpenStreetMap, not content of the seed).
  *
  * @var array<int, string>
  */
-    public const KEPT_TABLES = ['tenants', 'audit_log', 'campaign_visits'];
+    public const KEPT_TABLES = ['tenants', 'audit_log', 'campaign_visits', 'tenant_maps', 'street_lines'];
 
 /**
  * Deletes every row of a demonstration freguesia (not its files: see
@@ -121,20 +123,22 @@ class DemoReset {
     }
 
 /**
- * Every file of a tenant on disk (never following links).
+ * Every file of a tenant on disk (never following links), except the map
+ * tiles (public/tenants/{id}/map/), which stay with the map's tables.
  *
  * @param int $tenantId Tenant.
  * @return array<int, string> Absolute paths.
  */
     public static function files(int $tenantId): array {
         $files = [];
+        $mapFolder = FileStorage::publicDir() . 'tenants' . DS . $tenantId . DS . StreetMap::TILES_FOLDER . DS;
         foreach (self::directories($tenantId) as $directory) {
             if (!is_dir($directory) || is_link($directory)) {
                 continue;
             }
             $entries = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS));
             foreach ($entries as $entry) {
-                if (!$entry->isDir()) {
+                if (!$entry->isDir() && !str_starts_with($entry->getPathname(), $mapFolder)) {
                     $files[] = $entry->getPathname();
                 }
             }

@@ -16,6 +16,7 @@ use App\Core\Auth\Permissions;
 use App\Core\Auth\Roles;
 use App\Core\Features\Features;
 use App\Core\Files\FileStorage;
+use App\Core\Files\Photos;
 use App\Core\Files\ResponsiveImages;
 use App\Core\Imports\ImportJobs;
 use App\Core\Inbox\Inbox;
@@ -71,6 +72,19 @@ class Seed extends App {
     protected $_description = 'Cria uma freguesia de demonstração a partir de um seed.json (por omissão, Vale Exemplo).';
 
 /**
+ * Category of the photos of each content type (as the management stores them).
+ *
+ * @var array<string, string>
+ */
+    private const PHOTO_CATEGORIES = [
+        'news_items' => 'news',
+        'highlights' => 'highlights',
+        'giveaway_items' => 'giveaways',
+        'inventory_items' => 'inventory',
+        'gallery_albums' => 'gallery',
+    ];
+
+/**
  * Table of each content type of the seed.
  *
  * @var array<string, string>
@@ -94,6 +108,7 @@ class Seed extends App {
         'markets' => 'Markets.Markets',
         'allotment_gardens' => 'Allotments.AllotmentGardens',
         'giveaway_items' => 'Giveaways.GiveawayItems',
+        'gallery_albums' => 'Gallery.GalleryAlbums',
         'pharmacies' => 'Pharmacies.Pharmacies',
         'inventory_items' => 'Inventory.InventoryItems',
         'outages' => 'Outages.Outages',
@@ -387,12 +402,6 @@ class Seed extends App {
                     $path = self::seedFile($baseDir, (string)$record['public_file']['path']);
                     $column = (string)$record['public_file']['column'];
                     $record[$column] = (string)FileStorage::storePublic($path, basename($path), (string)$record['public_file']['category'])->path;
-                    if ($column === 'image_path') {
-                        // An image of the content: its copies in several widths and its size.
-                        $size = ResponsiveImages::generate($record[$column]);
-                        $record['image_width'] = $size['width'] ?? null;
-                        $record['image_height'] = $size['height'] ?? null;
-                    }
                     unset($record['public_file']);
                 }
                 if (in_array($type, ['issues', 'contact_requests'], true) && !isset($record['token_hash'])) {
@@ -426,8 +435,10 @@ class Seed extends App {
                 $fields = (array)($record['fields'] ?? []);
                 $inbox = isset($record['inbox']) ? (array)$record['inbox'] : null;
                 $children = (array)($record['children'] ?? []);
-                unset($record['members'], $record['fields'], $record['inbox'], $record['children']);
+                $photos = (array)($record['photos'] ?? []);
+                unset($record['members'], $record['fields'], $record['inbox'], $record['children'], $record['photos']);
                 $saved = $table->save($record);
+                $this->_seedPhotos($saved, $photos, $baseDir, self::PHOTO_CATEGORIES[$type] ?? $type);
                 $this->_saveChildren($children, (int)$saved->id, $baseDir);
                 foreach (array_values($fields) as $position => $field) {
                     TableRegistry::get('Services.ServiceFields')->save(['service_id' => (int)$saved->id, 'position' => $position + 1] + (array)$field);
@@ -443,6 +454,36 @@ class Seed extends App {
         }
 
         return $counts;
+    }
+
+/**
+ * The photos of a seeded content (App\Core\Files\Photos): `photos` is a list
+ * of `{path, description}` (path as `assets/<file>`), the first one the cover.
+ * Each is stored as a public file of the record, with its copies in several
+ * widths and its size.
+ *
+ * @param \Nata\ORM\Entity $record Saved record.
+ * @param array $photos Photos of the seed.
+ * @param string $baseDir Folder of the seed.
+ * @param string $category Category of the files (as the management stores them).
+ * @return void
+ */
+    private function _seedPhotos(Entity $record, array $photos, string $baseDir, string $category): void {
+        foreach (array_values($photos) as $position => $photo) {
+            $path = self::seedFile($baseDir, (string)$photo['path']);
+            $description = trim((string)($photo['description'] ?? ''));
+            $file = FileStorage::storePublic($path, basename($path), $category, null, [
+                'attachedTo' => $record,
+                'association' => Photos::ASSOCIATION,
+                'featured' => $position === 0,
+                'position' => $position,
+                'description' => $description !== '' ? $description : null,
+            ]);
+            $size = ResponsiveImages::generate((string)$file->path);
+            if ($size !== null) {
+                TableRegistry::get('Files.Files')->save($file->set(['width' => $size['width'], 'height' => $size['height']]));
+            }
+        }
     }
 
 /**

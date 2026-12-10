@@ -112,6 +112,124 @@ foreach ([[120, 470], [250, 430], [380, 480], [860, 420], [990, 460], [1110, 430
 }
 imagepng($image, $directory . 'caminho-florestal.png', 9);
 
+// Playground, another corner: a seesaw and a spring rider on the soft flooring (16:9).
+$image = canvas(1200, 675, '#e4eef6');
+imagefilledrectangle($image, 0, 500, 1200, 675, colour($image, '#3f8f6b'));
+imagefilledrectangle($image, 80, 470, 1120, 540, colour($image, '#c95b3c'));
+imagefilledpolygon($image, [330, 470, 370, 400, 410, 470], colour($image, '#2f4a66'));
+imagefilledpolygon($image, [128, 440, 608, 340, 612, 362, 132, 462], colour($image, '#f2b33d'));
+foreach ([150, 590] as $x) {
+    $y = 450 - (int)(($x - 130) * 100 / 480);
+    imagefilledrectangle($image, $x - 6, $y - 50, $x + 6, $y - 10, colour($image, '#2f4a66'));
+    imagefilledrectangle($image, $x - 22, $y - 56, $x + 22, $y - 46, colour($image, '#2f4a66'));
+}
+for ($turn = 0; $turn < 6; $turn++) {
+    imagefilledellipse($image, 860, 460 - $turn * 14, 70, 16, colour($image, $turn % 2 ? '#6b7f92' : '#8fa1b3'));
+}
+imagefilledellipse($image, 860, 330, 190, 90, colour($image, '#3f9fcf'));
+imagefilledellipse($image, 940, 280, 80, 80, colour($image, '#3f9fcf'));
+imagefilledellipse($image, 955, 270, 14, 14, colour($image, '#1f2f3f'));
+imagefilledrectangle($image, 820, 300, 830, 350, colour($image, '#f2b33d'));
+imagefilledrectangle($image, 790, 296, 860, 306, colour($image, '#f2b33d'));
+imagepng($image, $directory . 'parque-baloico.png', 9);
+
+// Playground entrance: a low fence with a gate, a bench and a young tree (16:9).
+$image = canvas(1200, 675, '#e4eef6');
+imagefilledrectangle($image, 0, 470, 1200, 675, colour($image, '#3f8f6b'));
+imagefilledrectangle($image, 0, 560, 1200, 675, colour($image, '#c9c2b4'));
+for ($x = 20; $x < 1200; $x += 36) {
+    if ($x > 520 && $x < 680) {
+        continue;
+    }
+    imagefilledrectangle($image, $x, 400, $x + 14, 540, colour($image, '#2f4a66'));
+}
+imagefilledrectangle($image, 0, 420, 520, 432, colour($image, '#2f4a66'));
+imagefilledrectangle($image, 690, 420, 1200, 432, colour($image, '#2f4a66'));
+imagefilledrectangle($image, 0, 500, 520, 512, colour($image, '#2f4a66'));
+imagefilledrectangle($image, 690, 500, 1200, 512, colour($image, '#2f4a66'));
+imagefilledrectangle($image, 520, 380, 534, 560, colour($image, '#f2b33d'));
+imagefilledrectangle($image, 676, 380, 690, 560, colour($image, '#f2b33d'));
+imagefilledrectangle($image, 840, 470, 1040, 486, colour($image, '#8a5a3c'));
+imagefilledrectangle($image, 840, 430, 1040, 446, colour($image, '#8a5a3c'));
+imagefilledrectangle($image, 856, 486, 868, 540, colour($image, '#2b3338'));
+imagefilledrectangle($image, 1012, 486, 1024, 540, colour($image, '#2b3338'));
+imagefilledrectangle($image, 236, 250, 252, 560, colour($image, '#6b4a2e'));
+imagefilledellipse($image, 244, 250, 200, 220, colour($image, '#5f8b7c'));
+imagepng($image, $directory . 'parque-entrada.png', 9);
+
+// Garden fountain: a round basin with a jet, benches and trimmed hedges (16:9).
+$image = canvas(1200, 675, '#e6eee9');
+imagefilledrectangle($image, 0, 430, 1200, 675, colour($image, '#d8cdb8'));
+imagefilledrectangle($image, 0, 430, 1200, 470, colour($image, '#7fa68c'));
+imagefilledellipse($image, 600, 520, 520, 150, colour($image, '#b9ae98'));
+imagefilledellipse($image, 600, 515, 470, 120, colour($image, '#6fa8c8'));
+imagefilledrectangle($image, 585, 340, 615, 515, colour($image, '#b9ae98'));
+imagefilledellipse($image, 600, 340, 140, 36, colour($image, '#b9ae98'));
+imagefilledellipse($image, 600, 330, 110, 20, colour($image, '#6fa8c8'));
+for ($drop = 0; $drop < 9; $drop++) {
+    imagefilledellipse($image, 600, 300 - $drop * 18, 14 - $drop, 18, colour($image, '#a9d2e8'));
+}
+foreach ([[60, 260], [940, 260]] as [$x, $w]) {
+    imagefilledrectangle($image, $x, 380, $x + $w - 60, 440, colour($image, '#1f5e4c'));
+}
+foreach ([140, 1000] as $x) {
+    imagefilledrectangle($image, $x, 560, $x + 160, 574, colour($image, '#8a5a3c'));
+    imagefilledrectangle($image, $x + 12, 574, $x + 22, 610, colour($image, '#2b3338'));
+    imagefilledrectangle($image, $x + 138, 574, $x + 148, 610, colour($image, '#2b3338'));
+}
+imagepng($image, $directory . 'jardim-fonte.png', 9);
+
+// Garden beds with drip irrigation: rows of flowers and the brown pipe (16:9).
+$image = canvas(1200, 675, '#e6eee9');
+imagefilledrectangle($image, 0, 300, 1200, 675, colour($image, '#9a7a56'));
+$flowers = ['#e86a5a', '#f2b33d', '#c76fb0', '#f4f1ea'];
+foreach ([360, 460, 560] as $row => $y) {
+    imagefilledrectangle($image, 0, $y + 30, 1200, $y + 34, colour($image, '#3b2a1c'));
+    for ($x = 40 + $row * 30; $x < 1200; $x += 90) {
+        imagefilledellipse($image, $x, $y, 70, 50, colour($image, '#4f8a5c'));
+        imagefilledellipse($image, $x - 14, $y - 10, 20, 20, colour($image, $flowers[(intdiv($x, 90) + $row) % 4]));
+        imagefilledellipse($image, $x + 14, $y - 6, 18, 18, colour($image, $flowers[(intdiv($x, 90) + $row + 1) % 4]));
+        imagefilledellipse($image, $x + 4, $y + 32, 8, 6, colour($image, '#6fa8c8'));
+    }
+}
+imagefilledrectangle($image, 0, 250, 1200, 300, colour($image, '#7fa68c'));
+foreach ([200, 620, 1000] as $x) {
+    imagefilledrectangle($image, $x - 10, 120, $x + 10, 280, colour($image, '#6b4a2e'));
+    imagefilledellipse($image, $x, 130, 150, 150, colour($image, '#1f5e4c'));
+}
+imagepng($image, $directory . 'jardim-canteiros.png', 9);
+
+// Footbridge over a stream between pines, on the forest path (16:9).
+$image = canvas(1200, 675, '#eaf0ea');
+imagefilledpolygon($image, [0, 380, 400, 300, 800, 350, 1200, 290, 1200, 675, 0, 675], colour($image, '#9bb58f'));
+imagefilledpolygon($image, [420, 675, 520, 420, 600, 420, 760, 675], colour($image, '#6fa8c8'));
+imagefilledrectangle($image, 360, 470, 860, 500, colour($image, '#8a5a3c'));
+for ($x = 370; $x < 860; $x += 40) {
+    imagefilledrectangle($image, $x, 420, $x + 8, 470, colour($image, '#6b4a2e'));
+}
+imagefilledrectangle($image, 360, 416, 860, 426, colour($image, '#6b4a2e'));
+imagefilledpolygon($image, [0, 520, 360, 470, 360, 500, 0, 560], colour($image, '#c8a978'));
+imagefilledpolygon($image, [860, 470, 1200, 500, 1200, 540, 860, 500], colour($image, '#c8a978'));
+foreach ([[100, 380], [230, 340], [960, 330], [1090, 370]] as [$x, $y]) {
+    imagefilledrectangle($image, $x - 6, $y, $x + 6, $y + 60, colour($image, '#5b4330'));
+    imagefilledpolygon($image, [$x - 50, $y + 10, $x, $y - 120, $x + 50, $y + 10], colour($image, '#2f5d43'));
+}
+imagepng($image, $directory . 'caminho-ponte.png', 9);
+
+// Viewpoint at the end of the walk: a bench facing the valley and the hills (16:9).
+$image = canvas(1200, 675, '#f3e6cf');
+imagefilledpolygon($image, [0, 330, 260, 260, 520, 310, 800, 230, 1200, 300, 1200, 675, 0, 675], colour($image, '#b6c7a6'));
+imagefilledpolygon($image, [0, 420, 300, 370, 640, 410, 960, 350, 1200, 400, 1200, 675, 0, 675], colour($image, '#8fae84'));
+imagefilledellipse($image, 930, 160, 120, 120, colour($image, '#fbf1d8'));
+imagefilledpolygon($image, [0, 520, 700, 480, 1200, 530, 1200, 675, 0, 675], colour($image, '#c8a978'));
+imagefilledrectangle($image, 300, 520, 640, 540, colour($image, '#8a5a3c'));
+imagefilledrectangle($image, 300, 470, 640, 488, colour($image, '#8a5a3c'));
+imagefilledrectangle($image, 320, 540, 334, 600, colour($image, '#5b4330'));
+imagefilledrectangle($image, 606, 540, 620, 600, colour($image, '#5b4330'));
+imagefilledrectangle($image, 900, 430, 906, 560, colour($image, '#2b3338'));
+imagefilledrectangle($image, 860, 430, 950, 470, colour($image, '#1f5e4c'));
+imagepng($image, $directory . 'caminho-miradouro.png', 9);
+
 echo "Ilustrações geradas em {$directory}\n";
 
 // Cover of the demonstration (style "photo"): a village of white houses with

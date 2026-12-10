@@ -45,6 +45,12 @@ class Issues extends App {
             'photos' => TableRegistry::get('Issues.IssuePhotos')->filesOf((int)$issue->id),
             'flash' => $this->_takeFlash(),
         ]);
+        // The point on the freguesia's map, when the issue has one.
+        if ($issue->hasLocation()) {
+            $this->_streetMap([(float)$issue->longitude, (float)$issue->latitude]);
+        } else {
+            $this->set('street_map', null);
+        }
 
         return $this->_followInboxItem(IssuesTable::INBOX_TYPE, (int)$issue->id, '/gestao/ocorrencias/' . $issue->id);
     }

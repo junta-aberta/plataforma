@@ -156,6 +156,7 @@ Termos do domínio que, no código, estão em inglês. Na interface e nos URLs c
 | corte (de luz, de água) | `outage` / `outages` | Módulo `plugins/Outages`, feature `outages`, URL `/cortes`. A inscrição nos avisos por email é uma `outage_subscription`. |
 | farmácia de serviço, turno | `pharmacy` / `pharmacy_shifts` | Módulo `plugins/Pharmacies`, feature `pharmacies`, URL `/farmacias`. |
 | dar e receber, anúncio | `giveaway` / `giveaway_items` | Módulo `plugins/Giveaways`, feature `giveaways`, URL `/dar-e-receber`. |
+| galeria, álbum | `gallery` / `gallery_albums` | Módulo `plugins/Gallery`, feature `gallery`, URL `/galeria`. As fotografias são as do álbum (`Photos`, tabela `files`), como nos outros conteúdos. |
 | sepultura, jazigo, ossário, gavetão | `plot` (`cemetery_plots`), tipos `grave`, `tomb`, `ossuary`, `niche` | «Sepultura» é também o nome genérico na interface. |
 | concessão (de sepultura) | `concession` (`cemetery_concessions`), `perpetual` / `temporary` | O titular é `holder`. |
 | inumação, exumação, trasladação | `burial` (`cemetery_burials`), `exhumation`, `transfer` | A exumação e a trasladação terminam a inumação (`removal_kind`). |

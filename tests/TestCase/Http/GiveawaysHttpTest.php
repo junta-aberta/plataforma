@@ -96,7 +96,7 @@ class GiveawaysHttpTest extends HttpTestCase {
         ]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $item = $this->_item();
-        $this->assertNotNull($item->image_path);
+        $this->assertNotNull($this->withTenant($this->_tenant, fn () => $item->cover()), 'The photo of the offer.');
         $this->get(self::HOST, '/dar-e-receber/os-meus');
         $this->assertStringContainsString('Cómoda de madeira', $this->body());
         $this->post(self::HOST, '/sair', ['auth__logout' => ['logout' => '1']]);

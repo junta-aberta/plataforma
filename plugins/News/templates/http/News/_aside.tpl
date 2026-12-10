@@ -12,8 +12,8 @@
         <h2 id="aside-news" class="news-aside-title">Outras notícias</h2>
         <ul class="news-aside-list">
             {foreach $other_news as $other}
-            <li class="news-aside-news{if $other->image_path} has-image{/if}">
-                {Images->img row=$other sizes='96px' class='news-aside-image' decorative=true}
+            <li class="news-aside-news{if $other->cover()} has-image{/if}">
+                {Images->img of=$other sizes='96px' class='news-aside-image' decorative=true}
                 <div>
                     <a href="/noticias/{$other->slug|escape}">{$other->title|escape}</a>
                     <p class="news-aside-meta"><time datetime="{Content->isoDate value=$other->published_at}">{Content->date value=$other->published_at}</time></p>

@@ -82,7 +82,7 @@ use Nata\ORM\TableRegistry;
  */
     PrivacyNotices::register('issues', 'issues', 40, fn (): array => [
         'title' => 'Ocorrências reportadas',
-        'data' => 'Nome e email de quem reporta, a descrição, o local (morada e, se o autorizar, a localização do telemóvel) e as fotografias, que podem mostrar pessoas, carros ou casas; as mensagens da junta e o histórico do tratamento (estado, quem o tratou e quando).',
+        'data' => 'Nome e email de quem reporta, a descrição, o local (morada e, se o indicar, o ponto marcado no mapa ou a localização do telemóvel, que só é lida se o autorizar) e as fotografias, que podem mostrar pessoas, carros ou casas; as mensagens da junta e o histórico do tratamento (estado, quem o tratou e quando).',
         'purpose' => 'Resolver o problema reportado, informar quem o reportou e planear a manutenção do espaço público. As fotografias só são vistas pela junta.',
         'basis' => 'Exercício de funções de interesse público da junta (artigo 6.º, n.º 1, alínea e), do RGPD).',
         'retention' => sprintf('Uma ocorrência que não seja confirmada pelo link enviado por email é apagada ao fim de %d dias, com as fotografias. As confirmadas são guardadas enquanto forem precisas para o tratamento e pelo prazo de arquivo a que a junta está obrigada.', (int)Configure::read('Issues.unconfirmedDays')),

@@ -12,7 +12,7 @@
     {$featured = $section.featured}
     {if $featured.row && $featured.row->hasLargeImage()}
     <article class="highlight-large">
-        {Images->img row=$featured.row sizes='(min-width: 768px) 600px, 100vw' class='highlight-large-image' eager=true}
+        {Images->img of=$featured.row sizes='(min-width: 768px) 600px, 100vw' class='highlight-large-image' eager=true}
         <div class="highlight-large-text">
             {if $featured.label}<p class="kicker">{$featured.label|escape}</p>{/if}
             <h3 class="highlight-large-title"><a href="{$featured.url|escape}">{$featured.title|escape}</a></h3>
@@ -32,7 +32,7 @@
     {$item = $section.large}
     {if $item->hasLargeImage()}
     <article class="highlight-large">
-        {Images->img row=$item sizes='(min-width: 768px) 600px, 100vw' class='highlight-large-image' eager=true}
+        {Images->img of=$item sizes='(min-width: 768px) 600px, 100vw' class='highlight-large-image' eager=true}
         <div class="highlight-large-text">
             {if $item->label}<p class="kicker">{$item->label|escape}</p>{/if}
             <h3 class="highlight-large-title"><a href="{$item->link_url|escape}"{if $item->isExternal()} rel="noopener noreferrer"{/if}>{$item->title|escape}</a></h3>
@@ -51,12 +51,12 @@
     {if $section.grid}
     <ul class="highlight-grid">
         {foreach $section.grid as $item}
-        <li class="highlight-item{if $item->image_path} has-image{else} no-image{/if}">
-            {Images->img row=$item sizes='(min-width: 768px) 380px, 104px' class='highlight-item-image'}
+        <li class="highlight-item{if $item->cover()} has-image{else} no-image{/if}">
+            {Images->img of=$item sizes='(min-width: 768px) 380px, 104px' class='highlight-item-image'}
             <div class="highlight-item-text">
                 {if $item->label}<p class="kicker">{$item->label|escape}</p>{/if}
                 <h3 class="highlight-item-title"><a href="{$item->link_url|escape}"{if $item->isExternal()} rel="noopener noreferrer"{/if}>{$item->title|escape}</a></h3>
-                {if !$item->image_path && $item->subtitle}<p class="highlight-item-subtitle">{$item->subtitle|escape}</p>{/if}
+                {if !$item->cover() && $item->subtitle}<p class="highlight-item-subtitle">{$item->subtitle|escape}</p>{/if}
             </div>
         </li>
         {/foreach}

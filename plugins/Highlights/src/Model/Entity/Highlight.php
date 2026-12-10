@@ -7,17 +7,17 @@
 
 namespace Highlights\Model\Entity;
 
-use App\Core\Files\HasImageTrait;
+use App\Core\Files\HasPhotosTrait;
 use Nata\ORM\Entity;
 
 /**
  * A highlight of the home page: a title, a link and, optionally, a label, a
- * text and an image. The highlight "em grande" shows its image large only when
- * hasLargeImage(); otherwise it is a large block of text.
+ * text and a photo (HasPhotosTrait). The highlight "em grande" shows its photo
+ * large only when hasLargeImage(); otherwise it is a large block of text.
  */
 class Highlight extends Entity {
 
-    use HasImageTrait;
+    use HasPhotosTrait;
 
 /**
  * Whether the link leaves the site (it opens as a normal link, with rel=noopener).

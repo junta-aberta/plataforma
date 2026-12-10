@@ -99,7 +99,7 @@ class Content extends Helper {
 /**
  * Type and size of a file: "PDF, 1,2 MB" (the type from the extension of the name).
  *
- * Smarty: `{Content->fileInfo name=$file->original_name bytes=$file->size}`.
+ * Smarty: `{Content->fileInfo name=$file->name bytes=$file->size}`.
  *
  * @param array $params `name` and `bytes`.
  * @return string Escaped text.

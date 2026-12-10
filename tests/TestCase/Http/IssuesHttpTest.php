@@ -232,7 +232,7 @@ class IssuesHttpTest extends HttpTestCase {
         $this->assertStringEndsWith('/ocorrencias/enviada', (string)$this->header('Nata-Location'));
         $issue = $this->_issue();
         $photos = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Issues.IssuePhotos')->filesOf((int)$issue->id));
-        $this->assertSame(['buraco.png', 'passeio.png'], array_map(fn ($file) => (string)$file->original_name, $photos));
+        $this->assertSame(['buraco.png', 'passeio.png'], array_map(fn ($file) => (string)$file->name, $photos));
         foreach ([$first, $second] as $posted) {
             $this->assertFileDoesNotExist(FileStorage::privateDir() . $this->_tenant->id . DS . str_replace('/', DS, $posted['path']), 'Taken out of uploads/tmp/.');
         }

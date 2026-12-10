@@ -18,9 +18,10 @@ use Nata\Core\Configure;
  *
  * Sent by AJAX like the other forms, with the photos in an upload field
  * (without JavaScript, a multipart POST with its file input), read by
- * App\Core\Files\Uploads. The location of the device
- * comes in the hidden fields, filled by public/js/junta-aberta.js when the
- * person presses "Usar a minha localização".
+ * App\Core\Files\Uploads. The location comes in the hidden fields: filled
+ * by public/js/junta-aberta.js when the person presses "Usar a minha
+ * localização", or by public/js/street-map.js when they place the pin on
+ * the map (the freguesia's map, when it has one).
  */
 class Report extends App {
 

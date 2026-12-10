@@ -7,7 +7,7 @@
 
 namespace News\Model\Table;
 
-use App\Core\Files\ResponsiveImages;
+use App\Core\Files\Photos;
 use App\Core\Tenancy\TenantScopedTable;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -23,6 +23,7 @@ use Nata\ORM\Query;
  * private (published, but only by its link: out of the lists, the home page
  * and the search). In the trash (trashed_at) it is out of everything and keeps
  * its status, for the restore; the trash is emptied after News.trashDays.
+ * Its photos are the association 'Photos' (App\Core\Files\Photos).
  */
 class NewsItems extends TenantScopedTable {
 
@@ -63,7 +64,18 @@ class NewsItems extends TenantScopedTable {
     public const STATUSES = [self::STATUS_DRAFT, self::STATUS_PENDING, self::STATUS_PUBLISHED, self::STATUS_PRIVATE];
 
 /**
- * Published news (public, in the lists), newest first.
+ * The photos of a news item (App\Core\Files\Photos).
+ *
+ * @param array $config Table configuration.
+ * @return void
+ */
+    public function initialize($config) {
+        parent::initialize($config);
+        Photos::associate($this);
+    }
+
+/**
+ * Published news (public, in the lists), newest first, with their photos.
  *
  * @param \Nata\ORM\Query $query Query.
  * @param array $options Options (`now`: DateTimeInterface, for tests).
@@ -72,6 +84,7 @@ class NewsItems extends TenantScopedTable {
     public function findPublished(Query $query, array $options): Query {
         return $query
             ->where(self::visibleConditions([self::STATUS_PUBLISHED], $options['now'] ?? null))
+            ->contain([Photos::ASSOCIATION])
             ->order(['NewsItems.published_at' => 'DESC', 'NewsItems.id' => 'DESC']);
     }
 
@@ -129,7 +142,7 @@ class NewsItems extends TenantScopedTable {
 
 /**
  * Empties the trash of the current tenant: deletes the news in it for more
- * than $days days, with their images.
+ * than $days days, with their photos.
  *
  * @param int $days Days in the trash.
  * @return int News deleted.
@@ -138,8 +151,8 @@ class NewsItems extends TenantScopedTable {
         $limit = gmdate('Y-m-d H:i:s', time() - max(0, $days) * 86400);
         $deleted = 0;
         foreach ($this->find()->where(['NewsItems.trashed_at IS NOT' => null, 'NewsItems.trashed_at <' => $limit])->toArray() as $item) {
+            Photos::deleteAll($item);
             $this->delete($item);
-            ResponsiveImages::delete($item->image_path);
             $deleted++;
         }
 

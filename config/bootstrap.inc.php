@@ -204,11 +204,41 @@ use Nata\I18n\I18n;
     Configure::write('Features.adminGroups.streets', 'freguesia');
 
 /**
- * Files: private ones outside public/, public ones in public/tenants/.
+ * Files (App\Core\Files\FileStorage): two stores, 'public' and 'private',
+ * saved in files.store. By default the local disk: the private ones outside
+ * public/ (privateDir), the public ones in public/tenants/ (publicDir). With
+ * FILES_STORE_ADAPTER (a NataPHP adapter for an S3-compatible object storage:
+ * AwsS3, CloudflareR2, Hetzner, DigitalOceanSpaces; needs aws/aws-sdk-php),
+ * both go to buckets: the public one with a public ACL, read from
+ * FILES_PUBLIC_HOST (its public domain), the private one served through
+ * /ficheiros/<uuid> with a signed address that expires (signedUrlExpires).
+ * Moving the files of an installation to another store is copying the keys:
+ * the paths stay the same.
  */
+    $objectStorage = (string)env('FILES_STORE_ADAPTER', '');
+    $objectStorageConfig = [
+        'adapter' => $objectStorage,
+        'endpoint' => env('FILES_STORE_ENDPOINT') ?: null,
+        'region' => (string)env('FILES_STORE_REGION', 'auto'),
+        'accountId' => env('FILES_STORE_ACCOUNT_ID') ?: null,
+        'publicKey' => env('FILES_STORE_KEY') ?: null,
+        'secretKey' => env('FILES_STORE_SECRET') ?: null,
+    ];
     Configure::write('Files', [
         'privateDir' => (string)env('FILES_PRIVATE_DIR', ROOT . 'storage' . DS . 'tenants'),
         'publicDir' => ROOT . 'public',
+        'stores' => $objectStorage === '' ? [] : [
+            'public' => $objectStorageConfig + [
+                'bucket' => (string)env('FILES_PUBLIC_BUCKET'),
+                'host' => env('FILES_PUBLIC_HOST') ?: null,
+                'acl' => 'public',
+            ],
+            'private' => $objectStorageConfig + [
+                'bucket' => (string)env('FILES_PRIVATE_BUCKET'),
+                'acl' => 'private',
+            ],
+        ],
+        'signedUrlExpires' => '+5 minutes',
         // Files sent by the upload fields (storage/tenants/{id}/uploads/tmp/)
         // before the form is saved: at most this many per IP and per hour, in
         // each tenant (App\Core\Files\Middleware\LimitUploads), and the ones
@@ -398,6 +428,31 @@ use Nata\I18n\I18n;
         'retryAfter' => 900,
         // Seconds the holidays of a year are kept.
         'cacheSeconds' => 7 * 86400,
+    ]);
+
+/**
+ * Map of each freguesia (App\Core\Streets\StreetMap): the boundary comes from
+ * the OpenStreetMap API, the map tiles (and the streets in them) from a
+ * Protomaps build of OpenStreetMap, both read once by `php bin/nata.php
+ * freguesia_map`. The pages never call them: the map is served by the
+ * installation.
+ */
+    Configure::write('Map', [
+        'osmApiUrl' => (string)env('MAP_OSM_API_URL', 'https://api.openstreetmap.org/api/0.6'),
+        // Daily builds of the whole world ({date}: YYYYMMDD); only the last
+        // days are kept, so the command tries today and the days before.
+        'tilesSourceUrl' => (string)env('MAP_TILES_SOURCE_URL', 'https://build.protomaps.com/{date}.pmtiles'),
+        // Zooms of a freguesia's extract (the builds stop at 15; the map
+        // zooms in further on the same tiles).
+        'minZoom' => 10,
+        'maxZoom' => 15,
+        // Metres of map around the boundary.
+        'marginMetres' => 1500,
+        // Metres of boundary simplification (it only draws the line and says
+        // whether a point is inside).
+        'boundaryToleranceMetres' => 5,
+        // A street farther from the pin is not suggested.
+        'nearestStreetMetres' => 150,
     ]);
 
 /**

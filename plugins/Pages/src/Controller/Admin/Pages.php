@@ -9,16 +9,21 @@ namespace Pages\Controller\Admin;
 
 use App\Controller\Admin\App;
 use App\Controller\Admin\Traits\ManagesContent;
+use App\Controller\Admin\Traits\ManagesPhotos;
 use App\Core\Content\Slugs;
+use App\Core\Files\Photos;
+use Nata\Form\Form;
 use Nata\ORM\Entity;
 use Nata\ORM\Table;
 
 /**
- * Pages: management (/gestao/paginas).
+ * Pages: management (/gestao/paginas), each with its photos (ManagesPhotos:
+ * the cover, large at the top of the page, and the others as a gallery).
  */
 class Pages extends App {
 
     use ManagesContent;
+    use ManagesPhotos;
 
 /**
  * List of the pages, by title.
@@ -85,7 +90,8 @@ class Pages extends App {
 
 /**
  * A new page gets a slug from its title, unique in the tenant; an existing one
- * keeps its slug (its public address does not change).
+ * keeps its slug (its public address does not change). The fields of the
+ * photos are not columns.
  *
  * @param \Nata\ORM\Entity $entity Page.
  * @param \Nata\ORM\Table $table Table.
@@ -95,6 +101,58 @@ class Pages extends App {
         if (empty($entity->get('id')) || (string)$entity->get('slug') === '') {
             $entity->set('slug', Slugs::unique($table, (string)$entity->get('title'), $entity->get('id') ? (int)$entity->get('id') : null));
         }
+        $this->_photosBeforeSave($entity);
+    }
+
+/**
+ * The photos and the point of interest of the cover as the form's values.
+ *
+ * @param \Nata\ORM\Entity $entity Page.
+ * @return void
+ */
+    protected function _beforeContentForm(Entity $entity): void {
+        $this->_photosPrepare($entity);
+    }
+
+/**
+ * The photos field without JavaScript, and the warning about the cover's size.
+ *
+ * @param \Nata\Form\Form $form Form.
+ * @param \Nata\ORM\Entity $entity Page.
+ * @return void
+ */
+    protected function _contentFormReady(Form $form, Entity $entity): void {
+        $this->_photosFormReady($form, $entity, 'aparecer em grande na página');
+    }
+
+/**
+ * The photos sent must be acceptable.
+ *
+ * @param \Nata\ORM\Entity $entity Page.
+ * @return array<string, string>
+ */
+    protected function _contentErrors(Entity $entity): array {
+        return $this->_photosErrors($entity, $this->_contentForm, Photos::MAX);
+    }
+
+/**
+ * Saves the photos (new, kept, removed; the cover).
+ *
+ * @param \Nata\ORM\Entity $entity Page.
+ * @return void
+ */
+    protected function _afterContentSave(Entity $entity): void {
+        $this->_photosAfterSave($entity, 'pages');
+    }
+
+/**
+ * Deletes the photos of a deleted page.
+ *
+ * @param \Nata\ORM\Entity $entity Page.
+ * @return void
+ */
+    protected function _afterContentDelete(Entity $entity): void {
+        $this->_photosAfterDelete($entity);
     }
 
 }

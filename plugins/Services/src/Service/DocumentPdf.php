@@ -113,7 +113,7 @@ class DocumentPdf {
             return null;
         }
 
-        return self::_dataUri(FileStorage::publicDir() . str_replace('/', DS, $relativePath));
+        return self::_dataUri(FileStorage::localPath($relativePath, FileStorage::PUBLIC));
     }
 
 /**
@@ -128,17 +128,17 @@ class DocumentPdf {
         }
         $file = TableRegistry::get('Files.Files')->find()->where(['Files.id' => $fileId])->first();
 
-        return $file === null ? null : self::_dataUri(FileStorage::absolutePath($file));
+        return $file === null ? null : self::_dataUri(FileStorage::localPath((string)$file->path, (string)$file->store));
     }
 
 /**
  * Data URI of an image file (PNG, JPEG or SVG), or null.
  *
- * @param string $path File.
+ * @param string|null $path File (null: none).
  * @return string|null
  */
-    private static function _dataUri(string $path): ?string {
-        if (!is_file($path)) {
+    private static function _dataUri(?string $path): ?string {
+        if ($path === null || !is_file($path)) {
             return null;
         }
         $mime = (string)mime_content_type($path);

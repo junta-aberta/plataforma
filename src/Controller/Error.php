@@ -32,11 +32,11 @@ class Error extends Controller {
 
 /**
  * View helpers of the public layout (Content: the note of the phone number
- * in the footer).
+ * in the footer; Images: the address of the coat of arms).
  *
  * @var array<int, string>
  */
-    public $helpers = ['Content'];
+    public $helpers = ['Content', 'Images'];
 
 /**
  * 4xx errors.

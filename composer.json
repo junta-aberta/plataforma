@@ -20,7 +20,7 @@
         "ext-sodium": "*",
         "chillerlan/php-qrcode": "^5",
         "dompdf/dompdf": "^3.1",
-        "nataphp/core": "^3.7.1",
+        "nataphp/core": "^3.7.2",
         "nataphp/notify": "^2.0.2",
         "spomky-labs/otphp": "^11"
     },
@@ -39,6 +39,7 @@
             "Inventory\\": "plugins/Inventory/src/",
             "Weather\\": "plugins/Weather/src/",
             "Giveaways\\": "plugins/Giveaways/src/",
+            "Gallery\\": "plugins/Gallery/src/",
             "Allotments\\": "plugins/Allotments/src/",
             "Markets\\": "plugins/Markets/src/",
             "Cemetery\\": "plugins/Cemetery/src/",

@@ -146,7 +146,7 @@ class DocumentsHttpTest extends HttpTestCase {
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->assertFileDoesNotExist($oldPath);
         $newFile = $this->_file((int)$this->_document('Edital da assembleia')->file_id);
-        $this->assertSame('edital-corrigido.pdf', $newFile->original_name);
+        $this->assertSame('edital-corrigido.pdf', $newFile->name);
 
         $this->post(self::HOST, '/gestao/documentos/' . $edital->id . '/apagar');
         $this->assertSame(303, $this->statusCode());
@@ -191,8 +191,8 @@ class DocumentsHttpTest extends HttpTestCase {
         $this->post(self::HOST, '/gestao/documentos/novo', [self::FORM => $this->_fields('Regulamento do cemitério', 'regulations', '2026-11-20T10:00') + ['file' => $posted]]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $file = $this->_file((int)$this->_document('Regulamento do cemitério')->file_id);
-        $this->assertSame('regulamento.pdf', $file->original_name);
-        $this->assertSame(0, (int)$file->is_public);
+        $this->assertSame('regulamento.pdf', $file->name);
+        $this->assertSame(FileStorage::PRIVATE, $file->store);
         $this->assertFileExists(FileStorage::absolutePath($file));
         $this->assertFileDoesNotExist($temporary);
 

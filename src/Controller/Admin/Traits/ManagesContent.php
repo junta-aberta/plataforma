@@ -42,7 +42,8 @@ trait ManagesContent {
  * - `order`: order of the list;
  * - `titles`: ['index' => …, 'add' => …, 'edit' => …, 'delete' => …];
  * - `messages`: ['saved' => …, 'deleted' => …, 'notFound' => …];
- * - `defaults` (optional): values of a new row (e.g. ['published' => 1]).
+ * - `defaults` (optional): values of a new row (e.g. ['published' => 1]);
+ * - `contain` (optional): associations of the list (e.g. [Photos::ASSOCIATION], the covers).
  *
  * @return array
  */
@@ -125,7 +126,11 @@ trait ManagesContent {
         $table = TableRegistry::get($config['table']);
         $this->_title($config['titles']['index']);
         $this->paginate = ['limit' => 20, 'maxLimit' => 20, 'whitelist' => ['page']];
-        $rows = $this->paginate($table->find()->order($config['order']))->toArray();
+        $query = $table->find()->order($config['order']);
+        if (!empty($config['contain'])) {
+            $query->contain($config['contain']);
+        }
+        $rows = $this->paginate($query)->toArray();
         $this->set([
             'rows' => $rows,
             'pagination' => $this->_pagination($table->alias()),

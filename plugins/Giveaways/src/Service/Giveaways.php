@@ -8,7 +8,7 @@
 namespace Giveaways\Service;
 
 use App\Core\Calendar\BusinessDays;
-use App\Core\Files\ResponsiveImages;
+use App\Core\Files\Photos;
 use App\Core\Files\Uploads;
 use App\Core\Mail\TenantMail;
 use DateTimeImmutable;
@@ -42,15 +42,12 @@ class Giveaways {
             'place' => trim((string)($data['place'] ?? '')) ?: null,
             'status' => 'available',
             'expires_on' => self::expiry(),
-            'image_decorative' => 1,
         ];
-        if ($photo->count() > 0) {
-            $path = (string)$photo->storePublic('giveaways')[0]->path;
-            $size = ResponsiveImages::generate($path);
-            $values += ['image_path' => $path, 'image_width' => $size['width'] ?? null, 'image_height' => $size['height'] ?? null];
-        }
+        $item = TableRegistry::get('Giveaways.GiveawayItems')->save($values);
+        // The photo of a new offer (App\Core\Files\Photos): with JavaScript or without, there is no other.
+        Photos::save($item, $photo, 'photo', 'giveaways', []);
 
-        return TableRegistry::get('Giveaways.GiveawayItems')->save($values);
+        return $item;
     }
 
 /**
@@ -84,8 +81,8 @@ class Giveaways {
  * @return void
  */
     public function delete(Entity $item): void {
+        Photos::deleteAll($item);
         TableRegistry::get('Giveaways.GiveawayItems')->delete($item);
-        ResponsiveImages::delete($item->get('image_path'));
     }
 
 /**

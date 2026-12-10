@@ -8,12 +8,13 @@
 namespace Inventory\Form\InventoryItem;
 
 use App\Form\App;
+use App\Core\Files\Photos;
 use App\Form\Traits\ImageFieldsTrait;
 use Inventory\Model\Table\InventoryItems;
 
 /**
- * An asset of the freguesia (management area). The optional photo is sent as
- * a plain multipart POST (ImageFieldsTrait, ManagesImage in the controller).
+ * An asset of the freguesia (management area), with its photos (optional;
+ * App\Core\Files\Photos, ManagesPhotos in the controller).
  */
 class Main extends App {
 
@@ -131,7 +132,7 @@ class Main extends App {
                 'maxLength' => 5000,
                 'rows' => 3,
             ],
-        ], $this->fieldsImage()));
+        ], $this->fieldsPhotos(Photos::MAX)));
     }
 
 }

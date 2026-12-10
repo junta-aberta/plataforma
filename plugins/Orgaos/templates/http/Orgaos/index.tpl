@@ -11,7 +11,7 @@
             <blockquote class="president-message-text rich-text">{Content->paragraphs text=$term->president_message}</blockquote>
             {if $president}
             <figcaption class="president-message-signature">
-                {if $president->photo_path}<img src="/{$president->photo_path|escape}" alt="" width="64" height="76" class="president-message-photo">{/if}
+                {if $president->photo_path}<img src="{Images->url path=$president->photo_path}" alt="" width="64" height="76" class="president-message-photo">{/if}
                 <span><strong>{$president->name|escape}</strong><br>{$president->role|escape} da Junta de {$tenant->name|escape}</span>
             </figcaption>
             {/if}
@@ -27,7 +27,7 @@
             {foreach $groups[$key] as $member}
             <li class="panel flex gap-16 items-start">
                 {if $member->photo_path}
-                <img src="/{$member->photo_path|escape}" alt="" width="80" height="96" class="w-80 h-96 object-cover rounded shrink-0">
+                <img src="{Images->url path=$member->photo_path}" alt="" width="80" height="96" class="w-80 h-96 object-cover rounded shrink-0">
                 {/if}
                 <div>
                     <p class="text-l-bold">{$member->name|escape}</p>

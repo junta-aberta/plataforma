@@ -27,7 +27,7 @@ use Nata\ORM\TableRegistry;
 
     Configure::write('News', [
         // Days a news item stays in the trash before it is deleted, with its
-        // image.
+        // photos.
         'trashDays' => 30,
         // Seconds between the automatic saves of a draft in the editor.
         'autosaveSeconds' => 30,
@@ -121,7 +121,7 @@ use Nata\ORM\TableRegistry;
 
 /**
  * The trash is emptied: news in it for more than News.trashDays are deleted,
- * with their images.
+ * with their photos.
  */
     RetentionJobs::register('news.trash', fn (): int => TableRegistry::get('News.NewsItems')->purgeTrash((int)Configure::read('News.trashDays')));
 

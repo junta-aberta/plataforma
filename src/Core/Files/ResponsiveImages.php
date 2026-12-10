@@ -72,12 +72,12 @@ class ResponsiveImages {
  * rotated by its EXIF data (photos from phones) is turned upright in the
  * copies, as browsers show the original.
  *
- * @param string $path Path relative to public/ (as stored in a column).
+ * @param string $path Key in the public store (as stored in a column).
  * @return array{width: int, height: int}|null Size shown, or null if it is not an image.
  */
     public static function generate(string $path): ?array {
-        $file = FileStorage::publicDir() . str_replace('/', DS, $path);
-        $info = @getimagesize($file);
+        $file = FileStorage::localPath($path, FileStorage::PUBLIC);
+        $info = $file !== null ? @getimagesize($file) : false;
         if ($info === false) {
             return null;
         }
@@ -98,7 +98,7 @@ class ResponsiveImages {
             if ($copy === false) {
                 continue;
             }
-            self::_save($copy, FileStorage::publicDir() . str_replace('/', DS, self::variantPath($path, $copyWidth)), (int)$info[2]);
+            FileStorage::putKey(self::_encode($copy, (int)$info[2]), self::variantPath($path, $copyWidth), FileStorage::PUBLIC, (string)$info['mime']);
         }
 
         return $size;
@@ -115,6 +115,25 @@ class ResponsiveImages {
         $extension = pathinfo($path, PATHINFO_EXTENSION);
 
         return substr($path, 0, -strlen($extension) - 1) . '-' . $width . 'w.' . $extension;
+    }
+
+/**
+ * Path of the copy of an image closest to a width (the smallest one that is
+ * at least as wide), or the original when it has no such copy.
+ *
+ * @param string $path Path of the original.
+ * @param int|null $width Width of the original.
+ * @param int $wanted Width wanted.
+ * @return string
+ */
+    public static function pathFor(string $path, ?int $width, int $wanted): string {
+        foreach (self::widthsFor($width) as $copyWidth) {
+            if ($copyWidth >= $wanted) {
+                return self::variantPath($path, $copyWidth);
+            }
+        }
+
+        return $path;
     }
 
 /**
@@ -144,9 +163,9 @@ class ResponsiveImages {
         }
         $candidates = [];
         foreach (self::widthsFor($width) as $copyWidth) {
-            $candidates[] = '/' . self::variantPath($path, $copyWidth) . ' ' . $copyWidth . 'w';
+            $candidates[] = FileStorage::url(self::variantPath($path, $copyWidth)) . ' ' . $copyWidth . 'w';
         }
-        $candidates[] = '/' . $path . ' ' . $width . 'w';
+        $candidates[] = FileStorage::url($path) . ' ' . $width . 'w';
 
         return implode(', ', $candidates);
     }
@@ -198,10 +217,7 @@ class ResponsiveImages {
             return;
         }
         foreach (self::WIDTHS as $copyWidth) {
-            $copy = FileStorage::publicDir() . str_replace('/', DS, self::variantPath((string)$path, $copyWidth));
-            if (is_file($copy)) {
-                unlink($copy);
-            }
+            FileStorage::deleteKey(self::variantPath((string)$path, $copyWidth), FileStorage::PUBLIC);
         }
         FileStorage::deletePublic($path);
     }
@@ -250,24 +266,26 @@ class ResponsiveImages {
     }
 
 /**
- * Saves a copy in the type of the original (JPEG, PNG or WebP).
+ * Encodes a copy in the type of the original (JPEG, PNG or WebP).
  *
  * @param \GdImage $image Copy.
- * @param string $file Absolute path.
  * @param int $type IMAGETYPE_* constant of the original.
- * @return void
+ * @return string The bytes.
  */
-    private static function _save(GdImage $image, string $file, int $type): void {
+    private static function _encode(GdImage $image, int $type): string {
+        ob_start();
         if ($type === IMAGETYPE_PNG) {
             imagesavealpha($image, true);
-            imagepng($image, $file, 8);
+            imagepng($image, null, 8);
         } elseif ($type === IMAGETYPE_WEBP) {
             imagesavealpha($image, true);
-            imagewebp($image, $file, 80);
+            imagewebp($image, null, 80);
         } else {
             imageinterlace($image, true);
-            imagejpeg($image, $file, 82);
+            imagejpeg($image, null, 82);
         }
+
+        return (string)ob_get_clean();
     }
 
 }

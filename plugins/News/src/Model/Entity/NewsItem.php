@@ -7,7 +7,7 @@
 
 namespace News\Model\Entity;
 
-use App\Core\Files\HasImageTrait;
+use App\Core\Files\HasPhotosTrait;
 use App\View\Helper\Content;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -16,11 +16,11 @@ use Nata\ORM\Entity;
 
 /**
  * A news item (NewsItems): its state, from the stored status, the date and the
- * trash; with an optional image.
+ * trash; with its photos (HasPhotosTrait).
  */
 class NewsItem extends Entity {
 
-    use HasImageTrait;
+    use HasPhotosTrait;
 
 /**
  * State => label (pt-PT), as shown in the management area.

@@ -7,7 +7,7 @@
         <blockquote class="president-message-text">{Content->paragraphs text=$section.excerpt}</blockquote>
         {if $section.president}
         <figcaption class="president-message-signature">
-            {if $section.president->photo_path}<img src="/{$section.president->photo_path|escape}" alt="" width="64" height="76" class="president-message-photo">{/if}
+            {if $section.president->photo_path}<img src="{Images->url path=$section.president->photo_path}" alt="" width="64" height="76" class="president-message-photo">{/if}
             <span><strong>{$section.president->name|escape}</strong><br>{$section.president->role|escape} da Junta de {$tenant->name|escape}</span>
         </figcaption>
         {/if}

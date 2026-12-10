@@ -8,13 +8,23 @@
     RewriteRule ^(.*)$ index.php [QSA,L]
 </IfModule>
 
+<IfModule mod_mime.c>
+    # Os módulos do mapa (public/map/): um módulo com outro tipo é recusado pelo browser.
+    AddType text/javascript .mjs
+    # Mosaicos do mapa de cada freguesia, lidos aos bocados (Range).
+    AddType application/vnd.pmtiles .pmtiles
+</IfModule>
+
 <IfModule mod_deflate.c>
-    AddOutputFilter DEFLATE js css svg html htm json
+    # Nunca os .pmtiles: são lidos com Range e os mosaicos já vêm comprimidos.
+    AddOutputFilter DEFLATE js mjs css svg html htm json
 </IfModule>
 
 <IfModule mod_headers.c>
-    # Os ficheiros públicos das freguesias têm nomes UUID: nunca mudam de conteúdo.
-    <FilesMatch "\.(css|js|png|jpe?g|webp|svg|ico|woff2)$">
+    # Os ficheiros públicos das freguesias têm nomes UUID: nunca mudam de conteúdo
+    # (o mapa de uma freguesia, .pmtiles, também: cada versão tem um nome novo).
+    # Os do mapa (public/map/) são pedidos com ?v= ou nunca mudam (fontes, .pbf).
+    <FilesMatch "\.(css|js|mjs|png|jpe?g|webp|svg|ico|woff2|pbf|pmtiles)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
     Header always set X-Content-Type-Options "nosniff"

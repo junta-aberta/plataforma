@@ -13,7 +13,9 @@ use App\Core\Auth\GlobalAuthorization;
 use App\Core\Auth\Roles;
 use App\Core\Campaigns\CampaignVisits;
 use App\Core\Mail\TenantMail;
+use App\Core\Streets\StreetMap;
 use App\Core\Tenancy\DemoReset;
+use App\Core\Tenancy\TenantContext;
 use LogicException;
 use Nata\ORM\TableRegistry;
 use TestCase\DatabaseTestCase;
@@ -73,6 +75,42 @@ class DemoResetTest extends DatabaseTestCase {
         $this->assertSame(0, $this->withTenant($demo, fn () => TableRegistry::get('News.NewsItems')->find()->count()));
         $this->assertSame(1, $this->withTenant($other, fn () => TableRegistry::get('News.NewsItems')->find()->count()));
         $this->assertTrue(TableRegistry::get('Audit.AuditLog')->exists(['AuditLog.action' => 'tenancy.demo_wiped', 'AuditLog.tenant_id' => $demo->id]));
+    }
+
+/**
+ * The map of the demonstration (imported once by freguesia_map, not content
+ * of the seed) survives the reset: its rows and its tiles file.
+ *
+ * @return void
+ */
+    public function testKeepsTheMap(): void {
+        $demo = $this->createTenant('demo', ['demo' => 1]);
+        [$tiles, $photo] = $this->withTenant($demo, function (): array {
+            $path = StreetMap::newTilesPath();
+            file_put_contents(StreetMap::absolutePath($path), 'tiles');
+            StreetMap::replace(
+                ['relation_id' => 1, 'name' => 'Exemplo'] + StreetMap::boundary([[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 0.0]]]),
+                ['path' => $path, 'min_zoom' => 10, 'max_zoom' => 15, 'source' => 'teste'],
+                [['name' => 'Rua da Escola', 'points' => [[0.1, 0.1], [0.2, 0.2]]]]
+            );
+            $photo = StreetMap::absolutePath('tenants/' . TenantContext::id() . '/news/photo.jpg');
+            mkdir(dirname($photo), 0770, true);
+            file_put_contents($photo, 'photo');
+
+            return [StreetMap::absolutePath($path), $photo];
+        });
+
+        $deleted = DemoReset::wipe($demo, $this->_authorization());
+
+        $this->assertArrayNotHasKey('tenant_maps', $deleted);
+        $this->assertArrayNotHasKey('street_lines', $deleted);
+        $this->assertSame([1, 1], $this->withTenant($demo, fn () => [TableRegistry::get('Streets.TenantMaps')->find()->count(), TableRegistry::get('Streets.StreetLines')->find()->count()]));
+        $files = DemoReset::files((int)$demo->id);
+        $this->assertContains($photo, $files);
+        $this->assertNotContains($tiles, $files, 'The tiles are not deleted with the content.');
+        DemoReset::deleteFiles((int)$demo->id, $files);
+        $this->assertFileExists($tiles);
+        unlink($tiles);
     }
 
 /**

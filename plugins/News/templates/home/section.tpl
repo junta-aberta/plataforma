@@ -6,12 +6,12 @@
     {if $section.items}
     <ul class="news-rows">
         {foreach $section.items as $item}
-        <li class="news-row{if $item->image_path} has-image{/if}">
-            {Images->img row=$item sizes='(min-width: 768px) 160px, 88px' class='news-row-image'}
+        <li class="news-row{if $item->cover()} has-image{/if}">
+            {Images->img of=$item sizes='(min-width: 768px) 160px, 88px' class='news-row-image'}
             <div class="news-row-text">
                 <h3 class="news-row-title"><a href="/noticias/{$item->slug|escape}">{$item->title|escape}</a></h3>
                 <p class="news-row-date"><time datetime="{Content->isoDate value=$item->published_at}">{Content->date value=$item->published_at}</time></p>
-                {if !$item->image_path && $item->summary}<p class="news-row-summary">{$item->summary|escape}</p>{/if}
+                {if !$item->cover() && $item->summary}<p class="news-row-summary">{$item->summary|escape}</p>{/if}
             </div>
         </li>
         {/foreach}

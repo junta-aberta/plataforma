@@ -9,7 +9,7 @@ namespace Highlights\Controller\Admin;
 
 use App\Controller\Admin\App;
 use App\Controller\Admin\Traits\ManagesContent;
-use App\Controller\Admin\Traits\ManagesImage;
+use App\Controller\Admin\Traits\ManagesPhotos;
 use MethodNotAllowedException;
 use Nata\Form\Form;
 use Nata\ORM\Entity;
@@ -18,17 +18,17 @@ use Nata\ORM\TableRegistry;
 
 /**
  * Highlights of the home page: management (/gestao/destaques). Each one may
- * have an image (ManagesImage: optional, with its description or marked as
- * decorative and its point of interest) and its place in the order (buttons
+ * have a photo (ManagesPhotos: optional, with its description and its point
+ * of interest) and its place in the order (buttons
  * "Subir" and "Descer"); one at a time may be "destacado em grande".
  */
 class Highlights extends App {
 
     use ManagesContent;
-    use ManagesImage;
+    use ManagesPhotos;
 
 /**
- * What the large use of an image is, for the warning of the image field.
+ * What the large use of the photo is, for the warning of the photo field.
  *
  * @var string
  */
@@ -49,8 +49,6 @@ class Highlights extends App {
  * @return mixed
  */
     public function add() {
-        $this->_setImageVars(null, self::LARGE_USE);
-
         return $this->_contentEdit(null);
     }
 
@@ -61,13 +59,11 @@ class Highlights extends App {
  * @return mixed
  */
     public function edit($id = null) {
-        $this->_setImageVars($this->_contentRow(TableRegistry::get('Highlights.Highlights'), (int)$id), self::LARGE_USE);
-
         return $this->_contentEdit((int)$id);
     }
 
 /**
- * Delete a highlight and its image (confirmation, then POST).
+ * Delete a highlight and its photo (confirmation, then POST).
  *
  * @param string|null $id Id.
  * @return mixed
@@ -122,35 +118,35 @@ class Highlights extends App {
     }
 
 /**
- * The point of interest of the image as the form's value.
+ * The photo and the point of interest of its cover as the form's values.
  *
  * @param \Nata\ORM\Entity $entity Highlight.
  * @return void
  */
     protected function _beforeContentForm(Entity $entity): void {
-        $this->_imageForm($entity);
+        $this->_photosPrepare($entity);
     }
 
 /**
- * The box of the image says when a new one replaces the current one.
+ * The photo field without JavaScript, and the warning about the photo's size.
  *
  * @param \Nata\Form\Form $form Form.
  * @param \Nata\ORM\Entity $entity Highlight.
  * @return void
  */
     protected function _contentFormReady(Form $form, Entity $entity): void {
-        $this->_imageFormReady($form, $entity->isNew() ? null : $entity);
+        $this->_photosFormReady($form, $entity, self::LARGE_USE);
     }
 
 /**
- * The link must be a path of the site or an http(s) address; the image, when
- * one is sent or kept, must be acceptable and described (or decorative).
+ * The link must be a path of the site or an http(s) address; the photo, when
+ * one is sent, must be acceptable.
  *
  * @param \Nata\ORM\Entity $entity Highlight.
  * @return array<string, string>
  */
     protected function _contentErrors(Entity $entity): array {
-        $errors = $this->_imageErrors($entity, $this->_contentForm);
+        $errors = $this->_photosErrors($entity, $this->_contentForm, 1);
         if (!self::isValidLink(trim((string)$entity->get('link_url')))) {
             $errors['link_url'] = 'Escreva uma página do site, começada por /, ou um endereço completo começado por https://';
         }
@@ -159,7 +155,7 @@ class Highlights extends App {
     }
 
 /**
- * Cleans the fields, stores the image; a new highlight goes to the end.
+ * Cleans the fields; a new highlight goes to the end.
  *
  * @param \Nata\ORM\Entity $entity Highlight.
  * @param \Nata\ORM\Table $table Table.
@@ -174,12 +170,12 @@ class Highlights extends App {
         if (empty($entity->get('id'))) {
             $entity->set('position', $table->nextPosition());
         }
-        $this->_imageBeforeSave($entity, 'highlights');
+        $this->_photosBeforeSave($entity);
     }
 
 /**
  * Only one highlight is "em grande": marking this one unmarks the others.
- * Deletes the image a new one replaced (or that was removed).
+ * Saves the photo (new, replaced or removed).
  *
  * @param \Nata\ORM\Entity $entity Highlight.
  * @return void
@@ -188,17 +184,17 @@ class Highlights extends App {
         if ($entity->get('featured')) {
             TableRegistry::get('Highlights.Highlights')->unfeatureOthers((int)$entity->get('id'));
         }
-        $this->_imageAfterSave();
+        $this->_photosAfterSave($entity, 'highlights');
     }
 
 /**
- * Deletes the image of a deleted highlight.
+ * Deletes the photo of a deleted highlight.
  *
  * @param \Nata\ORM\Entity $entity Highlight.
  * @return void
  */
     protected function _afterContentDelete(Entity $entity): void {
-        $this->_imageAfterDelete($entity);
+        $this->_photosAfterDelete($entity);
     }
 
 /**

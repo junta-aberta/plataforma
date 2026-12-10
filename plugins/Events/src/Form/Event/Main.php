@@ -7,7 +7,9 @@
 
 namespace Events\Form\Event;
 
+use App\Core\Files\Photos;
 use App\Form\App;
+use App\Form\Traits\ImageFieldsTrait;
 use Nata\Core\Configure;
 
 /**
@@ -16,6 +18,8 @@ use Nata\Core\Configure;
  */
 class Main extends App {
 
+    use ImageFieldsTrait;
+
 /**
  * Loads the elements.
  *
@@ -23,8 +27,10 @@ class Main extends App {
  */
     public function initialize() {
         parent::initialize();
+        // Without JavaScript the photos go as a multipart POST.
+        $this->allowFiles(true);
 
-        $this->elements()->loadAll([
+        $this->elements()->loadAll(array_merge([
             [
                 'type' => 'text',
                 'name' => 'title',
@@ -70,7 +76,7 @@ class Main extends App {
                 'description' => 'Separe os parágrafos com uma linha em branco.',
                 'rows' => 8,
             ],
-        ]);
+        ], $this->fieldsPhotos(Photos::MAX)));
     }
 
 }

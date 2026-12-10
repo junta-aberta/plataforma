@@ -145,7 +145,6 @@ class InventoryHttpTest extends HttpTestCase {
             'written_off_on' => '',
             'write_off_reason' => '',
             'notes' => '',
-            'image_alt' => '',
         ];
     }
 

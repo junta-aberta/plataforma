@@ -8,7 +8,7 @@
         <li class="news-row">
             <div class="news-row-text">
                 <h3 class="news-row-title">{if $file}<a href="/ficheiros/{$file->uuid|escape}">{$item->title|escape}</a>{else}{$item->title|escape}{/if}</h3>
-                <p class="news-row-date">{$item->categoryLabel()|escape} · <time datetime="{Content->isoDate value=$item->published_at}">{Content->date value=$item->published_at}</time>{if $file} · {Content->fileInfo name=$file->original_name bytes=$file->size}{/if}</p>
+                <p class="news-row-date">{$item->categoryLabel()|escape} · <time datetime="{Content->isoDate value=$item->published_at}">{Content->date value=$item->published_at}</time>{if $file} · {Content->fileInfo name=$file->name bytes=$file->size}{/if}</p>
             </div>
         </li>
         {/foreach}

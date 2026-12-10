@@ -11,12 +11,13 @@ use App\Core\Files\ResponsiveImages;
 use App\Core\Files\Uploads;
 
 /**
- * Fields of a public image sent with a content form (news, highlights): the
- * file (an upload field), its description, the "decorative" mark, the point
+ * Fields of a public image sent with a form (the cover photo of a freguesia):
+ * the file (an upload field), its description, the "decorative" mark, the point
  * of interest of the crops and, for an image that exists, "retirar". Laid out
  * by the template (Admin/shared/_image_field.tpl) and checked by the
  * controller (App\Controller\Admin\Traits\ManagesImage). The form is a plain
  * POST that allows files (the file input without JavaScript).
+ * The photos of a content (news, highlights, ...) are fieldsPhotos().
  */
 trait ImageFieldsTrait {
 
@@ -38,6 +39,30 @@ trait ImageFieldsTrait {
         '50-100' => 'Em baixo, ao centro',
         '100-100' => 'Em baixo, à direita',
     ];
+
+/**
+ * The fields of the photos of a content (App\Core\Files\Photos, checked by
+ * App\Controller\Admin\Traits\ManagesPhotos): the photos and the point of
+ * interest of the cover, drawn over its preview (layout focus_point; template
+ * Admin/shared/_photos_field.tpl).
+ *
+ * @param int $maxFiles Maximum number of photos (1: only the cover).
+ * @param string $label Label of the photos field.
+ * @return array<int, array> Element configs.
+ */
+    protected function fieldsPhotos(int $maxFiles, string $label = 'Fotografias'): array {
+        return [
+            $this->photosField($maxFiles, $label),
+            [
+                'type' => 'radio',
+                'name' => 'image_focus',
+                'label' => 'Ponto de interesse da capa',
+                'options' => self::$imageFocusOptions,
+                'required' => false,
+                'layout' => 'focus_point',
+            ],
+        ];
+    }
 
 /**
  * The fields of the image.

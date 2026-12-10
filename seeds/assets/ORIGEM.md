@@ -10,11 +10,17 @@ Regras:
 
 | Ficheiro | Onde aparece | Origem | Autor | Licença |
 |---|---|---|---|---|
-| `obras-rua.png` (1500 × 1000) | Destaque em grande «Rua da Igreja ganha passeios…» | Ilustração gerada por `gerar-ilustracoes.php` (desenho geométrico, sem pessoas nem locais reais) | Junta Aberta | CC0 1.0 |
+| `obras-rua.png` (1500 × 1000) | Destaque em grande «Rua da Igreja ganha passeios…»; álbum da Galeria | Ilustração gerada por `gerar-ilustracoes.php` (desenho geométrico, sem pessoas nem locais reais) | Junta Aberta | CC0 1.0 |
 | `feira-natal.png` (1200 × 675) | Destaque «Feira de Natal» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
-| `jardim.png` (1200 × 675) | Notícia «Jardim do Largo da Igreja reabre…» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
-| `parque-infantil.png` (1200 × 675) | Notícia «Parque infantil novo…» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
-| `capa.jpg` (1920 × 1080) | Fotografia de capa da demonstração (estilo «Fotografia», topo da página inicial) | Ilustração gerada por `gerar-ilustracoes.php` (aldeia, igreja e colinas desenhadas, sem pessoas nem locais reais) | Junta Aberta | CC0 1.0 |
-| `caminho-florestal.png` (1200 × 675) | Notícia «Limpeza dos caminhos florestais…» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `jardim.png` (1200 × 675) | Notícia «Jardim do Largo da Junta reabre…»; álbum da Galeria | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `parque-infantil.png` (1200 × 675) | Notícia «Parque infantil novo…»; álbum da Galeria | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `capa.jpg` (1920 × 1080) | Fotografia de capa da demonstração (estilo «Fotografia», topo da página inicial); álbum da Galeria | Ilustração gerada por `gerar-ilustracoes.php` (aldeia, igreja e colinas desenhadas, sem pessoas nem locais reais) | Junta Aberta | CC0 1.0 |
+| `caminho-florestal.png` (1200 × 675) | Notícia «Limpeza dos caminhos florestais…»; álbum da Galeria | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `parque-baloico.png` (1200 × 675) | Galeria da notícia «Parque infantil novo…»; álbum «Espaços de lazer renovados» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `parque-entrada.png` (1200 × 675) | Galeria da notícia «Parque infantil novo…»; álbum «Espaços de lazer renovados» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `jardim-canteiros.png` (1200 × 675) | Galeria da notícia «Jardim do Largo da Junta reabre…»; álbum «Espaços de lazer renovados» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `jardim-fonte.png` (1200 × 675) | Galeria da notícia «Jardim do Largo da Junta reabre…»; álbum «Espaços de lazer renovados» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `caminho-ponte.png` (1200 × 675) | Galeria da notícia «Limpeza dos caminhos florestais…»; álbum «Passeio pelos caminhos do vale» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `caminho-miradouro.png` (1200 × 675) | Álbum «Passeio pelos caminhos do vale» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
 
 Para voltar a gerar as ilustrações: `php seeds/assets/gerar-ilustracoes.php`.

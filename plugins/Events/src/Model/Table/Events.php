@@ -7,6 +7,7 @@
 
 namespace Events\Model\Table;
 
+use App\Core\Files\Photos;
 use App\Core\Tenancy\TenantScopedTable;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -16,6 +17,17 @@ use Nata\ORM\Query;
  * Events (agenda): table events (domain table, scoped by tenant).
  */
 class Events extends TenantScopedTable {
+
+/**
+ * The photos of a event (App\Core\Files\Photos).
+ *
+ * @param array $config Table configuration.
+ * @return void
+ */
+    public function initialize($config) {
+        parent::initialize($config);
+        Photos::associate($this);
+    }
 
 /**
  * Events that have not ended yet (an event without an end lasts until its

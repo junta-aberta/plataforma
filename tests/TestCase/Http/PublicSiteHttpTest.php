@@ -10,6 +10,8 @@ namespace TestCase\Http;
 use App\Command\App as ConsoleCommand;
 use App\Core\Auth\Actor;
 use App\Core\Auth\Roles;
+use App\Core\Files\FileStorage;
+use App\Core\Files\Photos;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -248,7 +250,7 @@ class PublicSiteHttpTest extends HttpTestCase {
     }
 
 /**
- * A news item with an image shows it in the list and on the home page
+ * A news item with a photo shows its cover in the list and on the home page
  * and on its page, always with its description; one without has none.
  *
  * @return void
@@ -256,9 +258,16 @@ class PublicSiteHttpTest extends HttpTestCase {
     public function testNewsImages(): void {
         $this->setFeatures($this->_tenant, ['news' => true]);
         $this->_save('News.NewsItems', [
-            ['title' => 'Com imagem', 'slug' => 'com-imagem', 'image_path' => 'tenants/1/news/imagem.png', 'image_alt' => 'Uma praça', 'status' => 'published', 'published_at' => $this->_utc('-2 days')],
+            ['title' => 'Com imagem', 'slug' => 'com-imagem', 'status' => 'published', 'published_at' => $this->_utc('-2 days')],
             ['title' => 'Sem imagem', 'slug' => 'sem-imagem', 'status' => 'published', 'published_at' => $this->_utc('-1 day')],
         ]);
+        $this->withTenant($this->_tenant, function () {
+            $item = TableRegistry::get('News.NewsItems')->find()->where(['NewsItems.slug' => 'com-imagem'])->first();
+            TableRegistry::get('Files.Files')->save([
+                'uuid' => FileStorage::uuid(), 'store' => FileStorage::PUBLIC, 'path' => 'tenants/1/news/imagem.png', 'category' => 'news', 'name' => 'imagem.png', 'mime' => 'image/png', 'size' => 100,
+                'attached_to_model' => 'News.NewsItems', 'attached_to_association' => Photos::ASSOCIATION, 'attached_to_id' => (int)$item->id, 'featured' => 1, 'description' => 'Uma praça',
+            ]);
+        });
 
         foreach (['/' => 'news-row-image', '/noticias' => 'news-item-image'] as $path => $class) {
             $this->get(self::HOST, $path);
@@ -275,10 +284,10 @@ class PublicSiteHttpTest extends HttpTestCase {
 
         // With its size known: the copies in srcset, the size of the use, the point of interest.
         $this->withTenant($this->_tenant, function () {
-            $table = TableRegistry::get('News.NewsItems');
-            $item = $table->find()->where(['NewsItems.slug' => 'com-imagem'])->first();
-            $item->set(['image_width' => 1500, 'image_height' => 1000, 'image_focus_x' => 100, 'image_focus_y' => 0]);
-            $table->save($item);
+            $table = TableRegistry::get('Files.Files');
+            $photo = $table->find()->where(['Files.path' => 'tenants/1/news/imagem.png'])->first();
+            $photo->set(['width' => 1500, 'height' => 1000, 'metadata' => ['focus_x' => 100, 'focus_y' => 0]]);
+            $table->save($photo);
         });
         $this->get(self::HOST, '/');
         $this->assertStringContainsString('<img src="/tenants/1/news/imagem-640w.png" srcset="/tenants/1/news/imagem-320w.png 320w, /tenants/1/news/imagem-640w.png 640w, /tenants/1/news/imagem-960w.png 960w, /tenants/1/news/imagem-1280w.png 1280w, /tenants/1/news/imagem.png 1500w" sizes="(min-width: 768px) 160px, 88px" width="1500" height="1000" alt="Uma praça" class="news-row-image" style="object-position: 100% 0%" loading="lazy"', $this->body());

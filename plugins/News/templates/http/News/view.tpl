@@ -1,6 +1,6 @@
-{* A news item. Its image, when it has one, with its description (or alt=""
-   when decorative), never larger than the image itself: a small image is shown
-   in its own size, not stretched. The text is formatted (cleaned again by
+{* A news item. Its cover, when it has one, with its description, never
+   larger than the photo itself: a small photo is shown in its own size, not
+   stretched. The other photos are a gallery after the text (shared/_gallery.tpl). The text is formatted (cleaned again by
    {Content->richText}). In the preview of the management area ($preview), a
    banner says so, with the way back to the editor; a draft has no date yet.
    The side column (_aside.tpl) beside the text from xl. *}
@@ -22,14 +22,16 @@
     <p class="mt-8 text-s-regular text-neutral-700">{if $preview && $item->isFuture()}Agendada para{else}Publicada a{/if} <time datetime="{Content->isoDate value=$item->published_at}">{Content->date value=$item->published_at}</time></p>
     {/if}
     {if $item->summary}<p class="mt-24 max-w-prose text-l-regular text-neutral-900">{$item->summary|escape}</p>{/if}
-    {if $item->image_path}
-    <div class="news-hero"{if $item->image_width && $item->image_width < 800} style="max-width: {$item->image_width|string_format:'%d'}px"{/if}>
-        {Images->img row=$item sizes='(min-width: 864px) 800px, 100vw' class='news-hero-image' eager=true}
+    {$cover = $item->cover()}
+    {if $cover}
+    <div class="news-hero"{if $cover->width && $cover->width < 800} style="max-width: {$cover->width|string_format:'%d'}px"{/if}>
+        {Images->img photo=$cover title=$item->title sizes='(min-width: 864px) 800px, 100vw' class='news-hero-image' eager=true}
     </div>
     {/if}
     <div class="mt-24 max-w-prose rich-text text-m-regular text-neutral-900">
         {Content->richText html=$item->body}
     </div>
+    {include file='shared/_gallery.tpl' photos=$item->galleryPhotos() title=$item->title}
 </article>
 {include file="file:`$smarty.current_dir`/_aside.tpl"}
 </div>

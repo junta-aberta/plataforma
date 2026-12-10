@@ -7,6 +7,7 @@
 
 namespace Pages\Model\Table;
 
+use App\Core\Files\Photos;
 use App\Core\Tenancy\TenantScopedTable;
 use Nata\ORM\Query;
 
@@ -15,6 +16,17 @@ use Nata\ORM\Query;
  * ("A freguesia", "Contactos"...), shown only when published.
  */
 class Pages extends TenantScopedTable {
+
+/**
+ * The photos of a page (App\Core\Files\Photos).
+ *
+ * @param array $config Table configuration.
+ * @return void
+ */
+    public function initialize($config) {
+        parent::initialize($config);
+        Photos::associate($this);
+    }
 
 /**
  * Published pages, by title.

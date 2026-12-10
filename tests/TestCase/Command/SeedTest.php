@@ -92,6 +92,18 @@ class SeedTest extends DatabaseTestCase {
             $this->assertSame(10, TableRegistry::get('Markets.MarketStalls')->find()->count());
             $this->assertSame(12, TableRegistry::get('Allotments.AllotmentPlots')->find()->count());
             $this->assertSame(3, TableRegistry::get('Giveaways.GiveawayItems')->find('published')->count());
+            $withGallery = array_filter(TableRegistry::get('News.NewsItems')->find('published')->toArray(), fn ($item) => $item->galleryPhotos() !== []);
+            $this->assertCount(3, $withGallery, 'Three news items show a gallery besides their cover.');
+            $this->assertSame(2, TableRegistry::get('Gallery.GalleryAlbums')->find('published')->count());
+            $photos = [];
+            foreach (TableRegistry::get('Gallery.GalleryAlbums')->find('published')->toArray() as $album) {
+                $photos = array_merge($photos, $album->allPhotos());
+            }
+            $this->assertCount(10, $photos);
+            foreach ($photos as $photo) {
+                $this->assertNotEmpty($photo->description, 'Every photo of the demonstration is described.');
+                $this->assertNotEmpty($photo->width, 'The photos have their size (and their copies).');
+            }
             $this->assertSame(4, TableRegistry::get('Inventory.InventoryItems')->find()->count());
             $this->assertSame(4, TableRegistry::get('Inventory.InventoryEvents')->find()->count());
             $this->assertSame(2, TableRegistry::get('Outages.Outages')->find('current')->count());
@@ -129,7 +141,7 @@ class SeedTest extends DatabaseTestCase {
             // The demonstration shows every part of the home page, whenever it is seeded.
             $news = TableRegistry::get('News.NewsItems')->find('published')->toArray();
             $this->assertGreaterThanOrEqual(6, count($news));
-            $this->assertSame(3, count(array_filter($news, fn ($item) => (string)$item->image_path !== '' && (string)$item->image_alt !== '')));
+            $this->assertSame(3, count(array_filter($news, fn ($item) => $item->cover() !== null && (string)$item->cover()->description !== '')), 'Three news items with a described cover.');
             $large = Highlights::forHomePage(TableRegistry::get('Highlights.Highlights')->find('published')->toArray())['large'];
             $this->assertNotNull($large);
             $this->assertTrue($large->hasLargeImage(), 'The large highlight has a photo good for it.');

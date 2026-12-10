@@ -7,13 +7,16 @@
 
 namespace Inventory\Model\Entity;
 
+use App\Core\Files\HasPhotosTrait;
 use Inventory\Model\Table\InventoryItems;
 use Nata\ORM\Entity;
 
 /**
- * An asset of the freguesia.
+ * An asset of the freguesia, with its photos (HasPhotosTrait).
  */
 class InventoryItem extends Entity {
+
+    use HasPhotosTrait;
 
 /**
  * Label of the category.

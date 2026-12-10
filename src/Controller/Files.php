@@ -54,20 +54,30 @@ class Files extends App {
             throw new NotFoundException('Ficheiro não encontrado.');
         }
 
-        $path = FileStorage::absolutePath($file);
-        if (!is_file($path)) {
-            throw new NotFoundException('Ficheiro não encontrado.');
-        }
-
+        $download = $file->mime !== 'application/pdf' && !str_starts_with((string)$file->mime, 'image/');
         $this->autoRender = false;
         $this->response->header([
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+
+        // In an object storage: a signed address that expires in a few minutes, after the checks above.
+        $signedUrl = FileStorage::signedUrl($file, $download);
+        if ($signedUrl !== null) {
+            $this->response->statusCode(302);
+            $this->response->header('Location', $signedUrl);
+
+            return $this->response;
+        }
+
+        $path = FileStorage::localPath((string)$file->path, (string)$file->store);
+        if ($path === null) {
+            throw new NotFoundException('Ficheiro não encontrado.');
+        }
         $this->response->type((string)$file->mime);
         $this->response->file($path, [
-            'name' => (string)$file->original_name,
-            'download' => $file->mime !== 'application/pdf' && !str_starts_with((string)$file->mime, 'image/'),
+            'name' => (string)$file->name,
+            'download' => $download,
         ]);
 
         return $this->response;
