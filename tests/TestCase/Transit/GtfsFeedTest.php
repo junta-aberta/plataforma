@@ -37,13 +37,17 @@ class GtfsFeedTest extends TestCase {
                 ['S2', 'Rua Nova, n.º 2', '41.5', '-8.4', ''],
                 ['S3', 'Centro', '41.6', '-8.5', '0'],
                 ['E1', 'Estação', '41.7', '-8.6', '1'],
+                ['S4', 'LARGO DA IGREJA', '41.41', '-8.31', '0'],
             ],
-            'routes.txt' => [['route_id', 'route_short_name', 'route_long_name', 'route_type'], ['R10', '10', 'Igreja - Centro', '3'], ['R20', '', 'Linha Noturna', '3']],
+            'routes.txt' => [['route_id', 'route_short_name', 'route_long_name', 'route_type'], ['R10', '10', 'Igreja - Centro', '3'], ['R20', '', 'Linha Noturna', '3'], ['R30', '30', 'CIRCULAR DO VALE (VIA CENTRO)', '3']],
             'trips.txt' => [
                 ['route_id', 'service_id', 'trip_id', 'trip_headsign'],
                 ['R10', 'WEEK', 'T1', 'Centro'],
                 ['R10', 'SPECIAL', 'T2', 'Centro (feriado)'],
                 ['R20', 'WEEK', 'T3', ''],
+                ['R30', 'EXTRA', 'T4', 'LARGO DA IGREJA - CENTRO'],
+                ['R30', 'EXTRA', 'T5', 'LARGO DA IGREJA - LARGO DA IGREJA'],
+                ['R30', 'EXTRA', 'T6', 'CENTRO - LARGO DA IGREJA'],
             ],
             'stop_times.txt' => [
                 ['trip_id', 'arrival_time', 'departure_time', 'stop_id', 'stop_sequence', 'pickup_type'],
@@ -54,9 +58,16 @@ class GtfsFeedTest extends TestCase {
                 ['T2', '10:20:00', '10:20:00', 'S3', '2', ''],
                 ['T3', '25:10:00', '25:10:00', 'S1', '1', '0'],
                 ['T3', '25:30:00', '25:30:00', 'S3', '2', '0'],
+                ['T4', '12:00:00', '12:00:00', 'S1', '1', '0'],
+                ['T4', '12:20:00', '12:20:00', 'S3', '2', '0'],
+                ['T5', '13:00:00', '13:00:00', 'S1', '1', '0'],
+                ['T5', '13:20:00', '13:20:00', 'S3', '2', '0'],
+                ['T5', '13:40:00', '13:40:00', 'S1', '3', '0'],
+                ['T6', '14:00:00', '14:00:00', 'S1', '1', '0'],
+                ['T6', '14:20:00', '14:20:00', 'S4', '2', '0'],
             ],
             'calendar.txt' => [['service_id', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'start_date', 'end_date'], ['WEEK', '1', '1', '1', '1', '1', '0', '0', '20261201', '20261231']],
-            'calendar_dates.txt' => [['service_id', 'date', 'exception_type'], ['WEEK', '20261208', '2'], ['SPECIAL', '20261208', '1']],
+            'calendar_dates.txt' => [['service_id', 'date', 'exception_type'], ['WEEK', '20261208', '2'], ['SPECIAL', '20261208', '1'], ['EXTRA', '20261210', '1']],
         ]);
 
         return new GtfsFeed($path);
@@ -71,10 +82,11 @@ class GtfsFeedTest extends TestCase {
     public function testStopsAndValidity(): void {
         $feed = $this->_feed();
         $stops = $feed->stops();
-        $this->assertSame(['S1', 'S2', 'S3'], array_keys($stops), 'The station is not a stop; the BOM of the header is ignored.');
+        $this->assertSame(['S1', 'S2', 'S3', 'S4'], array_keys($stops), 'The station is not a stop; the BOM of the header is ignored.');
+        $this->assertSame('Largo da Igreja', $stops['S4']['name'], 'A name in capitals in the usual form.');
         $this->assertSame('Rua Nova, n.º 2', $stops['S2']['name']);
         $this->assertSame(41.4, $stops['S1']['latitude']);
-        $this->assertSame(['10', 'Linha Noturna'], $feed->routesByStop()['S1']);
+        $this->assertSame(['10', '30', 'Linha Noturna'], $feed->routesByStop()['S1']);
         $this->assertSame('2026-12-31', $feed->validUntil());
         $this->assertNull($feed->version());
         $this->assertSame('Europe/Lisbon', $feed->timezone()->getName());
@@ -90,13 +102,34 @@ class GtfsFeedTest extends TestCase {
     public function testDepartures(): void {
         $departures = $this->_feed()->departures(['S1', 'S2', 'S3'], '2026-12-07', 3);
         $this->assertSame([
-            ['stop_code' => 'S1', 'departs_at' => '2026-12-07 08:00:00', 'route' => '10', 'headsign' => 'Centro'],
-            ['stop_code' => 'S1', 'departs_at' => '2026-12-08 01:10:00', 'route' => 'Linha Noturna', 'headsign' => null],
-            ['stop_code' => 'S1', 'departs_at' => '2026-12-08 10:00:00', 'route' => '10', 'headsign' => 'Centro (feriado)'],
-            ['stop_code' => 'S1', 'departs_at' => '2026-12-09 08:00:00', 'route' => '10', 'headsign' => 'Centro'],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-07 08:00:00', 'route' => '10', 'headsign' => 'Centro', 'circular' => false],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-08 01:10:00', 'route' => 'Linha Noturna', 'headsign' => 'Centro', 'circular' => false],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-08 10:00:00', 'route' => '10', 'headsign' => 'Centro (feriado)', 'circular' => false],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-09 08:00:00', 'route' => '10', 'headsign' => 'Centro', 'circular' => false],
         ], $departures, 'No service on Sunday 6 (no night trip on Monday 7); Monday 7\'s night trip at 01:10 of Tuesday 8; Tuesday 8 only the special trip; Wednesday 9\'s night trip is on Thursday 10, outside. December: Lisbon is UTC.');
         $this->assertSame([], $this->_feed()->departures(['S1'], '2027-01-04', 7), 'After the end of the service.');
         $this->assertSame([], $this->_feed()->departures([], '2026-12-07', 3));
+    }
+
+/**
+ * Thursday 10 December: where each bus goes. A headsign "origin - destination"
+ * gives the destination; a circular one (the same place twice), the name of
+ * the line; one ending at a stop of the same name as this one, from here a
+ * loop, the name of the line too; without a headsign (the night trip), the
+ * last stop. The weekday trip runs too, and the circular one passes S3 (not
+ * its last stop).
+ *
+ * @return void
+ */
+    public function testDestinations(): void {
+        $this->assertSame([
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-10 01:10:00', 'route' => 'Linha Noturna', 'headsign' => 'Centro', 'circular' => false],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-10 08:00:00', 'route' => '10', 'headsign' => 'Centro', 'circular' => false],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-10 12:00:00', 'route' => '30', 'headsign' => 'Centro', 'circular' => false],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-10 13:00:00', 'route' => '30', 'headsign' => 'Circular do Vale (via Centro)', 'circular' => true],
+            ['stop_code' => 'S3', 'departs_at' => '2026-12-10 13:20:00', 'route' => '30', 'headsign' => 'Circular do Vale (via Centro)', 'circular' => true],
+            ['stop_code' => 'S1', 'departs_at' => '2026-12-10 14:00:00', 'route' => '30', 'headsign' => 'Circular do Vale (via Centro)', 'circular' => true],
+        ], $this->_feed()->departures(['S1', 'S3'], '2026-12-10', 1));
     }
 
 /**

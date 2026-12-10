@@ -132,8 +132,8 @@ class GtfsFeed {
     }
 
 /**
- * The stops where people wait (location_type empty or 0): stop_id => name,
- * latitude, longitude.
+ * The stops where people wait (location_type empty or 0): stop_id => name
+ * (GtfsText::tidy()), latitude, longitude.
  *
  * @return array<string, array{name: string, latitude: float|null, longitude: float|null}>
  */
@@ -148,7 +148,7 @@ class GtfsFeed {
             $latitude = trim((string)($row['stop_lat'] ?? ''));
             $longitude = trim((string)($row['stop_lon'] ?? ''));
             $stops[mb_substr($code, 0, 64)] = [
-                'name' => mb_substr(trim((string)($row['stop_name'] ?? '')) ?: $code, 0, 200),
+                'name' => mb_substr(GtfsText::tidy((string)($row['stop_name'] ?? '')) ?: $code, 0, 200),
                 'latitude' => is_numeric($latitude) ? (float)$latitude : null,
                 'longitude' => is_numeric($longitude) ? (float)$longitude : null,
             ];
@@ -191,12 +191,13 @@ class GtfsFeed {
 
 /**
  * The departures of some stops, on the days from one (local) for a number of
- * days, by time.
+ * days, by time. headsign is where the bus goes (_destination()); on a
+ * circular trip (circular true) it is the name of the line, or null.
  *
  * @param array<int, string> $stopCodes stop_id of the stops.
  * @param string $firstDay First day (Y-m-d, in the feed's timezone).
  * @param int $days Number of days.
- * @return array<int, array{stop_code: string, departs_at: string, route: string, headsign: string|null}> departs_at in UTC (Y-m-d H:i:s).
+ * @return array<int, array{stop_code: string, departs_at: string, route: string, headsign: string|null, circular: bool}> departs_at in UTC (Y-m-d H:i:s).
  */
     public function departures(array $stopCodes, string $firstDay, int $days): array {
         $wanted = array_fill_keys($stopCodes, true);
@@ -217,8 +218,9 @@ class GtfsFeed {
 
         $routes = [];
         foreach ($this->_rows('routes.txt') as $row) {
-            $name = trim((string)($row['route_short_name'] ?? '')) ?: trim((string)($row['route_long_name'] ?? ''));
-            $routes[(string)($row['route_id'] ?? '')] = mb_substr($name, 0, 100);
+            $longName = GtfsText::tidy((string)($row['route_long_name'] ?? ''));
+            $name = trim((string)($row['route_short_name'] ?? '')) ?: $longName;
+            $routes[(string)($row['route_id'] ?? '')] = ['name' => mb_substr($name, 0, 100), 'long_name' => $longName];
         }
         $trips = [];
         foreach ($this->_rows('trips.txt') as $row) {
@@ -226,15 +228,18 @@ class GtfsFeed {
             if (!isset($running[$service])) {
                 continue;
             }
-            $headsign = trim((string)($row['trip_headsign'] ?? ''));
+            $route = $routes[(string)($row['route_id'] ?? '')] ?? ['name' => '', 'long_name' => ''];
             $trips[(string)($row['trip_id'] ?? '')] = [
                 'service' => $service,
-                'route' => $routes[(string)($row['route_id'] ?? '')] ?? '',
-                'headsign' => $headsign === '' ? null : mb_substr($headsign, 0, 200),
+                'route' => $route['name'],
+                'long_name' => $route['long_name'],
+                'headsign' => trim((string)($row['trip_headsign'] ?? '')),
             ];
         }
 
-        // One pass: the last stop of each trip, and the times at the stops wanted.
+        // One pass: the first and last stops of each trip, and the times at the stops wanted.
+        $firstSequence = [];
+        $ends = [];
         $lastSequence = [];
         $candidates = [];
         foreach ($this->_rows('stop_times.txt') as $row) {
@@ -243,10 +248,15 @@ class GtfsFeed {
                 continue;
             }
             $sequence = (int)($row['stop_sequence'] ?? 0);
+            $stop = (string)($row['stop_id'] ?? '');
             if (!isset($lastSequence[$trip]) || $sequence > $lastSequence[$trip]) {
                 $lastSequence[$trip] = $sequence;
+                $ends[$trip]['last'] = $stop;
             }
-            $stop = (string)($row['stop_id'] ?? '');
+            if (!isset($firstSequence[$trip]) || $sequence < $firstSequence[$trip]) {
+                $firstSequence[$trip] = $sequence;
+                $ends[$trip]['first'] = $stop;
+            }
             if (!isset($wanted[$stop]) || trim((string)($row['pickup_type'] ?? '')) === '1') {
                 continue;
             }
@@ -256,6 +266,8 @@ class GtfsFeed {
             }
         }
 
+        $destinations = $this->_destinations($trips, $ends, array_unique(array_column($candidates, 0)));
+        $here = array_intersect_key(array_map(fn (array $stop): string => mb_strtolower($stop['name']), $this->stops()), $wanted);
         $utc = new DateTimeZone('UTC');
         $from = $start->setTimezone($utc)->format('Y-m-d H:i:s');
         $until = $start->modify(sprintf('+%d days', $days))->setTimezone($utc)->format('Y-m-d H:i:s');
@@ -270,12 +282,53 @@ class GtfsFeed {
                 if ($moment < $from || $moment >= $until) {
                     continue;
                 }
-                $departures[] = ['stop_code' => $stop, 'departs_at' => $moment, 'route' => $trips[$trip]['route'], 'headsign' => $trips[$trip]['headsign']];
+                $destination = $destinations[$trip];
+                // A trip that ends at another stop of the same name (the other side
+                // of the road) is, from here, a loop: the name of the line says more.
+                if (!$destination['circular'] && $destination['headsign'] !== null && mb_strtolower($destination['headsign']) === ($here[$stop] ?? null)) {
+                    $destination = ['headsign' => $trips[$trip]['long_name'] === '' ? null : mb_substr($trips[$trip]['long_name'], 0, 200), 'circular' => true];
+                }
+                $departures[] = ['stop_code' => $stop, 'departs_at' => $moment, 'route' => $trips[$trip]['route']] + $destination;
             }
         }
         usort($departures, fn (array $first, array $second): int => [$first['departs_at'], $first['stop_code'], $first['route']] <=> [$second['departs_at'], $second['stop_code'], $second['route']]);
 
         return $departures;
+    }
+
+/**
+ * Where each trip goes: trip_id => headsign, circular.
+ *
+ * Some feeds write the trip_headsign as "origin - destination" (Guimabus):
+ * then the destination; when both are the same place the trip is circular,
+ * and the name of the line says more ("Circular Carvalhos - Abação"). Without
+ * a headsign, the last stop of the trip (circular when it is the first).
+ *
+ * @param array<string, array{route: string, long_name: string, headsign: string}> $trips Trips.
+ * @param array<string, array{first?: string, last?: string}> $ends First and last stop of each trip.
+ * @param array<int, string> $wanted The trips with a departure.
+ * @return array<string, array{headsign: string|null, circular: bool}>
+ */
+    private function _destinations(array $trips, array $ends, array $wanted): array {
+        $stopNames = null;
+        $destinations = [];
+        foreach ($wanted as $trip) {
+            $headsign = $trips[$trip]['headsign'];
+            if ($headsign !== '') {
+                $places = explode(' - ', $headsign);
+                $circular = count($places) === 2 && mb_strtolower(trim($places[0])) === mb_strtolower(trim($places[1]));
+                $destination = count($places) === 2 ? trim($places[1]) : $headsign;
+            } else {
+                $stopNames ??= array_map(fn (array $stop): string => $stop['name'], $this->stops());
+                $first = $stopNames[$ends[$trip]['first'] ?? ''] ?? '';
+                $destination = $stopNames[$ends[$trip]['last'] ?? ''] ?? '';
+                $circular = $destination !== '' && $destination === $first;
+            }
+            $text = $circular ? $trips[$trip]['long_name'] : GtfsText::tidy($destination);
+            $destinations[$trip] = ['headsign' => $text === '' ? null : mb_substr($text, 0, 200), 'circular' => $circular];
+        }
+
+        return $destinations;
     }
 
 /**

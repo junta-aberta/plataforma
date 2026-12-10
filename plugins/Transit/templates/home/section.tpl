@@ -6,7 +6,7 @@
         {foreach $section.departures as $departure}
         <li>
             <p><time datetime="{$departure.iso|escape}" class="font-semibold">{if $departure.day}{$departure.day|escape}, {/if}{$departure.time|escape}</time> · linha {$departure.route|escape}</p>
-            <p class="text-s-regular text-neutral-800">{$departure.stop|escape}{if $departure.headsign}, para {$departure.headsign|escape}{/if}</p>
+            <p class="text-s-regular text-neutral-800">{$departure.stop|escape}{if $departure.circular}, {if $departure.headsign}{$departure.headsign|escape}{else}circular{/if}{elseif $departure.headsign}, para {$departure.headsign|escape}{/if}</p>
         </li>
         {/foreach}
     </ul>

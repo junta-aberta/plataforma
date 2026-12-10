@@ -131,10 +131,11 @@ class NextBuses {
 
 /**
  * A departure as the site shows it: the local time, "amanhã" or the
- * weekday when not today, the line and the destination.
+ * weekday when not today, the line and the destination (on a circular trip,
+ * the name of the line).
  *
  * @param \Nata\ORM\Entity $departure Departure.
- * @return array{departs_at: string, time: string, iso: string, day: string|null, route: string, headsign: string|null}
+ * @return array{departs_at: string, time: string, iso: string, day: string|null, route: string, headsign: string|null, circular: bool}
  */
     private function _item(Entity $departure): array {
         $moment = $this->_moment($departure->departs_at);
@@ -152,6 +153,7 @@ class NextBuses {
             'day' => $day,
             'route' => (string)$departure->route,
             'headsign' => $departure->headsign === null ? null : (string)$departure->headsign,
+            'circular' => (bool)$departure->circular,
         ];
     }
 

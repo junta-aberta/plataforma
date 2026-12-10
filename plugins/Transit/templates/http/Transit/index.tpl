@@ -17,11 +17,11 @@
             {if $stop.departures}
             <ul class="mt-16 flex flex-col gap-8 list-none text-m-regular">
                 {foreach $stop.departures as $departure}
-                <li><time datetime="{$departure.iso|escape}" class="font-semibold">{if $departure.day}{$departure.day|escape}, {/if}{$departure.time|escape}</time> · linha {$departure.route|escape}{if $departure.headsign}, para {$departure.headsign|escape}{/if}</li>
+                <li><time datetime="{$departure.iso|escape}" class="font-semibold">{if $departure.day}{$departure.day|escape}, {/if}{$departure.time|escape}</time> · linha {$departure.route|escape}{if $departure.circular}, {if $departure.headsign}{$departure.headsign|escape}{else}circular{/if}{elseif $departure.headsign}, para {$departure.headsign|escape}{/if}</li>
                 {/foreach}
             </ul>
             {elseif $stop.next}
-            <p class="mt-16 text-m-regular">Nas próximas horas não há partidas. A próxima é {if $stop.next.day}{$stop.next.day|escape}, {/if}às <time datetime="{$stop.next.iso|escape}">{$stop.next.time|escape}</time>, linha {$stop.next.route|escape}{if $stop.next.headsign}, para {$stop.next.headsign|escape}{/if}.</p>
+            <p class="mt-16 text-m-regular">Nas próximas horas não há partidas. A próxima é {if $stop.next.day}{$stop.next.day|escape}, {/if}às <time datetime="{$stop.next.iso|escape}">{$stop.next.time|escape}</time>, linha {$stop.next.route|escape}{if $stop.next.circular}, {if $stop.next.headsign}{$stop.next.headsign|escape}{else}circular{/if}{elseif $stop.next.headsign}, para {$stop.next.headsign|escape}{/if}.</p>
             {else}
             <p class="mt-16 text-m-regular">Não há partidas nos próximos dias.</p>
             {/if}
