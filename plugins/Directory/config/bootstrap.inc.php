@@ -3,7 +3,8 @@
  * Directory module: bootstrap.
  *
  * The categories, the paths of the module's entries in the public and
- * management menus and its section of the home page ("Contactos úteis").
+ * management menus and its sections of the home page («Contactos úteis» and
+ * «Serviços públicos online»).
  *
  * @license EUPL-1.2
  */
@@ -23,16 +24,20 @@ use Nata\ORM\TableRegistry;
     Configure::write('Directory.categories', [
         'emergency' => 'Emergência',
         'useful' => 'Contactos úteis',
+        'public_services' => 'Serviços públicos',
         'health' => 'Saúde',
         'pharmacy' => 'Farmácias',
         'school' => 'Escolas',
+        'business' => 'Comércio e empresas',
         'association' => 'Instituições e associações',
         'other' => 'Outros',
     ]);
 
     // "Contactos úteis", in the side column of the home page.
     HomeSections::register('directory', 'directory', 50, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
-        $items = TableRegistry::get('Directory.DirectoryEntries')->find('published')->andWhere(['DirectoryEntries.on_home' => 1])->limit(8)->toArray();
+        $items = TableRegistry::get('Directory.DirectoryEntries')->find('published')
+            ->andWhere(['DirectoryEntries.on_home' => 1, 'DirectoryEntries.category !=' => 'public_services'])
+            ->limit(8)->toArray();
         if ($items === []) {
             return null;
         }
@@ -44,6 +49,16 @@ use Nata\ORM\TableRegistry;
         }
 
         return ['items' => $items, 'call_note' => PhoneNumbers::listNote($numbers)];
+    }, HomeSections::REGION_ASIDE);
+
+    // «Serviços públicos online», below it: the public services marked for the
+    // home page, each a link to its site (Finanças, Segurança Social, ...).
+    HomeSections::register('directory.public_services', 'directory', 55, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'public_services.tpl', function () {
+        $items = TableRegistry::get('Directory.DirectoryEntries')->find('published')
+            ->andWhere(['DirectoryEntries.on_home' => 1, 'DirectoryEntries.category' => 'public_services', 'DirectoryEntries.website IS NOT' => null])
+            ->limit(10)->toArray();
+
+        return $items === [] ? null : ['items' => $items];
     }, HomeSections::REGION_ASIDE);
 
 /**

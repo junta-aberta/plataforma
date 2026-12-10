@@ -8,6 +8,20 @@
     <p class="mt-8 text-m-regular text-neutral-800">Desde {Content->date value=$term->startDate()}{if $term->endDate()} até {Content->date value=$term->endDate()}{/if}.</p>
     {include file='shared/_flash.tpl'}
 
+    <section aria-labelledby="term-message" class="mt-48">
+        <div class="flex flex-wrap items-center justify-between gap-16">
+            <h2 id="term-message" class="text-xl-bold">Mensagem do presidente</h2>
+            <a href="/gestao/orgaos/mandatos/{$term->id}/mensagem" class="button button-secondary">{if $term->messageParagraphs()}Editar a mensagem{else}Escrever a mensagem{/if}</a>
+        </div>
+        {$message_paragraphs = $term->messageParagraphs()}
+        {if $message_paragraphs}
+        <p class="mt-16 text-m-regular text-neutral-800">{$message_paragraphs[0]|truncate:220:'…'|escape}</p>
+        <p class="mt-8 text-s-regular text-neutral-700">{if $term->president_message_on_home}Aparece na página inicial.{else}Aparece só na página dos órgãos da freguesia.{/if}{if !$president} Sem assinatura: falta o presidente no executivo.{/if}</p>
+        {else}
+        <p class="mt-16 text-m-regular text-neutral-800">Uma mensagem de boas-vindas, assinada pelo presidente da junta, na página dos órgãos e, se quiser, na página inicial.</p>
+        {/if}
+    </section>
+
     {foreach $orgaos as $key => $label}
     <section aria-labelledby="term-{$key}" class="mt-48">
         <div class="flex flex-wrap items-center justify-between gap-16">

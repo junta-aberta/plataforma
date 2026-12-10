@@ -8,6 +8,7 @@
 namespace Orgaos\Model\Table;
 
 use App\Core\Tenancy\TenantScopedTable;
+use Nata\ORM\Entity;
 
 /**
  * Members of the orgaos in a term: table orgao_members (domain table, scoped by
@@ -56,6 +57,20 @@ class OrgaoMembers extends TenantScopedTable {
         }
 
         return $groups;
+    }
+
+/**
+ * The president of the junta in a term: the first member of the executivo
+ * whose role starts with "Presidente", or null.
+ *
+ * @param int $termId Term.
+ * @return \Nata\ORM\Entity|null
+ */
+    public function president(int $termId): ?Entity {
+        return $this->find()
+            ->where(['OrgaoMembers.office_term_id' => $termId, 'OrgaoMembers.orgao' => 'executivo', 'OrgaoMembers.role LIKE' => 'Presidente%'])
+            ->order(['OrgaoMembers.position' => 'ASC', 'OrgaoMembers.id' => 'ASC'])
+            ->first() ?: null;
     }
 
 }

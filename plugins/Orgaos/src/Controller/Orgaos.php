@@ -52,6 +52,7 @@ class Orgaos extends App {
             'term' => $term,
             'is_current' => $term !== null && $current !== null && (int)$term->id === (int)$current->id,
             'groups' => $term === null ? [] : TableRegistry::get('Orgaos.OrgaoMembers')->byOrgao((int)$term->id),
+            'president' => $term === null ? null : TableRegistry::get('Orgaos.OrgaoMembers')->president((int)$term->id),
             'orgaos' => OrgaoMembers::ORGAOS,
             'terms' => $terms->newestFirst(),
         ]);

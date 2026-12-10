@@ -220,6 +220,48 @@ class PublicContentHttpTest extends HttpTestCase {
     }
 
 /**
+ * The agenda as a month: the events of each local day (one of several days on
+ * each of them, with the time on the first), past months too, and only
+ * months near the current one.
+ *
+ * @return void
+ */
+    public function testAgendaMonth(): void {
+        $lisbon = new DateTimeZone('Europe/Lisbon');
+        $next = (new DateTimeImmutable('first day of next month', $lisbon))->setTime(0, 0);
+        $previous = (new DateTimeImmutable('first day of previous month', $lisbon))->setTime(0, 0);
+        $utc = fn (DateTimeImmutable $local): string => $local->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        $this->_save('Events.Events', [
+            ['title' => 'Magusto', 'starts_at' => $utc($next->modify('+9 days 15:30')), 'ends_at' => $utc($next->modify('+10 days 18:00'))],
+            ['title' => 'Concerto de Natal', 'starts_at' => $utc($next->modify('+14 days 21:00'))],
+            ['title' => 'Feira antiga', 'starts_at' => $utc($previous->modify('+4 days 09:00'))],
+        ]);
+
+        $this->get(self::HOST, '/agenda?vista=mes&mes=' . $next->format('Y-m'));
+        $this->assertSame(200, $this->statusCode(), $this->body());
+        $body = $this->body();
+        $this->assertStringContainsString('<th scope="col"><abbr title="segunda-feira">Seg</abbr></th>', $body);
+        $this->assertSame(2, substr_count($body, '>Magusto</a>') + substr_count($body, '</time> Magusto</a>'), 'On both days.');
+        $this->assertSame(1, substr_count($body, '15:30</time> Magusto'), 'The time on the first day only.');
+        $this->assertStringContainsString('21:00</time> Concerto de Natal', $body);
+        $this->assertStringNotContainsString('Feira antiga', $body);
+        $this->assertStringContainsString('aria-current="page">Mês</a>', $body);
+        $this->assertStringContainsString('Voltar a este mês', $body);
+
+        $this->get(self::HOST, '/agenda?vista=mes&mes=' . $previous->format('Y-m'));
+        $this->assertStringContainsString('09:00</time> Feira antiga', $this->body(), 'A past month keeps its events.');
+
+        $this->get(self::HOST, '/agenda?vista=mes');
+        $this->assertStringContainsString('aria-current="date"', $this->body());
+        $this->assertStringNotContainsString('Voltar a este mês', $this->body());
+
+        foreach (['2000-01', '2026-13', 'abc'] as $month) {
+            $this->get(self::HOST, '/agenda?vista=mes&mes=' . $month);
+            $this->assertSame(404, $this->statusCode(), $month);
+        }
+    }
+
+/**
  * Only published pages are listed and opened.
  *
  * @return void

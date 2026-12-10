@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  */
 
+use App\Core\Home\HomeSections;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Privacy\PrivacyNotices;
 use App\Core\Search\SearchProviders;
@@ -18,6 +19,22 @@ use Nata\ORM\TableRegistry;
     PublicMenu::add('freguesia', 'orgaos', 20, 'Órgãos da freguesia', '/orgaos');
     Configure::write('Features.adminUrls.orgaos', '/gestao/orgaos');
     Configure::write('Features.adminGroups.orgaos', 'freguesia');
+
+    // Home page: the first paragraph of the president's message of the
+    // current term, when the junta chose to show it, signed by the president.
+    HomeSections::register('orgaos.message', 'orgaos', 35, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'message.tpl', function () {
+        $term = TableRegistry::get('Orgaos.OfficeTerms')->current();
+        if ($term === null || !$term->president_message_on_home || $term->messageParagraphs() === []) {
+            return null;
+        }
+        $paragraphs = $term->messageParagraphs();
+
+        return [
+            'excerpt' => $paragraphs[0],
+            'has_more' => count($paragraphs) > 1,
+            'president' => TableRegistry::get('Orgaos.OrgaoMembers')->president((int)$term->id),
+        ];
+    });
 
     // Privacy policy: the members of the orgaos published on the site.
     PrivacyNotices::register('orgaos', 'orgaos', 50, fn (): array => [

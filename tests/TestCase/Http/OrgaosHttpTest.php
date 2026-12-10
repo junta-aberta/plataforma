@@ -130,6 +130,57 @@ class OrgaosHttpTest extends HttpTestCase {
     }
 
 /**
+ * The president's message: in full on /orgaos, signed by the president, and
+ * its first paragraph on the home page only when chosen.
+ *
+ * @return void
+ */
+    public function testPresidentMessage(): void {
+        $this->post(self::HOST, '/gestao/orgaos/mandatos/novo', ['office_term__main' => ['name' => '2025–2029', 'starts_on' => '2025-10-15', 'ends_on' => '']]);
+        $term = $this->_term('2025–2029');
+        $this->post(self::HOST, '/gestao/orgaos/mandatos/' . $term->id . '/membros/novo', ['orgao_member__main' => [
+            'orgao' => 'executivo', 'name' => 'Carla Nova', 'role' => 'Presidente', 'party' => '', 'responsibilities' => '', 'position' => '1',
+        ]]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+
+        $this->get(self::HOST, '/gestao/orgaos/mandatos/' . $term->id);
+        $this->assertStringContainsString('Escrever a mensagem', $this->body());
+        $this->get(self::HOST, '/gestao/orgaos/mandatos/' . $term->id . '/mensagem');
+        $this->assertStringContainsString('Assinada por Carla Nova', $this->body());
+        $this->post(self::HOST, '/gestao/orgaos/mandatos/' . $term->id . '/mensagem', ['office_term__message' => [
+            'president_message' => "Primeiro parágrafo da mensagem.\n\nSegundo parágrafo <b>sem HTML</b>.",
+        ]]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+
+        $this->get(self::HOST, '/orgaos');
+        $this->assertStringContainsString('id="mensagem"', $this->body());
+        $this->assertStringContainsString('<p>Segundo parágrafo &lt;b&gt;sem HTML&lt;/b&gt;.</p>', $this->body());
+        $this->assertStringContainsString('<strong>Carla Nova</strong><br>Presidente da Junta de', $this->body());
+        $this->get(self::HOST, '/');
+        $this->assertStringNotContainsString('home-president-message', $this->body());
+
+        $this->post(self::HOST, '/gestao/orgaos/mandatos/' . $term->id . '/mensagem', ['office_term__message' => [
+            'president_message' => "Primeiro parágrafo da mensagem.\n\nSegundo parágrafo.",
+            'president_message_on_home' => '1',
+        ]]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->get(self::HOST, '/');
+        $this->assertStringContainsString('id="home-president-message"', $this->body());
+        $this->assertStringContainsString('Primeiro parágrafo da mensagem.', $this->body());
+        $this->assertStringNotContainsString('Segundo parágrafo.', $this->body());
+        $this->assertStringContainsString('href="/orgaos#mensagem"', $this->body());
+
+        // An empty message never stays on the home page.
+        $this->post(self::HOST, '/gestao/orgaos/mandatos/' . $term->id . '/mensagem', ['office_term__message' => [
+            'president_message' => '',
+            'president_message_on_home' => '1',
+        ]]);
+        $this->assertSame(0, (int)$this->_term('2025–2029')->president_message_on_home);
+        $this->get(self::HOST, '/');
+        $this->assertStringNotContainsString('home-president-message', $this->body());
+    }
+
+/**
  * A term of the test tenant by name.
  *
  * @param string $name Name.

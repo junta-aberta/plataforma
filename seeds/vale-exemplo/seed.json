@@ -1017,6 +1017,8 @@
             {
                 "name": "2025–2029",
                 "starts_on": "2025-10-20",
+                "president_message": "Bem-vindo ao site da Junta de Freguesia de Vale Exemplo. Queremos que aqui encontre depressa o que procura: pedir um atestado, comunicar um buraco na estrada, saber quando há feira ou a que horas está aberta a junta, sem ter de vir cá nem de telefonar.\n\nNeste mandato, a junta compromete-se a responder a todos os pedidos dentro dos prazos que publicamos e a dar conta, aqui, do que vai sendo feito: as obras, as decisões da assembleia e as contas da freguesia.\n\nContinuamos à sua espera no balcão da junta, para quem prefere tratar dos assuntos pessoalmente. E se tiver uma sugestão para melhorar a nossa freguesia, escreva-nos: todas as mensagens são lidas.",
+                "president_message_on_home": 1,
                 "members": [
                     {
                         "orgao": "executivo",
@@ -1209,6 +1211,76 @@
                 "opening_hours": "Terça a sábado, 9h00–17h00",
                 "on_home": 0,
                 "position": 9
+            },
+            {
+                "category": "business",
+                "name": "Café Central",
+                "description": "Café e pastelaria, com esplanada no largo.",
+                "phone": "200 000 260",
+                "address": "Largo da Junta, 3",
+                "opening_hours": "Todos os dias, 7h00–20h00",
+                "on_home": 0,
+                "position": 10
+            },
+            {
+                "category": "business",
+                "name": "Mercearia do Largo",
+                "description": "Produtos da terra, pão e entregas ao domicílio na freguesia.",
+                "phone": "200 000 261",
+                "address": "Largo da Feira, 8",
+                "opening_hours": "Segunda a sábado, 8h00–19h00",
+                "on_home": 0,
+                "position": 11
+            },
+            {
+                "category": "business",
+                "name": "Oficina Vale Auto",
+                "description": "Mecânica geral, pneus e inspeções.",
+                "phone": "200 000 262",
+                "address": "Rua do Rio, 55",
+                "opening_hours": "Dias úteis, 8h30–18h30",
+                "on_home": 0,
+                "position": 12
+            },
+            {
+                "category": "public_services",
+                "name": "ePortugal",
+                "description": "Os serviços públicos online num só sítio.",
+                "website": "https://eportugal.example",
+                "on_home": 1,
+                "position": 13
+            },
+            {
+                "category": "public_services",
+                "name": "Portal das Finanças",
+                "description": "IRS, IMI, faturas e certidões de dívida.",
+                "website": "https://financas.example",
+                "on_home": 1,
+                "position": 14
+            },
+            {
+                "category": "public_services",
+                "name": "Segurança Social Direta",
+                "description": "Prestações, contribuições e declarações.",
+                "website": "https://seg-social.example",
+                "on_home": 1,
+                "position": 15
+            },
+            {
+                "category": "public_services",
+                "name": "SNS 24",
+                "description": "Marcações, receitas e aconselhamento de saúde.",
+                "website": "https://sns24.example",
+                "on_home": 1,
+                "position": 16
+            },
+            {
+                "category": "public_services",
+                "name": "Emprego e formação",
+                "description": "Ofertas de emprego e cursos de formação profissional.",
+                "website": "https://emprego.example",
+                "on_home": 1,
+                "position": 17
             }
         ],
         "highlights": [
@@ -1245,6 +1317,27 @@
                 "subtitle": "Peça no Balcão digital e descarregue o documento sem sair de casa.",
                 "link_url": "/servicos?tipo=documentos",
                 "position": 3
+            },
+            {
+                "title": "Avarias na iluminação pública",
+                "label": "Ocorrências",
+                "subtitle": "Um candeeiro apagado ou a piscar? Diga-nos onde: a junta comunica a avaria e avisa quando estiver reparada.",
+                "link_url": "/ocorrencias/nova",
+                "position": 4
+            },
+            {
+                "title": "Transporte a pedido para o centro de saúde e a vila",
+                "label": "Mobilidade",
+                "subtitle": "Marque a viagem até à véspera, pelo telefone 200 000 270. Para quem não tem transporte, sem custo.",
+                "link_url": "/diretorio",
+                "position": 5
+            },
+            {
+                "title": "Recenseamento militar: jovens que fazem 18 anos este ano",
+                "label": "Avisos",
+                "subtitle": "Os editais com as datas do Dia da Defesa Nacional estão afixados na junta e publicados no site.",
+                "link_url": "/documentos",
+                "position": 6
             }
         ],
         "streets": [

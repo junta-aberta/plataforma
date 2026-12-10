@@ -38,4 +38,25 @@ class Events extends TenantScopedTable {
             ->order(['Events.starts_at' => 'ASC', 'Events.id' => 'ASC']);
     }
 
+/**
+ * Events on some day of a period (they start before its end and have not
+ * ended before its start; one without an end lasts until its start), by start.
+ * Past ones too: a month of the calendar shows what happened in it.
+ *
+ * @param \Nata\ORM\Query $query Query.
+ * @param array $options `from` and `until` (UTC, Y-m-d H:i:s; until is exclusive).
+ * @return \Nata\ORM\Query
+ */
+    public function findInPeriod(Query $query, array $options): Query {
+        return $query
+            ->where([
+                'Events.starts_at <' => (string)$options['until'],
+                'OR' => [
+                    'Events.ends_at >=' => (string)$options['from'],
+                    'AND' => ['Events.ends_at IS' => null, 'Events.starts_at >=' => (string)$options['from']],
+                ],
+            ])
+            ->order(['Events.starts_at' => 'ASC', 'Events.id' => 'ASC']);
+    }
+
 }

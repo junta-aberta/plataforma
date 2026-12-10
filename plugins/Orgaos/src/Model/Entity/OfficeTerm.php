@@ -34,6 +34,21 @@ class OfficeTerm extends Entity {
     }
 
 /**
+ * The paragraphs of the president's message (separated by a blank line), or
+ * an empty list.
+ *
+ * @return string[]
+ */
+    public function messageParagraphs(): array {
+        $text = str_replace(["\r\n", "\r"], "\n", trim((string)$this->president_message));
+        if ($text === '') {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('trim', preg_split('/\n\s*\n/', $text)), fn (string $paragraph): bool => $paragraph !== ''));
+    }
+
+/**
  * A date column as Y-m-d.
  *
  * @param mixed $value Value (string or DateTimeInterface).

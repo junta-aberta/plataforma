@@ -125,8 +125,57 @@ class Orgaos extends App {
             'term' => $term,
             'groups' => TableRegistry::get('Orgaos.OrgaoMembers')->byOrgao((int)$term->id),
             'orgaos' => OrgaoMembers::ORGAOS,
+            'president' => TableRegistry::get('Orgaos.OrgaoMembers')->president((int)$term->id),
             'flash' => $this->_takeFlash(),
         ]);
+    }
+
+/**
+ * The president's message of a term: the text and whether it appears on the
+ * home page (only one term shows it there: choosing it clears the others).
+ *
+ * @param string|null $id Term.
+ * @return \Nata\Http\Response|null
+ */
+    public function message($id = null) {
+        $term = $this->_term((int)$id);
+        $this->_title('Mensagem do presidente');
+        $form = $this->Form->get('Orgaos.OfficeTerm/Message', ['action' => '/gestao/orgaos/mandatos/' . $term->id . '/mensagem', 'data' => [
+            'president_message' => (string)$term->president_message,
+            'president_message_on_home' => (int)$term->president_message_on_home,
+        ]]);
+        $this->set(['term' => $term, 'president' => TableRegistry::get('Orgaos.OrgaoMembers')->president((int)$term->id)]);
+        if (!$form->isValid()) {
+            return null;
+        }
+        $message = trim((string)$form->data('president_message'));
+        $onHome = $message !== '' && $this->_checked($form->data('president_message_on_home'));
+        $terms = TableRegistry::get('Orgaos.OfficeTerms');
+        if ($onHome) {
+            foreach ($terms->find()->where(['OfficeTerms.president_message_on_home' => 1, 'OfficeTerms.id !=' => (int)$term->id])->toArray() as $other) {
+                $terms->save(['id' => (int)$other->id, 'president_message_on_home' => 0]);
+            }
+        }
+        $terms->save(['id' => (int)$term->id, 'president_message' => $message === '' ? null : $message, 'president_message_on_home' => (int)$onHome]);
+        $this->_putFlash('Mensagem guardada.');
+
+        return $this->_redirectTo('/gestao/orgaos/mandatos/' . $term->id);
+    }
+
+/**
+ * Whether a single checkbox came checked (a value or a list of values).
+ *
+ * @param mixed $value Submitted value.
+ * @return bool
+ */
+    private function _checked(mixed $value): bool {
+        foreach ((array)$value as $item) {
+            if ((string)$item === '1') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
 /**

@@ -75,8 +75,9 @@ class SeedTest extends DatabaseTestCase {
             $this->assertSame(2, TableRegistry::get('Documents.Documents')->find()->where(['Documents.published_at IS' => null])->count(), 'Documents still being prepared.');
             $this->assertSame(1, TableRegistry::get('Documents.Documents')->find()->where(['Documents.published_at >' => gmdate('Y-m-d H:i:s')])->count(), 'A scheduled document.');
             $this->assertSame(7, TableRegistry::get('Orgaos.OrgaoMembers')->find()->count());
+            $this->assertTrue((bool)TableRegistry::get('Orgaos.OfficeTerms')->current()->president_message_on_home, 'The message of the president on the home page.');
             $this->assertSame(3, TableRegistry::get('Requests.ContactRequests')->find()->count());
-            $this->assertSame(3, TableRegistry::get('Highlights.Highlights')->find('published')->count());
+            $this->assertSame(6, TableRegistry::get('Highlights.Highlights')->find('published')->count());
             $this->assertSame(7, TableRegistry::get('Streets.Streets')->find()->count());
             $this->assertSame(10, TableRegistry::get('Cemetery.CemeteryPlots')->find()->count());
             $this->assertSame(1, TableRegistry::get('Cemetery.CemeteryConcessions')->find('ending', ['from' => gmdate('Y-m-d'), 'until' => gmdate('Y-m-d', time() + 90 * 86400)])->count());
@@ -90,7 +91,9 @@ class SeedTest extends DatabaseTestCase {
             $this->assertSame(4, TableRegistry::get('Inventory.InventoryEvents')->find()->count());
             $this->assertSame(2, TableRegistry::get('Outages.Outages')->find('current')->count());
             $this->assertCount(1, TableRegistry::get('Pharmacies.PharmacyShifts')->onDay(BusinessDays::today()));
-            $this->assertSame(6, TableRegistry::get('Directory.DirectoryEntries')->find('published')->andWhere(['DirectoryEntries.on_home' => 1])->count());
+            $this->assertSame(6, TableRegistry::get('Directory.DirectoryEntries')->find('published')->andWhere(['DirectoryEntries.on_home' => 1, 'DirectoryEntries.category !=' => 'public_services'])->count(), 'Useful contacts.');
+            $this->assertSame(5, TableRegistry::get('Directory.DirectoryEntries')->find('published')->andWhere(['DirectoryEntries.on_home' => 1, 'DirectoryEntries.category' => 'public_services'])->count(), 'Public services online.');
+            $this->assertSame(3, TableRegistry::get('Directory.DirectoryEntries')->find('published')->andWhere(['DirectoryEntries.category' => 'business'])->count(), 'Local businesses.');
 
             // The management shows every state of the contents, whenever it is seeded.
             $newsItems = TableRegistry::get('News.NewsItems')->find()->toArray();

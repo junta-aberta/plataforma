@@ -4,6 +4,21 @@
     {if $term}
     <p class="mt-8 text-m-regular text-neutral-800">Mandato {$term->name|escape}{if !$is_current} (anterior){/if}.</p>
 
+    {if $term->messageParagraphs()}
+    <section id="mensagem" aria-labelledby="orgaos-message" class="mt-48 president-message-full">
+        <h2 id="orgaos-message" class="text-xl-bold">Mensagem do presidente</h2>
+        <figure class="president-message-body">
+            <blockquote class="president-message-text rich-text">{Content->paragraphs text=$term->president_message}</blockquote>
+            {if $president}
+            <figcaption class="president-message-signature">
+                {if $president->photo_path}<img src="/{$president->photo_path|escape}" alt="" width="64" height="76" class="president-message-photo">{/if}
+                <span><strong>{$president->name|escape}</strong><br>{$president->role|escape} da Junta de {$tenant->name|escape}</span>
+            </figcaption>
+            {/if}
+        </figure>
+    </section>
+    {/if}
+
     {foreach $orgaos as $key => $label}
     {if $groups[$key]}
     <section aria-labelledby="orgao-{$key}" class="mt-48">

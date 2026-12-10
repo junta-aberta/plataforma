@@ -22,6 +22,7 @@ use Nata\Routing\Router;
         Router::connect('/mandatos/novo', ['action' => 'addTerm']);
         Router::connect('/mandatos/:id', ['action' => 'term'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/mandatos/:id/editar', ['action' => 'editTerm'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/mandatos/:id/mensagem', ['action' => 'message'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/mandatos/:id/membros/novo', ['action' => 'addMember'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/membros/:id/editar', ['action' => 'editMember'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/membros/:id/apagar', ['action' => 'deleteMember'], ['pass' => ['id'], 'id' => '[0-9]+']);

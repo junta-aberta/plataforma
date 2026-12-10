@@ -3871,6 +3871,80 @@
     font-size: 0.9375rem;
   }
 
+  /* The side column of the home page: its sections one under the other. */
+  .home-aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-24);
+  }
+
+  /* «Serviços públicos online» (Directory): a link to each site, with its
+     description under it. */
+  .public-services-list {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+  }
+
+  .public-services-list li {
+    padding-block: 10px;
+    border-top: 1px solid var(--color-neutral-300);
+  }
+
+  .public-services-list a {
+    font-weight: 700;
+  }
+
+  .public-services-list p {
+    margin-top: 2px;
+    color: var(--color-neutral-800);
+    font-size: 0.9375rem;
+  }
+
+  /* President's message (Orgaos): the text with a rule in the freguesia's
+     colour, signed with the photo and the name. */
+  .president-message-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    margin-top: var(--spacing-8);
+  }
+
+  .president-message-text {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-left: var(--spacing-16);
+    border-left: 4px solid var(--tenant-primary-ui);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--color-neutral-900);
+  }
+
+  .president-message-full .president-message-text {
+    max-width: 70ch;
+    margin-top: var(--spacing-16);
+  }
+
+  .president-message-signature {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--color-neutral-800);
+  }
+
+  .president-message-signature strong {
+    color: var(--color-neutral-900);
+  }
+
+  .president-message-photo {
+    width: 64px;
+    height: 76px;
+    object-fit: cover;
+    border-radius: var(--radius-4, 4px);
+    flex-shrink: 0;
+  }
+
   @media (min-width: 768px) {
     .home-columns {
       flex-direction: row;
@@ -4226,6 +4300,190 @@
   .date-badge-month {
     @apply text-s-semibold;
     text-transform: uppercase;
+  }
+
+  /* Agenda: the choice between the list and the month. */
+  .agenda-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+  }
+
+  .agenda-views {
+    display: flex;
+    border: 1px solid var(--color-neutral-500);
+    border-radius: var(--radius-8);
+    overflow: hidden;
+  }
+
+  .agenda-views a {
+    @apply text-m-semibold;
+    padding: var(--spacing-8) var(--spacing-16);
+    color: var(--color-neutral-900);
+    text-decoration: none;
+  }
+
+  .agenda-views a + a {
+    border-left: 1px solid var(--color-neutral-500);
+  }
+
+  .agenda-views a[aria-current="page"] {
+    background-color: var(--color-primary);
+    color: var(--color-primary-contrast);
+  }
+
+  /* A month of the agenda. Below md, a list of the days with events (the
+     table's rows and cells as blocks, the empty days hidden); from md, a
+     Monday-to-Sunday grid. */
+  .calendar-nav {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--spacing-16);
+  }
+
+  .calendar-nav > :last-child {
+    justify-self: end;
+  }
+
+  .calendar-title::first-letter,
+  .calendar-day::first-letter {
+    text-transform: uppercase;
+  }
+
+  .calendar-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  .calendar-nav-back .icon {
+    transform: scaleX(-1);
+  }
+
+  .month-calendar {
+    width: 100%;
+    margin-top: var(--spacing-24);
+    border-collapse: collapse;
+  }
+
+  .month-calendar thead,
+  .month-calendar td:not(.has-events) {
+    display: none;
+  }
+
+  .month-calendar tbody,
+  .month-calendar tr,
+  .month-calendar td {
+    display: block;
+  }
+
+  .month-calendar td.has-events {
+    padding-block: 12px;
+    border-top: 1px solid var(--color-neutral-300);
+  }
+
+  .month-calendar.is-empty {
+    display: none;
+  }
+
+  .calendar-day {
+    @apply text-m-bold;
+  }
+
+  .calendar-today {
+    @apply text-s-semibold;
+    margin-left: var(--spacing-8);
+    padding: 0 var(--spacing-8);
+    border-radius: var(--radius-4);
+    background-color: var(--color-primary);
+    color: var(--color-primary-contrast);
+  }
+
+  .calendar-events {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 4px;
+    list-style: none;
+  }
+
+  .calendar-events time {
+    @apply text-s-semibold;
+    color: var(--color-neutral-800);
+  }
+
+  @media (min-width: 768px) {
+    .month-calendar {
+      table-layout: fixed;
+    }
+
+    .month-calendar.is-empty {
+      display: table;
+    }
+
+    .month-calendar thead {
+      display: table-header-group;
+    }
+
+    .month-calendar tbody {
+      display: table-row-group;
+    }
+
+    .month-calendar tr {
+      display: table-row;
+    }
+
+    .month-calendar td,
+    .month-calendar td:not(.has-events) {
+      display: table-cell;
+    }
+
+    .month-calendar th {
+      @apply text-s-semibold;
+      padding: var(--spacing-8);
+      color: var(--color-neutral-800);
+      text-align: left;
+    }
+
+    .month-calendar th abbr {
+      text-decoration: none;
+    }
+
+    .month-calendar td,
+    .month-calendar td.has-events {
+      height: 7rem;
+      padding: var(--spacing-8);
+      border: 1px solid var(--color-neutral-300);
+      vertical-align: top;
+    }
+
+    .month-calendar td.is-outside {
+      background-color: var(--color-neutral-100);
+    }
+
+    .month-calendar td.is-today {
+      box-shadow: inset 0 0 0 2px var(--tenant-primary-ui);
+    }
+
+    .calendar-day-weekday {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .calendar-day-outside {
+      color: var(--color-neutral-600);
+    }
+
+    .calendar-events {
+      @apply text-s-regular;
+    }
   }
 
   /* Image of a content form (management): the current image with its point
