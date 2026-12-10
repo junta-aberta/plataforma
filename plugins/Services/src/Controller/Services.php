@@ -102,6 +102,9 @@ class Services extends App {
             'askContact' => $user === null,
             'data' => $user === null ? [] : ['name' => (string)$user->name],
         ]);
+        if ($this->_trapsBot($form, 'services.request')) {
+            return $this->_redirectTo('/servicos/enviado');
+        }
         $settings = (array)Configure::read('Services');
         $this->set([
             'service' => $service,

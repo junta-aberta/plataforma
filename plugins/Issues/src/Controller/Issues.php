@@ -64,6 +64,9 @@ class Issues extends App {
         $user = $this->getAuthUser();
         $defaults = $user === null ? [] : ['reporter_name' => (string)$user->name, 'reporter_email' => (string)$user->email];
         $form = $this->Form->get('Issues.Issue/Report', ['action' => '/ocorrencias/nova', 'data' => $defaults]);
+        if ($this->_trapsBot($form, 'issues.report')) {
+            return $this->_redirectTo('/ocorrencias/enviada');
+        }
         $this->set([
             'street_suggestions' => StreetList::suggestions(),
         ]);

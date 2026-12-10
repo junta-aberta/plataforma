@@ -86,6 +86,9 @@ class Markets extends App {
         $user = $this->getAuthUser();
         $defaults = $user === null ? [] : ['name' => (string)$user->name, 'email' => (string)$user->email];
         $form = $this->Form->get('Markets.MarketApplication/Main', ['action' => '/feiras/' . $market->slug, 'data' => $defaults]);
+        if ($this->_trapsBot($form, 'markets.apply')) {
+            return $this->_redirectTo('/feiras/enviada');
+        }
         if (!$form->isValid()) {
             return null;
         }

@@ -46,6 +46,11 @@ class Outages extends App {
             'flash' => $this->_takeFlash(),
         ]);
         $form = $this->Form->get('Outages.OutageSubscription/Main', ['action' => '/cortes']);
+        if ($this->_trapsBot($form, 'outages.subscribe')) {
+            $this->_putFlash('Enviámos-lhe um email com um link. Abra-o para confirmar a inscrição nos avisos.');
+
+            return $this->_redirectTo('/cortes');
+        }
         if (!$form->isValid()) {
             return null;
         }

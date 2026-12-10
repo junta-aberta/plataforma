@@ -144,6 +144,9 @@ class HttpTestApplication extends Application {
         // The tests never call IPMA: a closed local port fails at once (the
         // weather tests put IPMA's answer in the cache).
         Configure::write('Weather.baseUrl', 'http://127.0.0.1:9');
+        // The tests post forms straight away, without the bot trap's fields:
+        // it is off, except where a test turns it on (BotProtectionHttpTest).
+        Configure::write('BotProtection.enabled', false);
         // Nor E-REDES (the suggestions of /gestao/cortes/e-redes stay empty).
         Configure::write('Outages.eredes.baseUrl', 'http://127.0.0.1:9');
         // Nor Facebook: a fake client (TestCase\Fixture\FakeFacebookClient) answers

@@ -120,6 +120,21 @@ use Nata\I18n\I18n;
     unset($cloudflareRanges);
 
 /**
+ * Bot trap of the public forms sent without an account (NataPHP's form
+ * botProtection, turned on by App::_trapsBot()): a hidden trap field, a
+ * signed minimum time and a signed id spent by the first valid submission
+ * (kept in the 'rate_limit' cache). No proof of work: it needs JavaScript,
+ * and every form works without it. A trapped submission gets the page of a
+ * real one, with nothing saved nor sent.
+ */
+    Configure::write('BotProtection', [
+        'enabled' => 'guests',
+        'minSeconds' => 3,
+        'replay' => true,
+        'label' => 'Página na internet',
+    ]);
+
+/**
  * Login: limits of failed attempts, sessions and tokens.
  */
     Configure::write('Login', [

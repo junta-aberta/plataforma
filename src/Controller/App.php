@@ -24,6 +24,8 @@ use App\Core\Theme\SiteThemes;
 use App\Core\Theme\TenantColors;
 use Nata\Controller\Controller;
 use Nata\Core\Configure;
+use Nata\Form\Form;
+use Nata\Log\Log;
 use Nata\ORM\Query;
 
 /**
@@ -356,6 +358,31 @@ class App extends Controller {
             'path' => (string)parse_url((string)$this->request->here(), PHP_URL_PATH),
             'query' => '',
         ];
+    }
+
+/**
+ * Turns on the bot trap of a public form (NataPHP's botProtection, with the
+ * options of Configure 'BotProtection': for visitors without a session, a
+ * hidden trap field, a signed minimum time and a signed id spent by the first
+ * valid submission) and says whether this submission fell into it. Call it
+ * right after Form->get(), before isValid() and before the form is shown.
+ *
+ * A trapped submission is answered as if it had worked (the page the visitor
+ * would see after sending), with nothing saved nor sent, so the bot neither
+ * retries nor studies the trap; the reason goes to the log.
+ *
+ * @param \Nata\Form\Form $form Public form.
+ * @param string $name Name of the form in the log (e.g. "requests.send").
+ * @return bool Whether the submission is a bot's.
+ */
+    protected function _trapsBot(Form $form, string $name): bool {
+        $form->botProtection((array)Configure::read('BotProtection'));
+        if (!$form->isTrapped()) {
+            return false;
+        }
+        Log::write('info', sprintf('Bot trapped (%s): %s, tenant %d, signals: %s', $name, (string)$form->trapReason(), (int)TenantContext::current()->id, implode(', ', (array)$form->botSignals()) ?: 'none'));
+
+        return true;
     }
 
 /**

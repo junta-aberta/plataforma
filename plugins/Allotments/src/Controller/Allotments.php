@@ -70,6 +70,9 @@ class Allotments extends App {
         $user = $this->getAuthUser();
         $defaults = $user === null ? [] : ['name' => (string)$user->name, 'email' => (string)$user->email];
         $form = $this->Form->get('Allotments.AllotmentApplication/Main', ['action' => '/hortas', 'data' => $defaults]);
+        if ($this->_trapsBot($form, 'allotments.apply')) {
+            return $this->_redirectTo('/hortas/enviada');
+        }
         if (!$form->isValid()) {
             return null;
         }

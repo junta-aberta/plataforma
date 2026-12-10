@@ -82,6 +82,9 @@ class Auth extends App {
     public function register() {
         $this->_title('Criar conta ou recuperar o acesso');
         $form = $this->Form->get('Auth/Register');
+        if ($this->_trapsBot($form, 'auth.register')) {
+            return $this->_redirectTo('/criar-conta/enviado');
+        }
         if (!$form->isValid()) {
             return null;
         }

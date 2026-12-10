@@ -51,6 +51,9 @@ class Requests extends App {
             $defaults += ['name' => (string)$user->name, 'email' => (string)$user->email];
         }
         $form = $this->Form->get('Requests.ContactRequest/Send', ['action' => '/contacto', 'data' => $defaults]);
+        if ($this->_trapsBot($form, 'requests.send')) {
+            return $this->_redirectTo('/contacto/enviado');
+        }
         if (!$form->isValid()) {
             return null;
         }
