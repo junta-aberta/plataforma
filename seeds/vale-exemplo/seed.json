@@ -2138,6 +2138,31 @@
                 "source_seen_at": "@-0 days 08:15"
             }
         ],
+        "gallery_albums": [
+            {
+                "title": "Espaços de lazer renovados",
+                "slug": "espacos-de-lazer-renovados",
+                "description": "O parque infantil do Largo da Feira, o jardim do Largo da Igreja e os passeios novos da Avenida Central, depois das obras deste ano.\n\nObrigado a todos pela paciência durante os trabalhos.",
+                "taken_on": "@-20 days",
+                "published": 1,
+                "photos": [
+                    {"path": "assets/parque-infantil.png", "description": "Ilustração do parque infantil novo, com escorrega, baloiço e piso vermelho."},
+                    {"path": "assets/jardim.png", "description": "Ilustração do jardim do Largo da Igreja, com canteiros floridos e bancos."},
+                    {"path": "assets/obras-rua.png", "description": "Ilustração da Avenida Central com o passeio novo e os candeeiros LED."}
+                ]
+            },
+            {
+                "title": "Passeio pelos caminhos do vale",
+                "slug": "passeio-pelos-caminhos-do-vale",
+                "description": "A caminhada de outono organizada pela junta, pelos caminhos florestais limpos este ano, até ao miradouro sobre a aldeia.",
+                "taken_on": "@-45 days",
+                "published": 1,
+                "photos": [
+                    {"path": "assets/caminho-florestal.png", "description": "Ilustração de um caminho florestal entre pinheiros, limpo de mato."},
+                    {"path": "assets/capa.jpg", "description": "Ilustração da aldeia vista do miradouro, com a igreja e as colinas ao fundo."}
+                ]
+            }
+        ],
         "pharmacies": [
             {
                 "name": "Farmácia Central de Vale Exemplo",

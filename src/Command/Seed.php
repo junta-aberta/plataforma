@@ -80,6 +80,7 @@ class Seed extends App {
         'highlights' => 'highlights',
         'giveaway_items' => 'giveaways',
         'inventory_items' => 'inventory',
+        'gallery_albums' => 'gallery',
     ];
 
 /**
@@ -106,6 +107,7 @@ class Seed extends App {
         'markets' => 'Markets.Markets',
         'allotment_gardens' => 'Allotments.AllotmentGardens',
         'giveaway_items' => 'Giveaways.GiveawayItems',
+        'gallery_albums' => 'Gallery.GalleryAlbums',
         'pharmacies' => 'Pharmacies.Pharmacies',
         'inventory_items' => 'Inventory.InventoryItems',
         'outages' => 'Outages.Outages',

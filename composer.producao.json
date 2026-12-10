@@ -38,6 +38,7 @@
             "Inventory\\": "plugins/Inventory/src/",
             "Weather\\": "plugins/Weather/src/",
             "Giveaways\\": "plugins/Giveaways/src/",
+            "Gallery\\": "plugins/Gallery/src/",
             "Allotments\\": "plugins/Allotments/src/",
             "Markets\\": "plugins/Markets/src/",
             "Cemetery\\": "plugins/Cemetery/src/",

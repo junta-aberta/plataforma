@@ -25,6 +25,15 @@ trait HasPhotosTrait {
     }
 
 /**
+ * All its photos, in order (the cover too).
+ *
+ * @return array<int, \Nata\ORM\Entity>
+ */
+    public function allPhotos(): array {
+        return Photos::of($this);
+    }
+
+/**
  * The photos other than the cover (the gallery of its page).
  *
  * @return array<int, \Nata\ORM\Entity>

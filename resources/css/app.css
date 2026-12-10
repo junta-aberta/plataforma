@@ -5243,6 +5243,104 @@
     border-top: 1px solid var(--color-neutral-200);
     border-bottom: 2px solid var(--tenant-primary-ui);
   }
+
+  /* Photo gallery (Gallery): the albums in a grid of cards, the latest album's
+     photos on the home page as square thumbnails, and the cover in the list
+     of the management. An album's photos are the gallery of the contents
+     (.photo-gallery). */
+  .gallery-albums {
+    display: grid;
+    gap: var(--spacing-24);
+    margin-top: var(--spacing-32);
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .gallery-albums {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .gallery-albums {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .gallery-album {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .gallery-album-cover {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  .gallery-album-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .gallery-album-meta {
+    color: var(--color-neutral-800);
+    font-size: 0.9375rem;
+  }
+
+  .home-gallery-photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-8);
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .home-gallery-photos {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .gallery-photo-link {
+    display: block;
+    border-radius: 4px;
+  }
+
+  .gallery-photo-thumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  .gallery-photo-link:hover .gallery-photo-thumb {
+    opacity: 0.85;
+  }
+
+  .home-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .home-gallery-album {
+    color: var(--color-neutral-800);
+  }
+
+  .home-gallery-album a {
+    font-weight: 700;
+  }
+
+  .gallery-admin-cover {
+    width: 96px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
 }
 
 /*
