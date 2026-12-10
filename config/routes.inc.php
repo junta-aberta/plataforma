@@ -60,6 +60,9 @@ use Nata\Routing\Router;
     Router::connect('/acessibilidade', ['controller' => 'legal', 'action' => 'accessibility']);
     Router::connect('/privacidade', ['controller' => 'legal', 'action' => 'privacy']);
     Router::connect('/robots.txt', ['controller' => 'legal', 'action' => 'robots']);
+    Router::connect('/manifest.webmanifest', ['controller' => 'web_app', 'action' => 'manifest']);
+    Router::connect('/sw.js', ['controller' => 'web_app', 'action' => 'serviceWorker']);
+    Router::connect('/sem-ligacao', ['controller' => 'web_app', 'action' => 'offline']);
     Router::connect('/balcao', ['controller' => 'account', 'action' => 'index']);
     Router::connect('/balcao/documentos', ['controller' => 'account', 'action' => 'documents']);
 

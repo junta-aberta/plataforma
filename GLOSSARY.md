@@ -164,7 +164,7 @@ Termos do domínio que, no código, estão em inglês. Na interface e nos URLs c
 | permissão | `permission` / `permissions` | `user_permissions`, `Permissions`. |
 | módulo (de permissões) | `module` | `user_permissions.module`. |
 | ficheiro | `file` / `files` | `Files.Files`, `FileStorage`, `FilePolicy`, URL `/ficheiros/<uuid>`. |
-| brasão | `coat of arms` | `tenants.coat_of_arms_path`, `TenantCreator::setCoatOfArms()`, `coat-of-arms.svg`. |
+| brasão | `coat of arms` | `tenants.coat_of_arms_path`, `TenantCreator::setCoatOfArms()`, `coat-of-arms.png` (do `coat-of-arms.svg`). |
 | funcionário | `staff` | Papel `staff` (`Roles::STAFF`). |
 | administrador da junta | `junta_admin` | Papel `junta_admin` (`Roles::JUNTA_ADMIN`): mantém `junta`. |
 | administrador da plataforma | `platform admin` | `platform_admins`, `PlatformAdmins`, `platform_admin_create`. |

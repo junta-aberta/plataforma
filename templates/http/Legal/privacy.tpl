@@ -38,6 +38,7 @@
 
     <h2>Cookies</h2>
     <p>O site só usa os cookies necessários para funcionar: o da sessão de quem entra no balcão digital ou na gestão, e o que protege os formulários contra envios forjados. Não usa cookies de publicidade nem de estatísticas, e não carrega recursos de outros sites (tipos de letra, scripts ou imagens).</p>
+    <p>Para o site poder ser instalado como uma aplicação no telemóvel, o browser guarda no seu dispositivo uma cópia da página «Sem ligação à internet» e do aspeto do site, que mostra quando não há ligação. Essa cópia não tem dados pessoais e pode ser apagada nas definições do browser.</p>
 
     <h2>Partilha dos dados</h2>
     <p>Os dados não são vendidos nem cedidos para fins comerciais. Só são comunicados a outras entidades quando a lei o exige ou quando é preciso para tratar o seu pedido (por exemplo, encaminhar uma ocorrência para a câmara municipal); nesse caso, é informado.</p>

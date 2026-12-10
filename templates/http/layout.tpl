@@ -60,6 +60,10 @@
         {else}
         {include file='shared/_platform_icons.tpl'}
         {/if}
+        {* The site as an installable app (App\Controller\WebApp): the manifest,
+           and the colour of the browser's bar (the band of the header). *}
+        <link rel="manifest" href="/manifest.webmanifest">
+        <meta name="theme-color" content="{$theme_color|escape}">
         <script src="/js/htmx.min.js" defer></script>
         {* The junta and its opening hours as structured data, for search
            engines (App::juntaJsonLd()). *}

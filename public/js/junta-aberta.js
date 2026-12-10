@@ -987,3 +987,21 @@
         init();
     }
 }());
+
+/*
+ * Installable app (App\Controller\WebApp): on the pages of a freguesia's site
+ * (the ones with the manifest), the service worker that shows the "no
+ * connection" page. It keeps nothing else and asks for no permission.
+ */
+(function () {
+    'use strict';
+
+    if (!('serviceWorker' in navigator) || !document.querySelector('link[rel="manifest"]')) {
+        return;
+    }
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {
+            // Without the service worker the site works as before.
+        });
+    });
+}());

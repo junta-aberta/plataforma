@@ -177,6 +177,7 @@ class App extends Controller {
             'tenant' => $tenant,
             'search_enabled' => SearchProviders::types() !== [],
             'tenant_css' => TenantColors::css($colors['variables']),
+            'theme_color' => $colors['variables']['--tenant-primary'],
             'site_theme' => SiteThemes::resolve($tenant->site_theme),
             'theme_preview' => null,
             'features' => Features::map(),
