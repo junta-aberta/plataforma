@@ -128,7 +128,7 @@ use Nata\I18n\I18n;
  * real one, with nothing saved nor sent.
  */
     Configure::write('BotProtection', [
-        'enabled' => 'guests',
+        'enabled' => true,
         'minSeconds' => 3,
         'replay' => true,
         'label' => 'Página na internet',

@@ -50,7 +50,7 @@ class BotProtectionHttpTest extends HttpTestCase {
         parent::setUp();
         $this->_tenant = $this->createTenant('robos', ['email' => 'geral@robos.example']);
         $this->setFeatures($this->_tenant, ['requests' => true]);
-        $this->configureServer(['BotProtection.enabled' => 'guests', 'BotProtection.minSeconds' => 0]);
+        $this->configureServer(['BotProtection.enabled' => true, 'BotProtection.minSeconds' => 0]);
     }
 
 /**
@@ -85,6 +85,29 @@ class BotProtectionHttpTest extends HttpTestCase {
         $this->assertStringEndsWith('/contacto/enviado', (string)$this->location());
         $this->assertSame(1, $this->_requestCount());
         $this->assertCount(1, $this->sentEmails());
+    }
+
+/**
+ * A signed-in user gets no trap: the form has no trap fields, and a
+ * submission without them is saved.
+ *
+ * @return void
+ */
+    public function testSignedInUsersAreNotTrapped(): void {
+        $this->withTenant($this->_tenant, fn () => TableRegistry::get('Auth.Users')->save([
+            'email' => 'rui@robos.example',
+            'name' => 'Rui',
+            'password_hash' => password_hash('Palavra-passe-1', PASSWORD_DEFAULT),
+            'active' => 1,
+        ]));
+        $this->get(self::HOST, '/entrar');
+        $this->post(self::HOST, '/entrar', ['auth__login' => ['email' => 'rui@robos.example', 'password' => 'Palavra-passe-1']]);
+
+        $this->get(self::HOST, '/contacto');
+        $this->assertStringNotContainsString('name="_hp"', $this->body());
+        $this->post(self::HOST, '/contacto', [self::FORM => $this->_message()]);
+        $this->assertStringEndsWith('/contacto/enviado', (string)$this->location());
+        $this->assertSame(1, $this->_requestCount());
     }
 
 /**

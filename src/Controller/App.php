@@ -362,7 +362,7 @@ class App extends Controller {
 
 /**
  * Turns on the bot trap of a public form (NataPHP's botProtection, with the
- * options of Configure 'BotProtection': for visitors without a session, a
+ * options of Configure 'BotProtection': for visitors who are not signed in, a
  * hidden trap field, a signed minimum time and a signed id spent by the first
  * valid submission) and says whether this submission fell into it. Call it
  * right after Form->get(), before isValid() and before the form is shown.
@@ -376,7 +376,8 @@ class App extends Controller {
  * @return bool Whether the submission is a bot's.
  */
     protected function _trapsBot(Form $form, string $name): bool {
-        $form->botProtection((array)Configure::read('BotProtection'));
+        // A signed-in user has already shown they are not a bot: no trap
+        $form->botProtection($this->getAuthUser() === null ? (array)Configure::read('BotProtection') : false);
         if (!$form->isTrapped()) {
             return false;
         }
