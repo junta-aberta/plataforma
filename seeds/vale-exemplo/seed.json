@@ -1438,28 +1438,40 @@
                 "label": "Serviços",
                 "subtitle": "Peça no Balcão digital e descarregue o documento sem sair de casa.",
                 "link_url": "/servicos?tipo=documentos",
-                "position": 3
+                "position": 3,
+                "photos": [
+                    {"path": "assets/atestados-online.png", "description": "Ilustração de um computador portátil com um atestado e o selo no ecrã, e a cópia impressa ao lado."}
+                ]
             },
             {
                 "title": "Avarias na iluminação pública",
                 "label": "Ocorrências",
                 "subtitle": "Um candeeiro apagado ou a piscar? Diga-nos onde: a junta comunica a avaria e avisa quando estiver reparada.",
                 "link_url": "/ocorrencias/nova",
-                "position": 4
+                "position": 4,
+                "photos": [
+                    {"path": "assets/iluminacao-avaria.png", "description": "Ilustração de uma rua à noite com candeeiros acesos e um apagado, ao lado de um cone."}
+                ]
             },
             {
                 "title": "Transporte a pedido para o centro de saúde e a vila",
                 "label": "Mobilidade",
                 "subtitle": "Marque a viagem até à véspera, pelo telefone 200 000 270. Para quem não tem transporte, sem custo.",
                 "link_url": "/diretorio",
-                "position": 5
+                "position": 5,
+                "photos": [
+                    {"path": "assets/transporte-pedido.png", "description": "Ilustração de uma carrinha de passageiros numa estrada entre colinas, junto a uma paragem."}
+                ]
             },
             {
                 "title": "Recenseamento militar: jovens que fazem 18 anos este ano",
                 "label": "Avisos",
                 "subtitle": "Os editais com as datas do Dia da Defesa Nacional estão afixados na junta e publicados no site.",
                 "link_url": "/documentos",
-                "position": 6
+                "position": 6,
+                "photos": [
+                    {"path": "assets/editais-quadro.png", "description": "Ilustração de um quadro de editais na parede, com folhas presas por pioneses."}
+                ]
             }
         ],
         "streets": [

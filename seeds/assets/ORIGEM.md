@@ -22,5 +22,9 @@ Regras:
 | `jardim-fonte.png` (1200 × 675) | Galeria da notícia «Jardim do Largo da Junta reabre…»; álbum «Espaços de lazer renovados» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
 | `caminho-ponte.png` (1200 × 675) | Galeria da notícia «Limpeza dos caminhos florestais…»; álbum «Passeio pelos caminhos do vale» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
 | `caminho-miradouro.png` (1200 × 675) | Álbum «Passeio pelos caminhos do vale» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `atestados-online.png` (1200 × 675) | Destaque «Atestados e declarações pela internet» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `iluminacao-avaria.png` (1200 × 675) | Destaque «Avarias na iluminação pública» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `transporte-pedido.png` (1200 × 675) | Destaque «Transporte a pedido…» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `editais-quadro.png` (1200 × 675) | Destaque «Recenseamento militar…» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
 
 Para voltar a gerar as ilustrações: `php seeds/assets/gerar-ilustracoes.php`.

@@ -230,6 +230,116 @@ imagefilledrectangle($image, 900, 430, 906, 560, colour($image, '#2b3338'));
 imagefilledrectangle($image, 860, 430, 950, 470, colour($image, '#1f5e4c'));
 imagepng($image, $directory . 'caminho-miradouro.png', 9);
 
+// Documents online: a laptop on a desk with a certificate and its seal on the
+// screen, and the printed copy beside it (16:9).
+$image = canvas(1200, 675, '#e3ebf2');
+imagefilledrectangle($image, 0, 500, 1200, 675, colour($image, '#b98a5e'));
+imagefilledrectangle($image, 0, 500, 1200, 512, colour($image, '#a2744b'));
+imagefilledrectangle($image, 300, 120, 840, 470, colour($image, '#2f3a44'));
+imagefilledrectangle($image, 320, 140, 820, 450, colour($image, '#f7f9fb'));
+imagefilledpolygon($image, [240, 470, 900, 470, 950, 520, 190, 520], colour($image, '#56626d'));
+imagefilledrectangle($image, 520, 486, 620, 500, colour($image, '#3c4650'));
+imagefilledrectangle($image, 380, 170, 760, 196, colour($image, '#1f5f8b'));
+for ($line = 0; $line < 6; $line++) {
+    imagefilledrectangle($image, 380, 230 + $line * 28, $line === 5 ? 600 : 760, 242 + $line * 28, colour($image, '#c3ccd4'));
+}
+imagefilledellipse($image, 720, 400, 70, 70, colour($image, '#b8362e'));
+imagefilledellipse($image, 720, 400, 44, 44, colour($image, '#d9584f'));
+imagesetthickness($image, 8);
+imageline($image, 704, 400, 716, 414, colour($image, '#ffffff'));
+imageline($image, 716, 414, 740, 386, colour($image, '#ffffff'));
+imagesetthickness($image, 1);
+imagefilledpolygon($image, [960, 380, 1100, 360, 1130, 540, 990, 560], colour($image, '#fbfaf5'));
+for ($line = 0; $line < 5; $line++) {
+    imageline($image, 985, 410 + $line * 24, 1095, 395 + $line * 24, colour($image, '#b8c0c8'));
+}
+imagefilledrectangle($image, 80, 400, 150, 500, colour($image, '#2f6f5e'));
+imagefilledellipse($image, 115, 380, 110, 90, colour($image, '#4f9a6e'));
+imagepng($image, $directory . 'atestados-online.png', 9);
+
+// Street lighting at night: a row of lamps, one of them off (16:9).
+$image = canvas(1200, 675, '#1b2540');
+foreach ([[120, 80], [340, 140], [610, 60], [880, 120], [1080, 70], [480, 170], [960, 200]] as [$x, $y]) {
+    imagefilledellipse($image, $x, $y, 6, 6, colour($image, '#e8e3d3'));
+}
+imagefilledellipse($image, 1040, 130, 90, 90, colour($image, '#f2ecd6'));
+imagefilledellipse($image, 1062, 118, 80, 80, colour($image, '#1b2540'));
+imagefilledrectangle($image, 0, 470, 1200, 520, colour($image, '#8d8a80'));
+imagefilledrectangle($image, 0, 520, 1200, 675, colour($image, '#30353c'));
+for ($x = 30; $x < 1200; $x += 200) {
+    imagefilledrectangle($image, $x, 592, $x + 110, 602, colour($image, '#d9d6cc'));
+}
+foreach ([180, 480, 780, 1080] as $number => $x) {
+    $off = $number === 2;
+    if (!$off) {
+        imagefilledpolygon($image, [$x - 10, 200, $x - 110, 520, $x + 130, 520, $x + 30, 200], colour($image, '#3a4258'));
+        imagefilledellipse($image, $x + 10, 520, 240, 40, colour($image, '#6b6a5a'));
+    }
+    imagefilledrectangle($image, $x - 6, 200, $x + 6, 500, colour($image, '#151a22'));
+    imagefilledrectangle($image, $x - 6, 196, $x + 46, 206, colour($image, '#151a22'));
+    imagefilledellipse($image, $x + 30, 214, 50, 26, colour($image, $off ? '#4a5160' : '#f6d36b'));
+}
+imagefilledpolygon($image, [770, 470, 800, 380, 830, 470], colour($image, '#e86a1f'));
+imagefilledrectangle($image, 784, 420, 816, 432, colour($image, '#f4f1ea'));
+imagepng($image, $directory . 'iluminacao-avaria.png', 9);
+
+// Transport on request: a small van on a country road between hills (16:9).
+$image = canvas(1200, 675, '#cfe3ef');
+imagefilledellipse($image, 260, 520, 900, 380, colour($image, '#9cc58a'));
+imagefilledellipse($image, 950, 540, 1000, 420, colour($image, '#86b673'));
+imagefilledrectangle($image, 0, 470, 1200, 675, colour($image, '#79a866'));
+imagefilledrectangle($image, 0, 500, 1200, 600, colour($image, '#5e6469'));
+for ($x = 20; $x < 1200; $x += 160) {
+    imagefilledrectangle($image, $x, 546, $x + 80, 554, colour($image, '#eeeae0'));
+}
+imagefilledrectangle($image, 380, 340, 820, 520, colour($image, '#f4f1ea'));
+imagefilledpolygon($image, [820, 340, 880, 340, 920, 430, 920, 520, 820, 520], colour($image, '#f4f1ea'));
+imagefilledpolygon($image, [828, 352, 872, 352, 902, 428, 828, 428], colour($image, '#9fc6dd'));
+foreach ([410, 520, 630, 740] as $x) {
+    imagefilledrectangle($image, $x, 362, $x + 80, 420, colour($image, '#9fc6dd'));
+}
+imagefilledrectangle($image, 380, 450, 920, 468, colour($image, '#1f7a6d'));
+imagefilledrectangle($image, 905, 480, 925, 496, colour($image, '#f6d36b'));
+foreach ([480, 820] as $x) {
+    imagefilledellipse($image, $x, 522, 86, 86, colour($image, '#22272c'));
+    imagefilledellipse($image, $x, 522, 36, 36, colour($image, '#9aa2a8'));
+}
+imagefilledrectangle($image, 140, 360, 150, 500, colour($image, '#4d5358'));
+imagefilledrectangle($image, 100, 320, 190, 380, colour($image, '#1f5f8b'));
+imagefilledrectangle($image, 118, 336, 172, 364, colour($image, '#f4f1ea'));
+foreach ([[1020, 360, 90], [1110, 380, 70], [60, 420, 80]] as [$x, $y, $s]) {
+    imagefilledrectangle($image, $x - 6, $y, $x + 6, $y + $s, colour($image, '#6b4a32'));
+    imagefilledellipse($image, $x, $y, $s, (int)($s * 1.3), colour($image, '#3f7a45'));
+}
+imagepng($image, $directory . 'transporte-pedido.png', 9);
+
+// Notices of the junta: a glazed notice board on a wall, with pinned sheets (16:9).
+$image = canvas(1200, 675, '#ece4d6');
+for ($y = 40; $y < 675; $y += 80) {
+    imageline($image, 0, $y, 1200, $y, colour($image, '#ddd3c2'));
+}
+imagefilledrectangle($image, 0, 600, 1200, 675, colour($image, '#a89a86'));
+imagefilledrectangle($image, 220, 90, 980, 560, colour($image, '#5b4632'));
+imagefilledrectangle($image, 244, 114, 956, 536, colour($image, '#c9a87e'));
+$sheets = [[280, 150, 470, 400], [500, 140, 690, 330], [720, 160, 910, 420], [520, 360, 700, 510], [290, 430, 470, 520]];
+foreach ($sheets as $number => [$left, $top, $right, $bottom]) {
+    imagefilledrectangle($image, $left + 6, $top + 6, $right + 6, $bottom + 6, colour($image, '#a58a64'));
+    imagefilledrectangle($image, $left, $top, $right, $bottom, colour($image, '#fbfaf5'));
+    imagefilledrectangle($image, $left + 20, $top + 24, $right - 20, $top + 40, colour($image, $number === 0 ? '#1f5f8b' : '#6d7780'));
+    for ($line = $top + 60; $line < $bottom - 20; $line += 22) {
+        imagefilledrectangle($image, $left + 20, $line, $right - 30, $line + 6, colour($image, '#c3ccd4'));
+    }
+    imagefilledellipse($image, (int)(($left + $right) / 2), $top + 8, 16, 16, colour($image, '#b8362e'));
+}
+imagefilledellipse($image, 430, 360, 50, 50, colour($image, '#b8362e'));
+imagefilledellipse($image, 430, 360, 30, 30, colour($image, '#d9584f'));
+imagesetthickness($image, 3);
+imagepolygon($image, [244, 114, 956, 114, 956, 536, 244, 536], colour($image, '#e8eef2'));
+imageline($image, 300, 114, 244, 200, colour($image, '#f4f7f9'));
+imageline($image, 380, 114, 244, 320, colour($image, '#f4f7f9'));
+imagesetthickness($image, 1);
+imagepng($image, $directory . 'editais-quadro.png', 9);
+
 echo "Ilustrações geradas em {$directory}\n";
 
 // Cover of the demonstration (style "photo"): a village of white houses with
