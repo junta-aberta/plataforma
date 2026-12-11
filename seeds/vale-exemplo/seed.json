@@ -2515,6 +2515,50 @@
                 ]
             }
         ],
+        "correspondence_entries": [
+            {
+                "direction": "in",
+                "entry_on": "@-9 days",
+                "medium": "registered",
+                "party": "Câmara Municipal de Vale Exemplo",
+                "party_reference": "Of. 412/DAG/2026",
+                "subject": "Pedido de parecer sobre a toponímia da Urbanização do Souto",
+                "summary": "A câmara pede o parecer da junta sobre os nomes propostos para as três ruas novas.",
+                "due_on": "@+1 days"
+            },
+            {
+                "direction": "in",
+                "entry_on": "@-6 days",
+                "medium": "email",
+                "party": "Associação Recreativa e Cultural de Vale Exemplo",
+                "subject": "Pedido de apoio para o arraial de São João",
+                "summary": "Pedem o empréstimo das mesas e do palco e um apoio para a iluminação.",
+                "due_on": "@-1 days"
+            },
+            {
+                "direction": "in",
+                "entry_on": "@-4 days",
+                "medium": "hand",
+                "party": "Agrupamento de Escolas de Vale Exemplo",
+                "subject": "Convite para a cerimónia de entrega de diplomas",
+                "done_on": "@-3 days"
+            },
+            {
+                "direction": "out",
+                "entry_on": "@-3 days",
+                "medium": "post",
+                "party": "Agrupamento de Escolas de Vale Exemplo",
+                "subject": "Resposta ao convite para a cerimónia de entrega de diplomas"
+            },
+            {
+                "direction": "out",
+                "entry_on": "@-1 days",
+                "medium": "registered",
+                "party": "Empresa Municipal de Águas de Vale Exemplo",
+                "party_reference": "RR 1234 5678 9 PT",
+                "subject": "Pedido de reparação da conduta na Rua do Lavadouro"
+            }
+        ],
         "appointments": [
             {
                 "subject": "Atestados e declarações",

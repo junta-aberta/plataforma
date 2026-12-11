@@ -24,6 +24,7 @@ return [
     'streets' => 'Ruas',
     'appointments' => 'Marcação de atendimento',
     'whistleblowing' => 'Canal de denúncia',
+    'correspondence' => 'Registo de correspondência',
     'requests' => 'Contacto',
     'issues' => 'Ocorrências',
     'cemetery' => 'Cemitério',

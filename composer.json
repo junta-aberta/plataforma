@@ -36,6 +36,7 @@
             "Indicators\\": "plugins/Indicators/src/",
             "Transit\\": "plugins/Transit/src/",
             "Whistleblowing\\": "plugins/Whistleblowing/src/",
+            "Correspondence\\": "plugins/Correspondence/src/",
             "Appointments\\": "plugins/Appointments/src/",
             "Outages\\": "plugins/Outages/src/",
             "Inventory\\": "plugins/Inventory/src/",
