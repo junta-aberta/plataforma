@@ -336,10 +336,11 @@ class LocalWeather {
 
 /**
  * The item of the bar «agora» (App\Core\Home\NowBar): the temperature now
- * (nearestObservation()) and nothing else (the sky and the forecast are on
- * /tempo, where it links); without an observation, today's lowest and highest.
- * With a warning in force now (the highest level first), the warning beside
- * it: «Aviso amarelo: chuva», until when.
+ * (nearestObservation()) and today's sky, from the forecast («12° pouco
+ * nublado»; the forecast is on /tempo, where it links); without an
+ * observation, today's lowest and highest. With a warning in force now (the
+ * highest level first), the warning in place of the sky, which only screen
+ * readers keep: «Aviso amarelo: chuva», until when.
  *
  * @param array $weather The weather (build()).
  * @param \DateTimeImmutable|null $now Now.
@@ -358,6 +359,7 @@ class LocalWeather {
         if ($today === null && $current === null) {
             return null;
         }
+        $sky = ($today['description'] ?? null) === null ? null : mb_strtolower(preg_replace('/^Céu /u', '', (string)$today['description']));
         $utcNow = $now->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
         $warning = null;
         foreach ($weather['warnings'] as $candidate) {
@@ -371,6 +373,8 @@ class LocalWeather {
             'icon' => $warning === null ? 'weather' : 'rain',
             'sr' => $current === null ? 'Tempo hoje: ' : 'Temperatura agora: ',
             'lead' => $current === null ? sprintf('%d° a %d°', $today['min'], $today['max']) : sprintf('%d°', (int)round((float)$current['temperature'])),
+            'text' => $warning === null ? $sky : null,
+            'sr_text' => $warning === null ? null : $sky,
             'label' => $current === null ? 'Tempo hoje' : 'Tempo agora',
             'mobile' => 'inline',
         ];

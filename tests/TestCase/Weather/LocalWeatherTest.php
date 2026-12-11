@@ -66,7 +66,7 @@ class LocalWeatherTest extends TestCase {
  * The temperature now: the nearest station with a recent measurement (one
  * without the temperature, -99, or with an old one is skipped; of the same
  * station, the latest hour), never one too far; from the freguesia's point
- * or, without it, IPMA's forecast location. The bar shows only it.
+ * or, without it, IPMA's forecast location. The bar shows it with today's sky.
  *
  * @return void
  */
@@ -88,7 +88,10 @@ class LocalWeatherTest extends TestCase {
         $item = LocalWeather::barItem($weather, $now);
         $this->assertSame('11°', $item['lead']);
         $this->assertSame('Temperatura agora: ', $item['sr']);
-        $this->assertArrayNotHasKey('text', $item);
+        $this->assertSame('pouco nublado', $item['text'] ?? $item['sr_text'], 'Today\'s sky beside it (only for screen readers with a warning).');
+        $item = LocalWeather::barItem(['warnings' => []] + $weather, $now);
+        $this->assertSame('pouco nublado', $item['text']);
+        $this->assertArrayNotHasKey('alert', $item);
 
         // Without an observation: today's lowest and highest.
         $item = LocalWeather::barItem(['current' => null] + $weather, $now);
