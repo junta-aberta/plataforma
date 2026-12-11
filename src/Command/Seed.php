@@ -117,6 +117,7 @@ class Seed extends App {
         'meetings' => 'Meetings.Meetings',
         'appointments' => 'Appointments.Appointments',
         'correspondence_entries' => 'Correspondence.CorrespondenceEntries',
+        'acao_social_households' => 'AcaoSocial.AcaoSocialHouseholds',
         'activity_entries' => 'Activity.ActivityEntries',
     ];
 
@@ -439,12 +440,17 @@ class Seed extends App {
                     $record['service_id'] = (int)$service->id;
                     unset($record['service_slug']);
                 }
-                $members = (array)($record['members'] ?? []);
+                // The members of an office term are rows of their own; in other
+                // records (the household of the acao social) a column.
+                $members = $type === 'office_terms' ? (array)($record['members'] ?? []) : [];
+                if ($type === 'office_terms') {
+                    unset($record['members']);
+                }
                 $fields = (array)($record['fields'] ?? []);
                 $inbox = isset($record['inbox']) ? (array)$record['inbox'] : null;
                 $children = (array)($record['children'] ?? []);
                 $photos = (array)($record['photos'] ?? []);
-                unset($record['members'], $record['fields'], $record['inbox'], $record['children'], $record['photos']);
+                unset($record['fields'], $record['inbox'], $record['children'], $record['photos']);
                 $saved = $table->save($record);
                 $this->_seedPhotos($saved, $photos, $baseDir, self::PHOTO_CATEGORIES[$type] ?? $type);
                 $this->_saveChildren($children, (int)$saved->id, $baseDir);

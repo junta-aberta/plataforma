@@ -25,6 +25,7 @@ return [
     'appointments' => 'Marcação de atendimento',
     'whistleblowing' => 'Canal de denúncia',
     'correspondence' => 'Registo de correspondência',
+    'acao_social' => 'Ação social',
     'requests' => 'Contacto',
     'issues' => 'Ocorrências',
     'cemetery' => 'Cemitério',

@@ -2515,6 +2515,66 @@
                 ]
             }
         ],
+        "acao_social_households": [
+            {
+                "number": 1,
+                "holder_name": "Rosa Fictícia",
+                "address": "Rua do Lavadouro, 14, Vale Exemplo",
+                "phone": "910000201",
+                "members": [
+                    {"name": "Tiago Fictício", "relationship": "filho", "birth_year": 2014},
+                    {"name": "Inês Fictícia", "relationship": "filha", "birth_year": 2018}
+                ],
+                "monthly_income": "640.00",
+                "referred_by": "Escola Básica de Vale Exemplo",
+                "situation": "Família monoparental, a mãe trabalha a tempo parcial. Combinado o cabaz mensal e o apoio ao material escolar; rever em março.",
+                "status": "open",
+                "opened_on": "@-80 days",
+                "review_on": "@+20 days",
+                "informed_on": "@-80 days",
+                "children": [
+                    {
+                        "table": "AcaoSocial.AcaoSocialSupports",
+                        "foreign_key": "household_id",
+                        "rows": [
+                            {"kind": "school", "given_on": "@-75 days", "description": "Material escolar do 1.º período", "amount": "45.00"},
+                            {"kind": "food", "given_on": "@-45 days", "description": "Cabaz mensal"},
+                            {"kind": "food", "given_on": "@-15 days", "description": "Cabaz mensal"}
+                        ]
+                    },
+                    {
+                        "table": "AcaoSocial.AcaoSocialContacts",
+                        "foreign_key": "household_id",
+                        "rows": [
+                            {"kind": "meeting", "happened_on": "@-80 days", "notes": "Primeiro atendimento, encaminhada pela escola."},
+                            {"kind": "home_visit", "happened_on": "@-60 days", "notes": "Visita domiciliária: a casa tem condições; falta aquecimento num quarto."}
+                        ]
+                    }
+                ]
+            },
+            {
+                "number": 2,
+                "holder_name": "Joaquim Exemplo",
+                "address": "Lugar da Fonte, 3, Vale Exemplo",
+                "phone": "253000201",
+                "monthly_income": "410.00",
+                "referred_by": "Centro de saúde",
+                "situation": "Vive sozinho, com uma pensão baixa e medicação crónica. Apoio na compra dos medicamentos e transporte às consultas.",
+                "status": "open",
+                "opened_on": "@-30 days",
+                "review_on": "@-2 days",
+                "children": [
+                    {
+                        "table": "AcaoSocial.AcaoSocialSupports",
+                        "foreign_key": "household_id",
+                        "rows": [
+                            {"kind": "medicines", "given_on": "@-28 days", "description": "Medicamentos do mês", "amount": "32.40"},
+                            {"kind": "transport", "given_on": "@-10 days", "description": "Transporte à consulta no hospital"}
+                        ]
+                    }
+                ]
+            }
+        ],
         "correspondence_entries": [
             {
                 "direction": "in",
@@ -2647,7 +2707,8 @@
             ],
             "permissions": [
                 "services/restricted",
-                "whistleblowing/handle"
+                "whistleblowing/handle",
+                "acao_social/edit"
             ]
         },
         {
