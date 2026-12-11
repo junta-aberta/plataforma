@@ -32,22 +32,11 @@ class ServiceTemplates {
     }
 
 /**
- * The templates offered to the juntas that the tenant has not used yet: key =>
- * its values. A template with `'offered' => false` stays in the file, with its
- * tests, but is not offered.
+ * The templates the tenant has not used yet: key => its values.
  *
  * @return array<string, array>
  */
     public static function available(): array {
-        return array_filter(self::_unused(), fn (array $template) => ($template['offered'] ?? true) !== false);
-    }
-
-/**
- * Every template the tenant has not used yet, offered or not: key => its values.
- *
- * @return array<string, array>
- */
-    private static function _unused(): array {
         $used = array_map(fn ($service) => (string)$service->template, TableRegistry::get('Services.Services')->find()
             ->where(['Services.template IS NOT' => null])->toArray());
 
@@ -57,18 +46,17 @@ class ServiceTemplates {
 /**
  * Creates the service of a template, hidden, with the fields of its form.
  *
- * @param string $key Key of a template the tenant has not used yet (offered
- *   or not: the junta only adds the offered ones, through available()).
+ * @param string $key Key of an available template.
  * @return \Nata\ORM\Entity The service.
  * @throws \LogicException An unknown or already used template.
  */
     public static function create(string $key): Entity {
-        $template = self::_unused()[$key] ?? null;
+        $template = self::available()[$key] ?? null;
         if ($template === null) {
             throw new LogicException(sprintf('Service template "%s" is unknown or already used.', $key));
         }
         $services = TableRegistry::get('Services.Services');
-        $values = array_diff_key($template, array_flip(['fields', 'note', 'offered']));
+        $values = array_diff_key($template, array_flip(['fields', 'note']));
         $slug = Slugs::unique($services, (string)$values['title']);
         if (in_array($slug, ServicesTable::RESERVED_SLUGS, true)) {
             $slug = Slugs::unique($services, $values['title'] . ' servico');

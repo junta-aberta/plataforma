@@ -13,7 +13,6 @@ use App\Core\Auth\Roles;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
-use Services\Service\ServiceTemplates;
 use TestCase\HttpTestCase;
 
 /**
@@ -192,8 +191,7 @@ class DogLicenceHttpTest extends HttpTestCase {
     }
 
 /**
- * The template is not offered (not in the list, and adding it is refused),
- * so the test makes the service directly; publishing without the values is refused;
+ * The junta adds the template; publishing without the values is refused;
  * with the values and its own exemption, the service is published.
  *
  * @return \Nata\ORM\Entity The published service.
@@ -201,10 +199,10 @@ class DogLicenceHttpTest extends HttpTestCase {
     private function _configure(): Entity {
         $this->_login('admin@licencas.example');
         $this->get(self::HOST, '/gestao/servicos/modelos');
-        $this->assertStringNotContainsString('Licença de canídeo', $this->body());
+        $this->assertStringContainsString('Licença de canídeo', $this->body());
+        $this->assertStringContainsString('Lei n.º 12/2022', $this->body());
         $this->post(self::HOST, '/gestao/servicos/modelos', ['template' => 'dog_licence']);
-        $this->assertSame(0, $this->withTenant($this->_tenant, fn () => TableRegistry::get('Services.Services')->find()->where(['Services.template' => 'dog_licence'])->count()));
-        $this->withTenant($this->_tenant, fn () => ServiceTemplates::create('dog_licence'));
+        $this->assertSame(303, $this->statusCode(), $this->body());
         $service = $this->_service();
         $this->assertSame(0, (int)$service->published);
         $this->assertFalse($service->feesComplete());
