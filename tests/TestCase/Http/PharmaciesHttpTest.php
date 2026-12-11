@@ -102,7 +102,7 @@ class PharmaciesHttpTest extends HttpTestCase {
         $this->assertStringContainsString('<a href="tel:1400">1400</a> (chamada gratuita das 19h às 9h', $this->body(), 'The Linha 1400, with what a call costs.');
         $this->assertStringContainsString('0,10 € por minuto, de qualquer rede', $this->body());
         $this->get(self::HOST, '/');
-        $this->assertStringNotContainsString('Farmácia de serviço hoje', $this->body());
+        $this->assertStringNotContainsString('Farmácia de serviço: ', $this->body(), 'No shift today: nothing in the bar «agora».');
 
         $this->get(self::HOST, '/entrar');
         $this->post(self::HOST, '/entrar', ['auth__login' => ['email' => 'staff@farmacias.example', 'password' => self::PASSWORD]]);
@@ -116,8 +116,11 @@ class PharmaciesHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Serviço permanente', $this->body());
         $this->assertStringContainsString('Escala da entidade fictícia', $this->body());
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('Farmácia de serviço hoje', $this->body());
-        $this->assertStringContainsString('Confirme por telefone antes de se deslocar.', $this->body());
+        // In the bar «agora» of every page: the name, the phone and the cost of the call.
+        $this->assertMatchesRegularExpression('#<a class="now-bar-link" href="/farmacias">.*?<span class="sr-only">Farmácia de serviço: </span>.*?<span class="now-bar-text">Farmácia do Largo</span>\s*<span class="now-bar-wide-only">· 210 000 123</span>\s*<span class="now-bar-note now-bar-wide-only">\(rede fixa nacional\)</span>#s', $this->body());
+        $this->assertStringContainsString('<span class="now-bar-panel-label">Farmácia de serviço</span>', $this->body(), 'Behind «Mais» on the phone.');
+        $this->get(self::HOST, '/farmacias');
+        $this->assertStringContainsString('Farmácia de serviço: ', $this->body(), 'On every page.');
 
         $this->get(self::HOST, '/entrar');
         $this->post(self::HOST, '/entrar', ['auth__login' => ['email' => 'staff@farmacias.example', 'password' => self::PASSWORD]]);

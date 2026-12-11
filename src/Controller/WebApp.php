@@ -114,8 +114,9 @@ class WebApp extends App {
 
 /**
  * The page shown by the service worker when a page cannot be opened for lack
- * of a connection (/sem-ligacao). The opening hours are left out: "aberto
- * agora" would be wrong on the day the copy is read.
+ * of a connection (/sem-ligacao). The opening hours and the bar «agora» are
+ * left out: "aberto agora", the weather and the next bus would be wrong on
+ * the day the copy is read.
  *
  * @return void
  */
@@ -126,7 +127,7 @@ class WebApp extends App {
 
 /**
  * The layout's variables; on the "no connection" page, without the opening
- * hours (set by App::beforeRender()).
+ * hours nor the bar «agora» (set by App::beforeRender()).
  *
  * @return mixed
  */
@@ -134,6 +135,7 @@ class WebApp extends App {
         $result = parent::beforeRender();
         if ($this->request->params['action'] === 'offline') {
             $this->set('opening_hours', ['set' => false, 'open' => false, 'short' => '', 'note' => '', 'exceptions' => [], 'summary' => []]);
+            $this->set('now_bar', null);
         }
 
         return $result;

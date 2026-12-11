@@ -122,10 +122,32 @@ class Transit extends App {
         if ((int)$stop->missing === 1) {
             $table->deleteAll(['id' => (int)$stop->id]);
         } else {
-            $table->updateAll(['selected' => 0], ['id' => (int)$stop->id]);
+            $table->updateAll(['selected' => 0, 'main' => 0], ['id' => (int)$stop->id]);
         }
         TableRegistry::get('Transit.TransitDepartures')->deleteAll(['network' => (string)$stop->network, 'stop_code' => (string)$stop->stop_code]);
         $this->_putFlash(sprintf('Paragem «%s» retirada do site.', $stop->name));
+
+        return $this->_redirectTo('/gestao/autocarros');
+    }
+
+/**
+ * Makes a chosen stop the main one (POST): its next departure goes to the bar
+ * «agora» of every page. Only one at a time.
+ *
+ * @param string|null $id Id.
+ * @return mixed
+ */
+    public function main($id = null) {
+        $stop = $this->_postedStop((int)$id);
+        if (!(int)$stop->selected) {
+            $this->_putFlash('Escolha a paragem antes de a tornar principal.');
+
+            return $this->_redirectTo('/gestao/autocarros');
+        }
+        $table = TableRegistry::get('Transit.TransitStops');
+        $table->updateAll(['main' => 0], ['main' => 1]);
+        $table->updateAll(['main' => 1], ['id' => (int)$stop->id]);
+        $this->_putFlash(sprintf('A paragem «%s» é a principal: o próximo autocarro aparece na barra do topo de todas as páginas.', $stop->name));
 
         return $this->_redirectTo('/gestao/autocarros');
     }

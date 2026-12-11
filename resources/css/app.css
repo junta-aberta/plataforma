@@ -2843,57 +2843,6 @@
     font-weight: 600;
   }
 
-  /* Open now / closed (OpeningHours::display() short), a link to the hours in
-     the footer: a line of its own below the name on small screens, beside
-     the actions from md. */
-  .site-header-row:has(.header-hours) {
-    flex-wrap: wrap;
-  }
-
-  .header-hours {
-    order: 3;
-    flex-basis: 100%;
-    display: flex;
-    align-items: baseline;
-    gap: var(--spacing-8);
-    margin-top: calc(var(--spacing-8) * -1);
-    color: inherit;
-    font-size: var(--text-s-regular);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .header-hours:hover {
-    text-decoration: underline;
-  }
-
-  .header-hours::before {
-    content: "";
-    flex: none;
-    width: 0.625rem;
-    height: 0.625rem;
-    border-radius: 9999px;
-    background-color: var(--color-neutral-500);
-  }
-
-  .header-hours.is-open::before {
-    background-color: var(--color-success-700);
-  }
-
-  @media (min-width: 768px) {
-    .site-header-row:has(.header-hours) {
-      flex-wrap: nowrap;
-    }
-
-    .header-hours {
-      order: 0;
-      flex-basis: auto;
-      margin-top: 0;
-      margin-left: auto;
-      font-size: inherit;
-    }
-  }
-
   /* "Entrar" / "Balcão digital": outlined; on small screens the icon above a
      short label, beside "Menu". */
   .header-account {
@@ -2972,6 +2921,323 @@
     height: 6px;
     background-color: var(--color-primary);
     border-bottom: 3px solid var(--color-secondary-ui);
+  }
+
+  /* The bar «agora» (shared/_now_bar.tpl, App\Core\Home\NowBar): right after
+     the menu, on every public page. One line on the computer; on the phone
+     the junta and the `inline` items, «Mais» with a panel over the content
+     and the weather warning on a second line. Nothing moves by itself. */
+  .now-bar {
+    position: relative;
+    z-index: 20;
+    background-color: var(--color-white);
+    border-bottom: 1px solid var(--color-neutral-300);
+    color: var(--color-neutral-900);
+  }
+
+  .now-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .now-bar-list {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    list-style: none;
+  }
+
+  .now-bar-list > li {
+    display: flex;
+  }
+
+  .now-bar-list > li + li {
+    border-left: 1px solid var(--color-neutral-200);
+  }
+
+  .now-bar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-height: 44px;
+    padding: 2px 12px;
+    color: var(--color-neutral-900);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .now-bar-link:hover {
+    color: var(--color-neutral-900);
+  }
+
+  .now-bar-link:hover .now-bar-text {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .now-bar-link .icon {
+    flex: none;
+    color: var(--color-neutral-800);
+  }
+
+  .now-bar-junta .now-bar-link {
+    padding-left: 0;
+  }
+
+  .now-bar-chevron {
+    color: var(--color-primary-text);
+    font-weight: 700;
+  }
+
+  .now-bar-note {
+    color: var(--color-neutral-800);
+    font-size: var(--text-s-regular);
+  }
+
+  .now-bar-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background-color: var(--color-neutral-700);
+  }
+
+  .now-bar-dot.is-open {
+    background-color: var(--color-success-700);
+  }
+
+  .now-bar-dot.is-closed_today {
+    background-color: var(--color-danger-700);
+  }
+
+  /* IPMA's warning colours, each with its own text and border (contrast
+     4.5:1 and more on the badge). */
+  .now-bar-alert {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 1px var(--spacing-8);
+    border: 1px solid;
+    border-radius: 4px;
+    font-size: var(--text-s-regular);
+    font-weight: 700;
+  }
+
+  .now-bar-alert .icon {
+    color: currentColor;
+  }
+
+  .now-bar-alert.is-yellow {
+    background-color: #ffe14d;
+    border-color: #a88a00;
+    color: #1d2528;
+  }
+
+  .now-bar-alert.is-orange {
+    background-color: #ff9933;
+    border-color: #b85c00;
+    color: #1d2528;
+  }
+
+  .now-bar-alert.is-red {
+    background-color: #b3171b;
+    border-color: #7d0f12;
+    color: #ffffff;
+  }
+
+  .now-bar-more {
+    display: none;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 2px solid var(--color-primary-ui);
+    border-radius: 6px;
+    background-color: var(--color-white);
+    color: var(--color-primary-text);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .now-bar-more[aria-expanded="true"] {
+    background-color: var(--color-primary-subtle);
+  }
+
+  .now-bar-more[aria-expanded="true"] .icon {
+    transform: rotate(180deg);
+  }
+
+  .now-bar-alert-line,
+  .now-bar-panel,
+  .now-bar-narrow {
+    display: none;
+  }
+
+  .now-bar-panel ul {
+    list-style: none;
+  }
+
+  .now-bar-panel li + li {
+    border-top: 1px solid var(--color-neutral-200);
+  }
+
+  .now-bar-panel-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: var(--spacing-8) var(--spacing-16);
+    color: var(--color-neutral-900);
+    text-decoration: none;
+  }
+
+  .now-bar-panel-link:hover {
+    color: var(--color-neutral-900);
+  }
+
+  .now-bar-panel-link:hover .now-bar-panel-value {
+    text-decoration: underline;
+  }
+
+  .now-bar-panel-link .icon {
+    flex: none;
+    color: var(--color-neutral-800);
+  }
+
+  .now-bar-panel-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+
+  .now-bar-panel-label {
+    color: var(--color-neutral-800);
+    font-size: var(--text-s-regular);
+  }
+
+  /* Phone and tablet (below xl: the four items do not fit beside each other):
+     the junta takes the free width (and may wrap); the `more` items go behind
+     «Mais»; the text of the `inline` items stays for screen readers. */
+  @media (max-width: 1279.98px) {
+    .now-bar-list > li.now-bar-junta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .now-bar-junta .now-bar-link {
+      white-space: normal;
+    }
+
+    .now-bar-junta .now-bar-chevron,
+    .now-bar-wide,
+    .now-bar-alert-inline,
+    .now-bar-item.is-more {
+      display: none;
+    }
+
+    .now-bar-narrow {
+      display: inline;
+    }
+
+    .now-bar-wide-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .now-bar-item .now-bar-link {
+      padding-inline: var(--spacing-8);
+    }
+
+    .js .now-bar-more {
+      display: inline-flex;
+    }
+
+    .now-bar-alert-line {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-8);
+      min-height: 44px;
+      padding: 4px var(--spacing-16);
+      border-top: 1px solid var(--color-neutral-200);
+      color: var(--color-neutral-900);
+      font-size: 0.9375rem;
+      text-decoration: none;
+    }
+
+    .now-bar-alert-line .now-bar-chevron {
+      margin-left: auto;
+    }
+
+    /* Without JavaScript the panel is a block under the bar; with it, it opens
+       over the content, without pushing the page and without animation. */
+    .now-bar-panel {
+      display: block;
+      border-top: 1px solid var(--color-neutral-200);
+    }
+
+    .js .now-bar:not(.is-open) .now-bar-panel {
+      display: none;
+    }
+
+    .js .now-bar.is-open .now-bar-panel {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      display: block;
+      background-color: var(--color-white);
+      border-bottom: 3px solid var(--color-primary-ui);
+      box-shadow: 0 10px 18px rgb(29 37 40 / 0.22);
+    }
+  }
+
+  /* Computer: always one line. The junta and the weather keep their width;
+     the pharmacy's name and the bus's destination give way, with an
+     ellipsis (the link keeps the whole text); the number, its note and the
+     minutes stay whole. */
+  @media (min-width: 1280px) {
+    .now-bar-list > li {
+      flex: none;
+      min-width: 0;
+    }
+
+    .now-bar-list > li.is-more {
+      flex: 0 1 auto;
+    }
+
+    .now-bar-link {
+      max-width: 100%;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .now-bar-link > * {
+      flex: none;
+    }
+
+    /* The whole item is the link: the chevrons would only take the names'
+       room. */
+    .now-bar-list .now-bar-chevron {
+      display: none;
+    }
+
+    .now-bar-item.is-more .now-bar-text {
+      flex: 0 1 auto;
+      min-width: 6em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 
   /* Main menu: groups by subject on the tenant colour. A group with several
@@ -5154,19 +5420,8 @@
   .site-theme-colour .site-brand:hover,
   .site-theme-colour .site-brand-concelho,
   .site-theme-colour .site-header-link,
-  .site-theme-colour .site-header-link:hover,
-  .site-theme-colour .header-hours {
+  .site-theme-colour .site-header-link:hover {
     color: var(--color-primary-contrast);
-  }
-
-  /* On the primary colour, the dot takes the text colour (open is said in words). */
-  .site-theme-colour .header-hours::before {
-    background-color: transparent;
-    border: 2px solid var(--color-primary-contrast);
-  }
-
-  .site-theme-colour .header-hours.is-open::before {
-    background-color: var(--color-primary-contrast);
   }
 
   .site-theme-colour .header-account,

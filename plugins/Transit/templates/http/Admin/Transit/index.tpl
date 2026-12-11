@@ -47,22 +47,30 @@
     <section aria-labelledby="transit-chosen" class="mt-32">
         <h2 id="transit-chosen" class="text-xl-bold">Paragens no site ({$chosen_count} de {$max_stops})</h2>
         {if $chosen}
+        <p class="mt-8 max-w-prose text-m-regular">A paragem principal tem o próximo autocarro na barra do topo de todas as páginas. Sem nenhuma marcada, a barra mostra a próxima partida de todas as paragens.</p>
         <div class="mt-16 overflow-x-auto">
             <table class="admin-table">
                 <thead><tr><th scope="col">Paragem</th><th scope="col">Rede</th><th scope="col">Código</th><th scope="col">Linhas</th><th scope="col">Mapa</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
                 <tbody>
                     {foreach $chosen as $stop}
                     <tr>
-                        <td>{$stop->name|escape}{if $stop->missing}<br><span class="text-s-regular">Já não está na rede: retire-a.</span>{/if}</td>
+                        <td>{$stop->name|escape}{if $stop->main} <span class="status-badge">Principal</span>{/if}{if $stop->missing}<br><span class="text-s-regular">Já não está na rede: retire-a.</span>{/if}</td>
                         <td>{$network_labels[$stop->network]|default:$stop->network|escape}{if $stop->mode === 'rail'}<br><span class="text-s-regular">Estação de comboios</span>{/if}</td>
                         <td>{$stop->stop_code|escape}</td>
                         <td>{$stop->routes|default:'—'|escape}</td>
                         <td>{if $stop->latitude !== null}<a href="https://www.openstreetmap.org/?mlat={$stop->latitude|escape:'url'}&amp;mlon={$stop->longitude|escape:'url'}#map=18/{$stop->latitude|escape:'url'}/{$stop->longitude|escape:'url'}" target="_blank" rel="noopener">Ver no mapa<span class="sr-only"> {$stop->name|escape} (abre noutro separador)</span></a>{/if}</td>
-                        <td>
+                        <td><div class="flex flex-wrap gap-16">
+                            {if !$stop->main && !$stop->missing}
+                            <form method="post" action="/gestao/autocarros/paragens/{$stop->id}/principal">
+                                <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
+                                <button type="submit" class="admin-link-button">Tornar principal<span class="sr-only"> {$stop->name|escape}</span></button>
+                            </form>
+                            {/if}
                             <form method="post" action="/gestao/autocarros/paragens/{$stop->id}/retirar">
                                 <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
                                 <button type="submit" class="admin-link-button">Retirar<span class="sr-only"> {$stop->name|escape}</span></button>
                             </form>
+                            </div>
                         </td>
                     </tr>
                     {/foreach}

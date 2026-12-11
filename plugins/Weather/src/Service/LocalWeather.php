@@ -268,4 +268,91 @@ class LocalWeather {
         }
     }
 
+/**
+ * The item of the bar «agora» (App\Core\Home\NowBar): today's lowest and
+ * highest temperatures and the sky (IPMA gives a forecast per day, not the
+ * temperature now) or, with a warning in force now (the highest level first),
+ * the warning in place of the sky: «Aviso amarelo: chuva», until when.
+ *
+ * @param array $weather The weather (build()).
+ * @param \DateTimeImmutable|null $now Now.
+ * @return array|null Null without a forecast for today.
+ */
+    public static function barItem(array $weather, ?DateTimeImmutable $now = null): ?array {
+        $lisbon = new DateTimeZone('Europe/Lisbon');
+        $now = ($now ?? new DateTimeImmutable('now'))->setTimezone($lisbon);
+        $today = null;
+        foreach ($weather['forecast'] as $day) {
+            if ($day['date'] === $now->format('Y-m-d')) {
+                $today = $day;
+            }
+        }
+        if ($today === null) {
+            return null;
+        }
+        $sky = $today['description'] === null ? null : mb_strtolower(preg_replace('/^Céu /u', '', (string)$today['description']));
+        $utcNow = $now->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        $warning = null;
+        foreach ($weather['warnings'] as $candidate) {
+            if ((string)$candidate['starts_at'] <= $utcNow && (string)$candidate['ends_at'] > $utcNow) {
+                $warning = $candidate;
+                break;
+            }
+        }
+        $item = [
+            'url' => '/tempo',
+            'icon' => $warning === null ? 'weather' : 'rain',
+            'sr' => 'Tempo hoje: ',
+            'lead' => sprintf('%d° a %d°', $today['min'], $today['max']),
+            'text' => $warning === null ? $sky : null,
+            'sr_text' => $warning === null ? null : $sky,
+            'label' => 'Tempo hoje',
+            'mobile' => 'inline',
+        ];
+        if ($warning !== null) {
+            $item['alert'] = [
+                'level' => $warning['level'],
+                'label' => sprintf('Aviso %s: %s', mb_strtolower($warning['label']), self::phenomenon((string)$warning['type'])),
+                'until' => self::until((string)$warning['ends_at'], $now),
+            ];
+        }
+
+        return $item;
+    }
+
+/**
+ * A phenomenon of IPMA's warnings in a sentence: «chuva», «vento», «nevoeiro».
+ *
+ * @param string $type awarenessTypeName («Precipitação», «Vento», …).
+ * @return string
+ */
+    public static function phenomenon(string $type): string {
+        $type = trim($type);
+
+        return $type === 'Precipitação' ? 'chuva' : mb_strtolower($type);
+    }
+
+/**
+ * Until when, in a sentence: «até às 18h00», «até amanhã às 6h00», «até
+ * sábado às 12h00».
+ *
+ * @param string $end End (UTC, "Y-m-d H:i:s").
+ * @param \DateTimeImmutable $now Now (Lisbon).
+ * @return string
+ */
+    public static function until(string $end, DateTimeImmutable $now): string {
+        $local = (new DateTimeImmutable($end, new DateTimeZone('UTC')))->setTimezone($now->getTimezone());
+        $time = $local->format('G\hi');
+        $days = (int)$now->setTime(0, 0)->diff($local->setTime(0, 0))->format('%r%a');
+        if ($days <= 0) {
+            return 'até às ' . $time;
+        }
+        if ($days === 1) {
+            return 'até amanhã às ' . $time;
+        }
+        $weekdays = [1 => 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo'];
+
+        return 'até ' . $weekdays[(int)$local->format('N')] . ' às ' . $time;
+    }
+
 }

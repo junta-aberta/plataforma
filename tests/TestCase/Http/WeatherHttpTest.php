@@ -76,9 +76,12 @@ class WeatherHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Dados meteorológicos de Concelho Real.', $this->body());
 
         $this->get('tempo.localhost', '/');
-        $this->assertStringContainsString('Aviso laranja do IPMA', $this->body());
-        $this->assertStringContainsString('Vento', $this->body());
-        $this->assertStringContainsString('Dados meteorológicos de Concelho Real.', $this->body());
+        // The bar «agora» of every page: today's temperatures and, with a
+        // warning in force now, the warning in place of the sky.
+        $this->assertMatchesRegularExpression('#<a class="now-bar-link" href="/tempo">.*?<span class="sr-only">Tempo hoje: </span>\s*<strong>9° a 17°</strong>\s*<span class="sr-only">chuva. </span>.*?<span class="now-bar-alert is-orange now-bar-alert-inline">.*?Aviso laranja: vento#s', $this->body());
+        $this->assertMatchesRegularExpression('#<a class="now-bar-alert-line" href="/tempo">.*?Aviso laranja: vento</span></span>\s*<span>até às 23h00</span>#s', $this->body(), 'The second line of the phone.');
+        $this->get('tempo.localhost', '/pesquisa');
+        $this->assertStringContainsString('Aviso laranja: vento', $this->body(), 'On every page.');
     }
 
 /**

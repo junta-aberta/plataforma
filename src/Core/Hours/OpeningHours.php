@@ -271,6 +271,41 @@ class OpeningHours {
     }
 
 /**
+ * The state of the junta now, for the bar «agora» of every page: `open`
+ * («Junta aberta · fecha às 12h30»), `closed` («Junta fechada · reabre às
+ * 14h00», «abre amanhã às 9h00») or `closed_today` (no hours today: a
+ * weekend, a holiday or a closure; «Junta encerrada hoje · reabre segunda-feira
+ * às 9h00»). Holidays and special days count (day()). Null without hours.
+ *
+ * @param \DateTimeImmutable|null $now Now.
+ * @return array{state: string, word: string, detail: string}|null
+ */
+    public function now(?DateTimeImmutable $now = null): ?array {
+        if (!$this->isSet()) {
+            return null;
+        }
+        $now = ($now ?? new DateTimeImmutable())->setTimezone(self::zone());
+        $status = $this->status($now);
+        if ($status['open']) {
+            return ['state' => 'open', 'word' => 'aberta', 'detail' => 'fecha às ' . self::formatTime((string)$status['until'])];
+        }
+        $next = $status['next'];
+        if ($status['today']['ranges'] === []) {
+            return ['state' => 'closed_today', 'word' => 'encerrada hoje', 'detail' => $next === null ? '' : 'reabre ' . $next['when'] . ' às ' . self::formatTime($next['time'])];
+        }
+        if ($next === null) {
+            return ['state' => 'closed', 'word' => 'fechada', 'detail' => ''];
+        }
+        if ($next['date'] === $now->format('Y-m-d')) {
+            $openedToday = $now->format('H:i') > (string)$status['today']['ranges'][0][0];
+
+            return ['state' => 'closed', 'word' => 'fechada', 'detail' => ($openedToday ? 'reabre' : 'abre') . ' às ' . self::formatTime($next['time'])];
+        }
+
+        return ['state' => 'closed', 'word' => 'fechada', 'detail' => 'abre ' . $next['when'] . ' às ' . self::formatTime($next['time'])];
+    }
+
+/**
  * What the public pages show (shared/_opening_hours.tpl): whether it is open
  * now, the week, the note and the days ahead whose hours are not the week's
  * (in date order, so today's, marked `today`, comes first).

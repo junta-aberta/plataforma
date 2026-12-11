@@ -1161,3 +1161,50 @@
         init();
     }
 }());
+
+/*
+ * The bar «agora» on the phone (shared/_now_bar.tpl): «Mais» opens the panel
+ * with the pharmacy and the bus over the content (class is-open on the bar,
+ * aria-expanded on the button). The button, Escape and a tap outside the bar
+ * close it; Escape and the button give the focus back to the button. Without
+ * JavaScript the panel is a block under the bar and the button is hidden.
+ */
+(function () {
+    'use strict';
+
+    function init() {
+        var bar = document.querySelector('[data-now-bar]');
+        var button = bar && bar.querySelector('[data-now-bar-toggle]');
+        if (!button) {
+            return;
+        }
+
+        function setOpen(open, focusButton) {
+            bar.classList.toggle('is-open', open);
+            button.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (!open && focusButton) {
+                button.focus();
+            }
+        }
+
+        button.addEventListener('click', function () {
+            setOpen(button.getAttribute('aria-expanded') !== 'true', false);
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && bar.classList.contains('is-open')) {
+                setOpen(false, true);
+            }
+        });
+        document.addEventListener('click', function (event) {
+            if (bar.classList.contains('is-open') && !bar.contains(event.target)) {
+                setOpen(false, false);
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+}());

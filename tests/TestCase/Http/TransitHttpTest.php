@@ -157,12 +157,65 @@ class TransitHttpTest extends HttpTestCase {
 
         if ($today > 0) {
             $this->get(self::HOST, '/');
-            $this->assertStringContainsString('Próximos autocarros', $this->body());
-            $this->assertStringContainsString('href="/autocarros"', $this->body());
+            // In the bar «agora» of every page: the next departure, in minutes.
+            $this->assertStringContainsString('<span class="sr-only">Próximo autocarro na paragem Largo da Igreja: </span>', $this->body());
+            $this->assertMatchesRegularExpression('#<a class="now-bar-link" href="/autocarros">.*?<strong>10</strong>\s*<span class="now-bar-text">Centro</span>\s*<span class="now-bar-wide-only">· (29|30) min</span>#s', $this->body());
         }
 
         $summary = $this->withTenant($this->_tenant, fn () => TransitImport::run());
         $this->assertSame('3 paragens, 3 partidas', $summary, 'The daily job: today\'s two and tomorrow\'s.');
+    }
+
+/**
+ * The main stop: without one, the bar «agora» shows the next departure of all
+ * the chosen stops; marked, the main stop's (S2 leaves 2 minutes after S1);
+ * only one at a time, and a stop taken out of the site stops being the main.
+ *
+ * @return void
+ */
+    public function testMainStop(): void {
+        $this->_chooseFirstStop();
+        $this->withTenant($this->_tenant, function (): void {
+            TableRegistry::get('Transit.TransitStops')->updateAll(['selected' => 1], ['stop_code' => 'S2']);
+            TransitImport::run();
+        });
+        if ($this->_todayCount() === 0) {
+            $this->markTestSkipped('Near midnight: nothing leaves today.');
+        }
+        $stops = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Transit.TransitStops')->find()->andWhere(['TransitStops.stop_code IN' => ['S1', 'S2']])->toArray());
+        $ids = [];
+        foreach ($stops as $stop) {
+            $ids[(string)$stop->stop_code] = (int)$stop->id;
+        }
+        // S2 leaves at 31 or 32 minutes: still in minutes, not the time.
+        $this->configureServer(['Transit.relativeMinutes' => 60]);
+        $bar = '#<a class="now-bar-link" href="/autocarros">.*?<span class="now-bar-wide-only">· (\d+) min</span>#s';
+
+        $this->get(self::HOST, '/');
+        $this->assertMatchesRegularExpression($bar, $this->body());
+        preg_match($bar, $this->body(), $match);
+        $this->assertContains((int)$match[1], [29, 30], 'Without a main stop: the soonest, at S1.');
+
+        $this->_login(self::HOST);
+        $this->get(self::HOST, '/gestao/autocarros');
+        $this->assertSame(2, substr_count($this->body(), 'Tornar principal'));
+        $this->post(self::HOST, '/gestao/autocarros/paragens/' . $ids['S2'] . '/principal');
+        $this->assertSame(303, $this->statusCode());
+        $this->get(self::HOST, '/gestao/autocarros');
+        $this->assertStringContainsString('<span class="status-badge">Principal</span>', $this->body());
+        $this->assertSame(1, substr_count($this->body(), 'Tornar principal'));
+
+        $this->get(self::HOST, '/');
+        preg_match($bar, $this->body(), $match);
+        $this->assertContains((int)$match[1], [31, 32], 'The main stop, S2.');
+
+        // Only one at a time.
+        $this->post(self::HOST, '/gestao/autocarros/paragens/' . $ids['S1'] . '/principal');
+        $this->assertSame(['S1'], $this->withTenant($this->_tenant, fn () => array_map(fn ($stop) => (string)$stop->stop_code, TableRegistry::get('Transit.TransitStops')->find()->andWhere(['TransitStops.main' => 1])->toArray())));
+
+        // Taken out of the site, it is no longer the main stop.
+        $this->post(self::HOST, '/gestao/autocarros/paragens/' . $ids['S1'] . '/retirar');
+        $this->assertSame(0, $this->withTenant($this->_tenant, fn () => TableRegistry::get('Transit.TransitStops')->find()->andWhere(['TransitStops.main' => 1])->count()));
     }
 
 /**
