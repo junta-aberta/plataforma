@@ -22,6 +22,7 @@ return [
     'services' => 'Serviços',
     'directory' => 'Diretório',
     'streets' => 'Ruas',
+    'appointments' => 'Marcação de atendimento',
     'requests' => 'Contacto',
     'issues' => 'Ocorrências',
     'cemetery' => 'Cemitério',

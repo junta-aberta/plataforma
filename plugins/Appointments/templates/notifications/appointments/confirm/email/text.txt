@@ -1,0 +1,5 @@
+Pediu atendimento na junta: {{ subject }}, {{ when }}.
+
+Para a marcação ficar feita, confirme no link abaixo. A hora fica guardada durante {{ minutes }} minutos; depois disso, só se continuar livre.
+
+Se não fez este pedido, ignore este email.

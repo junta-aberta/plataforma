@@ -55,7 +55,7 @@ use Throwable;
  * the documents of the services) and `content` (type => records; a record's `user_email` becomes
  * the `user_id` of that account; a record's `file` {path, category}, relative to
  * the seed's folder, is stored as a private file and becomes its `file_id`; a `public_file`
- * {path, category, column} is stored as a public file, its path in `column`; an issue or a contact message without `token_hash` gets a random one; an office term's `members`
+ * {path, category, column} is stored as a public file, its path in `column`; an issue, a contact message or an appointment without `token_hash` gets a random one; an office term's `members`
  * are the members of its orgaos; a record's `children` are rows of other
  * tables that point at it (_saveChildren()); a service's `fields` are the questions of its
  * form; a service request's `service_slug` becomes its `service_id`; a news item's `category_slug` becomes its
@@ -114,6 +114,7 @@ class Seed extends App {
         'inventory_items' => 'Inventory.InventoryItems',
         'outages' => 'Outages.Outages',
         'meetings' => 'Meetings.Meetings',
+        'appointments' => 'Appointments.Appointments',
         'activity_entries' => 'Activity.ActivityEntries',
     ];
 
@@ -405,7 +406,7 @@ class Seed extends App {
                     $record[$column] = (string)FileStorage::storePublic($path, basename($path), (string)$record['public_file']['category'])->path;
                     unset($record['public_file']);
                 }
-                if (in_array($type, ['issues', 'contact_requests'], true) && !isset($record['token_hash'])) {
+                if (in_array($type, ['issues', 'contact_requests', 'appointments'], true) && !isset($record['token_hash'])) {
                     $record['token_hash'] = hash('sha256', random_bytes(32));
                 }
                 if (isset($record['author_email'])) {

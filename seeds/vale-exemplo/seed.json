@@ -2515,6 +2515,39 @@
                 ]
             }
         ],
+        "appointments": [
+            {
+                "subject": "Atestados e declarações",
+                "starts_at": "@+1 weekdays 10:00",
+                "ends_at": "@+1 weekdays 10:15",
+                "name": "Rosa Fictícia",
+                "email": "rosa.ficticia@exemplo.example",
+                "phone": "910000101",
+                "status": "booked",
+                "confirmed_at": "@-3 days 18:20"
+            },
+            {
+                "subject": "Recenseamento eleitoral",
+                "starts_at": "@+1 weekdays 11:30",
+                "ends_at": "@+1 weekdays 11:45",
+                "name": "Joaquim Exemplo",
+                "phone": "253000101",
+                "notes": "Marcado ao balcão.",
+                "status": "booked",
+                "confirmed_at": "@-1 days 15:00"
+            },
+            {
+                "subject": "Outros assuntos",
+                "starts_at": "@+3 weekdays 15:00",
+                "ends_at": "@+3 weekdays 15:15",
+                "name": "Ana Fictícia",
+                "email": "ana.fregues@exemplo.example",
+                "user_email": "ana.fregues@exemplo.example",
+                "notes": "Pedido de licença para ocupação da via pública.",
+                "status": "booked",
+                "confirmed_at": "@-2 days 09:40"
+            }
+        ],
         "pharmacies": [
             {
                 "name": "Farmácia Central de Vale Exemplo",

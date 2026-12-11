@@ -4933,6 +4933,33 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  /* The free times of a day (/marcar): side by side, as many as fit. */
+  .appointment-times .field-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+    gap: var(--spacing-8) var(--spacing-16);
+  }
+
+  /* The days with free times (/marcar): links in a row that wraps. */
+  .appointment-days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+  }
+
+  .appointment-days a {
+    display: block;
+    padding: var(--spacing-8) 12px;
+    border: 2px solid var(--color-neutral-200);
+    border-radius: var(--radius-8);
+    text-decoration: none;
+  }
+
+  .appointment-days a[aria-current="date"] {
+    border-color: var(--color-primary-ui);
+    font-weight: 700;
+  }
+
   .field-choices input[type="radio"] {
     width: 20px;
     height: 20px;
