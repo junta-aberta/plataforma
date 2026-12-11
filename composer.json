@@ -39,6 +39,7 @@
             "Correspondence\\": "plugins/Correspondence/src/",
             "AcaoSocial\\": "plugins/AcaoSocial/src/",
             "Recruitment\\": "plugins/Recruitment/src/",
+            "Places\\": "plugins/Places/src/",
             "Appointments\\": "plugins/Appointments/src/",
             "Outages\\": "plugins/Outages/src/",
             "Inventory\\": "plugins/Inventory/src/",

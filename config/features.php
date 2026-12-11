@@ -27,6 +27,7 @@ return [
     'correspondence' => 'Registo de correspondência',
     'acao_social' => 'Ação social',
     'recruitment' => 'Recrutamento',
+    'places' => 'Locais de interesse',
     'requests' => 'Contacto',
     'issues' => 'Ocorrências',
     'cemetery' => 'Cemitério',

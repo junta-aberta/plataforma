@@ -26,5 +26,7 @@ Regras:
 | `iluminacao-avaria.png` (1200 × 675) | Destaque «Avarias na iluminação pública» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
 | `transporte-pedido.png` (1200 × 675) | Destaque «Transporte a pedido…» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
 | `editais-quadro.png` (1200 × 675) | Destaque «Recenseamento militar…» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `capela.png` (1200 × 675) | Locais de interesse: «Capela de Santa Luzia» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `moinho.png` (1200 × 675) | Locais de interesse: «Moinhos do Ribeiro» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
 
 Para voltar a gerar as ilustrações: `php seeds/assets/gerar-ilustracoes.php`.

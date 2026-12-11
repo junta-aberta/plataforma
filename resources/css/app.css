@@ -5578,6 +5578,90 @@
     font-size: 0.9375rem;
   }
 
+  /* Places of interest (plugins/Places): the map with all of them, the
+     cards (the cover, the category, the name and the summary), and on the
+     page of a place the links (directions, contacts) and what there is on
+     the spot. */
+  .places-map .street-map-canvas {
+    height: 26rem;
+  }
+
+  .places-grid {
+    display: grid;
+    gap: var(--spacing-32) var(--spacing-24);
+    margin-top: var(--spacing-32);
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .places-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .places-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .place-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .place-card-cover {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-bottom: var(--spacing-8);
+  }
+
+  .place-card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .place-card-text {
+    color: var(--color-neutral-800);
+  }
+
+  .place-links,
+  .place-facilities {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    list-style: none;
+  }
+
+  .place-facilities li {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  .place-facilities svg {
+    flex-shrink: 0;
+    color: var(--tenant-primary-ui);
+  }
+
+  .street-map-popup {
+    font-family: inherit;
+    font-size: 1rem;
+  }
+
+  .street-map-popup-label {
+    color: var(--color-neutral-700);
+    font-size: 0.875rem;
+  }
+
+  .street-map-popup a {
+    font-weight: 700;
+  }
+
   .home-gallery-photos {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

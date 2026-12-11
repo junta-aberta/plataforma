@@ -397,3 +397,61 @@ foreach ([[180, 820, 90], [260, 860, 100], [1620, 830, 80], [1720, 870, 85], [18
     imagefilledellipse($image, $x - intdiv($s, 5), $y - intdiv($s, 5), (int)($s * 0.6), (int)($s * 0.6), $rgb(70, 124, 62));
 }
 imagejpeg($image, $directory . 'capa.jpg', 86);
+
+// A chapel on a granite platform, with a bell gable, a cross and two trees (places of interest).
+$image = canvas(1200, 675, '#d7e7f1');
+imagefilledrectangle($image, 0, 520, 1200, 675, colour($image, '#8fb07a'));
+imagefilledrectangle($image, 330, 470, 870, 540, colour($image, '#a7a29a'));
+for ($x = 330; $x < 870; $x += 60) {
+    imageline($image, $x, 470, $x, 540, colour($image, '#8d8880'));
+}
+imageline($image, 330, 505, 870, 505, colour($image, '#8d8880'));
+foreach ([0, 1, 2] as $step) {
+    imagefilledrectangle($image, 540 - $step * 20, 540 + $step * 22, 660 + $step * 20, 562 + $step * 22, colour($image, '#b9b4ab'));
+}
+imagefilledrectangle($image, 420, 260, 780, 470, colour($image, '#f6f3ec'));
+imagefilledpolygon($image, [400, 262, 600, 150, 800, 262], colour($image, '#b5542f'));
+imagefilledrectangle($image, 565, 90, 635, 170, colour($image, '#f6f3ec'));
+imagefilledpolygon($image, [555, 92, 600, 60, 645, 92], colour($image, '#b5542f'));
+imagefilledellipse($image, 600, 128, 34, 40, colour($image, '#5b6670'));
+imagefilledrectangle($image, 596, 20, 604, 62, colour($image, '#4c4c4c'));
+imagefilledrectangle($image, 584, 32, 616, 40, colour($image, '#4c4c4c'));
+imagefilledrectangle($image, 555, 350, 645, 470, colour($image, '#7a3f2a'));
+imagefilledellipse($image, 600, 350, 90, 60, colour($image, '#7a3f2a'));
+imagefilledellipse($image, 480, 330, 40, 40, colour($image, '#5b6670'));
+imagefilledellipse($image, 720, 330, 40, 40, colour($image, '#5b6670'));
+foreach ([[200, 300, 170], [1010, 320, 150]] as [$x, $y, $size]) {
+    imagefilledrectangle($image, $x - 10, $y + 60, $x + 10, 540, colour($image, '#6b4b30'));
+    imagefilledellipse($image, $x, $y, $size, (int)($size * 1.4), colour($image, '#3f7a45'));
+    imagefilledellipse($image, $x - 25, $y - 30, (int)($size * 0.6), (int)($size * 0.6), colour($image, '#4f8f52'));
+}
+imagepng($image, $directory . 'capela.png', 9);
+
+// A granite watermill over a stream, with the wheel and the mountains behind (places of interest).
+$image = canvas(1200, 675, '#dbe9ef');
+imagefilledpolygon($image, [0, 330, 260, 200, 520, 310, 760, 180, 1000, 290, 1200, 220, 1200, 420, 0, 420], colour($image, '#9fb8a4'));
+imagefilledrectangle($image, 0, 400, 1200, 675, colour($image, '#86ab6c'));
+imagefilledpolygon($image, [0, 600, 300, 540, 700, 560, 1200, 520, 1200, 675, 0, 675], colour($image, '#6f9fc4'));
+imageline($image, 120, 610, 260, 600, colour($image, '#d6e6f2'));
+imageline($image, 760, 575, 940, 565, colour($image, '#d6e6f2'));
+imagefilledrectangle($image, 380, 300, 760, 540, colour($image, '#a9a297'));
+for ($y = 300; $y < 540; $y += 40) {
+    imageline($image, 380, $y, 760, $y, colour($image, '#928b80'));
+    for ($x = 380 + (intdiv($y, 40) % 2) * 40; $x < 760; $x += 80) {
+        imageline($image, $x, $y, $x, $y + 40, colour($image, '#928b80'));
+    }
+}
+imagefilledpolygon($image, [360, 302, 570, 210, 780, 302], colour($image, '#9a4a2c'));
+imagefilledrectangle($image, 530, 420, 600, 540, colour($image, '#6b4b30'));
+imagefilledrectangle($image, 650, 360, 700, 400, colour($image, '#4f5a63'));
+imagefilledellipse($image, 820, 500, 200, 200, colour($image, '#6b4b30'));
+imagefilledellipse($image, 820, 500, 150, 150, colour($image, '#86ab6c'));
+for ($angle = 0; $angle < 360; $angle += 30) {
+    imageline($image, 820, 500, (int)(820 + 100 * cos(deg2rad($angle))), (int)(500 + 100 * sin(deg2rad($angle))), colour($image, '#5a3f28'));
+}
+imagefilledellipse($image, 820, 500, 30, 30, colour($image, '#5a3f28'));
+foreach ([[160, 380, 140], [1060, 400, 120]] as [$x, $y, $size]) {
+    imagefilledrectangle($image, $x - 8, $y + 50, $x + 8, 470, colour($image, '#6b4b30'));
+    imagefilledellipse($image, $x, $y, $size, (int)($size * 1.3), colour($image, '#3f7a45'));
+}
+imagepng($image, $directory . 'moinho.png', 9);

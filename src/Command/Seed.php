@@ -84,6 +84,7 @@ class Seed extends App {
         'inventory_items' => 'inventory',
         'gallery_albums' => 'gallery',
         'activity_entries' => 'activity',
+        'places' => 'places',
     ];
 
 /**
@@ -119,6 +120,7 @@ class Seed extends App {
         'correspondence_entries' => 'Correspondence.CorrespondenceEntries',
         'acao_social_households' => 'AcaoSocial.AcaoSocialHouseholds',
         'recruitment_procedures' => 'Recruitment.RecruitmentProcedures',
+        'places' => 'Places.Places',
         'activity_entries' => 'Activity.ActivityEntries',
     ];
 
@@ -410,6 +412,9 @@ class Seed extends App {
                     $record[$column] = (string)FileStorage::storePublic($path, basename($path), (string)$record['public_file']['category'])->path;
                     unset($record['public_file']);
                 }
+                if (array_key_exists('street_point', $record)) {
+                    $record = self::_streetPoint($record);
+                }
                 if (in_array($type, ['issues', 'contact_requests', 'appointments'], true) && !isset($record['token_hash'])) {
                     $record['token_hash'] = hash('sha256', random_bytes(32));
                 }
@@ -543,6 +548,36 @@ class Seed extends App {
                 }
             }
         }
+    }
+
+/**
+ * A point of the freguesia's map for a record (`street_point`: n), without
+ * real coordinates in the seed: the middle point of the n-th street of the
+ * map (by name; the count wraps around), in `latitude` and `longitude`.
+ * Without a map (a demo seeded before `freguesia_map`), no point: the next
+ * seed with --replace, which keeps the map, gives them.
+ *
+ * @param array $record Record.
+ * @return array The record without `street_point`.
+ */
+    private static function _streetPoint(array $record): array {
+        $index = (int)$record['street_point'];
+        unset($record['street_point']);
+        $streets = TableRegistry::get('Streets.StreetLines');
+        $count = $streets->find()->count();
+        if ($count === 0) {
+            return $record;
+        }
+        $street = $streets->find()->order(['StreetLines.name' => 'ASC', 'StreetLines.id' => 'ASC'])->offset($index % $count)->limit(1)->first();
+        $points = is_array($street->points) ? $street->points : (array)json_decode((string)$street->points, true);
+        if ($points === []) {
+            return $record;
+        }
+        [$longitude, $latitude] = array_values($points)[intdiv(count($points), 2)];
+        $record['latitude'] = round((float)$latitude, 6);
+        $record['longitude'] = round((float)$longitude, 6);
+
+        return $record;
     }
 
 /**
