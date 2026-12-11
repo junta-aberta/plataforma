@@ -77,15 +77,6 @@ class Main extends App {
                 'dateFormat' => 'Y-m-d\TH:i',
                 'prepend' => false,
             ],
-            [
-                'type' => 'checkbox',
-                'name' => 'featured',
-                'label' => 'Destacar em grande',
-                'description' => 'Só um destaque de cada vez: marcar este tira a marca ao outro. Aparece em grande, no topo dos destaques: com a fotografia, se ela tiver tamanho e proporção suficientes; senão, só com o texto.',
-                'options' => [1 => 'Destacar em grande'],
-                'multiple' => false,
-                'required' => false,
-            ],
         ], $this->fieldsPhotos(1, 'Fotografia')));
     }
 

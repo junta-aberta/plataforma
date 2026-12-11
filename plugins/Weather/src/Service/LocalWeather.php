@@ -8,6 +8,7 @@
 namespace Weather\Service;
 
 use App\Core\Cache\TenantCache;
+use App\Core\Streets\StreetMap;
 use App\Core\Tenancy\TenantContext;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -131,7 +132,9 @@ class LocalWeather {
                 return $cached['data'];
             }
         }
-        $data = $this->build($concelho);
+        $map = StreetMap::current();
+        $point = $map === null ? null : [((float)$map->min_latitude + (float)$map->max_latitude) / 2, ((float)$map->min_longitude + (float)$map->max_longitude) / 2];
+        $data = $this->build($concelho, null, $point);
         TenantCache::write('weather', ['concelho' => $concelho, 'at' => $now, 'data' => $data]);
 
         return $data;
@@ -142,9 +145,11 @@ class LocalWeather {
  *
  * @param string $concelho INE code of the concelho (4 digits, DDCC).
  * @param \DateTimeImmutable|null $now Now (for the tests).
- * @return array{place: string|null, forecast: array, warnings: array, alerts: array, fire: array|null, fire_tomorrow: array|null}|null
+ * @param array{0: float, 1: float}|null $point Latitude and longitude of the freguesia (the centre of its
+ *   map); without it, those of IPMA's forecast location.
+ * @return array{place: string|null, current: array|null, forecast: array, warnings: array, alerts: array, fire: array|null, fire_tomorrow: array|null}|null
  */
-    public function build(string $concelho, ?DateTimeImmutable $now = null): ?array {
+    public function build(string $concelho, ?DateTimeImmutable $now = null, ?array $point = null): ?array {
         $lisbon = new DateTimeZone('Europe/Lisbon');
         $now = ($now ?? new DateTimeImmutable('now'))->setTimezone($lisbon);
         $location = $this->_location((int)substr($concelho, 0, 2), (int)substr($concelho, 2, 2));
@@ -192,14 +197,20 @@ class LocalWeather {
             usort($warnings, fn (array $first, array $second) => [array_search($second['level'], $levels, true), $first['starts_at']] <=> [array_search($first['level'], $levels, true), $second['starts_at']]);
         }
 
+        if ($point === null && $location !== null && isset($location['latitude'], $location['longitude'])) {
+            $point = [(float)$location['latitude'], (float)$location['longitude']];
+        }
+        $current = $point === null ? null : self::nearestObservation((array)($this->_client->observations()['features'] ?? []), $point[0], $point[1], $now);
+
         $fire = $this->_fire($concelho, 0);
         $fireTomorrow = $this->_fire($concelho, 1);
-        if ($forecast === [] && $warnings === [] && $fire === null && $fireTomorrow === null) {
+        if ($current === null && $forecast === [] && $warnings === [] && $fire === null && $fireTomorrow === null) {
             return null;
         }
 
         return [
             'place' => $location === null ? null : (string)$location['local'],
+            'current' => $current,
             'forecast' => $forecast,
             'warnings' => $warnings,
             // Orange and red: the alert band of the home page.
@@ -207,6 +218,61 @@ class LocalWeather {
             'fire' => $fire,
             'fire_tomorrow' => $fireTomorrow,
         ];
+    }
+
+/**
+ * The temperature now: the latest measurement, of the last
+ * Weather.observationMaxHours, of the nearest station (up to
+ * Weather.stationMaxKm away) that measured it. A station without the
+ * temperature (-99) is skipped, so the next nearest one is used.
+ *
+ * @param array $features Features of IpmaClient::observations().
+ * @param float $latitude Latitude of the freguesia.
+ * @param float $longitude Longitude of the freguesia.
+ * @param \DateTimeImmutable $now Now.
+ * @return array{temperature: float, station: string, observed_at: string, km: float}|null observed_at in UTC.
+ */
+    public static function nearestObservation(array $features, float $latitude, float $longitude, DateTimeImmutable $now): ?array {
+        $oldest = $now->setTimezone(new DateTimeZone('UTC'))->modify(sprintf('-%d hours', (int)Configure::read('Weather.observationMaxHours')))->format('Y-m-d H:i:s');
+        $best = null;
+        foreach ($features as $feature) {
+            $temperature = $feature['properties']['temperatura'] ?? null;
+            $coordinates = $feature['geometry']['coordinates'] ?? null;
+            if (!is_numeric($temperature) || (float)$temperature <= -99 || !is_array($coordinates) || count($coordinates) < 2) {
+                continue;
+            }
+            $observedAt = str_replace('T', ' ', substr((string)($feature['properties']['time'] ?? ''), 0, 19));
+            if ($observedAt < $oldest) {
+                continue;
+            }
+            $km = self::distanceKm($latitude, $longitude, (float)$coordinates[1], (float)$coordinates[0]);
+            if ($km > (float)Configure::read('Weather.stationMaxKm')) {
+                continue;
+            }
+            // The nearest station; for the same one, its latest hour.
+            if ($best === null || $km < $best['km'] - 0.001 || (abs($km - $best['km']) <= 0.001 && $observedAt > $best['observed_at'])) {
+                $best = ['temperature' => (float)$temperature, 'station' => (string)($feature['properties']['localEstacao'] ?? ''), 'observed_at' => $observedAt, 'km' => $km];
+            }
+        }
+
+        return $best;
+    }
+
+/**
+ * Distance between two points (haversine), in km.
+ *
+ * @param float $latitude1 Latitude of the first.
+ * @param float $longitude1 Longitude of the first.
+ * @param float $latitude2 Latitude of the second.
+ * @param float $longitude2 Longitude of the second.
+ * @return float
+ */
+    public static function distanceKm(float $latitude1, float $longitude1, float $latitude2, float $longitude2): float {
+        $dLatitude = deg2rad($latitude2 - $latitude1);
+        $dLongitude = deg2rad($longitude2 - $longitude1);
+        $a = sin($dLatitude / 2) ** 2 + cos(deg2rad($latitude1)) * cos(deg2rad($latitude2)) * sin($dLongitude / 2) ** 2;
+
+        return 6371 * 2 * atan2(sqrt($a), sqrt(1 - $a));
     }
 
 /**
@@ -269,14 +335,15 @@ class LocalWeather {
     }
 
 /**
- * The item of the bar «agora» (App\Core\Home\NowBar): today's lowest and
- * highest temperatures and the sky (IPMA gives a forecast per day, not the
- * temperature now) or, with a warning in force now (the highest level first),
- * the warning in place of the sky: «Aviso amarelo: chuva», until when.
+ * The item of the bar «agora» (App\Core\Home\NowBar): the temperature now
+ * (nearestObservation()) and nothing else (the sky and the forecast are on
+ * /tempo, where it links); without an observation, today's lowest and highest.
+ * With a warning in force now (the highest level first), the warning beside
+ * it: «Aviso amarelo: chuva», until when.
  *
  * @param array $weather The weather (build()).
  * @param \DateTimeImmutable|null $now Now.
- * @return array|null Null without a forecast for today.
+ * @return array|null Null without an observation nor a forecast for today.
  */
     public static function barItem(array $weather, ?DateTimeImmutable $now = null): ?array {
         $lisbon = new DateTimeZone('Europe/Lisbon');
@@ -287,10 +354,10 @@ class LocalWeather {
                 $today = $day;
             }
         }
-        if ($today === null) {
+        $current = $weather['current'] ?? null;
+        if ($today === null && $current === null) {
             return null;
         }
-        $sky = $today['description'] === null ? null : mb_strtolower(preg_replace('/^Céu /u', '', (string)$today['description']));
         $utcNow = $now->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
         $warning = null;
         foreach ($weather['warnings'] as $candidate) {
@@ -302,11 +369,9 @@ class LocalWeather {
         $item = [
             'url' => '/tempo',
             'icon' => $warning === null ? 'weather' : 'rain',
-            'sr' => 'Tempo hoje: ',
-            'lead' => sprintf('%d° a %d°', $today['min'], $today['max']),
-            'text' => $warning === null ? $sky : null,
-            'sr_text' => $warning === null ? null : $sky,
-            'label' => 'Tempo hoje',
+            'sr' => $current === null ? 'Tempo hoje: ' : 'Temperatura agora: ',
+            'lead' => $current === null ? sprintf('%d° a %d°', $today['min'], $today['max']) : sprintf('%d°', (int)round((float)$current['temperature'])),
+            'label' => $current === null ? 'Tempo hoje' : 'Tempo agora',
             'mobile' => 'inline',
         ];
         if ($warning !== null) {

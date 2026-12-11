@@ -9,7 +9,7 @@
     {if $outages}
     <ul class="mt-32 flex flex-col gap-24 list-none max-w-prose">
         {foreach $outages as $outage}
-        <li class="panel">
+        <li id="corte-{$outage->id}" class="panel">
             <h2 class="text-l-bold">{$outage->kindLabel()|escape}</h2>
             <p class="mt-8 text-m-semibold"><time datetime="{Content->isoDate value=$outage->starts_at}">{Content->period start=$outage->starts_at end=$outage->ends_at}</time></p>
             <p class="mt-8 text-m-regular"><span class="font-semibold">Zonas afetadas:</span> {$outage->area|escape}</p>

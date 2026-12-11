@@ -10,7 +10,6 @@
                 {Form->field name='subtitle'}
                 {Form->field name='link_url'}
                 {include file='Admin/shared/_photos_field.tpl' image_legend='Fotografia'}
-                {Form->field name='featured'}
                 {Form->field name='published'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>

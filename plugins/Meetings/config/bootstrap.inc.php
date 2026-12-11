@@ -17,6 +17,7 @@ use App\Core\Content\Minutes;
 use App\Core\Files\FilePolicy;
 use App\Core\Home\HomeSections;
 use App\Core\Home\UpcomingDays;
+use App\Core\Home\HomeLinks;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Notify\Notifications;
 use App\Core\Privacy\PrivacyNotices;
@@ -30,6 +31,9 @@ use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
     PublicMenu::add('freguesia', 'meetings', 25, 'Reuniões e sessões', '/reunioes');
+
+    // «Encontre também» on the home page.
+    HomeLinks::register('meetings', 'meetings', 20, HomeLinks::page('Reuniões e sessões', 'As reuniões do executivo e as sessões da assembleia, com as ordens do dia e as atas.', '/reunioes'));
     Configure::write('Features.adminUrls.meetings', '/gestao/reunioes');
     Configure::write('Features.adminGroups.meetings', 'freguesia');
     Configure::write('Features.adminShortcuts.meetings', ['label' => 'Nova reunião ou sessão', 'url' => '/gestao/reunioes/nova']);
@@ -94,10 +98,10 @@ use Nata\ORM\TableRegistry;
     });
 
 /**
- * Home page: the next public session or meeting, at the top of the main
- * column.
+ * Home page: the next public session or meeting, beside «O que vem aí» (which
+ * leaves it out: `url`).
  */
-    HomeSections::register('meetings.next', 'meetings', 12, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'next.tpl', function () {
+    HomeSections::register('meetings.next', 'meetings', HomeSections::SLOT_MEETING, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'next.tpl', function () {
         $meeting = TableRegistry::get('Meetings.Meetings')->nextPublic();
 
         if ($meeting === null) {
@@ -105,7 +109,7 @@ use Nata\ORM\TableRegistry;
         }
         $items = $meeting->agendaItems();
 
-        return ['meeting' => $meeting, 'status' => $meeting->status(), 'agenda' => array_slice($items, 0, 3), 'more' => max(0, count($items) - 3)];
+        return ['meeting' => $meeting, 'url' => '/reunioes/' . $meeting->id, 'agenda' => array_slice($items, 0, 3), 'more' => max(0, count($items) - 3)];
     });
 
     UpcomingDays::register('meetings', 'meetings', function (int $limit): array {

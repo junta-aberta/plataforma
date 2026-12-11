@@ -20,8 +20,8 @@ use Nata\ORM\TableRegistry;
 /**
  * Highlights of the home page: management (/gestao/destaques). Each one may
  * have a photo (ManagesPhotos: optional, with its description and its point
- * of interest) and its place in the order (buttons
- * "Subir" and "Descer"); one at a time may be "destacado em grande". An
+ * of interest) and its place in the order (buttons "Subir" and "Descer": the
+ * first one on the site takes the «Destaque» place of the home page). An
  * optional end takes it off the site by itself; the ones published for more
  * than Highlights.reviewDays without an end are marked, with "Terminar" and
  * "Manter".
@@ -36,7 +36,7 @@ class Highlights extends App {
  *
  * @var string
  */
-    private const LARGE_USE = 'o destaque em grande';
+    private const LARGE_USE = 'o lugar «Destaque» da página inicial';
 /**
  * List of the highlights, in their order, with the ones to review (published
  * for more than Highlights.reviewDays without an end) marked.
@@ -223,7 +223,6 @@ class Highlights extends App {
         $entity->set('subtitle', trim((string)$entity->get('subtitle')) ?: null);
         $entity->set('label', trim((string)$entity->get('label')) ?: null);
         $entity->set('published', (int)(bool)$entity->get('published'));
-        $entity->set('featured', (int)(bool)$entity->get('featured'));
         if (empty($entity->get('id'))) {
             $entity->set('position', $table->nextPosition());
         }
@@ -231,16 +230,12 @@ class Highlights extends App {
     }
 
 /**
- * Only one highlight is "em grande": marking this one unmarks the others.
  * Saves the photo (new, replaced or removed).
  *
  * @param \Nata\ORM\Entity $entity Highlight.
  * @return void
  */
     protected function _afterContentSave(Entity $entity): void {
-        if ($entity->get('featured')) {
-            TableRegistry::get('Highlights.Highlights')->unfeatureOthers((int)$entity->get('id'));
-        }
         $this->_photosAfterSave($entity, 'highlights');
     }
 

@@ -30,7 +30,8 @@ class SiteThemesHttpTest extends HttpTestCase {
     private const HOST = 'temas.localhost';
 
 /**
- * The same home page sections and menu pages in every style.
+ * The same home page sections, in the same fixed order, and menu pages in
+ * every style.
  *
  * @return void
  */
@@ -57,6 +58,10 @@ class SiteThemesHttpTest extends HttpTestCase {
                 $expectedSections = $sections;
                 $this->assertGreaterThanOrEqual(6, count($sections['headings']), 'The demonstration should show the sections of its modules.');
                 $this->assertNotEmpty($sections['tasks']);
+                // The fixed order of the home page, the same for every junta.
+                $order = ['O que vem aí', 'Notícias', 'O que a junta tem feito', 'Documentos e editais', 'Galeria', 'Encontre também'];
+                $this->assertSame($order, array_values(array_intersect(array_map('trim', $sections['headings']), $order)));
+                $this->assertStringNotContainsString('Conheça a junta', $this->body(), 'Enough content: the compact links.');
                 $menuPages = $this->_menuPages($this->body());
                 $this->assertGreaterThanOrEqual(10, count($menuPages));
             }

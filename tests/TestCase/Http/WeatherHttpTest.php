@@ -61,6 +61,7 @@ class WeatherHttpTest extends HttpTestCase {
         $this->withTenant($this->_tenant, fn () => Features::set('weather', true, ['place_label' => 'Concelho Real']));
         $this->withTenant($this->_tenant, fn () => TenantCache::write('weather', ['concelho' => '1009', 'at' => time(), 'data' => [
             'place' => 'Leiria',
+            'current' => ['temperature' => 12.4, 'station' => 'Estação do teste', 'observed_at' => gmdate('Y-m-d H:00:00'), 'km' => 4.2],
             'forecast' => [['date' => $today, 'min' => 9, 'max' => 17, 'type' => 9, 'description' => 'Chuva', 'rain' => 90]],
             'warnings' => [$warning = ['type' => 'Vento', 'level' => 'orange', 'label' => 'Laranja', 'starts_at' => $today . ' 06:00:00', 'ends_at' => $today . ' 23:00:00', 'text' => 'Rajadas até 90 km/h.']],
             'alerts' => [$warning],
@@ -74,11 +75,14 @@ class WeatherHttpTest extends HttpTestCase {
         $this->assertStringContainsString('não é permitido fazer queimas', $this->body());
         $this->assertStringContainsString('Fonte: IPMA', $this->body());
         $this->assertStringContainsString('Dados meteorológicos de Concelho Real.', $this->body());
+        $this->assertStringContainsString('12,4 °C', $this->body());
+        $this->assertStringContainsString('Medido na estação Estação do teste do IPMA', $this->body());
 
         $this->get('tempo.localhost', '/');
-        // The bar «agora» of every page: today's temperatures and, with a
-        // warning in force now, the warning in place of the sky.
-        $this->assertMatchesRegularExpression('#<a class="now-bar-link" href="/tempo">.*?<span class="sr-only">Tempo hoje: </span>\s*<strong>9° a 17°</strong>\s*<span class="sr-only">chuva. </span>.*?<span class="now-bar-alert is-orange now-bar-alert-inline">.*?Aviso laranja: vento#s', $this->body());
+        // The bar «agora» of every page: only the temperature now (the rest is
+        // on /tempo) and, with a warning in force now, the warning.
+        $this->assertMatchesRegularExpression('#<a class="now-bar-link" href="/tempo">.*?<span class="sr-only">Temperatura agora: </span>\s*<strong>12°</strong>\s*<span class="now-bar-alert is-orange now-bar-alert-inline">.*?Aviso laranja: vento#s', $this->body());
+        $this->assertStringNotContainsString('9° a 17°', $this->body());
         $this->assertMatchesRegularExpression('#<a class="now-bar-alert-line" href="/tempo">.*?Aviso laranja: vento</span></span>\s*<span>até às 23h00</span>#s', $this->body(), 'The second line of the phone.');
         $this->get('tempo.localhost', '/pesquisa');
         $this->assertStringContainsString('Aviso laranja: vento', $this->body(), 'On every page.');

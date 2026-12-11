@@ -19,5 +19,4 @@ use Nata\Routing\Router;
         Router::connect('/atualizar', ['action' => 'refresh']);
         Router::connect('/paragens/:id/escolher', ['action' => 'choose'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/paragens/:id/retirar', ['action' => 'unchoose'], ['pass' => ['id'], 'id' => '[0-9]+']);
-        Router::connect('/paragens/:id/principal', ['action' => 'main'], ['pass' => ['id'], 'id' => '[0-9]+']);
     });

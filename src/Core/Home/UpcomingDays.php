@@ -56,19 +56,25 @@ class UpcomingDays {
     }
 
 /**
- * The next items of the current tenant, by start.
+ * The next items of the current tenant, by start, without those shown
+ * elsewhere on the page (by address: the next meeting beside them, the notices
+ * of the next days above).
  *
  * @param int $limit Maximum.
+ * @param array<int, string> $exceptUrls Addresses to leave out.
  * @return array<int, array{starts_at: mixed, ends_at: mixed, title: string, url: string, place: string|null, kind: string, kind_label: string}>
  * @throws \LogicException An item of an unknown kind.
  */
-    public static function forCurrentTenant(int $limit = 5): array {
+    public static function forCurrentTenant(int $limit = 5, array $exceptUrls = []): array {
         $items = [];
         foreach (self::$_providers as $definition) {
             if (!Features::enabled($definition['feature'])) {
                 continue;
             }
-            foreach (($definition['provider'])($limit) as $item) {
+            foreach (($definition['provider'])($limit + count($exceptUrls)) as $item) {
+                if (in_array((string)$item['url'], $exceptUrls, true)) {
+                    continue;
+                }
                 if (!isset(self::KINDS[$item['kind']])) {
                     throw new LogicException(sprintf('Unknown kind of upcoming item: %s', $item['kind']));
                 }

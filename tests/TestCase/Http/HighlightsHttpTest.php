@@ -87,13 +87,16 @@ class HighlightsHttpTest extends HttpTestCase {
 
 /**
  * Without an image, with one (described or decorative), the order, hidden
- * and deleted.
+ * and deleted. The home page shows the first one in the «Destaque», with
+ * «Mais destaques (N)» to /destaques, which has them all.
  *
  * @return void
  */
     public function testHighlights(): void {
         $this->get(self::HOST, '/');
-        $this->assertStringNotContainsString('id="home-highlights"', $this->body());
+        $this->assertStringNotContainsString('id="home-featured"', $this->body());
+        $this->get(self::HOST, '/destaques');
+        $this->assertStringContainsString('De momento não há destaques.', $this->body());
 
         // Without a photo: accepted, its text takes the place.
         $this->get(self::HOST, '/gestao/destaques/novo');
@@ -107,21 +110,27 @@ class HighlightsHttpTest extends HttpTestCase {
         $this->postMultipart(self::HOST, '/gestao/destaques/novo', self::WITHOUT_JS + [self::FORM => $this->_fields('Câmara', 'https://camara.example')], $this->_image());
         $this->assertSame(303, $this->statusCode(), $this->body());
 
+        // One at a time on the home page: the first in the order.
         $this->get(self::HOST, '/');
         $body = $this->body();
-        $this->assertStringContainsString('id="home-highlights"', $body);
+        $this->assertMatchesRegularExpression('#<h3 id="home-featured" class="home-featured-title"><a href="/agenda">Feira</a></h3>#', $body);
+        $this->assertStringNotContainsString('Câmara', $body);
+        $this->assertStringContainsString('<a href="/destaques">Mais destaques (2) <span aria-hidden="true">→</span></a>', $body);
+        $this->assertStringContainsString('Em destaque', $body, 'Without the news, the head of the block.');
+        $this->get(self::HOST, '/destaques');
+        $body = $this->body();
         $this->assertLessThan(strpos($body, 'Câmara'), strpos($body, 'Feira'));
-        $this->assertStringContainsString('<li class="highlight-item no-image">', $body);
-        $this->assertStringContainsString('<li class="highlight-item has-image">', $body);
+        $this->assertStringContainsString('<li class="highlight-list-item">', $body);
+        $this->assertStringContainsString('<li class="highlight-list-item has-image">', $body);
         $this->assertStringContainsString('href="https://camara.example" rel="noopener noreferrer"', $body);
-        $this->assertStringNotContainsString('class="highlight-large"', $body, 'None marked: the grid.');
 
         // "Câmara" goes up: it is now first.
         $second = $this->_highlight('Câmara');
         $this->post(self::HOST, '/gestao/destaques/' . $second->id . '/subir');
         $this->assertSame(303, $this->statusCode());
         $this->get(self::HOST, '/');
-        $this->assertLessThan(strpos($this->body(), 'Feira'), strpos($this->body(), 'Câmara'));
+        $this->assertStringContainsString('href="https://camara.example" rel="noopener noreferrer">Câmara</a>', $this->body());
+        $this->assertStringNotContainsString('Feira', $this->body());
 
         // Only one photo: another one needs "Retirar" on the current one.
         $this->get(self::HOST, '/gestao/destaques/' . $second->id . '/editar');
@@ -134,6 +143,8 @@ class HighlightsHttpTest extends HttpTestCase {
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->get(self::HOST, '/');
         $this->assertStringNotContainsString('Câmara', $this->body());
+        $this->assertStringContainsString('>Feira</a>', $this->body());
+        $this->assertStringNotContainsString('Mais destaques', $this->body(), 'Only one left.');
         $imagePath = FileStorage::publicDir() . (string)$this->_photo($second)->path;
         $this->assertFileExists($imagePath);
         $this->post(self::HOST, '/gestao/destaques/' . $second->id . '/apagar');
@@ -142,17 +153,16 @@ class HighlightsHttpTest extends HttpTestCase {
     }
 
 /**
- * "Destacar em grande": only one at a time, and large only with an image big
- * enough (copies in several widths); a small one stays in the grid, with a
- * warning in the management.
+ * The photo of the «Destaque» only when it is large enough (copies in several
+ * widths); with a small one, only the text, and a warning in the management.
  *
  * @return void
  */
-    public function testLargeHighlight(): void {
+    public function testFeaturedPhoto(): void {
         $this->get(self::HOST, '/gestao/destaques/novo');
         // With the uploader (JavaScript): the photo with its description.
         $posted = $this->uploadToField(self::HOST, self::FORM . '-photos', $this->_image(1500, 1000)['photos'][0]);
-        $this->post(self::HOST, '/gestao/destaques/novo', [self::FORM => $this->_fields('Obras na rua', '/noticias', ['featured' => '1', 'image_focus' => '0-100', 'photos' => [$posted + ['description' => 'Passeio novo']]])]);
+        $this->post(self::HOST, '/gestao/destaques/novo', [self::FORM => $this->_fields('Obras na rua', '/noticias', ['image_focus' => '0-100', 'photos' => [$posted + ['description' => 'Passeio novo']]])]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $large = $this->_highlight('Obras na rua');
         $photo = $this->_photo($large);
@@ -164,21 +174,20 @@ class HighlightsHttpTest extends HttpTestCase {
         $this->assertFileDoesNotExist(FileStorage::publicDir() . ResponsiveImages::variantPath((string)$photo->path, 1920), 'Never larger than the original.');
 
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('<article class="highlight-large">', $this->body());
-        $this->assertMatchesRegularExpression('#<img src="/[^"]+-640w\.png" srcset="[^"]+ 1500w" sizes="\(min-width: 768px\) 600px, 100vw" width="1500" height="1000" alt="Passeio novo" class="highlight-large-image" style="object-position: 0% 100%"#', $this->body());
+        $this->assertStringContainsString('<article aria-labelledby="home-featured" class="home-featured has-image">', $this->body());
+        $this->assertMatchesRegularExpression('#<img src="/[^"]+-640w\.png" srcset="[^"]+ 1500w" sizes="\(min-width: 1280px\) 560px, \(min-width: 768px\) 50vw, 100vw" width="1500" height="1000" alt="" class="home-featured-image" style="object-position: 0% 100%"#', $this->body());
 
-        // A small photo marked "em grande": large, but only the text; a warning.
+        // A small photo, first: only the text; a warning.
         $this->get(self::HOST, '/gestao/destaques/novo');
-        $this->postMultipart(self::HOST, '/gestao/destaques/novo', self::WITHOUT_JS + [self::FORM => $this->_fields('Festa', '/agenda', ['featured' => '1'])], $this->_image(800, 450));
+        $this->postMultipart(self::HOST, '/gestao/destaques/novo', self::WITHOUT_JS + [self::FORM => $this->_fields('Festa', '/agenda')], $this->_image(800, 450));
         $this->assertSame(303, $this->statusCode(), $this->body());
-        $this->assertSame(0, (int)$this->_highlight('Obras na rua')->featured, 'Only one at a time.');
+        $this->post(self::HOST, '/gestao/destaques/' . $this->_highlight('Festa')->id . '/subir');
         $this->get(self::HOST, '/');
-        $this->assertStringNotContainsString('class="highlight-large"', $this->body());
-        $this->assertStringContainsString('<article class="highlight-large-text-only">', $this->body());
-        $this->assertStringNotContainsString('alt="Fotografia 1 de Festa"', $this->body(), 'The small photo is not shown large.');
-        $this->assertLessThan(strpos($this->body(), 'Obras na rua'), strpos($this->body(), 'Festa'), 'The large one first; the other in the grid.');
+        $this->assertStringContainsString('<article aria-labelledby="home-featured" class="home-featured">', $this->body());
+        $this->assertStringContainsString('>Festa</a>', $this->body());
+        $this->assertStringNotContainsString('home-featured-image', $this->body(), 'The small photo is not shown.');
         $this->get(self::HOST, '/gestao/destaques');
-        $this->assertStringContainsString('a fotografia não tem tamanho suficiente, aparece só o texto', $this->body());
+        $this->assertStringContainsString('A fotografia não tem tamanho suficiente para o lugar «Destaque»: aparece só o texto.', $this->body());
         $this->get(self::HOST, '/gestao/destaques/' . $this->_highlight('Festa')->id . '/editar');
         $this->assertStringContainsString('A imagem tem 800 × 450 píxeis', $this->body());
 
@@ -188,7 +197,7 @@ class HighlightsHttpTest extends HttpTestCase {
         $this->assertSame(1, substr_count($this->body(), 'Descrição em falta'));
         $festa = $this->_highlight('Festa');
         $this->get(self::HOST, '/gestao/destaques/' . $festa->id . '/editar');
-        $this->postMultipart(self::HOST, '/gestao/destaques/' . $festa->id . '/editar', self::WITHOUT_JS + ['_photos_description' => ['photos' => [(string)$this->_photo($festa)->id => 'A festa']], self::FORM => $this->_fields('Festa', '/agenda', ['featured' => '1'])]);
+        $this->postMultipart(self::HOST, '/gestao/destaques/' . $festa->id . '/editar', self::WITHOUT_JS + ['_photos_description' => ['photos' => [(string)$this->_photo($festa)->id => 'A festa']], self::FORM => $this->_fields('Festa', '/agenda')]);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->assertSame('A festa', $this->_photo($festa)->description);
         $this->get(self::HOST, '/gestao/destaques');
@@ -216,7 +225,7 @@ class HighlightsHttpTest extends HttpTestCase {
             $this->assertSame(303, $this->statusCode(), $this->body());
         }
 
-        $this->get(self::HOST, '/');
+        $this->get(self::HOST, '/destaques');
         $this->assertStringNotContainsString('Campanha acabada', $this->body(), 'Past end: off the site.');
         $this->assertStringContainsString('Campanha a decorrer', $this->body(), 'Future end: on the site.');
         $this->assertStringContainsString('Sem fim', $this->body(), 'No end: on the site.');
@@ -231,7 +240,7 @@ class HighlightsHttpTest extends HttpTestCase {
         // The end passes: it leaves by itself.
         $running = $this->_highlight('Campanha a decorrer');
         $this->withTenant($this->_tenant, fn () => TableRegistry::get('Highlights.Highlights')->updateAll(['ends_at' => gmdate('Y-m-d H:i:s', time() - 60)], ['id' => $running->id]));
-        $this->get(self::HOST, '/');
+        $this->get(self::HOST, '/destaques');
         $this->assertStringNotContainsString('Campanha a decorrer', $this->body());
 
         // An ended one given a later end is back, and its review starts anew.
@@ -240,7 +249,7 @@ class HighlightsHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/gestao/destaques/' . $ended->id . '/editar');
         $this->postMultipart(self::HOST, '/gestao/destaques/' . $ended->id . '/editar', self::WITHOUT_JS + [self::FORM => $this->_fields('Campanha acabada', '/agenda', ['ends_at' => ''])]);
         $this->assertSame(303, $this->statusCode(), $this->body());
-        $this->get(self::HOST, '/');
+        $this->get(self::HOST, '/destaques');
         $this->assertStringContainsString('Campanha acabada', $this->body());
         $this->assertGreaterThan(time() - 3600, strtotime((string)$this->_highlight('Campanha acabada')->published_at . ' UTC'));
     }
@@ -290,7 +299,7 @@ class HighlightsHttpTest extends HttpTestCase {
         $this->assertStringNotContainsString('Terminar agora', $this->body());
         $this->get(self::HOST, '/gestao');
         $this->assertStringNotContainsString('no site há mais de 30 dias', $this->body());
-        $this->get(self::HOST, '/');
+        $this->get(self::HOST, '/destaques');
         $this->assertStringContainsString('Velho sem fim', $this->body());
 
         // 30 days after "Manter", it comes back.
@@ -301,7 +310,7 @@ class HighlightsHttpTest extends HttpTestCase {
         // "Terminar": off the site, ended in the management, no more review.
         $this->post(self::HOST, '/gestao/destaques/' . $old->id . '/terminar');
         $this->assertSame(303, $this->statusCode());
-        $this->get(self::HOST, '/');
+        $this->get(self::HOST, '/destaques');
         $this->assertStringNotContainsString('Velho sem fim', $this->body());
         $this->assertStringContainsString('Recente', $this->body());
         $this->get(self::HOST, '/gestao/destaques');
@@ -341,7 +350,7 @@ class HighlightsHttpTest extends HttpTestCase {
  * @return array<string, string>
  */
     private function _fields(string $title, string $link, array $extra = []): array {
-        return $extra + ['title' => $title, 'label' => '', 'subtitle' => 'Uma frase.', 'link_url' => $link, 'published' => '1', 'featured' => '0', 'ends_at' => '', 'image_focus' => '50-50'];
+        return $extra + ['title' => $title, 'label' => '', 'subtitle' => 'Uma frase.', 'link_url' => $link, 'published' => '1', 'ends_at' => '', 'image_focus' => '50-50'];
     }
 
 /**

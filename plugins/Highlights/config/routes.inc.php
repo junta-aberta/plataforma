@@ -1,7 +1,7 @@
 <?php
 /**
- * Highlights module: routes (management only: the highlights are shown on the
- * home page, through the module's home section).
+ * Highlights module: routes: the page with every highlight on the site
+ * (/destaques; the home page shows the first) and the management.
  *
  * Every route names the feature 'highlights': with the feature disabled for
  * the tenant, they return 404 (CheckFeature middleware).
@@ -10,6 +10,10 @@
  */
 
 use Nata\Routing\Router;
+
+    Router::scope('/destaques', ['plugin' => 'Highlights', 'controller' => 'highlights', 'feature' => 'highlights'], function () {
+        Router::connect('/', ['action' => 'index']);
+    });
 
     Router::scope('/gestao/destaques', ['prefix' => 'admin', 'plugin' => 'Highlights', 'controller' => 'highlights', 'feature' => 'highlights'], function () {
         Router::connect('/', ['action' => 'index']);

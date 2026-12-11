@@ -1,17 +1,19 @@
-{* Documents section of the home page: the 5 latest published documents
-   ($section.items, $section.files), as rows like the news. *}
-<section aria-labelledby="home-documents" class="home-news">
-    <h2 id="home-documents" class="section-title">Documentos recentes</h2>
-    <ul class="news-rows">
+{* «Documentos e editais» on the home page: the latest published documents
+   ($section.items, $section.files): the title (the link to the file), the
+   category, the date and the kind and size of the file. In two columns when
+   it has the width to itself. *}
+<section aria-labelledby="home-documents" class="home-pub-block">
+    {include file='shared/_section_head.tpl' id='home-documents' title='Documentos e editais' url='/documentos' link='Todos os documentos'}
+    <ul class="home-rows home-documents">
         {foreach $section.items as $item}
         {$file = $section.files[$item->file_id]|default:null}
-        <li class="news-row">
-            <div class="news-row-text">
-                <h3 class="news-row-title">{if $file}<a href="/ficheiros/{$file->uuid|escape}">{$item->title|escape}</a>{else}{$item->title|escape}{/if}</h3>
-                <p class="news-row-date">{$item->categoryLabel()|escape} · <time datetime="{Content->isoDate value=$item->published_at}">{Content->date value=$item->published_at}</time>{if $file} · {Content->fileInfo name=$file->name bytes=$file->size}{/if}</p>
+        <li class="home-row">
+            <span class="home-row-icon" aria-hidden="true">{include file='shared/_icon.tpl' name='document' size=24}</span>
+            <div>
+                {if $file}<a href="/ficheiros/{$file->uuid|escape}" class="home-item-title">{$item->title|escape}</a>{else}<span class="home-item-title">{$item->title|escape}</span>{/if}
+                <p class="home-item-meta">{$item->categoryLabel()|escape} · <time datetime="{Content->isoDate value=$item->published_at}">{Content->date value=$item->published_at format='shortDate'}</time>{if $file} · {Content->fileInfo name=$file->name bytes=$file->size}{/if}</p>
             </div>
         </li>
         {/foreach}
     </ul>
-    <p><a href="/documentos" class="more-link">Todos os documentos{include file='shared/_icon.tpl' name='arrow' size=18}</a></p>
 </section>

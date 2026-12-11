@@ -3,7 +3,10 @@
    the footer), then the items of the modules. Computed when the page loads;
    nothing rotates, moves or updates by itself.
 
-   Computer: one line. Phone (below md): the junta and the `inline` items on
+   Computer: one line; when it is too short, the texts marked `shrink` give
+   way in turn (`first`, then `last`: the pharmacy's name), each never below
+   a width that still reads; only then (is-crowded, set by public/js/junta-aberta.js) the
+   items go on two lines. Phone (below md): the junta and the `inline` items on
    the first line, with «Mais» (only when there are `more` items), which opens
    a panel over the content (public/js/junta-aberta.js: the button, Escape and
    a tap outside close it, and the focus goes back to the button; without
@@ -24,7 +27,7 @@
             </li>
             {/if}
             {foreach $bar.items as $item}
-            <li class="now-bar-item is-{$item.mobile|escape}">
+            <li class="now-bar-item is-{$item.mobile|escape}{if $item.shrink} shrinks-{$item.shrink|escape}{/if}">
                 <a class="now-bar-link" href="{$item.url|escape}">
                     {include file='shared/_icon.tpl' name=$item.icon size=20}
                     {if $item.sr}<span class="sr-only">{$item.sr|escape}</span>{/if}

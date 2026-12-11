@@ -92,7 +92,8 @@ class PublicSiteHttpTest extends HttpTestCase {
 /**
  * The home page starts with the tasks of the enabled modules; the name, the
  * coat of arms, the opening hours and the contacts are only in the header and
- * footer; the useful contacts of the directory are at the side.
+ * footer; the useful contacts of the directory are a link at the end
+ * («Conheça a junta», large, when the page has little else).
  *
  * @return void
  */
@@ -106,10 +107,14 @@ class PublicSiteHttpTest extends HttpTestCase {
         $this->assertStringContainsString('href="/ocorrencias/nova" class="task-card"', $body);
         $this->assertStringContainsString('href="/contacto" class="task-card"', $body);
         $this->assertStringNotContainsString('Pedir um atestado', $body, 'Disabled module: no task.');
-        $this->assertLessThan(strpos($body, 'id="home-directory"'), strpos($body, 'id="home-tasks"'));
-        $this->assertStringContainsString('Farmácia do Site', $body);
-
-        $this->assertStringContainsString('Chamadas para a rede fixa nacional.', $body);
+        $this->assertLessThan(strpos($body, '<a href="/diretorio" class="home-link">'), strpos($body, 'id="home-tasks"'));
+        $this->assertStringContainsString('<h2 id="home-links" class="home-links-title">Conheça a junta</h2>', $body, 'No content blocks: the large cards.');
+        $this->assertStringContainsString('Farmácias, bombeiros, GNR, centro de saúde e emergência.', $body);
+        $this->assertStringNotContainsString('Farmácia do Site', $body);
+        // Without notices nor a cover photo: the illustration, no caption.
+        $this->assertStringContainsString('<section aria-labelledby="home-tasks" class="home-hero">', $body);
+        $this->assertStringContainsString('class="home-hero-illustration" aria-hidden="true"', $body);
+        $this->assertStringNotContainsString('home-hero-caption', $body);
 
         $this->assertSame(1, substr_count($body, 'Atendimento na junta'));
         $this->assertSame(1, substr_count($body, 'href="mailto:geral@site.example"'));
@@ -256,8 +261,10 @@ class PublicSiteHttpTest extends HttpTestCase {
     }
 
 /**
- * A news item with a photo shows its cover in the list and on the home page
- * and on its page, always with its description; one without has none.
+ * A news item with a photo shows its cover in the list and on its page,
+ * always with its description, and on the home page beside its title
+ * (decorative); one without has none. The latest is the «Destaque» of the
+ * home page when there is no highlight, and is not repeated in the list.
  *
  * @return void
  */
@@ -275,11 +282,15 @@ class PublicSiteHttpTest extends HttpTestCase {
             ]);
         });
 
-        foreach (['/' => 'news-row-image', '/noticias' => 'news-item-image'] as $path => $class) {
-            $this->get(self::HOST, $path);
-            $this->assertSame(1, substr_count($this->body(), 'class="' . $class . '"'), $path);
-            $this->assertStringContainsString('<img src="/tenants/1/news/imagem.png" alt="Uma praça" class="' . $class . '"', $this->body(), $path);
-        }
+        $this->get(self::HOST, '/');
+        $body = $this->body();
+        $this->assertMatchesRegularExpression('#<h3 id="home-featured" class="home-featured-title"><a href="/noticias/sem-imagem">Sem imagem</a></h3>#', $body, 'The latest in the «Destaque».');
+        $this->assertSame(1, substr_count($body, '>Sem imagem</a>'), 'Not repeated in the list.');
+        $this->assertStringContainsString('<img src="/tenants/1/news/imagem.png" alt="" class="home-news-image"', $body);
+        $this->assertStringContainsString('<a href="/noticias" class="section-head-link">Todas as notícias', $body);
+        $this->get(self::HOST, '/noticias');
+        $this->assertSame(1, substr_count($this->body(), 'class="news-item-image"'));
+        $this->assertStringContainsString('<img src="/tenants/1/news/imagem.png" alt="Uma praça" class="news-item-image"', $this->body());
         $this->assertStringContainsString('Sem imagem', $this->body());
         $this->get(self::HOST, '/noticias/com-imagem');
         $this->assertStringContainsString('<img src="/tenants/1/news/imagem.png" alt="Uma praça"', $this->body());
@@ -296,7 +307,7 @@ class PublicSiteHttpTest extends HttpTestCase {
             $table->save($photo);
         });
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('<img src="/tenants/1/news/imagem-640w.png" srcset="/tenants/1/news/imagem-320w.png 320w, /tenants/1/news/imagem-640w.png 640w, /tenants/1/news/imagem-960w.png 960w, /tenants/1/news/imagem-1280w.png 1280w, /tenants/1/news/imagem.png 1500w" sizes="(min-width: 768px) 160px, 88px" width="1500" height="1000" alt="Uma praça" class="news-row-image" style="object-position: 100% 0%" loading="lazy"', $this->body());
+        $this->assertStringContainsString('<img src="/tenants/1/news/imagem-640w.png" srcset="/tenants/1/news/imagem-320w.png 320w, /tenants/1/news/imagem-640w.png 640w, /tenants/1/news/imagem-960w.png 960w, /tenants/1/news/imagem-1280w.png 1280w, /tenants/1/news/imagem.png 1500w" sizes="132px" width="1500" height="1000" alt="" class="home-news-image" style="object-position: 100% 0%" loading="lazy"', $this->body());
     }
 
 /**

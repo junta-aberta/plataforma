@@ -9,7 +9,6 @@
  * @license EUPL-1.2
  */
 
-use App\Core\Content\PhoneNumbers;
 use App\Core\Home\NowBar;
 use App\Core\Navigation\PublicMenu;
 use Pharmacies\Service\DutyPharmacies;
@@ -47,7 +46,7 @@ use Nata\Core\Configure;
             'sr' => 'Farmácia de serviço: ',
             'text' => (string)$pharmacy->name,
             'tail' => $phone === '' ? null : $phone,
-            'note' => $phone === '' ? null : PhoneNumbers::note($phone),
+            'shrink' => 'last',
             'label' => 'Farmácia de serviço',
             'mobile' => 'more',
         ];

@@ -7,6 +7,8 @@
 
 namespace App\Controller;
 
+use App\Core\Home\FeaturedContent;
+use App\Core\Home\HomeLinks;
 use App\Core\Home\HomeSections;
 use App\Core\Home\HomeTasks;
 use App\Core\Home\NoticeStrip;
@@ -16,6 +18,13 @@ use App\Core\Home\UpcomingDays;
  * Public home page of the tenant, and every notice of the next days.
  */
 class Home extends App {
+
+/**
+ * Items of «O que vem aí» on the home page.
+ *
+ * @var int
+ */
+    public const UPCOMING_LIMIT = 4;
 
 /**
  * Public actions (the Auth component denies every other one).
@@ -30,26 +39,44 @@ class Home extends App {
     }
 
 /**
- * What the resident comes to do: the notices of the next days first
- * (NoticeStrip: urgent notices, outages, the junta's closures and other hours;
- * the nearest three), the main tasks of the enabled modules (HomeTasks) with
- * the search, the next days in the freguesia (UpcomingDays: events, notices
- * with a date), then the sections the modules register (HomeSections), by
- * region: highlights, news and documents in the main column and the useful
- * contacts at the side. The name, coat of arms, opening hours and contacts are
- * in the layout (header and footer), never repeated here.
+ * What the resident comes to do, in a fixed order, the same in every
+ * freguesia (the junta only turns modules on and off): the notices of the
+ * next days (NoticeStrip, the nearest three), the photo of the freguesia (or
+ * the illustration) with the search and the main tasks (HomeTasks), «O que
+ * vem aí» (UpcomingDays, without what is shown elsewhere, beside the next
+ * public meeting), the «Destaque» (FeaturedContent) beside the news, the
+ * junta's activity beside the documents, the latest album and «Encontre
+ * também» (HomeLinks; «Conheça a junta», with large cards, when the page has
+ * fewer than two of those content blocks). The name, coat of arms, opening
+ * hours and contacts are in the layout (header and footer), never repeated
+ * here.
  *
  * @return void
  */
     public function index(): void {
+        $strip = NoticeStrip::strip();
+        $featured = FeaturedContent::current();
+        $sections = HomeSections::forCurrentTenant(['featured' => $featured]);
+        $except = array_column(NoticeStrip::forCurrentTenant(), 'url');
+        if (isset($sections[HomeSections::SLOT_MEETING]['vars']['url'])) {
+            $except[] = (string)$sections[HomeSections::SLOT_MEETING]['vars']['url'];
+        }
+        $upcoming = UpcomingDays::forCurrentTenant(self::UPCOMING_LIMIT, $except);
+        $blocks = (int)($upcoming !== [] || isset($sections[HomeSections::SLOT_MEETING]))
+            + (int)($featured !== null || isset($sections[HomeSections::SLOT_NEWS]))
+            + (int)(isset($sections[HomeSections::SLOT_ACTIVITY]) || isset($sections[HomeSections::SLOT_DOCUMENTS]))
+            + (int)isset($sections[HomeSections::SLOT_GALLERY]);
+
         $this->set([
-            'notice_strip' => NoticeStrip::strip(),
+            'notice_strip' => $strip,
             'home_tasks' => HomeTasks::forCurrentTenant(),
-            'upcoming_days' => UpcomingDays::forCurrentTenant(5),
-            'home_regions' => HomeSections::byRegionForCurrentTenant(),
+            'upcoming_days' => $upcoming,
+            'featured' => $featured,
+            'home_sections' => $sections,
+            'home_links' => HomeLinks::forCurrentTenant(),
+            'home_links_large' => $blocks < 2,
         ]);
     }
-
 /**
  * Every notice of the next days (/proximos-avisos), linked from the strip of
  * the home page («Todos os avisos»), in the same form.

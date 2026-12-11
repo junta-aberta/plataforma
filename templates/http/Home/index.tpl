@@ -1,59 +1,55 @@
-{* Public home page of the tenant: what the resident comes to do.
+{* Public home page of the tenant: what the resident comes to do, in a fixed
+   order, the same in every freguesia and every style (the junta only turns
+   modules on and off; a style changes only the header and the menu):
 
-   From the top: the notices of the next days ($notice_strip, NoticeStrip,
-   Home/_notice_strip.tpl: urgent notices, outages, the junta's closures and
-   other hours, by start), the main tasks of the enabled modules ($home_tasks,
-   HomeTasks) with the search, the
-   next days in the freguesia ($upcoming_days, UpcomingDays), the highlights
-   ($home_regions.wide), then news and documents ($home_regions.main) beside the
-   useful contacts ($home_regions.aside). The name, coat of arms, opening hours
-   and contacts are in the header and footer of the layout, never repeated here.
+   1. the notices of the next days ($notice_strip, Home/_notice_strip.tpl);
+   2. the photo of the freguesia (tenants.cover_*; its description is only the
+      alternative text, the caption the junta writes, cover_caption, goes in
+      the top corner, where the search never covers it) or, without one, an
+      illustration; over its bottom, the title and
+      the search, then the main tasks ($home_tasks, HomeTasks). With notices the
+      photo is lower and, on the phone, goes after the tasks;
+   3. «O que vem aí»: the next days ($upcoming_days, UpcomingDays) beside the
+      next public meeting (slot meeting);
+   4. the «Destaque» ($featured, FeaturedContent, Home/_featured.tpl) beside
+      the latest news (slot news);
+   5. the junta's activity beside the documents (slots activity, documents);
+   6. the latest album (slot gallery);
+   7. «Encontre também» ($home_links, Home/_links.tpl).
 
-   In the style "photo" ($site_theme) the title and the search go over the
-   cover photo of the freguesia (on the primary colour without one), in a panel
-   of the primary colour, so the contrast never depends on the photo; the rest
-   of the page is the same in every style. *}
+   The name, coat of arms, opening hours and contacts are in the header and
+   footer of the layout, never repeated here. *}
 {block name='content'}
 {if $notice_strip}{include file='Home/_notice_strip.tpl' strip=$notice_strip}{/if}
 
-{capture name='home_head'}
-<h1 id="home-tasks" class="home-title">{if $home_tasks}O que precisa de tratar?{else}{$tenant->name|escape}{/if}</h1>
-{if $search_enabled}
-<form method="get" action="/pesquisa" role="search" class="site-search home-search">
-    <label for="home-search" class="site-search-label">Pesquisar no site</label>
-    <span class="site-search-row">
-        <input type="search" id="home-search" name="q" maxlength="200" class="site-search-input" placeholder="Ex.: atestado de residência">
-        <button type="submit" class="site-search-button">{include file='shared/_icon.tpl' name='search' size=22}<span class="home-search-text">Pesquisar</span></button>
-    </span>
-</form>
-{/if}
-{/capture}
-
-{if $site_theme === 'photo'}
-<div class="home-hero{if !$tenant->cover_path} has-no-cover{/if}">
-    {if $tenant->cover_path}{Images->img row=$tenant prefix='cover' sizes='100vw' class='home-hero-image' eager=true}{/if}
+<section aria-labelledby="home-tasks" class="home-hero{if $notice_strip} has-notices{/if}">
+    <div class="home-hero-media">
+        {if $tenant->cover_path}
+        {Images->img row=$tenant prefix='cover' sizes='100vw' class='home-hero-image' eager=true}
+        {if $tenant->cover_caption}<p class="home-hero-caption">{$tenant->cover_caption|escape}</p>{/if}
+        {else}
+        {include file='Home/_illustration.tpl'}
+        {/if}
+    </div>
     <div class="content home-hero-inner">
         <div class="home-hero-panel">
-            {$smarty.capture.home_head nofilter}
+            <h1 id="home-tasks" class="home-title">{if $home_tasks}O que precisa de tratar?{else}{$tenant->name|escape}{/if}</h1>
+            {if $search_enabled}
+            <form method="get" action="/pesquisa" role="search" class="site-search home-search">
+                <label for="home-search" class="site-search-label">Pesquisar no site</label>
+                <span class="site-search-row">
+                    <input type="search" id="home-search" name="q" maxlength="200" class="site-search-input" placeholder="Ex.: atestado de residência">
+                    <button type="submit" class="site-search-button">{include file='shared/_icon.tpl' name='search' size=22}<span class="home-search-text">Pesquisar</span></button>
+                </span>
+            </form>
+            {/if}
         </div>
-    </div>
-</div>
-{/if}
-
-{if $site_theme !== 'photo' || $home_tasks}
-<section aria-labelledby="home-tasks" class="home-tasks">
-    <div class="content home-tasks-inner">
-        {if $site_theme !== 'photo'}
-        <div class="home-tasks-head">
-            {$smarty.capture.home_head nofilter}
-        </div>
-        {/if}
         {if $home_tasks}
         <ul class="task-grid">
             {foreach $home_tasks as $task}
             <li>
                 <a href="{$task.url|escape}" class="task-card">
-                    <span class="task-card-icon">{include file='shared/_icon.tpl' name=$task.icon size=34}</span>
+                    <span class="task-card-icon" aria-hidden="true">{include file='shared/_icon.tpl' name=$task.icon size=22}</span>
                     <span class="task-card-text">
                         <span class="task-card-title">{$task.label|escape}</span>
                         <span class="task-card-description">{$task.description|escape}</span>
@@ -65,51 +61,69 @@
         {/if}
     </div>
 </section>
-{/if}
 
-{if $upcoming_days}
+{$meeting = $home_sections.meeting|default:null}
+{if $upcoming_days || $meeting}
 <section aria-labelledby="home-upcoming" class="home-upcoming">
     <div class="content home-band-inner">
-        <div class="section-head">
-            <h2 id="home-upcoming" class="section-title">Próximos dias na freguesia</h2>
-            {if $features.events}<a href="/agenda" class="section-head-link">Ver a agenda completa</a>{/if}
+        {if $features.events|default:false}{$agenda_url = '/agenda'}{else}{$agenda_url = ''}{/if}
+        {include file='shared/_section_head.tpl' id='home-upcoming' title='O que vem aí' url=$agenda_url link='Agenda completa'}
+        <div class="home-upcoming-grid{if $upcoming_days && $meeting} has-meeting{/if}">
+            {if $upcoming_days}
+            <ol class="upcoming-list">
+                {foreach $upcoming_days as $item}
+                <li class="upcoming-item upcoming-{$item.kind}">
+                    <time datetime="{Content->isoDate value=$item.starts_at}" class="upcoming-date">
+                        <span class="upcoming-day">{Content->date value=$item.starts_at format='day'}</span>
+                        <span class="upcoming-month">{Content->date value=$item.starts_at format='month'}</span>
+                    </time>
+                    <div class="upcoming-text">
+                        <p class="upcoming-kind">{$item.kind_label|escape}</p>
+                        <a href="{$item.url|escape}" class="home-item-title upcoming-title">{$item.title|escape}</a>
+                        <p class="home-item-meta">{Content->dayTimes start=$item.starts_at end=$item.ends_at}{if $item.place} · {$item.place|escape}{/if}</p>
+                    </div>
+                </li>
+                {/foreach}
+                {if count($upcoming_days) === 1}
+                <li class="upcoming-empty">Por agora, não há mais nada marcado.</li>
+                {/if}
+            </ol>
+            {/if}
+            {if $meeting}{include file="file:`$meeting.template`" section=$meeting.vars}{/if}
         </div>
-        <ol class="upcoming-list">
-            {foreach $upcoming_days as $item}
-            <li class="upcoming-item upcoming-{$item.kind}">
-                <time datetime="{Content->isoDate value=$item.starts_at}" class="upcoming-date">
-                    <span class="upcoming-day">{Content->date value=$item.starts_at format='day'}</span>
-                    <span class="upcoming-month">{Content->date value=$item.starts_at format='month'}</span>
-                </time>
-                <p class="upcoming-kind">{$item.kind_label|escape}</p>
-                <h3 class="upcoming-title"><a href="{$item.url|escape}">{$item.title|escape}</a></h3>
-                <p class="upcoming-details">{Content->dayTimes start=$item.starts_at end=$item.ends_at}{if $item.place} · {$item.place|escape}{/if}</p>
-            </li>
-            {/foreach}
-        </ol>
     </div>
 </section>
 {/if}
 
-{foreach $home_regions.wide as $section}
-{include file="file:`$section.template`" section=$section.vars}
-{/foreach}
-
-{if $home_regions.main || $home_regions.aside}
-<div class="content home-columns{if $home_regions.aside} has-aside{/if}">
-    <div class="home-main">
-        {foreach $home_regions.main as $section}
-        {include file="file:`$section.template`" section=$section.vars}
-        {/foreach}
-    </div>
-    {if $home_regions.aside}
-    <div class="home-aside">
-        {foreach $home_regions.aside as $section}
-        {include file="file:`$section.template`" section=$section.vars}
-        {/foreach}
-    </div>
+{$news = $home_sections.news|default:null}
+{if $featured || $news}
+<section aria-labelledby="home-news" class="content home-block home-news">
+    {if $features.news|default:false}
+    {include file='shared/_section_head.tpl' id='home-news' title='Notícias' url='/noticias' link='Todas as notícias'}
+    {else}
+    {include file='shared/_section_head.tpl' id='home-news' title='Em destaque'}
     {/if}
+    <div class="home-news-grid{if $featured && $news} has-both{/if}">
+        {if $featured}{include file='Home/_featured.tpl' entry=$featured}{/if}
+        {if $news}{include file="file:`$news.template`" section=$news.vars}{/if}
+    </div>
+</section>
+{/if}
+
+{$activity = $home_sections.activity|default:null}
+{$documents = $home_sections.documents|default:null}
+{if $activity || $documents}
+<div class="content home-block home-pub{if $activity && $documents} has-both{/if}">
+    {if $activity}{include file="file:`$activity.template`" section=$activity.vars}{/if}
+    {if $documents}{include file="file:`$documents.template`" section=$documents.vars}{/if}
 </div>
+{/if}
+
+{$gallery = $home_sections.gallery|default:null}
+{if $gallery}{include file="file:`$gallery.template`" section=$gallery.vars}{/if}
+
+{if $home_links}
+{include file='Home/_links.tpl' links=$home_links large=$home_links_large}
 {else}
 <div class="pb-48"></div>
 {/if}

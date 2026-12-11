@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  */
 
+use App\Core\Home\HomeLinks;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Search\SearchProviders;
 use Nata\Core\Configure;
@@ -25,6 +26,18 @@ use Nata\ORM\TableRegistry;
     });
     Configure::write('Features.adminUrls.pages', '/gestao/paginas');
     Configure::write('Features.adminGroups.pages', 'content');
+
+    // «Encontre também» on the home page: the published pages, with the
+    // beginning of the text as the description.
+    HomeLinks::register('pages', 'pages', 40, function (): array {
+        $links = [];
+        foreach (TableRegistry::get('Pages.Pages')->find('published')->limit(8)->toArray() as $page) {
+            $text = trim((string)preg_replace('/\s+/u', ' ', strip_tags((string)$page->body)));
+            $links[] = ['label' => (string)$page->title, 'description' => mb_strimwidth($text, 0, 110, '…'), 'url' => '/paginas/' . $page->slug];
+        }
+
+        return $links;
+    });
 
 /**
  * Search: the published pages (title and text).

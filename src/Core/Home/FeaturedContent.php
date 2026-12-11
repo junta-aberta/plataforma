@@ -11,15 +11,20 @@ use App\Core\Features\Features;
 use Closure;
 
 /**
- * Content of a module shown large at the top of "Em destaque" on the home page
- * (e.g. a news item marked "Destacar na página inicial"). The highlights
- * (module Highlights) show it in place of their own large one; the core never
- * depends on a module, and a module never uses another one's classes: each
- * module registers a provider in its bootstrap (`FeaturedContent::register()`)
- * that returns null (nothing marked) or the entry: `title`, `url`, optionally
- * `label` (the kicker, e.g. "Notícia") and `subtitle` (one sentence), and
- * `row`, the content (with App\Core\Files\HasPhotosTrait), for its cover. The first
- * provider of an enabled feature that returns an entry wins, by position.
+ * The «Destaque» place of the home page (Home/_featured.tpl), beside the news:
+ * one content at a time, never a carousel. The first provider of an enabled
+ * feature that returns an entry wins, by position: the highest of the active
+ * highlights (module Highlights), else the news item marked «Destacar na
+ * página inicial», else the latest news (module News).
+ *
+ * The core never depends on a module, and a module never uses another one's
+ * classes: each module registers a provider in its bootstrap
+ * (`FeaturedContent::register()`) that returns null (nothing) or the entry:
+ * `title`, `url`, optionally `label` (the kicker, e.g. «Obras»), `subtitle`
+ * (one sentence), `date` (shown under it), `external` (a link out of the
+ * site), `row`, the content (with App\Core\Files\HasPhotosTrait), for its
+ * cover, `key` (e.g. «news:12», so the news beside it leave it out) and `more`
+ * (`url`, `label`: «Mais destaques (3)»).
  */
 class FeaturedContent {
 
@@ -44,20 +49,9 @@ class FeaturedContent {
     }
 
 /**
- * Whether a provider of an enabled feature exists (e.g. to offer the option
- * in the form only when the highlights show it).
- *
- * @param string $name Provider.
- * @return bool
- */
-    public static function has(string $name): bool {
-        return isset(self::$_providers[$name]) && Features::enabled(self::$_providers[$name]['feature']);
-    }
-
-/**
  * The featured content of the current tenant, or null.
  *
- * @return array{title: string, url: string, label: string|null, subtitle: string|null, row: mixed}|null
+ * @return array{title: string, url: string, label: string|null, subtitle: string|null, date: mixed, external: bool, row: mixed, key: string|null, more: array{url: string, label: string}|null}|null
  */
     public static function current(): ?array {
         $providers = self::$_providers;
@@ -76,7 +70,11 @@ class FeaturedContent {
                 'url' => (string)$entry['url'],
                 'label' => isset($entry['label']) && $entry['label'] !== '' ? (string)$entry['label'] : null,
                 'subtitle' => isset($entry['subtitle']) && $entry['subtitle'] !== '' ? (string)$entry['subtitle'] : null,
+                'date' => $entry['date'] ?? null,
+                'external' => (bool)($entry['external'] ?? false),
                 'row' => $entry['row'] ?? null,
+                'key' => isset($entry['key']) ? (string)$entry['key'] : null,
+                'more' => isset($entry['more']) ? ['url' => (string)$entry['more']['url'], 'label' => (string)$entry['more']['label']] : null,
             ];
         }
 

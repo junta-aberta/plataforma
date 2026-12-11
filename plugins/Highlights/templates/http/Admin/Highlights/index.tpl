@@ -4,7 +4,7 @@
         <h1 class="admin-page-title">Destaques</h1>
         <a href="{$content_url}/novo" class="button">{include file='shared/_icon.tpl' name='plus' size=18}Novo destaque</a>
     </div>
-    <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Na página inicial, por esta ordem, em grelha. O destaque marcado para «destacar em grande» aparece em tamanho grande por cima dos outros: com a fotografia, se ela tiver tamanho e proporção suficientes; senão, só com o texto. Um destaque com data de fim sai do site sozinho nessa data e fica aqui como terminado.</p>
+    <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Na página inicial aparece um de cada vez, no lugar «Destaque»: o primeiro desta lista que estiver no site. Com mais do que um, a página inicial liga para «Mais destaques», com todos. A fotografia aparece se tiver tamanho e proporção suficientes; senão, só o texto. Um destaque com data de fim sai do site sozinho nessa data e fica aqui como terminado.</p>
     {include file='shared/_flash.tpl'}
     {if $rows}
     <ol class="mt-32 flex flex-col gap-16 list-none">
@@ -34,7 +34,7 @@
                     </div>
                 </div>
                 {/if}
-                {if $row->featured}<p class="mt-8 text-s-semibold">Destacado em grande{if !$row->hasLargeImage()}: {if $row->cover()}a fotografia não tem tamanho suficiente, aparece só o texto{else}sem fotografia, aparece só o texto{/if}{/if}</p>{/if}
+                {if $row->cover() && !$row->hasLargeImage()}<p class="mt-8 text-s-semibold">A fotografia não tem tamanho suficiente para o lugar «Destaque»: aparece só o texto.</p>{/if}
                 {if $row->lacksImageDescription()}<p class="mt-8"><span class="status-badge missing-description">Descrição em falta</span></p>{/if}
             </div>
             <div class="flex flex-wrap gap-8">

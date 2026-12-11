@@ -4,14 +4,14 @@
  *
  * The networks offered (open GTFS feeds, with the attribution they ask for),
  * the limits of the import, the entries of the menus (the label says buses,
- * trains or both, from the freguesia's networks), the next departure at the
- * main stop in the bar «agora» of every page and the daily import (imports_run). No
+ * trains or both, from the freguesia's networks), the link in «Encontre
+ * também» on the home page and the daily import (imports_run). No
  * personal data: no privacy notice.
  *
  * @license EUPL-1.2
  */
 
-use App\Core\Home\NowBar;
+use App\Core\Home\HomeLinks;
 use App\Core\Imports\ImportJobs;
 use App\Core\Navigation\PublicMenu;
 use Nata\Core\Configure;
@@ -97,36 +97,11 @@ use Transit\Service\TransitImport;
     ]);
 
 /**
- * The bar «agora» of every page: the next departure at the main stop
- * (NextBuses::nextAtMainStop(), computed when the page loads, never updated
- * on the page): «121 Airão S. João · 3 min». Nothing when nothing leaves today.
+ * «Encontre também» on the home page: the page of the next departures (there
+ * is no room for them in the bar «agora»). The label says buses, trains or
+ * both, from the freguesia's networks; none without a schedule ahead.
  */
-    NowBar::register('transit', 'transit', 30, function (): ?array {
-        $departure = (new NextBuses())->nextAtMainStop();
-        if ($departure === null) {
-            return null;
-        }
-        $rail = $departure['mode'] === 'rail';
-        if ((int)$departure['minutes'] < 1) {
-            $when = 'agora';
-        } elseif ((int)$departure['minutes'] <= (int)Configure::read('Transit.relativeMinutes')) {
-            $when = sprintf('%d min', (int)$departure['minutes']);
-        } else {
-            $when = (string)$departure['time'];
-        }
-        $where = ($rail ? 'na estação ' : 'na paragem ') . $departure['stop'];
-
-        return [
-            'url' => '/autocarros',
-            'icon' => $rail ? 'train' : 'bus',
-            'sr' => ($rail ? 'Próximo comboio ' : 'Próximo autocarro ') . $where . ': ',
-            'lead' => $rail ? (string)$departure['train'] : (string)$departure['route'],
-            'text' => $departure['headsign'] ?? ($departure['circular'] ? 'circular' : null),
-            'tail' => $when,
-            'label' => ($rail ? 'Próximo comboio · ' : 'Próximo autocarro · ') . ($rail ? 'estação ' : 'paragem ') . $departure['stop'],
-            'mobile' => 'more',
-        ];
-    });
+    HomeLinks::register('transit', 'transit', 65, fn (): array => (new NextBuses())->stops() === [] ? [] : [['label' => TransitImport::title(), 'description' => 'As partidas que faltam hoje nas paragens e estações da freguesia.', 'url' => '/autocarros']]);
 
 /**
  * The daily import of the networks' schedules; also right after a seed (the

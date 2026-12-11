@@ -17,8 +17,8 @@ use LogicException;
  * (shared/_now_bar.tpl): what changes from hour to hour, without scrolling.
  * First the junta (always, when it has opening hours: open, closed or closed
  * today, from the hours, the holidays and the special days), then what the
- * modules register, by position: the weather, the pharmacy on duty, the next
- * bus. Each item is one link to its page. Nothing rotates or updates by itself:
+ * modules register, by position: the temperature now and the pharmacy on
+ * duty (the next buses do not fit: they are on /autocarros). Each item is one link to its page. Nothing rotates or updates by itself:
  * it is computed when the page loads.
  *
  * The core never depends on a module: each module registers its item in its
@@ -29,6 +29,10 @@ use LogicException;
  * - `lead` (bold), `text` (underlined on hover), `tail` (after « · »), `note`
  *   (small, after the tail: the cost of a call), `sr_text` (only for screen
  *   readers: the sky when a warning takes its place);
+ * - `shrink`: when the line is too short on the computer, whose `text`
+ *   gives way (with an ellipsis, never below a width that still reads):
+ *   `first`, then `last` (the pharmacy's name);
+ *   without it, the item is never cut (the phone number, the minutes);
  * - `mobile`: `inline` (on the first line of the phone, beside the junta) or
  *   `more` (behind «Mais», in a row with `label`);
  * - `alert` (optional): `level` (yellow, orange, red), `label` («Aviso
@@ -43,6 +47,13 @@ class NowBar {
  * @var array<int, string>
  */
     public const MOBILE = ['inline', 'more'];
+
+/**
+ * Which text gives way first when the line is too short (computer).
+ *
+ * @var array<int, string>
+ */
+    public const SHRINK = ['first', 'last'];
 
 /**
  * Levels of an alert (the colours of the IPMA's warnings).
@@ -125,12 +136,16 @@ class NowBar {
  * @param string $name Name of the item.
  * @param array $item Item of a provider.
  * @return array
- * @throws \LogicException Unknown place on the phone or alert level.
+ * @throws \LogicException Unknown place on the phone, shrink or alert level.
  */
     private static function _normalise(string $name, array $item): array {
         $mobile = (string)($item['mobile'] ?? 'more');
         if (!in_array($mobile, self::MOBILE, true)) {
             throw new LogicException(sprintf('Unknown place of the item %s: %s', $name, $mobile));
+        }
+        $shrink = isset($item['shrink']) ? (string)$item['shrink'] : null;
+        if ($shrink !== null && !in_array($shrink, self::SHRINK, true)) {
+            throw new LogicException(sprintf('Unknown shrink of the item %s: %s', $name, $shrink));
         }
         $alert = $item['alert'] ?? null;
         if ($alert !== null && !in_array($alert['level'] ?? null, self::ALERT_LEVELS, true)) {
@@ -150,6 +165,7 @@ class NowBar {
             'sr_text' => $text('sr_text'),
             'label' => (string)($item['label'] ?? ''),
             'mobile' => $mobile,
+            'shrink' => $shrink,
             'alert' => $alert === null ? null : ['level' => (string)$alert['level'], 'label' => (string)$alert['label'], 'until' => (string)($alert['until'] ?? '')],
         ];
     }

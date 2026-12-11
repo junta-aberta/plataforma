@@ -29,6 +29,17 @@ class IpmaClient {
     }
 
 /**
+ * The last hours of observation of the surface stations (GeoJSON): features
+ * with the station's coordinates and properties idEstacao, localEstacao,
+ * time (UTC) and temperatura (-99 when the station did not measure it).
+ *
+ * @return array|null
+ */
+    public function observations(): ?array {
+        return $this->_json('/observation/meteorology/stations/obs-surface.geojson');
+    }
+
+/**
  * Daily forecast of a location (5 days): data[] with forecastDate, tMin,
  * tMax, idWeatherType, precipitaProb, predWindDir, classWindSpeed.
  *

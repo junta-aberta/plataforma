@@ -63,6 +63,39 @@ class LocalWeatherTest extends TestCase {
     }
 
 /**
+ * The temperature now: the nearest station with a recent measurement (one
+ * without the temperature, -99, or with an old one is skipped; of the same
+ * station, the latest hour), never one too far; from the freguesia's point
+ * or, without it, IPMA's forecast location. The bar shows only it.
+ *
+ * @return void
+ */
+    public function testTemperatureNow(): void {
+        $now = new DateTimeImmutable('2026-12-04 12:30:00', new DateTimeZone('Europe/Lisbon'));
+        $weather = (new LocalWeather($this->_client()))->build('0308', $now, [41.44, -8.29]);
+        $this->assertSame('Estação próxima', $weather['current']['station']);
+        $this->assertSame(10.7, $weather['current']['temperature']);
+        $this->assertSame('2026-12-04 11:00:00', $weather['current']['observed_at']);
+
+        // From Braga's forecast location (no point of the freguesia).
+        $weather = (new LocalWeather($this->_client()))->build('0308', $now);
+        $this->assertSame('Estação próxima', $weather['current']['station']);
+
+        // Nothing near enough.
+        $features = json_decode((string)file_get_contents(dirname(__DIR__, 2) . DS . 'fixtures' . DS . 'ipma' . DS . 'obs-surface.geojson'), true)['features'];
+        $this->assertNull(LocalWeather::nearestObservation($features, 38.72, -9.14, $now));
+
+        $item = LocalWeather::barItem($weather, $now);
+        $this->assertSame('11°', $item['lead']);
+        $this->assertSame('Temperatura agora: ', $item['sr']);
+        $this->assertArrayNotHasKey('text', $item);
+
+        // Without an observation: today's lowest and highest.
+        $item = LocalWeather::barItem(['current' => null] + $weather, $now);
+        $this->assertSame('3° a 17°', $item['lead']);
+    }
+
+/**
  * A client reading the fixtures (or answering nothing).
  *
  * @param bool $answers Whether IPMA answers.
@@ -96,6 +129,7 @@ class LocalWeatherTest extends TestCase {
                     '/forecast/warnings/warnings_www.json' => 'warnings.json',
                     '/forecast/meteorology/rcm/rcm-d0.json' => 'rcm-d0.json',
                     '/forecast/meteorology/rcm/rcm-d1.json' => 'rcm-d1.json',
+                    '/observation/meteorology/stations/obs-surface.geojson' => 'obs-surface.geojson',
                 ];
                 foreach ($files as $suffix => $file) {
                     if (str_ends_with($url, $suffix)) {

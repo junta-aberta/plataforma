@@ -11,10 +11,10 @@ namespace App\Core\Theme;
  * Styles of the public site of a freguesia (tenants.site_theme), chosen by its
  * junta admin. The same list for every freguesia: never a style for one.
  *
- * A style changes only the header, the menu and the top of the home page
- * (a class site-theme-<key> on the <body> of the layout and, for "photo", the
- * cover photo at the top of the home page). The pages and the sections of the
- * modules are the same in every style, so a new module works in all of them.
+ * A style changes only the header and the menu (a class site-theme-<key> on
+ * the <body> of the layout). The home page, with the cover photo of the
+ * freguesia at the top, and the sections of the modules are the same in every
+ * style, so a new module works in all of them.
  * The colours always come from TenantColors (AA contrast in every style).
  */
 class SiteThemes {
@@ -29,28 +29,20 @@ class SiteThemes {
 /**
  * Styles: key => label and description (pt-PT, shown in the management).
  *
- * @var array<string, array{label: string, description: string, cover: bool}>
+ * @var array<string, array{label: string, description: string}>
  */
     public const THEMES = [
         'classic' => [
             'label' => 'Clássico',
             'description' => 'Cabeçalho branco com o brasão e o menu numa faixa na cor principal.',
-            'cover' => false,
-        ],
-        'photo' => [
-            'label' => 'Fotografia',
-            'description' => 'A fotografia de capa a toda a largura no topo da página inicial, com a pesquisa por cima. Sem fotografia, o topo fica na cor principal.',
-            'cover' => true,
         ],
         'colour' => [
             'label' => 'Cabeçalho na cor',
             'description' => 'Cabeçalho na cor principal e o menu na cor secundária.',
-            'cover' => false,
         ],
         'sober' => [
             'label' => 'Sóbrio',
             'description' => 'Cabeçalho e menu brancos; a cor fica só nos pormenores.',
-            'cover' => false,
         ],
     ];
 

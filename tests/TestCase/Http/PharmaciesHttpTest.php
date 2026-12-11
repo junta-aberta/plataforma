@@ -116,8 +116,11 @@ class PharmaciesHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Serviço permanente', $this->body());
         $this->assertStringContainsString('Escala da entidade fictícia', $this->body());
         $this->get(self::HOST, '/');
-        // In the bar «agora» of every page: the name, the phone and the cost of the call.
-        $this->assertMatchesRegularExpression('#<a class="now-bar-link" href="/farmacias">.*?<span class="sr-only">Farmácia de serviço: </span>.*?<span class="now-bar-text">Farmácia do Largo</span>\s*<span class="now-bar-wide-only">· 210 000 123</span>\s*<span class="now-bar-note now-bar-wide-only">\(rede fixa nacional\)</span>#s', $this->body());
+        // In the bar «agora» of every page: the name (the second to give way
+        // when the line is short) and the phone; the cost of the call is on
+        // /farmacias, not in the bar.
+        $this->assertMatchesRegularExpression('#<li class="now-bar-item is-more shrinks-last">\s*<a class="now-bar-link" href="/farmacias">.*?<span class="sr-only">Farmácia de serviço: </span>.*?<span class="now-bar-text">Farmácia do Largo</span>\s*<span class="now-bar-wide-only">· 210 000 123</span>\s*<span class="now-bar-chevron#s', $this->body());
+        $this->assertStringNotContainsString('now-bar-note', $this->body());
         $this->assertStringContainsString('<span class="now-bar-panel-label">Farmácia de serviço</span>', $this->body(), 'Behind «Mais» on the phone.');
         $this->get(self::HOST, '/farmacias');
         $this->assertStringContainsString('Farmácia de serviço: ', $this->body(), 'On every page.');

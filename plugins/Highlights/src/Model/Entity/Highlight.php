@@ -15,8 +15,8 @@ use Nata\ORM\Entity;
 
 /**
  * A highlight of the home page: a title, a link and, optionally, a label, a
- * text and a photo (HasPhotosTrait). The highlight "em grande" shows its photo
- * large only when hasLargeImage(); otherwise it is a large block of text.
+ * text and a photo (HasPhotosTrait). In the «Destaque» place of the home page it
+ * shows its photo only when hasLargeImage(); otherwise only its text.
  */
 class Highlight extends Entity {
 

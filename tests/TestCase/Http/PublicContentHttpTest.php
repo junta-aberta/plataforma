@@ -240,7 +240,7 @@ class PublicContentHttpTest extends HttpTestCase {
         $this->assertStringContainsString('<a href="/proximos-avisos" class="notice-strip-all">Todos os avisos (5)</a>', $html);
         $this->get(self::HOST, '/proximos-avisos');
         $this->assertSame(5, substr_count($this->body(), 'class="notice-strip-item"'));
-        $this->assertStringContainsString('<h2 class="notice-strip-name"><a href="/cortes">Rua do Rio</a></h2>', $this->body());
+        $this->assertMatchesRegularExpression('#<h2 class="notice-strip-name"><a href="/cortes\#corte-\d+">Rua do Rio</a></h2>#', $this->body(), 'To the outage on its page.');
         $this->assertStringNotContainsString('Aviso normal', $this->body(), 'Only the urgent notices.');
 
         // One: singular.

@@ -36,6 +36,10 @@ class Content extends Helper {
         'weekday' => "EEEE, d 'de' MMMM",
         'weekdayYear' => "EEEE, d 'de' MMMM 'de' y",
         'weekdayOnly' => 'EEEE',
+        // "6 de dezembro", "27 nov. 2026" and "18h00" (the home page).
+        'dayMonth' => "d 'de' MMMM",
+        'shortDate' => "d MMM y",
+        'hour' => "H'h'mm",
         'day' => 'd',
         'month' => 'MMM',
         // "5 dez., 10h20" (the year only when it is not the current one: 'shortYear').

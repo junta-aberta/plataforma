@@ -53,7 +53,7 @@ class NextBuses {
  * The chosen stops with their departures, the bus stops first, or [] without
  * a schedule ahead.
  *
- * @return array<int, array{name: string, main: bool, routes: string|null, mode: string, network: string, departures: array<int, array>, more: array<int, array>, last: array|null, next: array|null}>
+ * @return array<int, array{name: string, routes: string|null, mode: string, network: string, departures: array<int, array>, more: array<int, array>, last: array|null, next: array|null}>
  */
     public function stops(): array {
         $batches = [];
@@ -96,7 +96,6 @@ class NextBuses {
             $more = array_slice($todays, $perStop);
             $result[] = [
                 'name' => (string)$stop->name,
-                'main' => (bool)$stop->main,
                 'routes' => $stop->routes === null ? null : (string)$stop->routes,
                 'mode' => (string)$stop->mode === 'rail' ? 'rail' : 'bus',
                 'network' => (string)($this->_networks()[(string)$stop->network]['label'] ?? ''),
@@ -128,24 +127,6 @@ class NextBuses {
         usort($items, fn (array $first, array $second): int => $first['departs_at'] <=> $second['departs_at']);
 
         return array_slice($items, 0, $limit);
-    }
-
-/**
- * The next departure left today at the main stop (the one the junta marks),
- * for the bar «agora»; without a main stop, the next of all the chosen stops.
- * Null when nothing leaves today.
- *
- * @return array|null The departure, with `stop` (its name).
- */
-    public function nextAtMainStop(): ?array {
-        $stops = $this->stops();
-        $main = array_values(array_filter($stops, fn (array $stop): bool => $stop['main']));
-        if ($main === []) {
-            return $this->next(1)[0] ?? null;
-        }
-        $departure = $main[0]['departures'][0] ?? null;
-
-        return $departure === null ? null : $departure + ['stop' => $main[0]['name']];
     }
 
 /**

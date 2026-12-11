@@ -4,16 +4,14 @@
  *
  * The path of the module's entry in the management menu, the review of the
  * highlights published for a long time without an end (panel of the
- * management) and its section of the home page, right below the main tasks
- * (no entry in the public menu: it has no page of its own).
+ * management), the «Destaque» place of the home page and the page with all of
+ * them (/destaques, linked from it: no entry in the public menu).
  *
  * @license EUPL-1.2
  */
 
 use App\Core\Admin\Attention;
 use App\Core\Home\FeaturedContent;
-use App\Core\Home\HomeSections;
-use Highlights\Model\Table\Highlights;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
@@ -48,20 +46,26 @@ use Nata\ORM\TableRegistry;
         ];
     });
 
-    HomeSections::register('highlights', 'highlights', 15, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
-        $items = TableRegistry::get('Highlights.Highlights')->find('published')->limit(7)->toArray();
-        // Content of another module marked to be shown large (a news item):
-        // it takes the large place, and the highlight marked large goes to the
-        // grid.
-        $featured = FeaturedContent::current();
-        if ($items === [] && $featured === null) {
+/**
+ * The «Destaque» place of the home page: the first highlight on the site, in
+ * the junta's order, with «Mais destaques (N)» when there are more (/destaques).
+ */
+    FeaturedContent::register('highlights', 'highlights', 10, function (): ?array {
+        $table = TableRegistry::get('Highlights.Highlights');
+        $first = $table->find('published')->first();
+        if ($first === null) {
             return null;
         }
-        $section = Highlights::forHomePage($items);
-        if ($featured !== null && $section['large'] !== null) {
-            array_unshift($section['grid'], $section['large']);
-            $section['large'] = null;
-        }
+        $count = $table->find('published')->count();
 
-        return $section + ['featured' => $featured];
-    }, HomeSections::REGION_WIDE);
+        return [
+            'title' => (string)$first->title,
+            'url' => (string)$first->link_url,
+            'label' => $first->label,
+            'subtitle' => $first->subtitle,
+            'external' => $first->isExternal(),
+            'row' => $first,
+            'key' => 'highlights:' . $first->id,
+            'more' => $count > 1 ? ['url' => '/destaques', 'label' => sprintf('Mais destaques (%d)', $count)] : null,
+        ];
+    });

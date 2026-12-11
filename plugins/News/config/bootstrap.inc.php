@@ -20,6 +20,7 @@ use App\Core\Retention\RetentionJobs;
 use App\Core\Scheduler\ScheduledJobs;
 use App\Core\Search\SearchProviders;
 use App\Core\Social\FacebookPage;
+use News\Model\Entity\NewsItem;
 use News\Model\Table\NewsItems;
 use News\NewsFacebook;
 use Nata\Core\Configure;
@@ -43,18 +44,23 @@ use Nata\ORM\TableRegistry;
     Configure::write('Features.adminGroups.news', 'content');
     Configure::write('Features.adminShortcuts.news', ['label' => 'Nova notícia', 'url' => '/gestao/noticias/nova']);
 
-    HomeSections::register('news', 'news', 20, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
-        return [
-            'items' => TableRegistry::get('News.NewsItems')->find('published')->limit(4)->toArray(),
-        ];
+    // Home page: the latest news beside the «Destaque», without the one in it.
+    HomeSections::register('news', 'news', HomeSections::SLOT_NEWS, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function (array $context = []): ?array {
+        $query = TableRegistry::get('News.NewsItems')->find('published')->limit(3);
+        $key = (string)($context['featured']['key'] ?? '');
+        if (str_starts_with($key, 'news:')) {
+            $query->andWhere(['NewsItems.id !=' => (int)substr($key, 5)]);
+        }
+        $items = $query->toArray();
+
+        return $items === [] ? null : ['items' => $items];
     });
 
 /**
- * The news item marked "Destacar na página inicial": large at the top of the
- * highlights (module Highlights), while it is published.
+ * The «Destaque» of the home page, when no highlight is active: the news item
+ * marked «Destacar na página inicial», else the latest one.
  */
-    FeaturedContent::register('news', 'news', 10, function (): ?array {
-        $item = TableRegistry::get('News.NewsItems')->featured();
+    $newsEntry = function (?NewsItem $item): ?array {
         if ($item === null) {
             return null;
         }
@@ -65,9 +71,15 @@ use Nata\ORM\TableRegistry;
             'url' => '/noticias/' . $item->slug,
             'label' => $category ? (string)$category->name : 'Notícia',
             'subtitle' => (string)$item->summary,
+            'date' => $item->published_at,
             'row' => $item,
+            'key' => 'news:' . $item->id,
         ];
-    });
+    };
+    FeaturedContent::register('news', 'news', 20, fn (): ?array => $newsEntry(TableRegistry::get('News.NewsItems')->featured()));
+    FeaturedContent::register('news.latest', 'news', 30, fn (): ?array => $newsEntry(TableRegistry::get('News.NewsItems')->find('published')->first()));
+    unset($newsEntry);
+
 
 /**
  * "Precisa da sua atenção": the news waiting for review.

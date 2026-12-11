@@ -163,40 +163,6 @@ class Highlights extends TenantScopedTable {
     }
 
 /**
- * Removes the mark "destacar em grande" from every highlight but one (only one
- * at a time).
- *
- * @param int $id Highlight that keeps it.
- * @return void
- */
-    public function unfeatureOthers(int $id): void {
-        $this->updateAll(['featured' => 0], ['featured' => 1, 'id !=' => $id]);
-    }
-
-/**
- * Splits the published highlights for the home page: the one marked "em
- * grande" (shown large: with its photo only when the photo is good for the
- * large use, as a block of text otherwise) and the grid with the others (all
- * of them when none is marked: the grid is the default).
- *
- * @param array<int, \Highlights\Model\Entity\Highlight> $highlights Published highlights, in order.
- * @return array{large: \Highlights\Model\Entity\Highlight|null, grid: array<int, \Highlights\Model\Entity\Highlight>}
- */
-    public static function forHomePage(array $highlights): array {
-        $large = null;
-        $grid = [];
-        foreach ($highlights as $highlight) {
-            if ($large === null && $highlight->featured) {
-                $large = $highlight;
-            } else {
-                $grid[] = $highlight;
-            }
-        }
-
-        return ['large' => $large, 'grid' => $grid];
-    }
-
-/**
  * Position for a new highlight: after the last one.
  *
  * @return int

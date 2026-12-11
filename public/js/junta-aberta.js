@@ -1115,7 +1115,7 @@
 }());
 
 /*
- * Next buses and trains (/autocarros and the home page): every minute, the
+ * Next buses and trains (/autocarros): every minute, the
  * time of a near departure says how long until it leaves («dentro de 4 min»,
  * «agora», up to the minutes of its data-relative) and a departure that left
  * more than a minute ago is hidden. Without JavaScript the page shows the
@@ -1164,16 +1164,66 @@
 
 /*
  * The bar «agora» on the phone (shared/_now_bar.tpl): «Mais» opens the panel
- * with the pharmacy and the bus over the content (class is-open on the bar,
+ * with the pharmacy over the content (class is-open on the bar,
  * aria-expanded on the button). The button, Escape and a tap outside the bar
  * close it; Escape and the button give the focus back to the button. Without
  * JavaScript the panel is a block under the bar and the button is hidden.
+ * On the computer, when even the shortened names do not fit on one line, the
+ * bar gets is-crowded and its items go on two lines.
  */
 (function () {
     'use strict';
 
+    // Computer: shorten the texts of the items marked shrinks-first, then
+    // shrinks-last (the pharmacy's name), each never below its --now-bar-floor
+    // (in em); if it still does not fit, two lines.
+    function watchWidth(bar) {
+        var list = bar.querySelector('.now-bar-list');
+        var texts = ['.shrinks-first .now-bar-text', '.shrinks-last .now-bar-text'].map(function (selector) {
+            return list.querySelector(selector);
+        }).filter(Boolean);
+        var check = function () {
+            bar.classList.remove('is-crowded');
+            texts.forEach(function (text) {
+                text.style.maxWidth = '';
+            });
+            if (!window.matchMedia('(min-width: 1280px)').matches) {
+                return;
+            }
+            var excess = list.scrollWidth - list.clientWidth;
+            texts.forEach(function (text) {
+                if (excess <= 0) {
+                    return;
+                }
+                var width = text.getBoundingClientRect().width;
+                var style = window.getComputedStyle(text);
+                var floor = Math.min(width, (parseFloat(style.getPropertyValue('--now-bar-floor')) || 0) * parseFloat(style.fontSize));
+                var cut = Math.min(excess, Math.max(0, width - floor));
+                if (cut > 0) {
+                    text.style.maxWidth = Math.ceil(width - cut) + 'px';
+                    excess -= cut;
+                }
+            });
+            if (list.scrollWidth > list.clientWidth + 1) {
+                // Two lines: room again for the whole names.
+                bar.classList.add('is-crowded');
+                texts.forEach(function (text) {
+                    text.style.maxWidth = '';
+                });
+            }
+        };
+        check();
+        window.addEventListener('resize', check);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(check);
+        }
+    }
+
     function init() {
         var bar = document.querySelector('[data-now-bar]');
+        if (bar && bar.querySelector('.now-bar-list')) {
+            watchWidth(bar);
+        }
         var button = bar && bar.querySelector('[data-now-bar-toggle]');
         if (!button) {
             return;

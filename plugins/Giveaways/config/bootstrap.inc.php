@@ -10,6 +10,7 @@
  */
 
 use App\Core\Account\AccountLinks;
+use App\Core\Home\HomeLinks;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Privacy\PrivacyNotices;
 use App\Core\Retention\RetentionJobs;
@@ -19,6 +20,9 @@ use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
     PublicMenu::add('freguesia', 'giveaways', 60, 'Dar e receber', '/dar-e-receber');
+
+    // «Encontre também» on the home page.
+    HomeLinks::register('giveaways', 'giveaways', 80, HomeLinks::page('Dar e receber', 'Objetos que os vizinhos oferecem, e onde pode oferecer os seus.', '/dar-e-receber'));
     AccountLinks::register('giveaways.mine', 'giveaways', 40, 'Os meus anúncios', 'Os objetos que oferece em «Dar e receber».', '/dar-e-receber/os-meus');
     Configure::write('Features.adminUrls.giveaways', '/gestao/dar-e-receber');
     Configure::write('Features.adminGroups.giveaways', 'services');
