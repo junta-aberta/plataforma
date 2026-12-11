@@ -202,7 +202,54 @@
         return '';
     }
 
+    /**
+     * The cover is the photo marked 'Capa' in the photos field (without one,
+     * the first): the point of interest is chosen over it, also before saving,
+     * when another photo is marked, one is removed or the order changes. The
+     * point chosen goes with the cover when the form is saved.
+     */
+    function followCover(fieldset) {
+        var preview = fieldset.querySelector('[data-focus-image]');
+        if (!preview) {
+            return;
+        }
+        var grid = fieldset.querySelector('[data-focus-grid]');
+        var help = fieldset.querySelector('[data-focus-help]');
+        var form = fieldset.closest('form') || fieldset;
+        function showCover() {
+            var button = form.querySelector('.btn-featured-file');
+            var zone = button ? button.closest('.dropzone-previews') : null;
+            if (!zone) {
+                return;
+            }
+            var cover = zone.querySelector('.dz-preview.featured:not(.dz-error)') || zone.querySelector('.dz-preview:not(.dz-error)');
+            var thumbnail = cover ? cover.querySelector('.dz-image img') : null;
+            var source = thumbnail ? thumbnail.getAttribute('src') : null;
+            if (!source || source === preview.getAttribute('src')) {
+                return;
+            }
+            preview.src = source;
+            preview.hidden = false;
+            if (grid) {
+                grid.removeAttribute('data-empty');
+            }
+            if (help) {
+                help.hidden = false;
+            }
+        }
+        form.addEventListener('click', function (event) {
+            if (event.target.closest && event.target.closest('.btn-featured-file')) {
+                // After the uploader has moved the mark.
+                window.setTimeout(showCover, 0);
+            }
+        });
+        form.addEventListener('nata:form:upload:change', function () {
+            window.setTimeout(showCover, 0);
+        });
+    }
+
     function setUp(fieldset) {
+        followCover(fieldset);
         var warning = fieldset.querySelector('[data-image-size-warning]');
         var minWidth = parseInt(fieldset.getAttribute('data-large-min-width'), 10);
         var minHeight = parseInt(fieldset.getAttribute('data-large-min-height'), 10);
