@@ -118,6 +118,7 @@ class Seed extends App {
         'appointments' => 'Appointments.Appointments',
         'correspondence_entries' => 'Correspondence.CorrespondenceEntries',
         'acao_social_households' => 'AcaoSocial.AcaoSocialHouseholds',
+        'recruitment_procedures' => 'Recruitment.RecruitmentProcedures',
         'activity_entries' => 'Activity.ActivityEntries',
     ];
 

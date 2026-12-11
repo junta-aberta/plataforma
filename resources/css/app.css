@@ -432,10 +432,12 @@
     background-color: var(--color-danger-50);
   }
 
-  /* Meetings and sessions (plugins/Meetings): where one stands («Hoje»,
+  /* Meetings and sessions (plugins/Meetings) and procedimentos concursais
+     (plugins/Recruitment): where one stands («Hoje»,
      «Data marcada», «Já decorreu», «Cancelada»), like the status of a
      request; the text says it, the colour only helps. */
-  .meeting-status {
+  .meeting-status,
+  .recruitment-status {
     display: inline-block;
     padding: 0 var(--spacing-8);
     border-radius: var(--radius-8);
@@ -446,34 +448,40 @@
     white-space: nowrap;
   }
 
-  .meeting-status-today {
+  .meeting-status-today,
+  .recruitment-status-open {
     border-color: var(--color-success-300);
     background-color: var(--color-success-50);
   }
 
-  .meeting-status-scheduled {
+  .meeting-status-scheduled,
+  .recruitment-status-upcoming {
     border-color: var(--color-informative-300);
     background-color: var(--color-informative-50);
   }
 
-  .meeting-status-cancelled {
+  .meeting-status-cancelled,
+  .recruitment-status-cancelled {
     border-color: var(--color-danger-300);
     background-color: var(--color-danger-50);
   }
 
   /* When, where and whether the public can attend: label above the value. */
-  .meeting-facts {
+  .meeting-facts,
+  .recruitment-facts {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-16) var(--spacing-40);
   }
 
-  .meeting-facts dt {
+  .meeting-facts dt,
+  .recruitment-facts dt {
     @apply text-s-semibold;
     color: var(--color-neutral-700);
   }
 
-  .meeting-facts dd {
+  .meeting-facts dd,
+  .recruitment-facts dd {
     @apply text-m-regular;
     color: var(--color-neutral-900);
   }
@@ -488,20 +496,23 @@
     color: var(--color-neutral-900);
   }
 
-  .meeting-documents {
+  .meeting-documents,
+  .recruitment-documents {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-8);
     list-style: none;
   }
 
-  .meeting-documents li {
+  .meeting-documents li,
+  .recruitment-documents li {
     display: flex;
     align-items: flex-start;
     gap: var(--spacing-8);
   }
 
-  .meeting-documents svg {
+  .meeting-documents svg,
+  .recruitment-documents svg {
     flex-shrink: 0;
     margin-top: 2px;
   }

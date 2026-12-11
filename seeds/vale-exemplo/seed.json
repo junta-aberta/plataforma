@@ -2515,6 +2515,91 @@
                 ]
             }
         ],
+        "recruitment_procedures": [
+            {
+                "slug": "assistente-operacional-cantoneiro-de-limpeza",
+                "title": "Assistente operacional (cantoneiro de limpeza)",
+                "reference": "Aviso n.º 0000/2026, Diário da República, 2.ª série (exemplo)",
+                "bep_code": "OE000000/0000",
+                "positions": 2,
+                "employment": "indefinite",
+                "summary": "Limpeza das ruas, dos espaços verdes e do mobiliário urbano da freguesia, recolha de resíduos e pequenas reparações.\n\nRequisitos: escolaridade obrigatória, de acordo com a idade. A carta de condução da categoria B é preferencial.\n\nA candidatura faz-se com o formulário próprio, entregue nos serviços da junta ou enviado por email, até ao último dia do prazo.",
+                "applications_from": "@-4 days",
+                "applications_until": "@+6 days",
+                "stage": "in_progress",
+                "published": 1,
+                "children": [
+                    {
+                        "table": "Recruitment.RecruitmentFiles",
+                        "foreign_key": "procedure_id",
+                        "rows": [
+                            {
+                                "kind": "notice",
+                                "published_on": "@-4 days",
+                                "file": {
+                                    "path": "documentos/recrutamento-aviso.pdf",
+                                    "category": "recruitment"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "slug": "assistente-tecnico-atendimento",
+                "title": "Assistente técnico (atendimento ao público)",
+                "reference": "Aviso n.º 0001/2026, Diário da República, 2.ª série (exemplo)",
+                "positions": 1,
+                "employment": "fixed_term",
+                "summary": "Atendimento presencial e telefónico, receção de pedidos, emissão de atestados e apoio à secretaria da junta.",
+                "applications_from": "@-150 days",
+                "applications_until": "@-136 days",
+                "stage": "completed",
+                "stage_note": "Procedimento concluído com a lista unitária de ordenação final homologada.",
+                "published": 1,
+                "children": [
+                    {
+                        "table": "Recruitment.RecruitmentFiles",
+                        "foreign_key": "procedure_id",
+                        "rows": [
+                            {
+                                "kind": "notice",
+                                "published_on": "@-150 days",
+                                "file": {
+                                    "path": "documentos/recrutamento-aviso.pdf",
+                                    "category": "recruitment"
+                                }
+                            },
+                            {
+                                "kind": "criteria",
+                                "title": "Ata n.º 1 do júri: critérios de avaliação",
+                                "published_on": "@-150 days",
+                                "file": {
+                                    "path": "documentos/recrutamento-ata-criterios.pdf",
+                                    "category": "recruitment"
+                                }
+                            },
+                            {
+                                "kind": "admitted",
+                                "published_on": "@-120 days",
+                                "file": {
+                                    "path": "documentos/recrutamento-lista-admitidos.pdf",
+                                    "category": "recruitment"
+                                }
+                            },
+                            {
+                                "kind": "ranking",
+                                "published_on": "@-60 days",
+                                "file": {
+                                    "path": "documentos/recrutamento-ordenacao-final.pdf",
+                                    "category": "recruitment"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
         "acao_social_households": [
             {
                 "number": 1,

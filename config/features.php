@@ -26,6 +26,7 @@ return [
     'whistleblowing' => 'Canal de denúncia',
     'correspondence' => 'Registo de correspondência',
     'acao_social' => 'Ação social',
+    'recruitment' => 'Recrutamento',
     'requests' => 'Contacto',
     'issues' => 'Ocorrências',
     'cemetery' => 'Cemitério',
