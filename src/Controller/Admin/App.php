@@ -134,6 +134,7 @@ class App extends BaseApp {
                 $entries['settings'][] = ['name' => 'Facebook', 'url' => '/gestao/facebook'];
             }
             $entries['settings'][] = ['name' => 'Utilizadores', 'url' => '/gestao/utilizadores'];
+            $entries['settings'][] = ['name' => 'Exportar dados', 'url' => '/gestao/exportar'];
         }
 
         $groups = [];

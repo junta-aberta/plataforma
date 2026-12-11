@@ -28,7 +28,7 @@ class ScheduledJobs {
 /**
  * Registered jobs: name => feature and job.
  *
- * @var array<string, array{feature: string, job: \Closure}>
+ * @var array<string, array{feature: ?string, job: \Closure}>
  */
     private static array $_jobs = [];
 
@@ -36,11 +36,11 @@ class ScheduledJobs {
  * Registers a job.
  *
  * @param string $name Name shown by the command (e.g. 'news.facebook').
- * @param string $feature Feature that enables it.
+ * @param string|null $feature Feature that enables it (null: a job of the core, always on).
  * @param \Closure $job fn(): ?string, works in the current tenant and returns a summary for the log (null: nothing done).
  * @return void
  */
-    public static function register(string $name, string $feature, Closure $job): void {
+    public static function register(string $name, ?string $feature, Closure $job): void {
         self::$_jobs[$name] = ['feature' => $feature, 'job' => $job];
     }
 
@@ -71,7 +71,7 @@ class ScheduledJobs {
     public static function runForCurrentTenant(): array {
         $results = [];
         foreach (self::$_jobs as $name => $definition) {
-            if (!Features::enabled($definition['feature'])) {
+            if ($definition['feature'] !== null && !Features::enabled($definition['feature'])) {
                 continue;
             }
             try {

@@ -59,6 +59,7 @@ Configure::write('debug', true);
 Configure::write('Database.config', 'test');
 Configure::write('Files.privateDir', $testFilesDir . 'private');
 Configure::write('Files.publicDir', $testFilesDir . 'public');
+Configure::write('Exports.dir', $testFilesDir . 'exports');
 Configure::write('Tenancy.baseDomain', 'junta-aberta.test');
 Configure::write('Tenancy.platformHost', 'admin.junta-aberta.test');
 // Test-only keys (never used in any other environment).
