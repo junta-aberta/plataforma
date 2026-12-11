@@ -4960,6 +4960,13 @@
     font-weight: 700;
   }
 
+  /* The reference and the key of a report: easy to copy by hand. */
+  .whistleblowing-code {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    letter-spacing: 0.08em;
+    overflow-wrap: anywhere;
+  }
+
   .field-choices input[type="radio"] {
     width: 20px;
     height: 20px;

@@ -23,6 +23,7 @@ return [
     'directory' => 'Diretório',
     'streets' => 'Ruas',
     'appointments' => 'Marcação de atendimento',
+    'whistleblowing' => 'Canal de denúncia',
     'requests' => 'Contacto',
     'issues' => 'Ocorrências',
     'cemetery' => 'Cemitério',

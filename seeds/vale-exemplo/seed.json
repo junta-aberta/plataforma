@@ -2602,7 +2602,8 @@
                 "junta_admin"
             ],
             "permissions": [
-                "services/restricted"
+                "services/restricted",
+                "whistleblowing/handle"
             ]
         },
         {
@@ -2637,6 +2638,10 @@
         },
         "weather": {
             "place_label": "Guimarães"
+        },
+        "whistleblowing": {
+            "other_ways": "Por telefone, para o 253 000 199 (a chamada não é gravada), nos dias úteis das 9h00 às 12h30.\n\nNuma reunião presencial, a seu pedido: marque pelo mesmo número.",
+            "handled_by": "O responsável pelo cumprimento normativo da junta, com independência e sem conflitos de interesses."
         },
         "outages": {
             "eredes_municipality": "Guimarães",

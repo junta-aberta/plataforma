@@ -43,6 +43,7 @@
             "Activity\\": "plugins/Activity/src/",
             "Indicators\\": "plugins/Indicators/src/",
             "Transit\\": "plugins/Transit/src/",
+            "Whistleblowing\\": "plugins/Whistleblowing/src/",
             "Appointments\\": "plugins/Appointments/src/",
             "Outages\\": "plugins/Outages/src/",
             "Inventory\\": "plugins/Inventory/src/",
