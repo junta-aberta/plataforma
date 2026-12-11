@@ -101,7 +101,11 @@ return [
     // table and the exemptions from its exemptions, both edited by the junta:
     // the template has the categories and the exemptions of the law, never a
     // value (the service is published only with every value written).
+    //
+    // Not offered to the juntas (decided on 2026-12-11: closer to the work of
+    // a câmara municipal); kept, with its tests, to be offered again later.
     'dog_licence' => [
+        'offered' => false,
         'title' => 'Licença de canídeo',
         'summary' => 'Peça ou renove a licença anual do seu cão.',
         'description' => "Os cães registados no SIAC têm licença da junta de freguesia onde o titular está recenseado, renovada todos os anos (Decreto-Lei n.º 82/2019, artigo 27.º, n.º 1).\n\nNo primeiro ano, o registo no SIAC feito pelo veterinário vale como licença: só a pede à junta quando esse ano terminar (artigo 27.º, n.º 2).\n\nOs cães perigosos ou potencialmente perigosos são diferentes: a licença pede-se até 30 dias depois do registo no SIAC e renova-se todos os anos, com os documentos que a lei exige (artigo 27.º, n.º 3).\n\nA categoria do cão depende do que apresentar: com carta de caçador, cão de caça; com declaração de guarda de bens, cão de guarda; sem estes documentos nem prova de cão-guia, cão de companhia (artigo 27.º, n.º 5).\n\nA taxa é a aprovada pela assembleia de freguesia para cada categoria (artigo 27.º, n.º 6). Não paga quem está numa das isenções (artigo 27.º, n.os 7 e 8).\n\nOs cães para fins militares, policiais ou de segurança do Estado não precisam de licença (artigo 27.º, n.º 4).",
