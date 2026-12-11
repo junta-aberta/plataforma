@@ -11,6 +11,7 @@ use App\Controller\Admin\App;
 use App\Controller\Admin\Traits\ManagesContent;
 use App\Controller\Admin\Traits\ManagesPhotos;
 use MethodNotAllowedException;
+use Nata\Core\Configure;
 use Nata\Form\Form;
 use Nata\ORM\Entity;
 use Nata\ORM\Table;
@@ -20,7 +21,10 @@ use Nata\ORM\TableRegistry;
  * Highlights of the home page: management (/gestao/destaques). Each one may
  * have a photo (ManagesPhotos: optional, with its description and its point
  * of interest) and its place in the order (buttons
- * "Subir" and "Descer"); one at a time may be "destacado em grande".
+ * "Subir" and "Descer"); one at a time may be "destacado em grande". An
+ * optional end takes it off the site by itself; the ones published for more
+ * than Highlights.reviewDays without an end are marked, with "Terminar" and
+ * "Manter".
  */
 class Highlights extends App {
 
@@ -33,14 +37,67 @@ class Highlights extends App {
  * @var string
  */
     private const LARGE_USE = 'o destaque em grande';
-
 /**
- * List of the highlights, in their order.
+ * List of the highlights, in their order, with the ones to review (published
+ * for more than Highlights.reviewDays without an end) marked.
  *
  * @return void
  */
     public function index(): void {
         $this->_contentIndex();
+        $toReview = [];
+        foreach (TableRegistry::get('Highlights.Highlights')->find('toReview')->select(['Highlights.id'])->hydrate(false)->toArray() as $row) {
+            $toReview[(int)$row['id']] = true;
+        }
+        $this->set(['to_review' => $toReview, 'review_days' => (int)Configure::read('Highlights.reviewDays')]);
+    }
+
+/**
+ * Ends a highlight now (POST with CSRF, button of the list): it leaves the
+ * site and stays in the list as ended.
+ *
+ * @param string|null $id Id.
+ * @return \Nata\Http\Response
+ * @throws \MethodNotAllowedException Outside POST.
+ */
+    public function end($id = null) {
+        $highlight = $this->_postedHighlight($id);
+        TableRegistry::get('Highlights.Highlights')->end((int)$highlight->id);
+        $this->_putFlash(sprintf('O destaque «%s» terminou e saiu do site.', $highlight->title));
+
+        return $this->_redirectTo('/gestao/destaques');
+    }
+
+/**
+ * Keeps a highlight without an end (POST with CSRF, button of the list): the
+ * review comes back after Highlights.reviewDays.
+ *
+ * @param string|null $id Id.
+ * @return \Nata\Http\Response
+ * @throws \MethodNotAllowedException Outside POST.
+ */
+    public function keep($id = null) {
+        $highlight = $this->_postedHighlight($id);
+        TableRegistry::get('Highlights.Highlights')->keep((int)$highlight->id);
+        $this->_putFlash(sprintf('O destaque «%s» continua no site. Volta a ser lembrado daqui a %d dias.', $highlight->title, (int)Configure::read('Highlights.reviewDays')));
+
+        return $this->_redirectTo('/gestao/destaques');
+    }
+
+/**
+ * The highlight of a button of the list (POST only).
+ *
+ * @param string|null $id Id.
+ * @return \Nata\ORM\Entity
+ * @throws \MethodNotAllowedException Outside POST.
+ * @throws \NotFoundException Unknown id (or of another tenant).
+ */
+    private function _postedHighlight($id): Entity {
+        if (!$this->request->is('post')) {
+            throw new MethodNotAllowedException('Use os botões da lista.');
+        }
+
+        return $this->_contentRow(TableRegistry::get('Highlights.Highlights'), (int)$id);
     }
 
 /**

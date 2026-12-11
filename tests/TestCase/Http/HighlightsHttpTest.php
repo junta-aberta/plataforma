@@ -14,6 +14,8 @@ use App\Core\Files\FileStorage;
 use App\Core\Files\Photos;
 use App\Core\Files\ResponsiveImages;
 use App\Core\Tenancy\Model\Entity\Tenant;
+use DateTimeImmutable;
+use DateTimeZone;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
 use TestCase\HttpTestCase;
@@ -198,6 +200,139 @@ class HighlightsHttpTest extends HttpTestCase {
     }
 
 /**
+ * The optional end: past, the highlight is off the site and ended in the
+ * management (not deleted); future, on the site until then; none, on the site
+ * until someone hides or ends it.
+ *
+ * @return void
+ */
+    public function testEnd(): void {
+        $lisbon = new DateTimeZone('Europe/Lisbon');
+        $past = (new DateTimeImmutable('-1 hour', $lisbon))->format('Y-m-d\TH:i');
+        $future = (new DateTimeImmutable('+3 days', $lisbon))->setTime(18, 0)->format('Y-m-d\TH:i');
+        foreach (['Campanha acabada' => $past, 'Campanha a decorrer' => $future, 'Sem fim' => ''] as $title => $end) {
+            $this->get(self::HOST, '/gestao/destaques/novo');
+            $this->postMultipart(self::HOST, '/gestao/destaques/novo', self::WITHOUT_JS + [self::FORM => $this->_fields($title, '/agenda', ['ends_at' => $end])]);
+            $this->assertSame(303, $this->statusCode(), $this->body());
+        }
+
+        $this->get(self::HOST, '/');
+        $this->assertStringNotContainsString('Campanha acabada', $this->body(), 'Past end: off the site.');
+        $this->assertStringContainsString('Campanha a decorrer', $this->body(), 'Future end: on the site.');
+        $this->assertStringContainsString('Sem fim', $this->body(), 'No end: on the site.');
+
+        $this->get(self::HOST, '/gestao/destaques');
+        $body = $this->body();
+        $this->assertMatchesRegularExpression('#Campanha acabada</a>.*?<span class="status-badge">Terminado</span>#s', $body, 'Kept in the management as ended.');
+        $this->assertSame(1, substr_count($body, '>Terminado</span>'));
+        $this->assertStringContainsString('No site até', $body);
+        $this->assertNull($this->_highlight('Sem fim')->ends_at);
+
+        // The end passes: it leaves by itself.
+        $running = $this->_highlight('Campanha a decorrer');
+        $this->withTenant($this->_tenant, fn () => TableRegistry::get('Highlights.Highlights')->updateAll(['ends_at' => gmdate('Y-m-d H:i:s', time() - 60)], ['id' => $running->id]));
+        $this->get(self::HOST, '/');
+        $this->assertStringNotContainsString('Campanha a decorrer', $this->body());
+
+        // An ended one given a later end is back, and its review starts anew.
+        $ended = $this->_highlight('Campanha acabada');
+        $this->withTenant($this->_tenant, fn () => TableRegistry::get('Highlights.Highlights')->updateAll(['published_at' => gmdate('Y-m-d H:i:s', strtotime('-60 days'))], ['id' => $ended->id]));
+        $this->get(self::HOST, '/gestao/destaques/' . $ended->id . '/editar');
+        $this->postMultipart(self::HOST, '/gestao/destaques/' . $ended->id . '/editar', self::WITHOUT_JS + [self::FORM => $this->_fields('Campanha acabada', '/agenda', ['ends_at' => ''])]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->get(self::HOST, '/');
+        $this->assertStringContainsString('Campanha acabada', $this->body());
+        $this->assertGreaterThan(time() - 3600, strtotime((string)$this->_highlight('Campanha acabada')->published_at . ' UTC'));
+    }
+
+/**
+ * The review of the highlights published for more than 30 days without an
+ * end: not before, then in the list and in the panel; "Manter" silences it for
+ * 30 days and it comes back; "Terminar" takes it off the site, kept as ended.
+ *
+ * @return void
+ */
+    public function testReviewAfterThirtyDays(): void {
+        foreach (['Velho sem fim', 'Velho com fim', 'Recente'] as $title) {
+            $this->get(self::HOST, '/gestao/destaques/novo');
+            $end = $title === 'Velho com fim' ? (new DateTimeImmutable('+10 days', new DateTimeZone('Europe/Lisbon')))->format('Y-m-d\TH:i') : '';
+            $this->postMultipart(self::HOST, '/gestao/destaques/novo', self::WITHOUT_JS + [self::FORM => $this->_fields($title, '/agenda', ['ends_at' => $end])]);
+            $this->assertSame(303, $this->statusCode(), $this->body());
+        }
+        $this->assertNotNull($this->_highlight('Recente')->published_at, 'Published now.');
+
+        // 29 days: nothing yet.
+        $this->_publishedDaysAgo(['Velho sem fim', 'Velho com fim'], 29);
+        $this->get(self::HOST, '/gestao/destaques');
+        $this->assertStringNotContainsString('Terminar agora', $this->body());
+        $this->get(self::HOST, '/gestao');
+        $this->assertStringNotContainsString('no site há mais de 30 dias', $this->body());
+
+        // 31 days: only the one without an end.
+        $this->_publishedDaysAgo(['Velho sem fim', 'Velho com fim'], 31);
+        $old = $this->_highlight('Velho sem fim');
+        $this->get(self::HOST, '/gestao/destaques');
+        $this->assertSame(1, substr_count($this->body(), 'Terminar agora'));
+        $this->assertMatchesRegularExpression('#id="destaque-' . $old->id . '".*?No site há mais de 30 dias, sem data de fim#s', $this->body());
+        $this->get(self::HOST, '/gestao');
+        $this->assertStringContainsString('1 destaque no site há mais de 30 dias', $this->body());
+        $this->assertStringContainsString('href="/gestao/destaques#destaque-' . $old->id . '"', $this->body());
+
+        // Only by POST.
+        $this->get(self::HOST, '/gestao/destaques/' . $old->id . '/manter');
+        $this->assertSame(405, $this->statusCode());
+
+        // "Manter": silenced, still on the site.
+        $this->post(self::HOST, '/gestao/destaques/' . $old->id . '/manter');
+        $this->assertSame(303, $this->statusCode());
+        $this->get(self::HOST, '/gestao/destaques');
+        $this->assertStringContainsString('continua no site', $this->body());
+        $this->assertStringNotContainsString('Terminar agora', $this->body());
+        $this->get(self::HOST, '/gestao');
+        $this->assertStringNotContainsString('no site há mais de 30 dias', $this->body());
+        $this->get(self::HOST, '/');
+        $this->assertStringContainsString('Velho sem fim', $this->body());
+
+        // 30 days after "Manter", it comes back.
+        $this->withTenant($this->_tenant, fn () => TableRegistry::get('Highlights.Highlights')->updateAll(['kept_at' => gmdate('Y-m-d H:i:s', strtotime('-31 days'))], ['id' => $old->id]));
+        $this->get(self::HOST, '/gestao');
+        $this->assertStringContainsString('1 destaque no site há mais de 30 dias', $this->body());
+
+        // "Terminar": off the site, ended in the management, no more review.
+        $this->post(self::HOST, '/gestao/destaques/' . $old->id . '/terminar');
+        $this->assertSame(303, $this->statusCode());
+        $this->get(self::HOST, '/');
+        $this->assertStringNotContainsString('Velho sem fim', $this->body());
+        $this->assertStringContainsString('Recente', $this->body());
+        $this->get(self::HOST, '/gestao/destaques');
+        $this->assertStringContainsString('terminou e saiu do site', $this->body());
+        $this->assertMatchesRegularExpression('#Velho sem fim</a>.*?<span class="status-badge">Terminado</span>#s', $this->body());
+        $this->get(self::HOST, '/gestao');
+        $this->assertStringNotContainsString('no site há mais de 30 dias', $this->body());
+
+        // Hidden ones are never reviewed.
+        $this->_publishedDaysAgo(['Recente'], 40);
+        $recent = $this->_highlight('Recente');
+        $this->get(self::HOST, '/gestao/destaques/' . $recent->id . '/editar');
+        $this->postMultipart(self::HOST, '/gestao/destaques/' . $recent->id . '/editar', self::WITHOUT_JS + [self::FORM => array_diff_key($this->_fields('Recente', '/agenda'), ['published' => true])]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->assertNull($this->_highlight('Recente')->published_at);
+        $this->get(self::HOST, '/gestao');
+        $this->assertStringNotContainsString('no site há mais de 30 dias', $this->body());
+    }
+
+/**
+ * Moves the publication of some highlights to some days ago.
+ *
+ * @param array<int, string> $titles Titles.
+ * @param int $days Days ago.
+ * @return void
+ */
+    private function _publishedDaysAgo(array $titles, int $days): void {
+        $this->withTenant($this->_tenant, fn () => TableRegistry::get('Highlights.Highlights')->updateAll(['published_at' => gmdate('Y-m-d H:i:s', strtotime(sprintf('-%d days', $days)))], ['title IN' => $titles]));
+    }
+
+/**
  * Fields of the form.
  *
  * @param string $title Title.
@@ -206,7 +341,7 @@ class HighlightsHttpTest extends HttpTestCase {
  * @return array<string, string>
  */
     private function _fields(string $title, string $link, array $extra = []): array {
-        return $extra + ['title' => $title, 'label' => '', 'subtitle' => 'Uma frase.', 'link_url' => $link, 'published' => '1', 'featured' => '0', 'image_focus' => '50-50'];
+        return $extra + ['title' => $title, 'label' => '', 'subtitle' => 'Uma frase.', 'link_url' => $link, 'published' => '1', 'featured' => '0', 'ends_at' => '', 'image_focus' => '50-50'];
     }
 
 /**

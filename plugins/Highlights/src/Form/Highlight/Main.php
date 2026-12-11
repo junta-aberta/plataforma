@@ -9,6 +9,7 @@ namespace Highlights\Form\Highlight;
 
 use App\Form\App;
 use App\Form\Traits\ImageFieldsTrait;
+use Nata\Core\Configure;
 
 /**
  * Create and edit a highlight (management area), with its photo (optional;
@@ -65,6 +66,16 @@ class Main extends App {
                 'name' => 'published',
                 'label' => 'Publicação',
                 'options' => [1 => 'Visível na página inicial'],
+            ],
+            [
+                'type' => 'datetimelocal',
+                'name' => 'ends_at',
+                'label' => 'Mostrar até',
+                'description' => 'Depois desta data, o destaque sai do site sozinho e fica aqui como terminado.',
+                'tooltip' => sprintf('Útil para campanhas e prazos. Sem data, fica no site até alguém o esconder ou terminar; ao fim de %d dias, o painel lembra-o.', (int)Configure::read('Highlights.reviewDays')),
+                'timezone' => 'Europe/Lisbon',
+                'dateFormat' => 'Y-m-d\TH:i',
+                'prepend' => false,
             ],
             [
                 'type' => 'checkbox',
