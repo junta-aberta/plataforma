@@ -12,6 +12,7 @@
  */
 
 use App\Core\Navigation\PublicMenu;
+use App\Core\Portability\ExportRestrictions;
 use App\Core\Notify\Notifications;
 use App\Core\Privacy\PrivacyNotices;
 use App\Core\Retention\RetentionJobs;
@@ -19,6 +20,12 @@ use Nata\Core\Configure;
 use Whistleblowing\Service\Reports;
 
     Configure::write('Permissions.available.whistleblowing/handle', 'Tratar as denúncias (canal de denúncia: confidencial)');
+
+/**
+ * Confidential (Lei n.º 93/2021, artigo 18.º): the export of the freguesia's
+ * data takes the reports only when who asked for it handles them.
+ */
+    ExportRestrictions::register('whistleblowing', ['handle'], ['whistleblowing_reports', 'whistleblowing_messages'], 'As denúncias do canal de denúncia e as suas mensagens');
     PublicMenu::add('freguesia', 'whistleblowing', 90, 'Canal de denúncia', '/denuncias');
     Configure::write('Features.adminUrls.whistleblowing', '/gestao/denuncias');
     Configure::write('Features.adminGroups.whistleblowing', 'freguesia');

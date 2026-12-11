@@ -38,8 +38,9 @@ use ZipArchive;
  *                         the tables stay valid)
  *
  * Left out, with the reason in the manifest and in LEIA-ME.md: what belongs to
- * the installation or only works in it (EXCLUDED_TABLES) and the password
- * hashes (EXCLUDED_COLUMNS). Rows are read in batches by id and files one at a
+ * the installation or only works in it (EXCLUDED_TABLES), the password
+ * hashes (EXCLUDED_COLUMNS) and the sensitive tables of a module when who asked
+ * for the export lacks its permission (ExportRestrictions). Rows are read in batches by id and files one at a
  * time, so a large freguesia never fills the memory; it runs in the
  * scheduled_run (DataExports), never in a web request.
  *
@@ -110,10 +111,12 @@ final class TenantExport {
  * @param int $tenantId Freguesia.
  * @param string $zipPath Where to write the ZIP (replaced if it exists).
  * @param int $now Time of the export.
+ * @param array<string, string> $restricted Sensitive tables left out (table => reason,
+ *   ExportRestrictions::excludedFor() of who asked for it).
  * @return array{rows: int, files: int, tables: int} What went in.
  * @throws \RuntimeException The ZIP cannot be written, or a file cannot be read.
  */
-    public static function build(int $tenantId, string $zipPath, int $now): array {
+    public static function build(int $tenantId, string $zipPath, int $now, array $restricted = []): array {
         $connection = DemoReset::connection();
         $workDir = self::_workDir();
         $zip = new ZipArchive();
@@ -133,6 +136,9 @@ final class TenantExport {
             $tables = [];
             $totalRows = 0;
             foreach (self::tables($connection) as $table) {
+                if (isset($restricted[$table])) {
+                    continue;
+                }
                 $columns = self::columns($connection, $table);
                 foreach (array_keys(self::EXCLUDED_COLUMNS[$table] ?? []) as $excluded) {
                     unset($columns[$excluded]);
@@ -169,7 +175,7 @@ final class TenantExport {
                 'migracoes' => self::migrations(),
                 'freguesia_colunas' => array_map(fn (array $column) => ['nome' => $column['name'], 'tipo' => $column['type'], 'nulo' => $column['nullable']], array_values($tenantColumns)),
                 'tabelas' => $tables,
-                'tabelas_excluidas' => self::EXCLUDED_TABLES,
+                'tabelas_excluidas' => self::EXCLUDED_TABLES + array_intersect_key($restricted, array_flip(self::tables($connection))),
                 'colunas_excluidas' => self::EXCLUDED_COLUMNS,
                 'ficheiros' => $files,
             ];

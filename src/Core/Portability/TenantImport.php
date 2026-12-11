@@ -202,7 +202,9 @@ final class TenantImport {
             }
             $tables[$table] = ['entry' => $entry, 'columns' => $columns];
         }
-        $missing = array_diff($known, array_keys($tables));
+        // A table the export says it left out (sensitive data without the
+        // permission, ExportRestrictions) comes empty.
+        $missing = array_diff($known, array_keys($tables), array_keys((array)($manifest['tabelas_excluidas'] ?? [])));
         if ($missing !== []) {
             throw new InvalidArgumentException('Faltam tabelas na exportação: ' . implode(', ', $missing));
         }

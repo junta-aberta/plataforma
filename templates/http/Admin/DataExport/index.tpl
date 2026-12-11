@@ -21,6 +21,15 @@
             <li>{$reason|escape}</li>
             {/foreach}
         </ul>
+        {if $restricted_labels}
+        <p class="mt-12 text-m-regular">Os dados sensíveis só entram na exportação pedida por quem tem a permissão do módulo. Como não a tem, também não vêm:</p>
+        <ul class="mt-8 list-disc pl-24 text-s-regular text-neutral-800">
+            {foreach $restricted_labels as $label}
+            <li>{$label|escape}</li>
+            {/foreach}
+        </ul>
+        <p class="mt-8 text-s-regular text-neutral-800">Para os levar, peça a exportação com uma conta que tenha essa permissão (em «Utilizadores»; dar uma permissão fica registado).</p>
+        {/if}
         <p class="mt-12 text-m-regular"><strong>O ficheiro tem dados pessoais</strong> dos fregueses. Guarde-o num lugar seguro. Fica disponível aqui durante {$keep_days} dias e depois é apagado do servidor. Cada pedido e cada descarga ficam registados.</p>
     </section>
 

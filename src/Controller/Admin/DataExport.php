@@ -8,6 +8,7 @@
 namespace App\Controller\Admin;
 
 use App\Core\Portability\DataExports;
+use App\Core\Portability\ExportRestrictions;
 use App\Core\Portability\TenantExport;
 use App\Core\Tenancy\TenantContext;
 use Nata\Core\Configure;
@@ -57,6 +58,7 @@ class DataExport extends App {
             'keep_days' => (int)Configure::read('Exports.keepDays'),
             'excluded_tables' => TenantExport::EXCLUDED_TABLES,
             'excluded_columns' => TenantExport::EXCLUDED_COLUMNS,
+            'restricted_labels' => ExportRestrictions::missingLabels((int)$this->getAuthUser()->id),
         ]);
         if (!$form->isValid()) {
             return null;

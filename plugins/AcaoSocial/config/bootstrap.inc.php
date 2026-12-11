@@ -12,12 +12,19 @@
 
 use AcaoSocial\Service\Households;
 use App\Core\Calendar\BusinessDays;
+use App\Core\Portability\ExportRestrictions;
 use App\Core\Privacy\PrivacyNotices;
 use App\Core\Retention\RetentionJobs;
 use Nata\Core\Configure;
 
     Configure::write('Permissions.available.acao_social/view', 'Ver os processos da ação social (dados sensíveis)');
     Configure::write('Permissions.available.acao_social/edit', 'Alterar os processos da ação social (dados sensíveis)');
+
+/**
+ * The export of the freguesia's data takes the processes only when who asked
+ * for it can see them.
+ */
+    ExportRestrictions::register('acao_social', ['view', 'edit'], ['acao_social_households', 'acao_social_supports', 'acao_social_contacts'], 'Os processos da ação social (agregados, apoios e contactos)');
     Configure::write('Features.adminUrls.acao_social', '/gestao/acao-social');
     Configure::write('Features.adminGroups.acao_social', 'services');
 
