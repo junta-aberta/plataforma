@@ -43,6 +43,7 @@ final class AuditActions {
         'tenancy.tenant_updated' => 'Dados da freguesia alterados',
         'tenancy.tenant_activated' => 'Freguesia ativada',
         'tenancy.tenant_deactivated' => 'Freguesia desativada',
+        'tenancy.tenant_imported' => 'Freguesia importada de uma exportação',
         'tenancy.features_changed' => 'Módulos alterados',
         'tenancy.run_as' => 'Acesso aos dados da freguesia',
         'tenancy.without_scoping' => 'Acesso global',
@@ -50,6 +51,8 @@ final class AuditActions {
         'tenant.information_changed' => 'Informação legal alterada',
         'tenant.facebook_connected' => 'Página do Facebook ligada',
         'tenant.facebook_disconnected' => 'Página do Facebook desligada',
+        'tenant.export_requested' => 'Exportação dos dados pedida',
+        'tenant.export_downloaded' => 'Exportação dos dados descarregada',
     ];
 
 /**
@@ -83,7 +86,7 @@ final class AuditActions {
  *
  * @var array<int, string>
  */
-    public const DESCRIBED = ['tenancy.tenant_updated', 'tenancy.features_changed', 'tenancy.run_as', 'tenancy.without_scoping'];
+    public const DESCRIBED = ['tenancy.tenant_updated', 'tenancy.tenant_imported', 'tenancy.features_changed', 'tenancy.run_as', 'tenancy.without_scoping'];
 
 /**
  * Failures shown on the dashboard (security).

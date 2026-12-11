@@ -170,6 +170,21 @@ Por omissão, os ficheiros das freguesias ficam no disco do servidor (`storage/t
 
 Os ficheiros privados continuam a passar por `/ficheiros/<uuid>`, que verifica a permissão e redireciona para um endereço assinado válido por 5 minutos (`Files.signedUrlExpires`). Continuam no disco: os envios temporários dos formulários (`storage/tenants/<id>/uploads/tmp/`) as imagens do texto das notícias e os mosaicos do mapa (`public/tenants/<id>/map/`). A reposição noturna da demonstração só limpa os ficheiros antigos no disco.
 
+## Exportação dos dados de uma freguesia e importação noutra instalação
+
+O administrador da junta exporta todos os dados da freguesia em «Exportar dados» (`/gestao/exportar`). O ZIP é preparado pelo `scheduled_run` (o cron a cada 5 minutos que já existe), fica em `var/exports/<id da freguesia>/` durante 7 dias e é apagado pelo `retention_purge`. O `LEIA-ME.md` dentro do ZIP explica a estrutura. Variáveis opcionais no `.env`:
+
+- `EXPORTS_DIR`: outra pasta para os ZIP (com espaço para o tamanho de todos os ficheiros de uma freguesia; nunca dentro de `storage/tenants/` nem de `public/`);
+- `EXPORTS_WORK_DIR`: a pasta de trabalho enquanto o ZIP é feito (por omissão a pasta temporária do sistema; com um armazenamento de objetos, os ficheiros passam por lá um de cada vez).
+
+Para continuar uma freguesia noutra instalação da Junta Aberta (a mesma versão, ou seja, as mesmas migrações):
+
+```sh
+php bin/nata.php tenant_import --file=/caminho/junta-aberta-<freguesia>-<data>.zip [--domain=junta.exemplo.pt]
+```
+
+O comando verifica tudo antes de escrever (versão, integridade de cada ficheiro, freguesia e ids ainda livres nesta instalação) e põe a freguesia como estava, com os mesmos endereços. As palavras-passe nunca saem da instalação de origem: cada pessoa define uma nova em «Criar conta ou recuperar o acesso», na página de entrada (ou com `user_password_link`), e a página do Facebook volta a ligar-se em `/gestao/facebook`. Depois, apontar o domínio da freguesia para a nova instalação.
+
 ## Cópias de segurança
 
 O `/etc/cron.d/juntaaberta` guarda todos os dias, em `var/backups/` (14 dias), a base de dados (`mysqldump`) e os ficheiros das freguesias (`storage/tenants/` e `public/tenants/`). Ficam no mesmo servidor: copiá-las também para fora dele. O `.env` não entra nestas cópias (as chaves do gestor de palavras-passe substituem-no).

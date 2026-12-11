@@ -89,6 +89,8 @@ use Nata\Routing\Router;
         Router::connect('/horario/dias-especiais', ['controller' => 'hours', 'action' => 'specialDay']);
         Router::connect('/horario/dias-especiais/:id/apagar', ['controller' => 'hours', 'action' => 'deleteSpecialDay'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/informacao', ['controller' => 'information', 'action' => 'index']);
+        Router::connect('/exportar', ['controller' => 'data_export', 'action' => 'index']);
+        Router::connect('/exportar/:id/descarregar', ['controller' => 'data_export', 'action' => 'download'], ['pass' => ['id'], 'id' => '[0-9]+']);
         Router::connect('/facebook', ['controller' => 'facebook', 'action' => 'index']);
         Router::connect('/facebook/ligar', ['controller' => 'facebook', 'action' => 'connect']);
         Router::connect('/facebook/retorno', ['controller' => 'facebook', 'action' => 'callback']);

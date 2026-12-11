@@ -11,8 +11,10 @@
 use App\Core\Files\FileStorage;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Notify\Notifications;
+use App\Core\Portability\DataExports;
 use App\Core\Privacy\PrivacyNotices;
 use App\Core\Retention\RetentionJobs;
+use App\Core\Scheduler\ScheduledJobs;
 use Nata\Cache\Cache;
 use Nata\Core\Configure;
 use Nata\Form\OptionRegistry;
@@ -254,6 +256,24 @@ use Nata\I18n\I18n;
  */
     Configure::write('Notify.keepDays', 90);
     RetentionJobs::register('notify.deliveries', fn (): int => Notifications::purgeDeliveries());
+
+/**
+ * Exports of all the data of a freguesia (App\Core\Portability, /gestao/exportar):
+ * built by the scheduled_run (portability.exports), kept keepDays in
+ * dir/{tenant_id}/ (by default var/exports/: outside the freguesia's folders,
+ * which the export reads, and outside what the deploy's rsync replaces) and
+ * then deleted (retention_purge); one left building for staleHours failed.
+ * workDir: where the tables are written before going into the ZIP (default:
+ * the system's temporary folder).
+ */
+    Configure::write('Exports', [
+        'dir' => (string)env('EXPORTS_DIR', '') ?: ROOT . 'var' . DS . 'exports',
+        'workDir' => (string)env('EXPORTS_WORK_DIR', ''),
+        'keepDays' => 7,
+        'staleHours' => 12,
+    ]);
+    ScheduledJobs::register('portability.exports', null, fn (): ?string => DataExports::runPending());
+    RetentionJobs::register('portability.exports', fn (): int => DataExports::purge());
 
 /**
  * Core and modules (each module is a local plugin in plugins/).
