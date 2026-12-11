@@ -4059,8 +4059,7 @@
      of the kind says what it is, with its label: the colour only helps) beside
      the next public meeting. */
   .home-upcoming {
-    margin-top: 28px;
-    border-block: 1px solid #ece2d4;
+    border-bottom: 1px solid #ece2d4;
     background-color: #f8f3ec;
   }
 
@@ -4523,9 +4522,6 @@
       font-size: 1.625rem;
     }
 
-    .home-upcoming {
-      margin-top: 40px;
-    }
 
     .home-band-inner {
       padding-block: 36px 40px;
