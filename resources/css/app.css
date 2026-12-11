@@ -6362,6 +6362,7 @@
    layer, and would win over any rule inside one. */
 .form-file-uploader.upload-field.dropzone-previews {
   --upload-accent: var(--color-primary-ui);
+  --upload-featured: var(--color-primary-ui);
   --upload-success: #1a7f4b;
   --upload-error: var(--color-danger-700);
   min-height: 0;
@@ -6431,43 +6432,9 @@ html:not(.js) .upload-field-box > .icon {
   border-radius: 4px;
 }
 
-/* A sent file: the card of the uploader (nata.upload.css: the thumbnail, or
-   an icon with the extension, and "Capa" and "Remover" under it), with the
-   focus ring of the theme on its buttons. */
-/* The uploader's buttons have Font Awesome icons (<i class="fa fa-…">),
-   which this platform does not load: the three it uses are drawn here. With
-   three buttons the core hides the words; they stay for screen readers. */
-.form-file-uploader.upload-field .file-actions .fa {
-  display: inline-block;
-  width: 13px;
-  height: 13px;
-  vertical-align: -2px;
-  background-color: currentColor;
-  mask: var(--upload-icon) center / contain no-repeat;
-}
-
-.form-file-uploader.upload-field .file-actions .fa-edit {
-  --upload-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3C/svg%3E");
-}
-
-.form-file-uploader.upload-field .file-actions .fa-star {
-  --upload-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'/%3E%3C/svg%3E");
-}
-
-.form-file-uploader.upload-field .file-actions .fa-times {
-  --upload-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .file-actions:has(button:nth-child(3)) .btn-label {
-  display: block;
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
+/* A sent file: the card of the uploader (nata.upload.css: the photo, or an
+   icon with the extension, and its buttons), with the focus ring of the
+   theme on its buttons. */
 .form-file-uploader.upload-field.dropzone-previews .dz-preview .file-actions button:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: -3px;
