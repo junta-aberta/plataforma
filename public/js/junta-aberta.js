@@ -943,6 +943,26 @@
             event.preventDefault();
             zone.click();
         });
+
+        // With three buttons a card shows only their icons (the words stay for
+        // screen readers): the word is also the tooltip, for those who see.
+        function titleButtons() {
+            Array.prototype.forEach.call(zone.querySelectorAll('.file-actions'), function (actions) {
+                if (actions.querySelectorAll('button').length < 3) {
+                    return;
+                }
+                Array.prototype.forEach.call(actions.querySelectorAll('button:not([title])'), function (button) {
+                    var label = button.querySelector('.btn-label');
+                    if (label && label.textContent.trim() !== '') {
+                        button.setAttribute('title', label.textContent.trim());
+                    }
+                });
+            });
+        }
+        if (window.MutationObserver) {
+            new MutationObserver(titleButtons).observe(zone, {childList: true, subtree: true});
+        }
+        titleButtons();
     }
 
     function init() {
