@@ -31,7 +31,17 @@ class ServiceFields extends TenantScopedTable {
         'yes_no' => 'Sim ou não',
         'address' => 'Morada (com as ruas da freguesia)',
         'tax_number' => 'NIF',
+        'fee_category' => 'Categoria da taxa (as da tabela de taxas do serviço)',
+        'exemption' => 'Isenção (as isenções do serviço)',
     ];
+
+/**
+ * Types whose answer is one of a list (a select; a question may depend on
+ * one of these).
+ *
+ * @var array<int, string>
+ */
+    public const CHOICE_TYPES = ['choice', 'yes_no', 'fee_category', 'exemption'];
 
 /**
  * Keys that are not free for a field (the common fields of every request).

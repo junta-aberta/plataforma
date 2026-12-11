@@ -1161,3 +1161,53 @@
         init();
     }
 }());
+
+/*
+ * Online requests of the services: a question of one case only (its control
+ * has data-shown-when, the name of the question it depends on, and
+ * data-shown-value, the answer) is shown only while that question has that
+ * answer; hidden, it is disabled, so its answer is not sent. Without
+ * JavaScript every question is shown, and its description says when to
+ * answer it (the server keeps only the answers of the case).
+ */
+(function () {
+    function controlOf(form, name) {
+        var controls = form.querySelectorAll('select, input, textarea');
+        for (var index = 0; index < controls.length; index++) {
+            var controlName = controls[index].getAttribute('name') || '';
+            if (controlName === name || controlName.slice(-(name.length + 2)) === '[' + name + ']') {
+                return controls[index];
+            }
+        }
+
+        return null;
+    }
+
+    function update(form) {
+        Array.prototype.forEach.call(form.querySelectorAll('[data-shown-when]'), function (control) {
+            var source = controlOf(form, control.getAttribute('data-shown-when'));
+            var shown = source !== null && source.value === control.getAttribute('data-shown-value');
+            var group = control.closest('.form-group') || control.parentNode;
+            group.classList.toggle('request-question-hidden', !shown);
+            control.disabled = !shown;
+        });
+    }
+
+    function init() {
+        Array.prototype.forEach.call(document.querySelectorAll('form'), function (form) {
+            if (!form.querySelector('[data-shown-when]')) {
+                return;
+            }
+            update(form);
+            form.addEventListener('change', function () {
+                update(form);
+            });
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+}());

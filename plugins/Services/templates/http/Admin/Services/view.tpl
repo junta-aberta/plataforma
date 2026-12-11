@@ -9,6 +9,12 @@
         </div>
     </div>
     {include file='shared/_flash.tpl'}
+    {if $template_note}
+    <div class="mt-24 panel max-w-prose">
+        <h2 class="text-m-bold">Notas do serviço pronto a usar</h2>
+        <p class="mt-8 text-s-regular">{$template_note|escape}</p>
+    </div>
+    {/if}
 
     <div class="mt-32 grid gap-48 xl:grid-cols-2">
         <section aria-labelledby="service-settings">
@@ -32,9 +38,21 @@
                 <dd>{if $service->restricted}Sim: só quem tem a permissão{else}Não{/if}</dd>
                 <dt class="font-semibold">Conservação</dt>
                 <dd>{if $service->retention_months}{$service->retention_months} meses depois de fechado{else}Os pedidos nunca são apagados{/if}</dd>
+                <dt class="font-semibold">Taxa</dt>
+                <dd>{if $service->fee}{$service->fee|escape}{elseif !$service->feeRows()}—{/if}
+                    {if $service->feeRows()}
+                    <ul class="list-none">
+                        {foreach $service->feeRows() as $row}<li>{$row.label|escape}: {if $row.amount === null}<strong>valor por definir</strong>{else}{$row.amount|escape} €{/if}</li>{/foreach}
+                    </ul>
+                    {/if}
+                    {if $service->exemptionList()}<p class="mt-8">{$service->exemptionList()|count} {if $service->exemptionList()|count == 1}isenção{else}isenções{/if}</p>{/if}
+                </dd>
                 <dt class="font-semibold">Pedidos</dt>
                 <dd>{$request_count}</dd>
             </dl>
+            {if !$service->feesComplete()}
+            <p class="mt-16 form-alert">Falta o valor de pelo menos uma categoria da tabela de taxas. Escreva-o em «Editar» antes de publicar o serviço.</p>
+            {/if}
             {if $service->issuesDocument()}
             <h3 class="mt-32 text-m-bold">Texto do documento</h3>
             {if $unknown_placeholders}
@@ -64,6 +82,9 @@
                     <div class="flex-1">
                         <a href="/gestao/servicos/campos/{$field->id}/editar" class="text-m-semibold">{$field->label|escape}</a>{if $field->required} *{/if}
                         <p class="mt-8 text-s-regular text-neutral-800">{$field->typeLabel()|escape} · <code>{literal}{{/literal}{$field->field_key|escape}{literal}}{/literal}</code></p>
+                        {if isset($conditions[$field->id])}
+                        <p class="mt-8 text-s-regular{if $conditions[$field->id].broken} form-alert{else} text-neutral-800{/if}">Só quando {$conditions[$field->id].text|escape}.{if $conditions[$field->id].broken} Essa resposta já não existe: a pergunta nunca aparece. Edite-a e escolha outra.{/if}</p>
+                        {/if}
                     </div>
                     <div class="flex flex-wrap gap-8">
                         {if !$field@first}

@@ -47,10 +47,35 @@
                 <dd>Os pedidos são apagados {if $service->retention_months == 1}1 mês{else}{$service->retention_months} meses{/if} depois de fechados (<a href="/privacidade">política de privacidade</a>).</dd>
             </div>
             {/if}
-            {if $service->fee}
+            {if $service->fee || $service->feeRows()}
             <div>
                 <dt class="font-semibold">Taxa</dt>
-                <dd>{$service->fee|escape}. Paga-se ao balcão.</dd>
+                <dd>
+                    {if $service->fee}<p>{$service->fee|escape}.</p>{/if}
+                    {if $service->feeRows()}
+                    <table class="service-fees mt-8">
+                        <caption class="sr-only">Taxas por categoria</caption>
+                        <thead><tr><th scope="col">Categoria</th><th scope="col">Valor</th></tr></thead>
+                        <tbody>
+                            {foreach $service->feeRows() as $row}
+                            <tr><th scope="row">{$row.label|escape}</th><td>{if $row.amount === null}A definir{else}{$row.amount|escape} €{/if}</td></tr>
+                            {/foreach}
+                        </tbody>
+                    </table>
+                    {/if}
+                    <p class="mt-8">Paga-se ao balcão.</p>
+                </dd>
+            </div>
+            {/if}
+            {if $service->exemptionList()}
+            <div>
+                <dt class="font-semibold">Isenções</dt>
+                <dd>
+                    <p>Não pagam a taxa:</p>
+                    <ul class="mt-8 list-disc pl-24">
+                        {foreach $service->exemptionList() as $exemption}<li>{$exemption|escape}</li>{/foreach}
+                    </ul>
+                </dd>
             </div>
             {/if}
             {if $service->attendance}

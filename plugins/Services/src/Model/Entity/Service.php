@@ -74,12 +74,141 @@ class Service extends Entity {
     }
 
 /**
- * Documents needed, one per line of required_documents.
+ * Documents needed, one per line of required_documents, as shown to people:
+ * a document of one case says so («… (só se respondeu «Renovação»)»).
  *
  * @return array<int, string>
  */
     public function requiredDocumentList(): array {
-        return self::lines((string)$this->required_documents);
+        return array_map(fn (array $document) => self::documentText($document), $this->requiredDocuments());
+    }
+
+/**
+ * Documents needed: one per line of required_documents, each with the answer
+ * it depends on. A line that starts with an answer in square brackets
+ * («[Cão de caça] Carta de caçador») is needed only when some answer of the
+ * request is that one.
+ *
+ * @return array<int, array{text: string, when: string|null}>
+ */
+    public function requiredDocuments(): array {
+        $documents = [];
+        foreach (self::lines((string)$this->required_documents) as $line) {
+            if (preg_match('/^\[([^\]]+)\]\s*(.+)$/u', $line, $match)) {
+                $documents[] = ['text' => trim($match[2]), 'when' => trim($match[1])];
+            } else {
+                $documents[] = ['text' => $line, 'when' => null];
+            }
+        }
+
+        return $documents;
+    }
+
+/**
+ * The documents a request needs, given its answers: the ones for every
+ * request and the ones of the answers given.
+ *
+ * @param array<int, string> $answers Values of the answers.
+ * @return array<int, string>
+ */
+    public function documentsFor(array $answers): array {
+        $documents = [];
+        foreach ($this->requiredDocuments() as $document) {
+            if ($document['when'] === null || in_array($document['when'], $answers, true)) {
+                $documents[] = $document['text'];
+            }
+        }
+
+        return $documents;
+    }
+
+/**
+ * A document as shown on the service's page.
+ *
+ * @param array{text: string, when: string|null} $document Document.
+ * @return string
+ */
+    public static function documentText(array $document): string {
+        return $document['when'] === null ? $document['text'] : sprintf('%s (só se respondeu «%s»)', $document['text'], $document['when']);
+    }
+
+/**
+ * The fees by category, one per line of fee_table ("Categoria; valor"): the
+ * value as written by the junta ("5,00") or null while not set.
+ *
+ * @return array<int, array{label: string, amount: string|null}>
+ */
+    public function feeRows(): array {
+        return self::parseFeeTable((string)$this->fee_table);
+    }
+
+/**
+ * The categories of the fee table (the choices of a fee_category question).
+ *
+ * @return array<int, string>
+ */
+    public function feeCategories(): array {
+        return array_map(fn (array $row) => $row['label'], $this->feeRows());
+    }
+
+/**
+ * Whether every category of the fee table has its value.
+ *
+ * @return bool
+ */
+    public function feesComplete(): bool {
+        foreach ($this->feeRows() as $row) {
+            if ($row['amount'] === null) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+/**
+ * The exemptions, one per line (the choices of an exemption question).
+ *
+ * @return array<int, string>
+ */
+    public function exemptionList(): array {
+        return self::lines((string)$this->exemptions);
+    }
+
+/**
+ * The lines of a fee table: "Categoria; valor" (a line without a value, or
+ * without ";", has the value null). The value is kept as written; see
+ * feeAmount() for checking it.
+ *
+ * @param string $text Text of the fee table.
+ * @return array<int, array{label: string, amount: string|null}>
+ */
+    public static function parseFeeTable(string $text): array {
+        $rows = [];
+        foreach (self::lines($text) as $line) {
+            $parts = explode(';', $line, 2);
+            $amount = trim($parts[1] ?? '');
+            $rows[] = ['label' => trim($parts[0]), 'amount' => $amount === '' ? null : $amount];
+        }
+
+        return $rows;
+    }
+
+/**
+ * A value of the fee table in the form shown ("5,00"), or null if it is not
+ * an amount in euros (digits, with up to two decimals after a comma or a
+ * point; a "€" is allowed).
+ *
+ * @param string $amount Value as written.
+ * @return string|null
+ */
+    public static function feeAmount(string $amount): ?string {
+        $amount = trim(str_replace(['€', ' '], '', $amount));
+        if (!preg_match('/^(\d{1,6})(?:[.,](\d{1,2}))?$/', $amount, $match)) {
+            return null;
+        }
+
+        return $match[1] . ',' . str_pad($match[2] ?? '', 2, '0');
     }
 
 /**

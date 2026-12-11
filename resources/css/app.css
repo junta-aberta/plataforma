@@ -569,6 +569,34 @@
     background-color: var(--color-success-50);
   }
 
+  /* The fees of a service by category, on its page: category | value. */
+  .service-fees {
+    border-collapse: collapse;
+  }
+
+  .service-fees th,
+  .service-fees td {
+    padding: var(--spacing-8) var(--spacing-16) var(--spacing-8) 0;
+    border-bottom: 1px solid var(--color-neutral-200);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .service-fees tbody th {
+    font-weight: normal;
+  }
+
+  .service-fees td {
+    white-space: nowrap;
+  }
+
+  /* A question of the online form that applies to one case only: hidden by
+     junta-aberta.js while its condition is not met (without JavaScript it
+     stays, with its description saying when to answer). */
+  .request-question-hidden {
+    display: none;
+  }
+
   .request-needs {
     padding: var(--spacing-16) var(--spacing-24);
     border-left: 4px solid var(--color-informative-500);

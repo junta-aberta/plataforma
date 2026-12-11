@@ -78,10 +78,10 @@
                 {else}
                 <div>
                     <h2 class="text-l-bold">Documentos</h2>
-                    {if $service->requiredDocumentList()}
-                    <p class="mt-8 text-m-regular text-neutral-800">Junte estes documentos (também os pode trazer ao balcão):</p>
+                    {if $review_documents}
+                    <p class="mt-8 text-m-regular text-neutral-800">Para o seu pedido, junte estes documentos (também os pode trazer ao balcão):</p>
                     <ul class="mt-8 list-disc pl-24 text-m-regular">
-                        {foreach $service->requiredDocumentList() as $document}<li>{$document|escape}</li>{/foreach}
+                        {foreach $review_documents as $document}<li>{$document|escape}</li>{/foreach}
                     </ul>
                     {/if}
                     <div class="mt-16">{Form->field name='attachments'}</div>
