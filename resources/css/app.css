@@ -6354,39 +6354,17 @@
 }
 
 /* Upload fields (templates/Form/junta/element/upload.tpl): the NataPHP
-   uploader (Dropzone) with the look of the dashed box of the file fields, and
-   each sent file as a row (name, size, "Remover"). Outside the layers on
+   uploader (Dropzone) as the core draws it (nata.upload.css: the dashed box and
+   a card for each sent file), with the colours of the theme, our text in the
+   box (upload.tpl), the focus ring and the error. Nothing more, so that the
+   core's improvements reach the field. Outside the layers on
    purpose: nata.upload.css, which nata.form.js adds to the page, is not in a
    layer, and would win over any rule inside one. */
-.field-group:has(> .upload-field) {
-  max-width: 40rem;
-}
-
 .form-file-uploader.upload-field.dropzone-previews {
-  --upload-radius: 6px;
   --upload-accent: var(--color-primary-ui);
   --upload-success: #1a7f4b;
   --upload-error: var(--color-danger-700);
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--spacing-8);
   min-height: 0;
-  padding: var(--spacing-24) var(--spacing-16);
-  border: 2px dashed #8c9898;
-  border-radius: 6px;
-  background: transparent;
-  color: #1d2528;
-}
-
-.form-file-uploader.upload-field.dropzone-previews:hover {
-  border-color: #8c9898;
-  background-color: #f4f6f6;
-}
-
-.form-file-uploader.upload-field.dropzone-previews.dz-drag-hover {
-  border-style: dashed;
-  border-color: var(--color-primary-ui);
-  background-color: #eef5f4;
 }
 
 .form-file-uploader.upload-field.dropzone-previews:focus-visible {
@@ -6398,10 +6376,11 @@
   border-color: var(--color-danger-700);
 }
 
-/* The text of the box: in the flow (not over the files), and still there
-   while more files fit. */
+/* The text of the box: in the flow (not over the files), a whole row above
+   the cards, and still there while more files fit. */
 .form-file-uploader.upload-field .text-background {
   position: static;
+  flex: 1 1 100%;
   padding: 0;
   gap: var(--spacing-8);
   text-align: center;
@@ -6452,136 +6431,46 @@ html:not(.js) .upload-field-box > .icon {
   border-radius: 4px;
 }
 
-/* A sent file: a row with the thumbnail (images) or a file icon, the name
-   and the size, and "Remover" (under them in a narrow column). Dropzone's own
-   stylesheet makes each file an inline block with margins. */
-.form-file-uploader.upload-field.dropzone-previews .dz-preview,
-.form-file-uploader.upload-field.dropzone-previews .dz-preview:hover {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 0;
-  margin: 0;
-  padding: var(--spacing-8) 12px;
-  border: 1px solid #c5cccc;
-  border-radius: 6px;
-  background: var(--color-white);
-  box-shadow: none;
-  transform: none;
-  cursor: default;
-  text-align: left;
+/* A sent file: the card of the uploader (nata.upload.css: the thumbnail, or
+   an icon with the extension, and "Capa" and "Remover" under it), with the
+   focus ring of the theme on its buttons. */
+/* The uploader's buttons have Font Awesome icons (<i class="fa fa-…">),
+   which this platform does not load: the three it uses are drawn here. With
+   three buttons the core hides the words; they stay for screen readers. */
+.form-file-uploader.upload-field .file-actions .fa {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+  background-color: currentColor;
+  mask: var(--upload-icon) center / contain no-repeat;
 }
 
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-image {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  border-radius: 4px;
-  background: #f4f6f6;
+.form-file-uploader.upload-field .file-actions .fa-edit {
+  --upload-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3C/svg%3E");
 }
 
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-image img {
-  object-fit: cover;
+.form-file-uploader.upload-field .file-actions .fa-star {
+  --upload-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'/%3E%3C/svg%3E");
 }
 
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-details,
-.form-file-uploader.upload-field.dropzone-previews .dz-preview:hover .dz-details {
-  display: flex;
-  flex: 1 1 9rem;
-  flex-direction: column;
-  min-width: 0;
-  position: static;
-  height: auto;
-  padding: 0;
-  background: none;
-  backdrop-filter: none;
+.form-file-uploader.upload-field .file-actions .fa-times {
+  --upload-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
 }
 
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-details .dz-filename {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #1d2528;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-details .dz-size {
-  font-size: 0.875rem;
-  color: #4a5559;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-progress {
-  top: auto;
-  bottom: 0;
-  border-radius: 0 0 6px 6px;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-progress .dz-upload {
-  background: var(--color-primary-ui);
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview.dz-success .dz-success-mark,
-.form-file-uploader.upload-field.dropzone-previews .dz-preview.dz-error .dz-error-mark {
-  display: none;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-error-message {
-  position: static;
-  flex-basis: 100%;
-  width: auto;
-  margin: 0;
-  height: auto;
-  padding: 0;
-  background: none;
-  color: var(--color-danger-700);
-  font-size: 0.875rem;
-  text-align: left;
-  justify-content: flex-start;
-}
-
-/* The uploader's theme gives the message a fixed width of 130px. */
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-error-message span {
-  width: auto;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview.dz-error {
-  flex-wrap: wrap;
-  border-color: var(--color-danger-700);
-}
-
-/* "Remover": the small secondary button. */
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .file-actions {
-  flex: none;
-  margin-left: auto;
-  border: 0;
-  border-radius: 0;
-  overflow: visible;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .file-actions button {
-  min-height: 40px;
-  padding: 6px 14px;
-  border-radius: 4px;
-  background-color: var(--color-white);
-  box-shadow: inset 0 0 0 2px var(--color-primary-ui);
-  color: var(--color-primary-text);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .file-actions button:hover {
-  background-color: var(--color-neutral-100);
+.form-file-uploader.upload-field.dropzone-previews .dz-preview .file-actions:has(button:nth-child(3)) .btn-label {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .form-file-uploader.upload-field.dropzone-previews .dz-preview .file-actions button:focus-visible {
   outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .file-actions .fa {
-  display: none;
+  outline-offset: -3px;
 }
 
 /* The core's form CSS (nata.form.min.css, added to the page by nata.form.js)
