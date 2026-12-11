@@ -700,3 +700,9 @@ msgstr "Use o campo abaixo para enviar os ficheiros."
 
 msgid "Size must be exactly %spx"
 msgstr "O tamanho tem de ser exatamente %s px"
+
+msgid "Image must be in the <strong>landscape</strong> orientation."
+msgstr "A imagem tem de estar na <strong>horizontal</strong>."
+
+msgid "Image must be in the <strong>portrait</strong> orientation."
+msgstr "A imagem tem de estar na <strong>vertical</strong>."
