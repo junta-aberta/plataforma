@@ -4,14 +4,14 @@
  *
  * Here the module registers what it needs in the core (e.g. the access
  * policies of its private files, FilePolicy::register()), the path of its
- * entry in the public menu (the same path as its index route) and its section
- * of the home page.
+ * entry in the public menu (the same path as its index route) and its urgent
+ * notices in the notices of the next days on the home page.
  *
  * @license EUPL-1.2
  */
 
 use App\Core\Admin\Attention;
-use App\Core\Home\HomeSections;
+use App\Core\Home\NoticeStrip;
 use App\Core\Home\UpcomingDays;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Search\SearchProviders;
@@ -47,15 +47,16 @@ use Nata\ORM\TableRegistry;
         ];
     });
 
-    // Urgent notices in force, at the top of the home page, above the main
-    // tasks (hidden when there are none).
-    HomeSections::register('notices', 'notices', 10, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
-        $urgent = TableRegistry::get('Notices.Notices')->find('current')
-            ->andWhere(['Notices.urgent' => 1])
-            ->toArray();
+    // Urgent notices in force, in the notices of the next days at the top of
+    // the home page: when it happens (none: in force now) and the title.
+    NoticeStrip::register('notices', 'notices', function (): array {
+        $items = [];
+        foreach (TableRegistry::get('Notices.Notices')->find('current')->andWhere(['Notices.urgent' => 1])->toArray() as $notice) {
+            $items[] = ['kind' => 'Aviso urgente', 'tone' => 'urgent', 'title' => (string)$notice->title, 'url' => '/avisos/' . $notice->id, 'starts_at' => $notice->occurs_from, 'ends_at' => $notice->occurs_until];
+        }
 
-        return $urgent === [] ? null : ['items' => $urgent];
-    }, HomeSections::REGION_ALERT);
+        return $items;
+    });
 
     // Notices with a date, in "Próximos dias na freguesia" of the home page.
     UpcomingDays::register('notices', 'notices', function (int $limit): array {

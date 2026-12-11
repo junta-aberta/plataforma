@@ -127,9 +127,11 @@ class PublicSiteHttpTest extends HttpTestCase {
     }
 
 /**
- * The junta's special days of the next week near the top of the home page
- * (after the urgent notices), «Horário alterado» or «Junta encerrada» with
- * when it reopens, only on its own site; today's first in the footer, marked «Hoje».
+ * The junta's special days of the next week in the notices of the next days,
+ * at the top of the home page: «Horário alterado» with the hours or «Junta
+ * encerrada» with when it reopens, by start with the urgent notices (one in
+ * force without a date comes first), only on its own site; today's first in
+ * the footer, marked «Hoje».
  *
  * @return void
  */
@@ -148,21 +150,25 @@ class PublicSiteHttpTest extends HttpTestCase {
 
         $this->get('especial.localhost', '/');
         $body = $this->body();
-        $this->assertStringContainsString('id="home-special-days"', $body);
-        $this->assertStringContainsString('<p class="urgent-kicker">Horário alterado</p>', $body);
-        $this->assertStringContainsString('<p class="urgent-kicker">Junta encerrada</p>', $body);
-        $this->assertStringContainsString('Férias do assistente técnico. Reabre ', $body);
-        $this->assertStringContainsString('Formação do pessoal. Horário: <span class="whitespace-nowrap">9h00–12h30</span>.', $body);
-        $this->assertStringContainsString('<time datetime="' . $today->format('Y-m-d') . '">Hoje, ', $body);
-        $this->assertStringNotContainsString('role="alert"', substr($body, (int)strpos($body, 'id="home-special-days"'), 2000));
-        $this->assertLessThan(strpos($body, 'id="home-tasks"'), strpos($body, 'id="home-special-days"'));
-        // An urgent notice always comes first.
-        $this->assertNotFalse(strpos($body, 'id="home-urgent-notices"'));
-        $this->assertLessThan(strpos($body, 'id="home-special-days"'), strpos($body, 'id="home-urgent-notices"'));
+        $this->assertNotFalse(strpos($body, 'id="home-notices"'));
+        $strip = substr($body, (int)strpos($body, 'id="home-notices"'), 3000);
+        $this->assertStringContainsString('3 avisos para os próximos dias', $strip);
+        $this->assertStringContainsString('<p class="notice-strip-kind is-hours">Horário alterado</p>', $strip);
+        $this->assertStringContainsString('<p class="notice-strip-kind is-hours">Junta encerrada</p>', $strip);
+        $this->assertStringContainsString('<a href="#horario">Férias do assistente técnico. Reabre ', $strip);
+        $this->assertStringContainsString('<a href="#horario">Formação do pessoal</a>', $strip);
+        $this->assertStringContainsString('<time datetime="' . $today->format('Y-m-d') . '">Hoje, ' . (int)$today->format('j') . ' ', $strip);
+        $this->assertStringContainsString(', 9h00–12h30</time>', $strip);
+        $this->assertStringNotContainsString('role="alert"', $strip);
+        $this->assertLessThan(strpos($body, 'id="home-tasks"'), strpos($body, 'id="home-notices"'));
+        // By start: in force without a date first, then today, then the closure.
+        $this->assertStringContainsString('<p class="notice-strip-when">Em vigor</p>', $strip);
+        $this->assertLessThan(strpos($strip, 'Horário alterado'), strpos($strip, 'Aviso urgente'));
+        $this->assertLessThan(strpos($strip, 'Junta encerrada'), strpos($strip, 'Horário alterado'));
         $this->assertStringContainsString('<li class="is-today"><strong>Hoje, <time datetime="' . $today->format('Y-m-d') . '">', $body);
 
         $this->get('outra.localhost', '/');
-        $this->assertStringNotContainsString('home-special-days', $this->body());
+        $this->assertStringNotContainsString('home-notices', $this->body());
         $this->assertStringNotContainsString('Férias do assistente técnico', $this->body());
         $this->assertSame('Freguesia Outra', (string)$other->name);
     }
@@ -310,9 +316,9 @@ class PublicSiteHttpTest extends HttpTestCase {
         $this->assertStringContainsString('<span class="font-bold">Quando:</span> <time datetime="2099-03-04T09:00:00+00:00">4 de março de 2099, das 09:00 às 13:00</time>', $this->body());
         $this->assertSame(1, substr_count($this->body(), 'class="notice-when"'));
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('<time datetime="2099-03-04T09:00:00+00:00">4 de março de 2099, das 09:00 às 13:00</time>', $this->body());
-        $this->assertSame(1, substr_count($this->body(), 'class="urgent-when"'));
-        $this->assertLessThan(strpos($this->body(), 'id="home-tasks"') ?: PHP_INT_MAX, strpos($this->body(), 'id="home-urgent-notices"'));
+        $this->assertStringContainsString('<p class="notice-strip-when"><time datetime="2099-03-04T09:00:00+00:00">Quarta, 4 mar. 2099, 9h00–13h00</time></p>', $this->body());
+        $this->assertSame(1, substr_count($this->body(), 'class="notice-strip-when"'));
+        $this->assertLessThan(strpos($this->body(), 'id="home-tasks"') ?: PHP_INT_MAX, strpos($this->body(), 'id="home-notices"'));
 
         $id = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Notices.Notices')->find()->where(['Notices.title' => 'Corte de água'])->first()->id);
         $this->get(self::HOST, '/avisos/' . $id);

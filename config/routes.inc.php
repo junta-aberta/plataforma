@@ -56,6 +56,7 @@ use Nata\Routing\Router;
  * Home page of the tenant.
  */
     Router::connect('/', ['controller' => 'home', 'action' => 'index']);
+    Router::connect('/proximos-avisos', ['controller' => 'home', 'action' => 'notices']);
     Router::connect('/pesquisa', ['controller' => 'search', 'action' => 'index']);
     Router::connect('/acessibilidade', ['controller' => 'legal', 'action' => 'accessibility']);
     Router::connect('/privacidade', ['controller' => 'legal', 'action' => 'privacy']);

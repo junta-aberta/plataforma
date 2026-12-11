@@ -103,7 +103,7 @@ class ContentAdminHttpTest extends HttpTestCase {
         $this->assertSame(1, (int)$notice->urgent);
 
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('id="home-urgent-notices"', $this->body());
+        $this->assertStringContainsString('id="home-notices"', $this->body());
         $this->assertStringContainsString('Corte de estrada', $this->body());
 
         $this->get(self::HOST, '/gestao/avisos/' . $notice->id . '/editar');
@@ -118,7 +118,7 @@ class ContentAdminHttpTest extends HttpTestCase {
         $this->assertSame(303, $this->statusCode());
         $this->assertSame(0, (int)$this->_first('Notices.Notices')->urgent);
         $this->get(self::HOST, '/');
-        $this->assertStringNotContainsString('id="home-urgent-notices"', $this->body());
+        $this->assertStringNotContainsString('id="home-notices"', $this->body());
     }
 
 /**

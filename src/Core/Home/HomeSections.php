@@ -20,18 +20,12 @@ use LogicException;
  * goes in. The home page shows the sections of the enabled features, by
  * position, and leaves out those whose provider returns null (nothing to show).
  *
- * Regions, from the top: REGION_ALERT (full width, above the tasks: urgent
- * notices), REGION_WIDE (full width, below the tasks: highlights), REGION_MAIN
- * (the main column) and REGION_ASIDE (the side column: useful contacts).
+ * Regions, from the top: REGION_WIDE (full width, below the tasks:
+ * highlights), REGION_MAIN (the main column) and REGION_ASIDE (the side
+ * column: useful contacts). The notices of the next days, above the tasks,
+ * are NoticeStrip's.
  */
 class HomeSections {
-
-/**
- * Region above the main tasks (urgent information).
- *
- * @var string
- */
-    public const REGION_ALERT = 'alert';
 
 /**
  * Full-width region below the main tasks.
@@ -74,7 +68,7 @@ class HomeSections {
  * @throws \LogicException Unknown region.
  */
     public static function register(string $name, string $feature, int $position, string $template, Closure $provider, string $region = self::REGION_MAIN): void {
-        if (!in_array($region, [self::REGION_ALERT, self::REGION_WIDE, self::REGION_MAIN, self::REGION_ASIDE], true)) {
+        if (!in_array($region, [self::REGION_WIDE, self::REGION_MAIN, self::REGION_ASIDE], true)) {
             throw new LogicException(sprintf('Unknown home page region: %s', $region));
         }
         self::$_sections[$name] = [
@@ -117,7 +111,7 @@ class HomeSections {
  * @return array<string, array<int, array{name: string, region: string, template: string, vars: array}>>
  */
     public static function byRegionForCurrentTenant(): array {
-        $regions = [self::REGION_ALERT => [], self::REGION_WIDE => [], self::REGION_MAIN => [], self::REGION_ASIDE => []];
+        $regions = [self::REGION_WIDE => [], self::REGION_MAIN => [], self::REGION_ASIDE => []];
         foreach (self::forCurrentTenant() as $section) {
             $regions[$section['region']][] = $section;
         }
