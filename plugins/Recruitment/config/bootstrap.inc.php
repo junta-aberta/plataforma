@@ -11,7 +11,7 @@
 
 use App\Core\Auth\Roles;
 use App\Core\Files\FilePolicy;
-use App\Core\Home\HomeSections;
+use App\Core\Home\HomeLinks;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Privacy\PrivacyNotices;
 use App\Core\Search\SearchProviders;
@@ -42,14 +42,16 @@ use Recruitment\Model\Table\RecruitmentFiles;
     });
 
 /**
- * Home page, side column: the procedures with applications open or about to
- * open.
+ * Home page, «Encontre também»: the procedures, while one has applications
+ * open or about to open.
  */
-    HomeSections::register('recruitment', 'recruitment', 6, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'open.tpl', function () {
-        $open = TableRegistry::get('Recruitment.RecruitmentProcedures')->find('open')->limit(3)->toArray();
+    HomeLinks::register('recruitment', 'recruitment', 74, function (): array {
+        if (TableRegistry::get('Recruitment.RecruitmentProcedures')->find('open')->count() === 0) {
+            return [];
+        }
 
-        return $open === [] ? null : ['procedures' => $open];
-    }, HomeSections::REGION_ASIDE);
+        return [['label' => 'Recrutamento', 'description' => 'A junta tem procedimentos concursais com candidaturas abertas.', 'url' => '/recrutamento']];
+    });
 
 /**
  * Search: the published procedures, by the post, the notice and the summary.

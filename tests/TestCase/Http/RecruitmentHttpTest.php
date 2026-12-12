@@ -128,7 +128,7 @@ class RecruitmentHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Candidaturas abertas até', $this->body());
         $this->assertStringContainsString('/recrutamento/assistente-operacional', $this->body());
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('home-recruitment', $this->body(), 'The open procedure is on the home page.');
+        $this->assertStringContainsString('A junta tem procedimentos concursais com candidaturas abertas.', $this->body(), 'The open procedures are in «Encontre também» on the home page.');
 
         $this->get(self::HOST, '/recrutamento/assistente-operacional');
         $this->assertSame(200, $this->statusCode());
