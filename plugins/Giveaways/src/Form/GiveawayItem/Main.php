@@ -57,8 +57,6 @@ class Main extends App {
                 'required' => true,
             ],
             $this->uploadField('photo', 'Fotografia', Uploads::IMAGES, (int)Configure::read('Giveaways.maxPhotoBytes'), 1, [
-                'choose' => 'Escolher fotografia',
-                'icon' => 'image',
                 'hint' => sprintf('Uma fotografia do objeto (%s, até %d MB). Evite que se vejam pessoas ou a sua casa por fora.', Uploads::typeList(Uploads::IMAGES), intdiv((int)Configure::read('Giveaways.maxPhotoBytes'), 1024 * 1024)),
             ]),
             [

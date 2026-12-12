@@ -219,7 +219,7 @@ class Services extends App {
             'signatory_role' => (string)(Features::config('services')['signatory_role'] ?? ''),
         ]]);
         if ($current['signature_file_id'] !== null) {
-            $form->currentUpload('signature', ['name' => 'assinatura guardada'], 'Escolher outra assinatura');
+            $form->currentUpload('signature', ['name' => 'assinatura guardada']);
         }
         if (!$form->isValid()) {
             return null;

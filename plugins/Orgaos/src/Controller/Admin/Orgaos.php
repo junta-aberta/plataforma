@@ -248,7 +248,7 @@ class Orgaos extends App {
         if ($member === null || empty($member->photo_path)) {
             $form->elements()->remove('remove_photo');
         } else {
-            $form->currentUpload('photo', ['image' => (string)$member->photo_path, 'alt' => 'Fotografia atual'], 'Escolher outra fotografia');
+            $form->currentUpload('photo', ['image' => (string)$member->photo_path, 'alt' => 'Fotografia atual']);
         }
         $this->set([
             'term' => $term,

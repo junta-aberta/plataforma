@@ -18,8 +18,8 @@ use Nata\ORM\Entity;
  * ManagesContent hooks: call _imageForm() in _beforeContentForm(),
  * _imageErrors() in _contentErrors(), _imageBeforeSave() in
  * _beforeContentSave(), _imageAfterSave() in _afterContentSave() and
- * _imageAfterDelete() in _afterContentDelete(); and _setImageVars() and
- * _imageFormReady() before showing the form (template
+ * _imageAfterDelete() in _afterContentDelete(); and _setImageVars() before
+ * showing the form (template
  * Admin/shared/_image_field.tpl). The file is the upload field 'image' of
  * App\Form\Traits\ImageFieldsTrait.
  *
@@ -53,19 +53,6 @@ trait ManagesImage {
     protected function _imageForm(Entity $entity): void {
         $focus = self::_snapFocus((int)($entity->get('image_focus_x') ?? 50)) . '-' . self::_snapFocus((int)($entity->get('image_focus_y') ?? 50));
         $entity->set('image_focus', isset(ImageFieldsTrait::$imageFocusOptions[$focus]) ? $focus : '50-50');
-    }
-
-/**
- * Says in the box of the file that a new image replaces the current one.
- *
- * @param \Nata\Form\Form $form Form (with App\Form\Traits\ImageFieldsTrait).
- * @param \Nata\ORM\Entity|null $row Row being edited (null: a new one).
- * @return void
- */
-    protected function _imageFormReady(Form $form, ?Entity $row): void {
-        if ($row !== null && (string)$row->get('image_path') !== '') {
-            $form->imageExists();
-        }
     }
 
 /**

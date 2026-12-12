@@ -6658,60 +6658,20 @@
   }
 }
 
-/* Upload fields (templates/Form/junta/element/upload.tpl): the NataPHP
-   uploader (Dropzone) as the core draws it (nata.upload.css: the dashed box and
-   a card for each sent file), with the colours of the theme, our text in the
-   box (upload.tpl), the focus ring and the error. Nothing more, so that the
-   core's improvements reach the field. Outside the layers on
-   purpose: nata.upload.css, which nata.form.js adds to the page, is not in a
-   layer, and would win over any rule inside one. */
-.form-file-uploader.upload-field.dropzone-previews {
-  --upload-accent: var(--color-primary-ui);
-  --upload-featured: var(--color-primary-ui);
-  --upload-success: #1a7f4b;
-  --upload-error: var(--color-danger-700);
-  min-height: 0;
-}
-
-.form-file-uploader.upload-field.dropzone-previews:focus-visible {
+/* Upload fields (templates/Form/junta/widget/upload.tpl): the NataPHP
+   uploader as the core draws it (nata.upload.css), with nothing changed.
+   Here only what is ours: the focus ring of the box, which
+   public/js/junta-aberta.js makes a button for the keyboard, and the field
+   without JavaScript. Outside the layers on purpose: nata.upload.css, which
+   nata.form.js adds to the page, is not in a layer. */
+.form-file-uploader.upload-field:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 
-.field-group:has(.nata-field-error--visible) > .form-file-uploader.upload-field.dropzone-previews {
-  border-color: var(--color-danger-700);
-}
-
-/* The text of the box: in the flow (not over the files), a whole row above
-   the cards, and still there while more files fit. */
-.form-file-uploader.upload-field .text-background {
-  position: static;
-  flex: 1 1 100%;
-  padding: 0;
-  gap: var(--spacing-8);
-  text-align: center;
-}
-
-.form-file-uploader.upload-field.dropzone-previews:has(.dz-preview):not(.dz-max-files-reached) .text-background {
-  display: flex;
-}
-
-/* Without JavaScript the box is only the hint, above the plain file input. */
-html:not(.js) .form-file-uploader.upload-field.dropzone-previews {
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: default;
-}
-
-html:not(.js) .upload-field-choose,
-html:not(.js) .upload-field-drop,
-html:not(.js) .upload-field-box > .icon {
+/* Without JavaScript the uploader does nothing: only the plain file input. */
+html:not(.js) .form-file-uploader.upload-field {
   display: none;
-}
-
-.upload-field-fallback {
-  margin-top: var(--spacing-8);
 }
 
 /* Without JavaScript: the photos the record has, each with "Retirar". */
@@ -6735,14 +6695,6 @@ html:not(.js) .upload-field-box > .icon {
   aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: 4px;
-}
-
-/* A sent file: the card of the uploader (nata.upload.css: the photo, or an
-   icon with the extension, and its buttons), with the focus ring of the
-   theme on its buttons. */
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .file-actions button:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: -3px;
 }
 
 /* The core's form CSS (nata.form.min.css, added to the page by nata.form.js)

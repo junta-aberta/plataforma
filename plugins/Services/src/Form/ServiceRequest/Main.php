@@ -94,7 +94,6 @@ class Main extends App {
             $maxFiles = (int)Configure::read('Services.maxAttachments');
             $maxBytes = (int)Configure::read('Services.maxAttachmentBytes');
             $elements[] = $this->uploadField('attachments', 'Documentos', Uploads::DOCUMENTS, $maxBytes, $maxFiles, [
-                'choose' => 'Escolher documentos',
                 'hint' => sprintf('Até %d ficheiros (%s, até %d MB cada).', $maxFiles, Uploads::typeList(Uploads::DOCUMENTS), intdiv($maxBytes, 1024 * 1024)),
             ]);
         }

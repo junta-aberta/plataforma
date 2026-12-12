@@ -100,7 +100,7 @@ class Main extends App {
                 'options' => [1 => 'Tratada'],
             ];
         }
-        $elements[] = $this->uploadField('document', $incoming ? 'Documento digitalizado' : 'Documento enviado', CorrespondenceEntries::FILE_TYPES, (int)Configure::read('Correspondence.maxFileBytes'), 1, ['choose' => 'Escolher o documento', 'hint' => null]);
+        $elements[] = $this->uploadField('document', $incoming ? 'Documento digitalizado' : 'Documento enviado', CorrespondenceEntries::FILE_TYPES, (int)Configure::read('Correspondence.maxFileBytes'), 1);
         $this->elements()->loadAll($elements);
     }
 

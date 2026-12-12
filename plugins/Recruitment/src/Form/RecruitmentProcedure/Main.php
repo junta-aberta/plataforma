@@ -120,7 +120,7 @@ class Main extends App {
                 'required' => false,
             ],
             ['type' => 'date', 'name' => 'document_on', 'label' => 'Publicado a', 'required' => false, 'prepend' => false],
-            $this->uploadField('document', 'Documento', RecruitmentFiles::FILE_TYPES, (int)Configure::read('Recruitment.maxFileBytes'), 1, ['choose' => 'Escolher o documento']),
+            $this->uploadField('document', 'Documento', RecruitmentFiles::FILE_TYPES, (int)Configure::read('Recruitment.maxFileBytes'), 1),
         ]);
     }
 

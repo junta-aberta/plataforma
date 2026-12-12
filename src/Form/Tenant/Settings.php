@@ -47,8 +47,6 @@ class Settings extends App {
 
         $this->elements()->loadAll(array_merge($social, [
             $this->uploadField('coat_of_arms', 'Brasão', Uploads::IMAGES, 2 * 1024 * 1024, 1, [
-                'choose' => 'Escolher brasão',
-                'icon' => 'image',
                 'hint' => 'PNG, JPG ou WebP, até 2 MB, de preferência com fundo transparente.',
             ]),
             [

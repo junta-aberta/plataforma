@@ -45,8 +45,6 @@ class Main extends App {
                 'maxLength' => 150,
             ],
             $this->uploadField('signature', 'Assinatura digitalizada', ServiceDocuments::SIGNATURE_TYPES, ServiceDocuments::SIGNATURE_MAX_BYTES, 1, [
-                'choose' => 'Escolher assinatura',
-                'icon' => 'image',
                 'hint' => 'Imagem PNG ou JPG, de preferência com fundo transparente, até 2 MB.',
             ]),
         ]);

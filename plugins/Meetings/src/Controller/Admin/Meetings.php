@@ -178,14 +178,14 @@ class Meetings extends App {
             return;
         }
         $documents = TableRegistry::get('Meetings.MeetingFiles')->ofMeetings([(int)$entity->id])[(int)$entity->id] ?? [];
-        foreach (['convocation' => 'Escolher outra convocatória', 'minutes' => 'Escolher outra ata'] as $kind => $choose) {
+        foreach (['convocation', 'minutes'] as $kind) {
             $current = $documents[$kind][0]['file'] ?? null;
             if ($current !== null) {
                 $form->currentUpload($kind, [
                     'name' => (string)$current->name,
                     'url' => '/ficheiros/' . $current->uuid,
                     'info' => strtoupper((string)pathinfo((string)$current->name, PATHINFO_EXTENSION)) . ', ' . Content::formatBytes((int)$current->size),
-                ], $choose);
+                ]);
             }
         }
     }

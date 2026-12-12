@@ -95,8 +95,7 @@ class Settings extends App {
             'cover_caption' => (string)$tenant->cover_caption,
         ]]);
         $this->_setImageVars($cover, 'o topo da página inicial');
-        $this->_imageFormReady($form, $cover);
-        $form->currentUpload('coat_of_arms', ['image' => (string)$tenant->coat_of_arms_path, 'alt' => 'Brasão atual'], 'Escolher outro brasão');
+        $form->currentUpload('coat_of_arms', ['image' => (string)$tenant->coat_of_arms_path, 'alt' => 'Brasão atual']);
         $this->set([
             'flash' => $this->_takeFlash(),
             'color_warnings' => TenantColors::calculate($tenant->primary_color, $tenant->secondary_color)['warnings'],
