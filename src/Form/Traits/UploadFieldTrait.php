@@ -19,7 +19,7 @@ use App\Core\Files\Uploads;
  * The controller reads it with App\Core\Files\Uploads::fromForm() and stores
  * it as a file of the tenant.
  *
- * The theme's widget/upload.tpl draws it as the dashed box ("Escolher ficheiro") and
+ * The theme's widget/upload.tpl leaves the box to the core's uploader and
  * adds, for a browser without JavaScript, a plain file input of the same name:
  * the form must allow files (allowFiles(true)). It stays an AJAX form: with
  * JavaScript only the data of the uploaded files goes with it.
@@ -44,8 +44,6 @@ trait UploadFieldTrait {
         $maxBytes = ResponsiveImages::MAX_UPLOAD_BYTES;
         $single = $maxFiles === 1;
         $config = $this->uploadField($name, $label, Uploads::IMAGES, $maxBytes, $maxFiles, [
-            'choose' => $single ? 'Escolher fotografia' : 'Escolher fotografias',
-            'icon' => 'image',
             'hint' => $single
                 ? sprintf('%s, até %d MB.', Uploads::typeList(Uploads::IMAGES), intdiv($maxBytes, 1024 * 1024))
                 : sprintf('%s, até %d MB cada, no máximo %d. A marcada como capa aparece nas listas e na partilha; as outras, numa galeria na página.', Uploads::typeList(Uploads::IMAGES), intdiv($maxBytes, 1024 * 1024), $maxFiles),
@@ -71,15 +69,12 @@ trait UploadFieldTrait {
  * @param array<string, string> $types Accepted types, MIME type => extension (Uploads::IMAGES, ...).
  * @param int $maxBytes Maximum size of each file.
  * @param int $maxFiles Maximum number of files.
- * @param array $options 'choose' (text of the box, default "Escolher ficheiro"),
- *   'icon' ("document" or "image"), 'required' (the marker: a file is needed),
- *   'hint' (types and size, default from $types and $maxBytes).
+ * @param array $options 'required' (the marker: a file is needed) and 'hint' (the
+ *   description of the field: the types and the size, default from $types and $maxBytes).
  * @return array Element config.
  */
     protected function uploadField(string $name, string $label, array $types, int $maxBytes, int $maxFiles = 1, array $options = []): array {
         $options += [
-            'choose' => $maxFiles > 1 ? 'Escolher ficheiros' : 'Escolher ficheiro',
-            'icon' => 'document',
             'required' => false,
             'hint' => null,
         ];
@@ -101,10 +96,8 @@ trait UploadFieldTrait {
             'multiple' => $maxFiles > 1,
             'importToRepositoryOnSubmittion' => false,
             'showRequired' => $options['required'],
+            'description' => $hint,
             'widgetOptions' => [
-                'choose' => $options['choose'],
-                'icon' => $options['icon'],
-                'hint' => $hint,
                 'fallbackAccept' => Uploads::acceptAttribute($types),
             ],
         ];
@@ -153,17 +146,16 @@ trait UploadFieldTrait {
  * @param string $field Name of the upload element.
  * @param array $current 'name', 'url' and 'info' ("PDF, 1,2 MB") of a file, or
  *   'image' (path relative to public/ or a URL) and 'alt' of an image; without a name or an image: none.
- * @param string|null $chooseOther Text of the box (default "Escolher outro ficheiro").
  * @return void
  */
-    public function currentUpload(string $field, array $current, ?string $chooseOther = null): void {
+    public function currentUpload(string $field, array $current): void {
         $current = array_filter($current, fn ($value) => (string)$value !== '');
         if (!isset($current['name']) && !isset($current['image'])) {
             return;
         }
         $element = $this->elements()->get($field);
         $element->showRequired(false);
-        $widgetOptions = ['choose' => $chooseOther ?? 'Escolher outro ficheiro'] + (array)$element->widgetOptions();
+        $widgetOptions = (array)$element->widgetOptions();
         if (isset($current['image']) && !str_starts_with($current['image'], '/') && !str_starts_with($current['image'], 'http')) {
             $current['image'] = FileStorage::url($current['image']);
         }

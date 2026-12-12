@@ -1,0 +1,3 @@
+A junta teve de cancelar o seu atendimento de {{ when }} ({{ subject }}). Pedimos desculpa.
+
+Pode marcar outra hora no site da junta, em «Marcar atendimento», ou responder a este email.

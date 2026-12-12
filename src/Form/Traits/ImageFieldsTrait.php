@@ -113,21 +113,7 @@ trait ImageFieldsTrait {
  * @return array Element config.
  */
     protected function fieldImageFile(): array {
-        return $this->uploadField('image', 'Ficheiro da imagem (opcional)', Uploads::IMAGES, ResponsiveImages::MAX_UPLOAD_BYTES, 1, [
-            'choose' => 'Escolher imagem',
-            'icon' => 'image',
-        ]);
-    }
-
-/**
- * Says, in the box of the file, that a new image replaces the current one.
- * Called by the controller (ManagesImage::_imageFormReady()).
- *
- * @return void
- */
-    public function imageExists(): void {
-        $element = $this->elements()->get('image');
-        $element->widgetOptions(['choose' => 'Escolher outra imagem'] + (array)$element->widgetOptions());
+        return $this->uploadField('image', 'Ficheiro da imagem (opcional)', Uploads::IMAGES, ResponsiveImages::MAX_UPLOAD_BYTES, 1);
     }
 
 }

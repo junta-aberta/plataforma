@@ -321,9 +321,11 @@ class App extends Controller {
  * no map.
  *
  * @param array{0: float, 1: float}|null $point [lng, lat] of a pin to show (read-only map), or null.
+ * @param array<int, array> $points Pins to show (read-only map), each with `point` ([lng, lat]),
+ *   `title`, `label` and `url` (the page it links to), or [].
  * @return void
  */
-    protected function _streetMap(?array $point = null): void {
+    protected function _streetMap(?array $point = null, array $points = []): void {
         $config = StreetMap::pageConfig();
         if ($config !== null) {
             $config['assets'] = [
@@ -332,6 +334,9 @@ class App extends Controller {
             ];
             if ($point !== null) {
                 $config['point'] = $point;
+            }
+            if ($points !== []) {
+                $config['points'] = array_values($points);
             }
         }
         $this->set([

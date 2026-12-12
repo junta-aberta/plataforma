@@ -221,7 +221,7 @@ abstract class HttpTestCase extends DatabaseTestCase {
  * @return string Path, with a trailing separator.
  */
     public static function serverTmp(): string {
-        return ROOT . 'var' . DS . 'tests' . DS . 'http' . DS;
+        return TEST_ROOT . 'http' . DS;
     }
 
 /**
@@ -252,7 +252,7 @@ abstract class HttpTestCase extends DatabaseTestCase {
 /**
  * Deletes the files and folders inside a directory (the directory stays).
  *
- * @param string $directory Directory (inside var/tests/).
+ * @param string $directory Directory (inside TEST_ROOT).
  * @return void
  */
     protected static function _emptyDirectory(string $directory): void {

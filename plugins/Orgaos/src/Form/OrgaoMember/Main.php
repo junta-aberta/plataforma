@@ -72,8 +72,6 @@ class Main extends App {
                 'attrs' => ['inputmode' => 'numeric', 'pattern' => '[0-9]*', 'maxlength' => '4'],
             ],
             $this->uploadField('photo', 'Fotografia (opcional)', OrgaoMembers::PHOTO_TYPES, OrgaoMembers::PHOTO_MAX_BYTES, 1, [
-                'choose' => 'Escolher fotografia',
-                'icon' => 'image',
                 'hint' => 'JPG, PNG ou WebP, até 3 MB, de preferência na vertical.',
             ]),
             [

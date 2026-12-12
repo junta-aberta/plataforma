@@ -2514,6 +2514,338 @@
                 ]
             }
         ],
+        "places": [
+            {
+                "slug": "capela-de-santa-luzia",
+                "name": "Capela de Santa Luzia",
+                "category": "religious",
+                "summary": "Pequena capela do século XVIII no alto do Outeiro, com o adro de granito e a vista sobre o vale.",
+                "description": "A capela foi construída em 1742 pelos moradores do Outeiro, em cumprimento de uma promessa feita durante um inverno de cheias. É de planta retangular, com a sineira sobre a fachada e o adro em lajes de granito, onde ainda se veem as argolas a que se prendiam os animais nos dias de festa.\n\nNo interior, o retábulo de talha dourada foi restaurado em 2019 com o apoio da junta e da paróquia. A imagem de Santa Luzia, em madeira policromada, sai em procissão no domingo mais próximo de 13 de dezembro.\n\nDo adro vê-se todo o vale, até à ponte velha e aos moinhos do ribeiro.",
+                "address": "Rua do Outeiro, no alto",
+                "street_point": 3,
+                "visiting": "O adro tem acesso livre.\n\nA capela abre ao domingo, das 9h00 às 12h00. Noutros dias, peça a chave na junta, no horário de atendimento.",
+                "accessibility": "O adro é plano, mas a entrada da capela tem dois degraus.",
+                "facilities": ["parking", "shade"],
+                "phone": "200 000 000",
+                "position": 1,
+                "photos": [
+                    {"path": "assets/capela.png", "description": "Ilustração da capela branca de telhado vermelho, com a sineira e a cruz, entre duas árvores."}
+                ],
+                "published": 1
+            },
+            {
+                "slug": "moinhos-do-ribeiro",
+                "name": "Moinhos do Ribeiro",
+                "category": "heritage",
+                "summary": "Quatro moinhos de água recuperados ao longo do ribeiro, num percurso de 800 metros entre a ponte velha e a levada.",
+                "description": "Os moinhos do ribeiro moeram milho e centeio até aos anos 70. Dos onze que existiram, quatro foram recuperados pela junta entre 2015 e 2021, com as rodas, as mós e as levadas de pedra.\n\nO percurso segue a margem do ribeiro e tem painéis que explicam como funcionava a moagem. Num dos moinhos, a roda volta a girar nos meses de mais água.\n\nNo primeiro fim de semana de junho, a junta organiza o Dia dos Moinhos, com a moagem à moda antiga e a cozedura de broa no forno comunitário.",
+                "address": "Rua do Moinho, junto à ponte velha",
+                "street_point": 7,
+                "visiting": "Acesso livre a qualquer hora.\n\nVisitas guiadas para escolas e grupos, com marcação na junta.",
+                "accessibility": "O percurso é de terra batida e tem uma subida junto à levada. Os dois primeiros moinhos ficam junto à estrada e veem-se sem descer.",
+                "facilities": ["picnic", "shade", "guided_visits"],
+                "phone": "200 000 000",
+                "email": "geral@vale-exemplo.example",
+                "position": 2,
+                "photos": [
+                    {"path": "assets/moinho.png", "description": "Ilustração de um moinho de granito com a roda de madeira, à beira do ribeiro."},
+                    {"path": "assets/caminho-ponte.png", "description": "Ilustração da ponte de madeira sobre o ribeiro, no percurso dos moinhos."}
+                ],
+                "published": 1
+            },
+            {
+                "slug": "miradouro-do-alto-da-serra",
+                "name": "Miradouro do Alto da Serra",
+                "category": "nature",
+                "summary": "O ponto mais alto da freguesia, a 512 metros, com bancos virados para o vale e o pôr do sol.",
+                "description": "Do miradouro vê-se a aldeia inteira, o rio e, nos dias limpos, as serras dos concelhos vizinhos. A junta colocou bancos, uma mesa de orientação com os nomes dos lugares e um corrimão de madeira.\n\nÉ o fim do percurso pedestre dos caminhos do vale, com 6 quilómetros desde o Largo da Feira.",
+                "address": "Caminho do Alto da Serra",
+                "street_point": 11,
+                "visiting": "Acesso livre a qualquer hora.",
+                "accessibility": "Os últimos 300 metros são de terra batida, com subida. O carro fica no parque, a 300 metros.",
+                "facilities": ["parking", "picnic"],
+                "position": 3,
+                "photos": [
+                    {"path": "assets/caminho-miradouro.png", "description": "Ilustração do banco do miradouro, virado para as colinas."},
+                    {"path": "assets/capa.jpg", "description": "Ilustração da aldeia vista do miradouro, com a igreja e as colinas ao fundo."}
+                ],
+                "published": 1
+            },
+            {
+                "slug": "parque-de-lazer-do-largo-da-feira",
+                "name": "Parque de Lazer do Largo da Feira",
+                "category": "leisure",
+                "summary": "Relvado, sombras, parque infantil e mesas para merendas, no centro da aldeia.",
+                "description": "O parque tem um relvado grande, um parque infantil com um baloiço adaptado, mesas para merendas debaixo dos carvalhos e uma fonte de água potável.\n\nÉ aqui que se faz a feira mensal e, em agosto, o arraial das festas.",
+                "address": "Largo da Feira",
+                "street_point": 15,
+                "visiting": "Aberto todos os dias, das 8h00 às 22h00 (de outubro a março, até às 19h00).",
+                "accessibility": "Caminhos pavimentados e sem degraus até ao parque infantil e às mesas. Casa de banho adaptada.",
+                "facilities": ["parking", "toilets", "picnic", "playground", "drinking_water", "shade", "wheelchair"],
+                "position": 4,
+                "photos": [
+                    {"path": "assets/parque-entrada.png", "description": "Ilustração da entrada do parque, com o portão e as árvores."},
+                    {"path": "assets/parque-baloico.png", "description": "Ilustração do baloiço adaptado do parque infantil."}
+                ],
+                "published": 1
+            },
+            {
+                "slug": "festa-de-santa-luzia",
+                "name": "Festa de Santa Luzia",
+                "category": "festivities",
+                "summary": "A festa da padroeira do Outeiro: missa, procissão e a merenda no adro, no domingo mais próximo de 13 de dezembro.",
+                "description": "A festa é organizada todos os anos pela comissão de festas do Outeiro, com o apoio da junta. Começa com a missa na capela, segue-se a procissão pelas ruas do lugar e acaba com a merenda partilhada no adro, com castanhas, broa e vinho quente.\n\nAs datas e o programa de cada ano estão na agenda da freguesia.",
+                "address": "Capela de Santa Luzia, Rua do Outeiro",
+                "street_point": 3,
+                "visiting": "No domingo mais próximo de 13 de dezembro. A missa é às 11h00 e a procissão sai às 15h00.",
+                "facilities": ["parking"],
+                "position": 5,
+                "photos": [
+                    {"path": "assets/capela.png", "description": "Ilustração da capela de Santa Luzia, onde começa a festa."}
+                ],
+                "published": 1
+            },
+            {
+                "slug": "fonte-do-largo-da-junta",
+                "name": "Fonte do Largo da Junta",
+                "category": "heritage",
+                "summary": "Fonte de granito de 1886, com o tanque e o lavadouro, no jardim recuperado do Largo da Junta.",
+                "description": "A fonte abasteceu a aldeia até à chegada da água canalizada. O lavadouro ao lado era o ponto de encontro das lavadeiras do centro da aldeia.\n\nO jardim à volta foi recuperado em 2026, com canteiros novos e bancos.",
+                "address": "Largo da Junta",
+                "street_point": 19,
+                "visiting": "Acesso livre a qualquer hora.",
+                "accessibility": "O jardim é plano e pavimentado.",
+                "facilities": ["shade", "wheelchair"],
+                "position": 6,
+                "photos": [
+                    {"path": "assets/jardim-fonte.png", "description": "Ilustração da fonte de granito no jardim do Largo da Junta."},
+                    {"path": "assets/jardim-canteiros.png", "description": "Ilustração dos canteiros novos do jardim."}
+                ],
+                "published": 1
+            }
+        ],
+        "recruitment_procedures": [
+            {
+                "slug": "assistente-operacional-cantoneiro-de-limpeza",
+                "title": "Assistente operacional (cantoneiro de limpeza)",
+                "reference": "Aviso n.º 0000/2026, Diário da República, 2.ª série (exemplo)",
+                "bep_code": "OE000000/0000",
+                "positions": 2,
+                "employment": "indefinite",
+                "summary": "Limpeza das ruas, dos espaços verdes e do mobiliário urbano da freguesia, recolha de resíduos e pequenas reparações.\n\nRequisitos: escolaridade obrigatória, de acordo com a idade. A carta de condução da categoria B é preferencial.\n\nA candidatura faz-se com o formulário próprio, entregue nos serviços da junta ou enviado por email, até ao último dia do prazo.",
+                "applications_from": "@-4 days",
+                "applications_until": "@+6 days",
+                "stage": "in_progress",
+                "published": 1,
+                "children": [
+                    {
+                        "table": "Recruitment.RecruitmentFiles",
+                        "foreign_key": "procedure_id",
+                        "rows": [
+                            {
+                                "kind": "notice",
+                                "published_on": "@-4 days",
+                                "file": {
+                                    "path": "documentos/recrutamento-aviso.pdf",
+                                    "category": "recruitment"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "slug": "assistente-tecnico-atendimento",
+                "title": "Assistente técnico (atendimento ao público)",
+                "reference": "Aviso n.º 0001/2026, Diário da República, 2.ª série (exemplo)",
+                "positions": 1,
+                "employment": "fixed_term",
+                "summary": "Atendimento presencial e telefónico, receção de pedidos, emissão de atestados e apoio à secretaria da junta.",
+                "applications_from": "@-150 days",
+                "applications_until": "@-136 days",
+                "stage": "completed",
+                "stage_note": "Procedimento concluído com a lista unitária de ordenação final homologada.",
+                "published": 1,
+                "children": [
+                    {
+                        "table": "Recruitment.RecruitmentFiles",
+                        "foreign_key": "procedure_id",
+                        "rows": [
+                            {
+                                "kind": "notice",
+                                "published_on": "@-150 days",
+                                "file": {
+                                    "path": "documentos/recrutamento-aviso.pdf",
+                                    "category": "recruitment"
+                                }
+                            },
+                            {
+                                "kind": "criteria",
+                                "title": "Ata n.º 1 do júri: critérios de avaliação",
+                                "published_on": "@-150 days",
+                                "file": {
+                                    "path": "documentos/recrutamento-ata-criterios.pdf",
+                                    "category": "recruitment"
+                                }
+                            },
+                            {
+                                "kind": "admitted",
+                                "published_on": "@-120 days",
+                                "file": {
+                                    "path": "documentos/recrutamento-lista-admitidos.pdf",
+                                    "category": "recruitment"
+                                }
+                            },
+                            {
+                                "kind": "ranking",
+                                "published_on": "@-60 days",
+                                "file": {
+                                    "path": "documentos/recrutamento-ordenacao-final.pdf",
+                                    "category": "recruitment"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "acao_social_households": [
+            {
+                "number": 1,
+                "holder_name": "Rosa Fictícia",
+                "address": "Rua do Lavadouro, 14, Vale Exemplo",
+                "phone": "910000201",
+                "members": [
+                    {"name": "Tiago Fictício", "relationship": "filho", "birth_year": 2014},
+                    {"name": "Inês Fictícia", "relationship": "filha", "birth_year": 2018}
+                ],
+                "monthly_income": "640.00",
+                "referred_by": "Escola Básica de Vale Exemplo",
+                "situation": "Família monoparental, a mãe trabalha a tempo parcial. Combinado o cabaz mensal e o apoio ao material escolar; rever em março.",
+                "status": "open",
+                "opened_on": "@-80 days",
+                "review_on": "@+20 days",
+                "informed_on": "@-80 days",
+                "children": [
+                    {
+                        "table": "AcaoSocial.AcaoSocialSupports",
+                        "foreign_key": "household_id",
+                        "rows": [
+                            {"kind": "school", "given_on": "@-75 days", "description": "Material escolar do 1.º período", "amount": "45.00"},
+                            {"kind": "food", "given_on": "@-45 days", "description": "Cabaz mensal"},
+                            {"kind": "food", "given_on": "@-15 days", "description": "Cabaz mensal"}
+                        ]
+                    },
+                    {
+                        "table": "AcaoSocial.AcaoSocialContacts",
+                        "foreign_key": "household_id",
+                        "rows": [
+                            {"kind": "meeting", "happened_on": "@-80 days", "notes": "Primeiro atendimento, encaminhada pela escola."},
+                            {"kind": "home_visit", "happened_on": "@-60 days", "notes": "Visita domiciliária: a casa tem condições; falta aquecimento num quarto."}
+                        ]
+                    }
+                ]
+            },
+            {
+                "number": 2,
+                "holder_name": "Joaquim Exemplo",
+                "address": "Lugar da Fonte, 3, Vale Exemplo",
+                "phone": "253000201",
+                "monthly_income": "410.00",
+                "referred_by": "Centro de saúde",
+                "situation": "Vive sozinho, com uma pensão baixa e medicação crónica. Apoio na compra dos medicamentos e transporte às consultas.",
+                "status": "open",
+                "opened_on": "@-30 days",
+                "review_on": "@-2 days",
+                "children": [
+                    {
+                        "table": "AcaoSocial.AcaoSocialSupports",
+                        "foreign_key": "household_id",
+                        "rows": [
+                            {"kind": "medicines", "given_on": "@-28 days", "description": "Medicamentos do mês", "amount": "32.40"},
+                            {"kind": "transport", "given_on": "@-10 days", "description": "Transporte à consulta no hospital"}
+                        ]
+                    }
+                ]
+            }
+        ],
+        "correspondence_entries": [
+            {
+                "direction": "in",
+                "entry_on": "@-9 days",
+                "medium": "registered",
+                "party": "Câmara Municipal de Vale Exemplo",
+                "party_reference": "Of. 412/DAG/2026",
+                "subject": "Pedido de parecer sobre a toponímia da Urbanização do Souto",
+                "summary": "A câmara pede o parecer da junta sobre os nomes propostos para as três ruas novas.",
+                "due_on": "@+1 days"
+            },
+            {
+                "direction": "in",
+                "entry_on": "@-6 days",
+                "medium": "email",
+                "party": "Associação Recreativa e Cultural de Vale Exemplo",
+                "subject": "Pedido de apoio para o arraial de São João",
+                "summary": "Pedem o empréstimo das mesas e do palco e um apoio para a iluminação.",
+                "due_on": "@-1 days"
+            },
+            {
+                "direction": "in",
+                "entry_on": "@-4 days",
+                "medium": "hand",
+                "party": "Agrupamento de Escolas de Vale Exemplo",
+                "subject": "Convite para a cerimónia de entrega de diplomas",
+                "done_on": "@-3 days"
+            },
+            {
+                "direction": "out",
+                "entry_on": "@-3 days",
+                "medium": "post",
+                "party": "Agrupamento de Escolas de Vale Exemplo",
+                "subject": "Resposta ao convite para a cerimónia de entrega de diplomas"
+            },
+            {
+                "direction": "out",
+                "entry_on": "@-1 days",
+                "medium": "registered",
+                "party": "Empresa Municipal de Águas de Vale Exemplo",
+                "party_reference": "RR 1234 5678 9 PT",
+                "subject": "Pedido de reparação da conduta na Rua do Lavadouro"
+            }
+        ],
+        "appointments": [
+            {
+                "subject": "Atestados e declarações",
+                "starts_at": "@+1 weekdays 10:00",
+                "ends_at": "@+1 weekdays 10:15",
+                "name": "Rosa Fictícia",
+                "email": "rosa.ficticia@exemplo.example",
+                "phone": "910000101",
+                "status": "booked",
+                "confirmed_at": "@-3 days 18:20"
+            },
+            {
+                "subject": "Recenseamento eleitoral",
+                "starts_at": "@+1 weekdays 11:30",
+                "ends_at": "@+1 weekdays 11:45",
+                "name": "Joaquim Exemplo",
+                "phone": "253000101",
+                "notes": "Marcado ao balcão.",
+                "status": "booked",
+                "confirmed_at": "@-1 days 15:00"
+            },
+            {
+                "subject": "Outros assuntos",
+                "starts_at": "@+3 weekdays 15:00",
+                "ends_at": "@+3 weekdays 15:15",
+                "name": "Ana Fictícia",
+                "email": "ana.fregues@exemplo.example",
+                "user_email": "ana.fregues@exemplo.example",
+                "notes": "Pedido de licença para ocupação da via pública.",
+                "status": "booked",
+                "confirmed_at": "@-2 days 09:40"
+            }
+        ],
         "pharmacies": [
             {
                 "name": "Farmácia Central de Vale Exemplo",
@@ -2568,7 +2900,9 @@
                 "junta_admin"
             ],
             "permissions": [
-                "services/restricted"
+                "services/restricted",
+                "whistleblowing/handle",
+                "acao_social/edit"
             ]
         },
         {
@@ -2603,6 +2937,10 @@
         },
         "weather": {
             "place_label": "Guimarães"
+        },
+        "whistleblowing": {
+            "other_ways": "Por telefone, para o 253 000 199 (a chamada não é gravada), nos dias úteis das 9h00 às 12h30.\n\nNuma reunião presencial, a seu pedido: marque pelo mesmo número.",
+            "handled_by": "O responsável pelo cumprimento normativo da junta, com independência e sem conflitos de interesses."
         },
         "outages": {
             "eredes_municipality": "Guimarães",

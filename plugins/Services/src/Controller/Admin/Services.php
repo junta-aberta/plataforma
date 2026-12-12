@@ -112,6 +112,8 @@ class Services extends App {
             'unknown_placeholders' => $service->issuesDocument() ? $service->unknownPlaceholders(array_map(fn ($field) => (string)$field->field_key, $fields)) : [],
             'document_placeholders' => Service::DOCUMENT_PLACEHOLDERS,
             'witness_labels' => implode(', ', array_map(fn (string $key) => ServiceRequests::WITNESS_FIELDS[$key], $service->witnessFieldKeys())),
+            'conditions' => $this->_conditionTexts($service, $fields),
+            'template_note' => $service->template ? (ServiceTemplates::all()[(string)$service->template]['note'] ?? null) : null,
             'request_count' => TableRegistry::get('Services.ServiceRequests')->find()->where(['ServiceRequests.service_id' => (int)$service->id])->count(),
             'flash' => $this->_takeFlash(),
         ]);
@@ -175,7 +177,10 @@ class Services extends App {
 
             return null;
         }
-        TableRegistry::get('Services.ServiceFields')->delete($field);
+        $fields = TableRegistry::get('Services.ServiceFields');
+        $fields->delete($field);
+        // The questions that depended on it are asked always again.
+        $fields->updateAll(['condition_key' => null, 'condition_value' => null], ['service_id' => (int)$field->service_id, 'condition_key' => (string)$field->field_key]);
         $this->_putFlash('Pergunta apagada.');
 
         return $this->_redirectTo($serviceUrl);
@@ -214,7 +219,7 @@ class Services extends App {
             'signatory_role' => (string)(Features::config('services')['signatory_role'] ?? ''),
         ]]);
         if ($current['signature_file_id'] !== null) {
-            $form->currentUpload('signature', ['name' => 'assinatura guardada'], 'Escolher outra assinatura');
+            $form->currentUpload('signature', ['name' => 'assinatura guardada']);
         }
         if (!$form->isValid()) {
             return null;
@@ -323,6 +328,22 @@ class Services extends App {
         if ($entity->get('handled_in') === ServicesTable::HANDLED_EXTERNAL && trim((string)$entity->get('external_system')) === '') {
             $errors['external_system'] = 'Indique o sistema onde o serviço é tratado.';
         }
+        $missingAmount = false;
+        foreach (Service::parseFeeTable((string)$entity->get('fee_table')) as $row) {
+            if ($row['label'] === '') {
+                $errors['fee_table'] = 'Cada linha começa pelo nome da categoria.';
+                break;
+            }
+            if ($row['amount'] === null) {
+                $missingAmount = true;
+            } elseif (Service::feeAmount($row['amount']) === null) {
+                $errors['fee_table'] = sprintf('O valor de «%s» tem de ser um valor em euros, como 5,00.', $row['label']);
+                break;
+            }
+        }
+        if (!isset($errors['fee_table']) && $missingAmount && self::checked($entity->get('published'))) {
+            $errors['fee_table'] = 'Escreva o valor de cada categoria antes de publicar o serviço.';
+        }
 
         return $errors;
     }
@@ -347,6 +368,13 @@ class Services extends App {
             $value = trim((string)$entity->get($field));
             $entity->set($field, $value === '' ? null : $value);
         }
+        $feeLines = array_map(
+            fn (array $row) => $row['amount'] === null ? $row['label'] . ';' : $row['label'] . '; ' . Service::feeAmount($row['amount']),
+            Service::parseFeeTable((string)$entity->get('fee_table'))
+        );
+        $entity->set('fee_table', $feeLines === [] ? null : implode("\n", $feeLines));
+        $exemptions = Service::lines((string)$entity->get('exemptions'));
+        $entity->set('exemptions', $exemptions === [] ? null : implode("\n", $exemptions));
         if ($entity->get('handled_in') !== ServicesTable::HANDLED_EXTERNAL) {
             $entity->set('external_system', null);
         }
@@ -400,7 +428,11 @@ class Services extends App {
         $this->set(['service' => $service, 'field' => $field, 'service_url' => $serviceUrl]);
         $this->viewBuilder()->template('field');
 
-        $form = $this->Form->get('Services.ServiceField/Main', ['data' => $field]);
+        $conditions = $this->_conditionOptions($service, $field);
+        if ($field->isConditional()) {
+            $field->set('condition', $field->condition_key . '=' . $field->condition_value);
+        }
+        $form = $this->Form->get('Services.ServiceField/Main', ['data' => $field, 'conditions' => $conditions]);
         if (!$form->isValid()) {
             return null;
         }
@@ -409,6 +441,16 @@ class Services extends App {
 
             return null;
         }
+        $condition = (string)$field->get('condition');
+        $field->unsetProperty('condition');
+        if ($condition !== '' && !isset($conditions[$condition])) {
+            $form->fieldError('condition', 'Escolha uma das respostas da lista.');
+
+            return null;
+        }
+        [$conditionKey, $conditionValue] = $condition === '' ? [null, null] : explode('=', $condition, 2);
+        $field->set('condition_key', $conditionKey);
+        $field->set('condition_value', $conditionValue);
         if ($field->get('type') === 'choice' && count(Service::lines((string)$field->get('options'))) < 2) {
             $form->fieldError('options', 'Escreva pelo menos duas opções, uma por linha.');
 
@@ -433,6 +475,60 @@ class Services extends App {
         $this->_putFlash('Pergunta guardada.');
 
         return $this->_redirectTo($serviceUrl);
+    }
+
+/**
+ * What each conditional question of a service depends on, for its page:
+ * field id => `text` («Pergunta» é «resposta») and `broken` (that answer no
+ * longer exists, so the question would never be asked).
+ *
+ * @param \Nata\ORM\Entity $service Service.
+ * @param array<int, \Nata\ORM\Entity> $fields Its questions.
+ * @return array<int, array{text: string, broken: bool}>
+ */
+    private function _conditionTexts(Entity $service, array $fields): array {
+        $byKey = [];
+        foreach ($fields as $field) {
+            $byKey[(string)$field->field_key] = $field;
+        }
+        $texts = [];
+        foreach ($fields as $field) {
+            if (!$field->isConditional()) {
+                continue;
+            }
+            $other = $byKey[(string)$field->condition_key] ?? null;
+            $choices = $other === null ? [] : ($other->type === 'yes_no' ? ['Sim', 'Não'] : $other->choices($service));
+            $texts[(int)$field->id] = [
+                'text' => sprintf('«%s» é «%s»', $other === null ? (string)$field->condition_key : (string)$other->label, (string)$field->condition_value),
+                'broken' => !in_array((string)$field->condition_value, $choices, true),
+            ];
+        }
+
+        return $texts;
+    }
+
+/**
+ * The answers a question may depend on: every answer of the other questions
+ * with choices of the service that are asked always ("chave=resposta" =>
+ * «Pergunta» é «resposta»).
+ *
+ * @param \Nata\ORM\Entity $service Service.
+ * @param \Nata\ORM\Entity $field The question being edited.
+ * @return array<string, string>
+ */
+    private function _conditionOptions(Entity $service, Entity $field): array {
+        $options = [];
+        foreach (TableRegistry::get('Services.ServiceFields')->ofService((int)$service->id) as $other) {
+            if ((int)$other->id === (int)$field->get('id') || !$other->hasChoices() || $other->isConditional()) {
+                continue;
+            }
+            $choices = $other->type === 'yes_no' ? ['Sim', 'Não'] : $other->choices($service);
+            foreach ($choices as $choice) {
+                $options[$other->field_key . '=' . $choice] = sprintf('«%s» é «%s»', $other->label, $choice);
+            }
+        }
+
+        return $options;
     }
 
 /**

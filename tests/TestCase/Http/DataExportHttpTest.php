@@ -98,6 +98,7 @@ class DataExportHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/gestao/exportar');
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('Preparar a exportação', $this->body());
+        $this->assertStringContainsString('As denúncias do canal de denúncia e as suas mensagens', $this->body(), 'Without the permission, the page says what stays out.');
 
         $this->post(self::HOST, '/gestao/exportar', ['tenant__data_export' => ['confirm' => '1']]);
         $this->assertSame(303, $this->statusCode(), $this->body());

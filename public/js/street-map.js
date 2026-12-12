@@ -14,7 +14,10 @@
  * field when it is empty or still holds the previous suggestion. Without
  * JavaScript, the box stays hidden and the form is as it was.
  *
- * With data-map-readonly (the issue in the management): only the pin.
+ * With data-map-readonly (the issue in the management): only the pin; with
+ * the `points` of the configuration (the places of interest), a pin for each,
+ * with a popup that links to its page. data-address-label names the address
+ * field in the messages (by default «Onde é?», the issue form).
  */
 const LOCALE = {
     'AttributionControl.ToggleAttribution': 'Mostrar ou esconder a origem dos dados do mapa',
@@ -131,7 +134,42 @@ async function createMap(maplibregl, box, config, interactive) {
     return map;
 }
 
+// Several pins (the places of interest): each opens a popup with the link to
+// its page; the map shows them all. The list of the page is the way to them
+// without the map.
+function setUpPoints(maplibregl, map, points) {
+    const bounds = new maplibregl.LngLatBounds();
+    points.forEach(function (item) {
+        const content = document.createElement('div');
+        content.className = 'street-map-popup';
+        if (item.label) {
+            const label = document.createElement('p');
+            label.className = 'street-map-popup-label';
+            label.textContent = item.label;
+            content.appendChild(label);
+        }
+        const link = document.createElement('a');
+        link.href = item.url;
+        link.textContent = item.title;
+        content.appendChild(link);
+        const popup = new maplibregl.Popup({ offset: 28, closeButton: true, maxWidth: '260px' }).setDOMContent(content);
+        const marker = new maplibregl.Marker({ color: tenantColour() }).setLngLat(item.point).setPopup(popup).addTo(map);
+        marker.getElement().setAttribute('aria-label', item.title);
+        marker.getElement().setAttribute('title', item.title);
+        bounds.extend(item.point);
+    });
+    if (points.length === 1) {
+        map.jumpTo({ center: points[0].point, zoom: 16 });
+    } else {
+        map.fitBounds(bounds, { padding: 48, maxZoom: 16, duration: 0 });
+    }
+}
+
 function setUpReadonly(maplibregl, map, config) {
+    if (Array.isArray(config.points) && config.points.length > 0) {
+        setUpPoints(maplibregl, map, config.points);
+        return;
+    }
     const point = config.point;
     new maplibregl.Marker({ color: tenantColour() }).setLngLat(point).addTo(map);
     map.jumpTo({ center: point, zoom: 17 });
@@ -181,7 +219,7 @@ function setUpForm(maplibregl, box, map) {
                 address.value = answer.street;
                 suggestion = answer.street;
                 address.dispatchEvent(new Event('input', { bubbles: true }));
-                text += ' A rua ficou escrita no campo «Onde é?»: corrija-a ou acrescente o número, se souber.';
+                text += ' A rua ficou escrita no campo «' + (box.dataset.addressLabel || 'Onde é?') + '»: corrija-a ou acrescente o número, se souber.';
             }
             if (answer.inside === false) {
                 text += ' Atenção: este ponto fica fora da freguesia.';

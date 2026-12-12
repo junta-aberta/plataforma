@@ -77,8 +77,9 @@ class Main extends App {
             ];
         }
         if ($step === null || $step === RequestSteps::QUESTIONS) {
-            foreach ((array)$this->config('fields') as $field) {
-                $elements[] = self::fieldElement($field);
+            $fields = (array)$this->config('fields');
+            foreach ($fields as $field) {
+                $elements[] = self::fieldElement($field, $service instanceof Entity ? $service : null, $fields);
             }
         }
         if (($step === null || $step === RequestSteps::WITNESSES) && $service instanceof Entity) {
@@ -93,7 +94,6 @@ class Main extends App {
             $maxFiles = (int)Configure::read('Services.maxAttachments');
             $maxBytes = (int)Configure::read('Services.maxAttachmentBytes');
             $elements[] = $this->uploadField('attachments', 'Documentos', Uploads::DOCUMENTS, $maxBytes, $maxFiles, [
-                'choose' => 'Escolher documentos',
                 'hint' => sprintf('Até %d ficheiros (%s, até %d MB cada).', $maxFiles, Uploads::typeList(Uploads::DOCUMENTS), intdiv($maxBytes, 1024 * 1024)),
             ]);
         }
@@ -127,22 +127,69 @@ class Main extends App {
     }
 
 /**
- * Element of a field of the service, by its type.
+ * Element of a field of the service, by its type. A question of one case
+ * only (ServiceField::isConditional()) is never required by the form: the
+ * controller requires it when its condition holds; its description says when
+ * to answer, and junta-aberta.js shows it only then (data-shown-when).
  *
  * @param \Nata\ORM\Entity $field Field.
+ * @param \Nata\ORM\Entity|null $service The service (choices of the fee
+ *   categories and of the exemptions).
+ * @param array<int, \Nata\ORM\Entity> $fields All the fields of the service
+ *   (the label of the question a conditional one depends on).
  * @return array Element config.
  */
-    public static function fieldElement(Entity $field): array {
+    public static function fieldElement(Entity $field, ?Entity $service = null, array $fields = []): array {
         $element = [
             'name' => self::fieldName((string)$field->field_key),
             'label' => (string)$field->label,
             'required' => (bool)$field->required,
         ];
-        if ((string)$field->description !== '') {
-            $element['description'] = (string)$field->description;
+        $description = (string)$field->description;
+        $attrs = [];
+        if ($field->isConditional()) {
+            $element['required'] = false;
+            if ($field->required) {
+                $element['label.optional'] = false;
+            }
+            $controlLabel = (string)$field->condition_key;
+            foreach ($fields as $other) {
+                if ((string)$other->field_key === (string)$field->condition_key) {
+                    $controlLabel = (string)$other->label;
+                }
+            }
+            $description = trim(sprintf('Só se respondeu «%s» em «%s». %s', $field->condition_value, $controlLabel, $description));
+            $attrs = [
+                'data-shown-when' => self::fieldName((string)$field->condition_key),
+                'data-shown-value' => (string)$field->condition_value,
+            ];
+        }
+        if ($description !== '') {
+            $element['description'] = $description;
+        }
+        $element = self::_typeElement($field, $service, $element);
+        if ($attrs !== []) {
+            $element['attrs'] = (array)($element['attrs'] ?? []) + $attrs;
         }
 
+        return $element;
+    }
+
+/**
+ * The element of a field by its type.
+ *
+ * @param \Nata\ORM\Entity $field Field.
+ * @param \Nata\ORM\Entity|null $service The service.
+ * @param array $element Name, label, required and description.
+ * @return array Element config.
+ */
+    private static function _typeElement(Entity $field, ?Entity $service, array $element): array {
         switch ((string)$field->type) {
+            case 'fee_category':
+            case 'exemption':
+                $choices = $field->choices($service);
+
+                return $element + ['type' => 'select', 'options' => ['' => 'Escolha…'] + ($choices === [] ? [] : array_combine($choices, $choices))];
             case 'textarea':
                 return $element + ['type' => 'textarea', 'maxLength' => 3000, 'rows' => 5];
             case 'number':

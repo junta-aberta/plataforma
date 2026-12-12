@@ -10,6 +10,7 @@ namespace TestCase\Http;
 use App\Core\Auth\Platform\Clock;
 use App\Core\Auth\Platform\Totp;
 use App\Core\Auth\Secrets;
+use App\Core\Features\Features;
 use Nata\ORM\TableRegistry;
 use TestCase\HttpTestCase;
 
@@ -101,7 +102,7 @@ class PlatformTenantsHttpTest extends HttpTestCase {
         $this->get(self::PLATFORM_HOST, '/freguesias?q=nova');
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('Freguesia de Nova Exemplo', $this->body());
-        $this->assertStringContainsString('2 de 25', $this->body());
+        $this->assertStringContainsString('2 de ' . count(Features::available()), $this->body());
         $this->get(self::PLATFORM_HOST, '/freguesias?q=inexistente');
         $this->assertStringContainsString('Nenhuma freguesia corresponde aos filtros', $this->body());
 

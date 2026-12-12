@@ -5,14 +5,16 @@
 
    In a form, with the hidden latitude, longitude and location_accuracy fields
    and the address field: the pin fills them in. With readonly=true: only the
-   pin of $street_map (the issue in the management). *}
+   pin of $street_map (the issue in the management), or the pins of its
+   `points` (the places of interest). In a form, map_title, map_help and
+   address_label change the texts of the issue form. *}
 {if $street_map}
 {assign var='map_readonly' value=$readonly|default:false}
 <link rel="stylesheet" href="/map/maplibre-gl.css?v={$street_map_versions.css}">
-<div class="street-map{if $map_readonly} street-map-readonly{/if}" data-street-map data-map-config="{$street_map|escape}"{if $map_readonly} data-map-readonly{/if} hidden>
+<div class="street-map{if $map_readonly} street-map-readonly{/if}" data-street-map data-map-config="{$street_map|escape}"{if $map_readonly} data-map-readonly{/if}{if $address_label|default:''} data-address-label="{$address_label|escape}"{/if} hidden>
     {if !$map_readonly}
-    <p class="text-m-bold">Marque o local no mapa</p>
-    <p class="mt-4 mb-8 text-s-regular text-neutral-800">Arraste o marcador até ao sítio do problema, ou toque nesse sítio. A rua mais próxima fica escrita no campo «Onde é?».</p>
+    <p class="text-m-bold">{$map_title|default:'Marque o local no mapa'|escape}</p>
+    <p class="mt-4 mb-8 text-s-regular text-neutral-800">{$map_help|default:'Arraste o marcador até ao sítio do problema, ou toque nesse sítio. A rua mais próxima fica escrita no campo «Onde é?».'|escape}</p>
     {/if}
     <div class="street-map-frame">
         <div class="street-map-canvas" data-map-canvas></div>

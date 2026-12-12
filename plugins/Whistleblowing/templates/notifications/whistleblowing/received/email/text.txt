@@ -1,0 +1,7 @@
+Recebemos a sua denúncia no canal de denúncia da junta, com a referência {{ reference }}.
+
+A sua identidade é confidencial: só a conhecem as pessoas que tratam as denúncias. Vamos comunicar-lhe as medidas previstas ou adotadas no prazo máximo de três meses e, quando a análise terminar, o resultado.
+
+Acompanhe a denúncia com a referência e a chave que viu ao enviá-la: este email nunca traz o que denunciou nem a chave.
+
+Também pode apresentar uma denúncia externa às autoridades competentes (por exemplo, o Ministério Público, os órgãos de polícia criminal ou o Mecanismo Nacional Anticorrupção) se não houver canal interno, se tiver motivos para crer que a infração não pode ser resolvida internamente ou que há risco de retaliação, se não receber resposta nos prazos, ou se a infração for crime ou contraordenação com coima superior a 50 000 € (Lei n.º 93/2021, artigo 7.º).

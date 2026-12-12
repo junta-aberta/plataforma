@@ -14,6 +14,7 @@ use App\Core\Auth\GlobalAuthorization;
 use App\Core\Auth\PasswordSetup;
 use App\Core\Auth\Permissions;
 use App\Core\Auth\Roles;
+use App\Core\Content\Sequence;
 use App\Core\Features\Features;
 use App\Core\Files\FileStorage;
 use App\Core\Files\Photos;
@@ -55,7 +56,7 @@ use Throwable;
  * the documents of the services) and `content` (type => records; a record's `user_email` becomes
  * the `user_id` of that account; a record's `file` {path, category}, relative to
  * the seed's folder, is stored as a private file and becomes its `file_id`; a `public_file`
- * {path, category, column} is stored as a public file, its path in `column`; an issue or a contact message without `token_hash` gets a random one; an office term's `members`
+ * {path, category, column} is stored as a public file, its path in `column`; an issue, a contact message or an appointment without `token_hash` gets a random one; a correspondence entry without `number` gets the next of its direction and year; an office term's `members`
  * are the members of its orgaos; a record's `children` are rows of other
  * tables that point at it (_saveChildren()); a service's `fields` are the questions of its
  * form; a service request's `service_slug` becomes its `service_id`; a news item's `category_slug` becomes its
@@ -83,6 +84,7 @@ class Seed extends App {
         'inventory_items' => 'inventory',
         'gallery_albums' => 'gallery',
         'activity_entries' => 'activity',
+        'places' => 'places',
     ];
 
 /**
@@ -114,6 +116,11 @@ class Seed extends App {
         'inventory_items' => 'Inventory.InventoryItems',
         'outages' => 'Outages.Outages',
         'meetings' => 'Meetings.Meetings',
+        'appointments' => 'Appointments.Appointments',
+        'correspondence_entries' => 'Correspondence.CorrespondenceEntries',
+        'acao_social_households' => 'AcaoSocial.AcaoSocialHouseholds',
+        'recruitment_procedures' => 'Recruitment.RecruitmentProcedures',
+        'places' => 'Places.Places',
         'activity_entries' => 'Activity.ActivityEntries',
     ];
 
@@ -405,8 +412,15 @@ class Seed extends App {
                     $record[$column] = (string)FileStorage::storePublic($path, basename($path), (string)$record['public_file']['category'])->path;
                     unset($record['public_file']);
                 }
-                if (in_array($type, ['issues', 'contact_requests'], true) && !isset($record['token_hash'])) {
+                if (array_key_exists('street_point', $record)) {
+                    $record = self::_streetPoint($record);
+                }
+                if (in_array($type, ['issues', 'contact_requests', 'appointments'], true) && !isset($record['token_hash'])) {
                     $record['token_hash'] = hash('sha256', random_bytes(32));
+                }
+                if ($type === 'correspondence_entries' && !isset($record['number'])) {
+                    $record['year'] = (int)substr((string)$record['entry_on'], 0, 4);
+                    $record['number'] = Sequence::next($table, 'number', ['CorrespondenceEntries.direction' => (string)$record['direction'], 'CorrespondenceEntries.year' => $record['year']]);
                 }
                 if (isset($record['author_email'])) {
                     $author = TableRegistry::get('Auth.Users')->find()->where(['Users.email' => Email::normalize((string)$record['author_email'])])->first();
@@ -432,12 +446,17 @@ class Seed extends App {
                     $record['service_id'] = (int)$service->id;
                     unset($record['service_slug']);
                 }
-                $members = (array)($record['members'] ?? []);
+                // The members of an office term are rows of their own; in other
+                // records (the household of the acao social) a column.
+                $members = $type === 'office_terms' ? (array)($record['members'] ?? []) : [];
+                if ($type === 'office_terms') {
+                    unset($record['members']);
+                }
                 $fields = (array)($record['fields'] ?? []);
                 $inbox = isset($record['inbox']) ? (array)$record['inbox'] : null;
                 $children = (array)($record['children'] ?? []);
                 $photos = (array)($record['photos'] ?? []);
-                unset($record['members'], $record['fields'], $record['inbox'], $record['children'], $record['photos']);
+                unset($record['fields'], $record['inbox'], $record['children'], $record['photos']);
                 $saved = $table->save($record);
                 $this->_seedPhotos($saved, $photos, $baseDir, self::PHOTO_CATEGORIES[$type] ?? $type);
                 $this->_saveChildren($children, (int)$saved->id, $baseDir);
@@ -529,6 +548,36 @@ class Seed extends App {
                 }
             }
         }
+    }
+
+/**
+ * A point of the freguesia's map for a record (`street_point`: n), without
+ * real coordinates in the seed: the middle point of the n-th street of the
+ * map (by name; the count wraps around), in `latitude` and `longitude`.
+ * Without a map (a demo seeded before `freguesia_map`), no point: the next
+ * seed with --replace, which keeps the map, gives them.
+ *
+ * @param array $record Record.
+ * @return array The record without `street_point`.
+ */
+    private static function _streetPoint(array $record): array {
+        $index = (int)$record['street_point'];
+        unset($record['street_point']);
+        $streets = TableRegistry::get('Streets.StreetLines');
+        $count = $streets->find()->count();
+        if ($count === 0) {
+            return $record;
+        }
+        $street = $streets->find()->order(['StreetLines.name' => 'ASC', 'StreetLines.id' => 'ASC'])->offset($index % $count)->limit(1)->first();
+        $points = is_array($street->points) ? $street->points : (array)json_decode((string)$street->points, true);
+        if ($points === []) {
+            return $record;
+        }
+        [$longitude, $latitude] = array_values($points)[intdiv(count($points), 2)];
+        $record['latitude'] = round((float)$latitude, 6);
+        $record['longitude'] = round((float)$longitude, 6);
+
+        return $record;
     }
 
 /**

@@ -202,7 +202,54 @@
         return '';
     }
 
+    /**
+     * The cover is the photo marked 'Capa' in the photos field (without one,
+     * the first): the point of interest is chosen over it, also before saving,
+     * when another photo is marked, one is removed or the order changes. The
+     * point chosen goes with the cover when the form is saved.
+     */
+    function followCover(fieldset) {
+        var preview = fieldset.querySelector('[data-focus-image]');
+        if (!preview) {
+            return;
+        }
+        var grid = fieldset.querySelector('[data-focus-grid]');
+        var help = fieldset.querySelector('[data-focus-help]');
+        var form = fieldset.closest('form') || fieldset;
+        function showCover() {
+            var button = form.querySelector('.btn-featured-file');
+            var zone = button ? button.closest('.dropzone-previews') : null;
+            if (!zone) {
+                return;
+            }
+            var cover = zone.querySelector('.dz-preview.featured:not(.dz-error)') || zone.querySelector('.dz-preview:not(.dz-error)');
+            var thumbnail = cover ? cover.querySelector('.dz-image img') : null;
+            var source = thumbnail ? thumbnail.getAttribute('src') : null;
+            if (!source || source === preview.getAttribute('src')) {
+                return;
+            }
+            preview.src = source;
+            preview.hidden = false;
+            if (grid) {
+                grid.removeAttribute('data-empty');
+            }
+            if (help) {
+                help.hidden = false;
+            }
+        }
+        form.addEventListener('click', function (event) {
+            if (event.target.closest && event.target.closest('.btn-featured-file')) {
+                // After the uploader has moved the mark.
+                window.setTimeout(showCover, 0);
+            }
+        });
+        form.addEventListener('nata:form:upload:change', function () {
+            window.setTimeout(showCover, 0);
+        });
+    }
+
     function setUp(fieldset) {
+        followCover(fieldset);
         var warning = fieldset.querySelector('[data-image-size-warning]');
         var minWidth = parseInt(fieldset.getAttribute('data-large-min-width'), 10);
         var minHeight = parseInt(fieldset.getAttribute('data-large-min-height'), 10);
@@ -1153,6 +1200,56 @@
             update();
             window.setInterval(update, 30000);
         }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+}());
+
+/*
+ * Online requests of the services: a question of one case only (its control
+ * has data-shown-when, the name of the question it depends on, and
+ * data-shown-value, the answer) is shown only while that question has that
+ * answer; hidden, it is disabled, so its answer is not sent. Without
+ * JavaScript every question is shown, and its description says when to
+ * answer it (the server keeps only the answers of the case).
+ */
+(function () {
+    function controlOf(form, name) {
+        var controls = form.querySelectorAll('select, input, textarea');
+        for (var index = 0; index < controls.length; index++) {
+            var controlName = controls[index].getAttribute('name') || '';
+            if (controlName === name || controlName.slice(-(name.length + 2)) === '[' + name + ']') {
+                return controls[index];
+            }
+        }
+
+        return null;
+    }
+
+    function update(form) {
+        Array.prototype.forEach.call(form.querySelectorAll('[data-shown-when]'), function (control) {
+            var source = controlOf(form, control.getAttribute('data-shown-when'));
+            var shown = source !== null && source.value === control.getAttribute('data-shown-value');
+            var group = control.closest('.form-group') || control.parentNode;
+            group.classList.toggle('request-question-hidden', !shown);
+            control.disabled = !shown;
+        });
+    }
+
+    function init() {
+        Array.prototype.forEach.call(document.querySelectorAll('form'), function (form) {
+            if (!form.querySelector('[data-shown-when]')) {
+                return;
+            }
+            update(form);
+            form.addEventListener('change', function () {
+                update(form);
+            });
+        });
     }
 
     if (document.readyState === 'loading') {

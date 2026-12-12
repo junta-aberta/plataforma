@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cb959d7a7c80451f9027c0c3f8a46708",
+    "content-hash": "2bf9bec6880ca70414b3f698f1d7355b",
     "packages": [
         {
             "name": "brick/math",
@@ -1107,16 +1107,16 @@
         },
         {
             "name": "nataphp/core",
-            "version": "v3.7.2",
+            "version": "v3.8.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nataphp/core.git",
-                "reference": "7dfb7ebcd95a3a42f08cb9f7798522c932b38379"
+                "reference": "df7adeb26dcfb2d572a1461d8cd33d2e24f78fab"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nataphp/core/zipball/7dfb7ebcd95a3a42f08cb9f7798522c932b38379",
-                "reference": "7dfb7ebcd95a3a42f08cb9f7798522c932b38379",
+                "url": "https://api.github.com/repos/nataphp/core/zipball/df7adeb26dcfb2d572a1461d8cd33d2e24f78fab",
+                "reference": "df7adeb26dcfb2d572a1461d8cd33d2e24f78fab",
                 "shasum": ""
             },
             "require": {
@@ -1175,7 +1175,7 @@
                 "issues": "https://github.com/nataphp/core/issues",
                 "source": "https://github.com/nataphp/core"
             },
-            "time": "2026-12-10T15:59:57+00:00"
+            "time": "2026-12-11T23:48:56+00:00"
         },
         {
             "name": "nataphp/notify",

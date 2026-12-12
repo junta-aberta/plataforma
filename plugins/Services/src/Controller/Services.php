@@ -130,7 +130,7 @@ class Services extends App {
         }
 
         $data = (array)$form->data();
-        if (!$this->_checkAnswers($form, $fields, $data)) {
+        if (!$this->_checkAnswers($form, $service, $fields, $data)) {
             return null;
         }
 
@@ -203,6 +203,7 @@ class Services extends App {
             'field_names' => $fieldNames,
             'witness_names' => $witnessNames,
             'needs' => $step === RequestSteps::CONTACT ? $this->_needs($service) : [],
+            'review_documents' => $step === RequestSteps::REVIEW ? $service->documentsFor(array_column(OnlineRequests::answers($fields, $draft['data']), 'value')) : [],
             'summary' => $step === RequestSteps::REVIEW ? $this->_summary($service, $fields, $steps, $draft['data'], $user === null) : [],
             'street_suggestions' => StreetList::suggestions(),
         ]);
@@ -212,7 +213,7 @@ class Services extends App {
         $data = (array)$form->data();
 
         if ($step !== RequestSteps::REVIEW) {
-            if (!$this->_checkAnswers($form, $fields, $data)) {
+            if (!$this->_checkAnswers($form, $service, $fields, $data)) {
                 return null;
             }
             $names = match ($step) {
@@ -397,26 +398,35 @@ class Services extends App {
     }
 
 /**
- * What the form's own validation does not check: numbers and the choices.
+ * What the form's own validation does not check: numbers, the choices and
+ * the questions of one case that apply to these answers.
  *
  * @param \Nata\Form\Form $form Form (gets the errors).
+ * @param \Nata\ORM\Entity $service Service (the choices of its fee categories and exemptions).
  * @param array<int, \Nata\ORM\Entity> $fields Fields of the service.
  * @param array $data Data of the form.
  * @return bool True if valid.
  */
-    private function _checkAnswers(Form $form, array $fields, array $data): bool {
+    private function _checkAnswers(Form $form, Entity $service, array $fields, array $data): bool {
         $valid = true;
         foreach ($fields as $field) {
             $name = RequestForm::fieldName((string)$field->field_key);
             $value = OnlineRequests::normalize((string)$field->type, $data[$name] ?? '');
+            if (!$field->appliesTo($data)) {
+                continue;
+            }
             if ($value === '') {
+                if ($field->required && $field->isConditional()) {
+                    $form->fieldError($name, sprintf('Responda a esta pergunta: respondeu «%s».', $field->condition_value));
+                    $valid = false;
+                }
                 continue;
             }
             if ($field->type === 'number' && !preg_match('/^-?\d+([.,]\d+)?$/', $value)) {
                 $form->fieldError($name, 'Escreva só um número.');
                 $valid = false;
             }
-            if ($field->type === 'choice' && !in_array($value, $field->choices(), true)) {
+            if (in_array($field->type, ['choice', 'fee_category', 'exemption'], true) && !in_array($value, $field->choices($service), true)) {
                 $form->fieldError($name, 'Escolha uma das opções.');
                 $valid = false;
             }
@@ -468,7 +478,7 @@ class Services extends App {
  */
     private function _missingRequired(array $fields, array $data): bool {
         foreach ($fields as $field) {
-            if ($field->required && trim((string)($data[RequestForm::fieldName((string)$field->field_key)] ?? '')) === '') {
+            if ($field->required && $field->appliesTo($data) && trim((string)($data[RequestForm::fieldName((string)$field->field_key)] ?? '')) === '') {
                 return true;
             }
         }
@@ -521,6 +531,9 @@ class Services extends App {
         if (isset($steps[RequestSteps::QUESTIONS])) {
             $rows = [];
             foreach ($fields as $field) {
+                if (!$field->appliesTo($data)) {
+                    continue;
+                }
                 $value = OnlineRequests::normalize((string)$field->type, $data[RequestForm::fieldName((string)$field->field_key)] ?? '');
                 if ($value !== '' && $field->type === 'date') {
                     $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);

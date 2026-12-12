@@ -55,6 +55,13 @@ class Main extends App {
                 'maxLength' => 255,
             ],
             [
+                'type' => 'select',
+                'name' => 'condition',
+                'label' => 'Perguntar só quando',
+                'tooltip' => 'Uma pergunta de um só caso: aparece quando outra pergunta deste serviço tem a resposta escolhida. Sem JavaScript, aparece sempre, com esta indicação.',
+                'options' => ['' => 'Sempre'] + (array)$this->config('conditions'),
+            ],
+            [
                 'type' => 'checkbox',
                 'name' => 'required',
                 'label' => 'Resposta',

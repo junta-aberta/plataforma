@@ -1,0 +1,5 @@
+O seu atendimento na junta está marcado: {{ subject }}, {{ when }}.
+
+Morada: {{ place }}.
+
+Se não puder vir, cancele no link abaixo: a hora fica livre para outra pessoa. Na véspera, enviamos-lhe um lembrete.

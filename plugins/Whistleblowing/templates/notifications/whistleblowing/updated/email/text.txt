@@ -1,0 +1,3 @@
+A junta escreveu ou atualizou a sua denúncia {{ reference }}.
+
+Por confidencialidade, este email não diz o quê: veja na página de acompanhamento, com a referência e a chave.

@@ -105,8 +105,6 @@ class Report extends App {
         } elseif ($step === ReportSteps::REVIEW) {
             $elements = [
                 $this->uploadField('photos', 'Fotografias', Uploads::IMAGES, (int)Configure::read('Issues.maxPhotoBytes'), (int)Configure::read('Issues.maxPhotos'), [
-                    'choose' => 'Escolher fotografias',
-                    'icon' => 'image',
                     'hint' => sprintf('Até %d fotografias (%s, até %d MB cada). Evite que se vejam caras ou matrículas.', (int)Configure::read('Issues.maxPhotos'), Uploads::typeList(Uploads::IMAGES), intdiv((int)Configure::read('Issues.maxPhotoBytes'), 1024 * 1024)),
                 ]),
                 // The review may be sent without photos: a field that is always there.

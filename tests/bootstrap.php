@@ -5,7 +5,7 @@
  * Loads the application configuration (without dispatching a request) and points every
  * table at the 'test' connection (DB_TEST_NAME, which must end in _test). The schema is
  * rebuilt from the migrations once per run (TestCase\DatabaseTestCase). Files go to
- * var/tests/.
+ * var/tests/ (var/tests/worker-<n>/ in a process of bin/test-parallel.php).
  *
  * The HTTP tests (TestCase\HttpTestCase) run the application in PHP's built-in
  * server, with tests/Http/router.php, which applies the same test configuration
@@ -26,14 +26,19 @@ define('DS', DIRECTORY_SEPARATOR);
 define('ROOT', dirname(__DIR__) . DS);
 define('APP_DIR', 'src');
 define('APP', ROOT . APP_DIR . DS);
-define('TMP', ROOT . 'var' . DS . 'tests' . DS . 'tmp' . DS);
-define('LOGS', ROOT . 'var' . DS . 'tests' . DS . 'logs' . DS);
+// A process of bin/test-parallel.php (TEST_WORKER=<n>, with its own DB_TEST_NAME) has its
+// own folder, var/tests/worker-<n>/, shared with its HTTP servers (tests/Http/router.php).
+$testWorker = (string)getenv('TEST_WORKER');
+define('TEST_ROOT', ROOT . 'var' . DS . 'tests' . DS . (ctype_digit($testWorker) ? 'worker-' . $testWorker . DS : ''));
+unset($testWorker);
+define('TMP', TEST_ROOT . 'tmp' . DS);
+define('LOGS', TEST_ROOT . 'logs' . DS);
 
 require ROOT . 'vendor' . DS . 'autoload.php';
 
 ClassLoader::register();
 
-$testFilesDir = ROOT . 'var' . DS . 'tests' . DS . 'files' . DS;
+$testFilesDir = TEST_ROOT . 'files' . DS;
 foreach ([TMP, TMP . 'cache', TMP . 'sessions', LOGS, $testFilesDir . 'private', $testFilesDir . 'public'] as $directory) {
     if (!is_dir($directory)) {
         mkdir($directory, 0775, true);

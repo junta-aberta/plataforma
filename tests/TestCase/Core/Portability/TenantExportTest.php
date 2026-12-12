@@ -12,6 +12,7 @@ use App\Command\Seed;
 use App\Core\Auth\GlobalAuthorization;
 use App\Core\Files\FileStorage;
 use App\Core\Portability\DataExports;
+use App\Core\Portability\ExportRestrictions;
 use App\Core\Portability\TenantExport;
 use App\Core\Portability\TenantImport;
 use App\Core\Tenancy\DemoReset;
@@ -118,6 +119,57 @@ class TenantExportTest extends DatabaseTestCase {
             }
         } finally {
             unlink($copy);
+        }
+    }
+
+/**
+ * Asked by an account without the permissions of the acao social and of the
+ * whistleblowing channel: those tables stay out, with the reason in the
+ * manifest and in LEIA-ME.md, and the import puts the rest back with them
+ * empty.
+ *
+ * @return void
+ */
+    public function testSensitiveTablesNeedThePermission(): void {
+        $tenant = $this->_seed();
+        $tenantId = (int)$tenant->id;
+        $sensitive = ['acao_social_households', 'acao_social_supports', 'acao_social_contacts', 'whistleblowing_reports', 'whistleblowing_messages'];
+        $zip = $this->withTenant($tenant, function () {
+            $account = TableRegistry::get('Auth.Users')->save(['email' => 'outra.admin@vale-exemplo.example', 'name' => 'Outra administradora', 'active' => 1]);
+            $this->assertSame(['Os processos da ação social (agregados, apoios e contactos)', 'As denúncias do canal de denúncia e as suas mensagens'], ExportRestrictions::missingLabels((int)$account->id));
+            DataExports::request($account);
+            DataExports::runPending();
+
+            return DataExports::path(TableRegistry::get('Portability.DataExports')->find()->first());
+        });
+        $this->assertNotNull($zip);
+        $this->assertGreaterThan(0, (int)DemoReset::connection()->fetchOne('SELECT COUNT(*) FROM acao_social_households WHERE tenant_id = ?', [$tenantId]), 'The demonstration has processes of the acao social.');
+
+        $archive = new ZipArchive();
+        $this->assertTrue($archive->open($zip));
+        $manifest = json_decode((string)$archive->getFromName('manifesto.json'), true);
+        $readme = (string)$archive->getFromName('LEIA-ME.md');
+        $this->assertFalse($archive->getFromName('dados/acao_social_households.jsonl'));
+        $archive->close();
+        foreach ($sensitive as $table) {
+            $this->assertArrayNotHasKey($table, $manifest['tabelas'], $table);
+            $this->assertStringContainsString('só entram na exportação pedida por quem tem a permissão', (string)$manifest['tabelas_excluidas'][$table]);
+        }
+        $this->assertArrayHasKey('news_items', $manifest['tabelas']);
+        $this->assertStringContainsString('As denúncias do canal de denúncia', $readme);
+
+        $copy = TMP . 'exportacao-' . bin2hex(random_bytes(4)) . '.zip';
+        copy($zip, $copy);
+        try {
+            $this->_wipe($tenantId);
+            TenantImport::import($copy, null, $this->_authorization());
+        } finally {
+            unlink($copy);
+        }
+        $connection = DemoReset::connection();
+        $this->assertGreaterThan(0, (int)$connection->fetchOne('SELECT COUNT(*) FROM news_items WHERE tenant_id = ?', [$tenantId]));
+        foreach ($sensitive as $table) {
+            $this->assertSame(0, (int)$connection->fetchOne('SELECT COUNT(*) FROM `' . $table . '` WHERE tenant_id = ?', [$tenantId]), $table);
         }
     }
 

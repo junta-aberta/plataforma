@@ -59,7 +59,11 @@ define('DS', DIRECTORY_SEPARATOR);
 define('ROOT', dirname(__DIR__, 2) . DS);
 define('APP_DIR', 'src');
 define('APP', ROOT . APP_DIR . DS);
-define('TMP', ROOT . 'var' . DS . 'tests' . DS . 'http' . DS);
+// The folder of the test process that started this server (tests/bootstrap.php).
+$testWorker = (string)getenv('TEST_WORKER');
+define('TEST_ROOT', ROOT . 'var' . DS . 'tests' . DS . (ctype_digit($testWorker) ? 'worker-' . $testWorker . DS : ''));
+unset($testWorker);
+define('TMP', TEST_ROOT . 'http' . DS);
 define('LOGS', TMP . 'logs' . DS);
 define('FULL_BASE_URL', 'http://' . $_SERVER['HTTP_HOST']);
 
@@ -126,7 +130,7 @@ class HttpTestApplication extends Application {
  */
     public function bootstrap() {
         parent::bootstrap();
-        $testFilesDir = ROOT . 'var' . DS . 'tests' . DS . 'files' . DS;
+        $testFilesDir = TEST_ROOT . 'files' . DS;
         Configure::write('debug', true);
         Configure::write('Database.config', 'test');
         Configure::write('Files.privateDir', $testFilesDir . 'private');

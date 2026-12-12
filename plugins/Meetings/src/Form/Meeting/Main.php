@@ -91,8 +91,8 @@ class Main extends App {
                 'maxLength' => 1000,
                 'rows' => 3,
             ],
-            $this->uploadField('convocation', 'Convocatória', MeetingFiles::FILE_TYPES, $maxBytes, 1, ['choose' => 'Escolher a convocatória']),
-            $this->uploadField('minutes', 'Ata', MeetingFiles::FILE_TYPES, $maxBytes, 1, ['choose' => 'Escolher a ata']),
+            $this->uploadField('convocation', 'Convocatória', MeetingFiles::FILE_TYPES, $maxBytes, 1),
+            $this->uploadField('minutes', 'Ata', MeetingFiles::FILE_TYPES, $maxBytes, 1),
             [
                 'type' => 'select',
                 'name' => 'existing_minutes',
@@ -100,7 +100,7 @@ class Main extends App {
                 'tooltip' => 'A ata passa de Documentos para esta reunião, com o mesmo ficheiro: deixa de ser um documento à parte e continua a aparecer em Documentos, em «Atas».',
                 'options' => self::unattachedOptions(),
             ],
-            $this->uploadField('others', 'Outros documentos', MeetingFiles::FILE_TYPES, $maxBytes, $maxOthers, ['choose' => 'Escolher documentos']),
+            $this->uploadField('others', 'Outros documentos', MeetingFiles::FILE_TYPES, $maxBytes, $maxOthers),
             [
                 'type' => 'checkbox',
                 'name' => 'cancelled',

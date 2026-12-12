@@ -9,6 +9,7 @@
                 {Form->field name='type'}
                 {Form->field name='options'}
                 {Form->field name='description'}
+                {Form->field name='condition'}
                 {Form->field name='required'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>

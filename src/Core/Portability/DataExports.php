@@ -92,7 +92,7 @@ final class DataExports {
             mkdir($directory, 0770, true);
         }
         try {
-            $result = TenantExport::build(TenantContext::id(), $directory . $fileName, $now);
+            $result = TenantExport::build(TenantContext::id(), $directory . $fileName, $now, ExportRestrictions::excludedFor((int)$export->requested_by));
         } catch (Throwable $throwable) {
             Log::error('Data export ' . $export->id . ' failed: ' . $throwable->getMessage());
             $table->updateAll(

@@ -13,6 +13,8 @@
                 {Form->field name='attendance'}
                 {Form->field name='response_days'}
                 {Form->field name='fee'}
+                {Form->field name='fee_table'}
+                {Form->field name='exemptions'}
                 {Form->field name='request_mode'}
                 {Form->field name='identity_check'}
                 {Form->field name='witnesses'}

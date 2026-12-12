@@ -648,3 +648,61 @@ msgstr "Este tipo de ficheiro não é aceite."
 
 msgid "Too many files for this field. Reload the page."
 msgstr "Demasiados ficheiros para este campo. Recarregue a página."
+
+# Uploader (Upload.js): the cover and the description of each photo, and the image checks.
+msgid "Cover"
+msgstr "Capa"
+
+msgid "Edit Details"
+msgstr "Descrição"
+
+msgid "Image must be in landscape orientation"
+msgstr "A imagem tem de estar na horizontal"
+
+msgid "Image must be in portrait orientation"
+msgstr "A imagem tem de estar na vertical"
+
+msgid "Image must have aspect ratio <strong>%s</strong>"
+msgstr "A imagem tem de ter a proporção <strong>%s</strong>"
+
+msgid "Image must have aspect ratio of %s"
+msgstr "A imagem tem de ter a proporção %s"
+
+msgid "Image must have the exact size of <strong>%spx</strong>"
+msgstr "A imagem tem de ter exatamente <strong>%s px</strong>"
+
+msgid "Image with maximum height of <strong>%dpx</strong>"
+msgstr "Imagem com altura máxima de <strong>%d px</strong>"
+
+msgid "Image with maximum width of <strong>%dpx</strong>"
+msgstr "Imagem com largura máxima de <strong>%d px</strong>"
+
+msgid "Image with minimum height of <strong>%dpx</strong>"
+msgstr "Imagem com altura mínima de <strong>%d px</strong>"
+
+msgid "Image with minimum width of <strong>%dpx</strong>"
+msgstr "Imagem com largura mínima de <strong>%d px</strong>"
+
+msgid "Maximum height of %spx"
+msgstr "Altura máxima de %s px"
+
+msgid "Maximum width of %spx"
+msgstr "Largura máxima de %s px"
+
+msgid "Needs to have at least an height of %spx"
+msgstr "Tem de ter pelo menos %s px de altura"
+
+msgid "Needs to have at least an width of %spx"
+msgstr "Tem de ter pelo menos %s px de largura"
+
+msgid "Please use the fallback form below to upload your files like in the olden days."
+msgstr "Use o campo abaixo para enviar os ficheiros."
+
+msgid "Size must be exactly %spx"
+msgstr "O tamanho tem de ser exatamente %s px"
+
+msgid "Image must be in the <strong>landscape</strong> orientation."
+msgstr "A imagem tem de estar na <strong>horizontal</strong>."
+
+msgid "Image must be in the <strong>portrait</strong> orientation."
+msgstr "A imagem tem de estar na <strong>vertical</strong>."

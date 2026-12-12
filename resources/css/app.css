@@ -432,10 +432,12 @@
     background-color: var(--color-danger-50);
   }
 
-  /* Meetings and sessions (plugins/Meetings): where one stands («Hoje»,
+  /* Meetings and sessions (plugins/Meetings) and procedimentos concursais
+     (plugins/Recruitment): where one stands («Hoje»,
      «Data marcada», «Já decorreu», «Cancelada»), like the status of a
      request; the text says it, the colour only helps. */
-  .meeting-status {
+  .meeting-status,
+  .recruitment-status {
     display: inline-block;
     padding: 0 var(--spacing-8);
     border-radius: var(--radius-8);
@@ -446,34 +448,40 @@
     white-space: nowrap;
   }
 
-  .meeting-status-today {
+  .meeting-status-today,
+  .recruitment-status-open {
     border-color: var(--color-success-300);
     background-color: var(--color-success-50);
   }
 
-  .meeting-status-scheduled {
+  .meeting-status-scheduled,
+  .recruitment-status-upcoming {
     border-color: var(--color-informative-300);
     background-color: var(--color-informative-50);
   }
 
-  .meeting-status-cancelled {
+  .meeting-status-cancelled,
+  .recruitment-status-cancelled {
     border-color: var(--color-danger-300);
     background-color: var(--color-danger-50);
   }
 
   /* When, where and whether the public can attend: label above the value. */
-  .meeting-facts {
+  .meeting-facts,
+  .recruitment-facts {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-16) var(--spacing-40);
   }
 
-  .meeting-facts dt {
+  .meeting-facts dt,
+  .recruitment-facts dt {
     @apply text-s-semibold;
     color: var(--color-neutral-700);
   }
 
-  .meeting-facts dd {
+  .meeting-facts dd,
+  .recruitment-facts dd {
     @apply text-m-regular;
     color: var(--color-neutral-900);
   }
@@ -488,20 +496,23 @@
     color: var(--color-neutral-900);
   }
 
-  .meeting-documents {
+  .meeting-documents,
+  .recruitment-documents {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-8);
     list-style: none;
   }
 
-  .meeting-documents li {
+  .meeting-documents li,
+  .recruitment-documents li {
     display: flex;
     align-items: flex-start;
     gap: var(--spacing-8);
   }
 
-  .meeting-documents svg {
+  .meeting-documents svg,
+  .recruitment-documents svg {
     flex-shrink: 0;
     margin-top: 2px;
   }
@@ -556,6 +567,34 @@
   .request-step-done .request-step-number {
     border-color: var(--color-success-500);
     background-color: var(--color-success-50);
+  }
+
+  /* The fees of a service by category, on its page: category | value. */
+  .service-fees {
+    border-collapse: collapse;
+  }
+
+  .service-fees th,
+  .service-fees td {
+    padding: var(--spacing-8) var(--spacing-16) var(--spacing-8) 0;
+    border-bottom: 1px solid var(--color-neutral-200);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .service-fees tbody th {
+    font-weight: normal;
+  }
+
+  .service-fees td {
+    white-space: nowrap;
+  }
+
+  /* A question of the online form that applies to one case only: hidden by
+     junta-aberta.js while its condition is not met (without JavaScript it
+     stays, with its description saying when to answer). */
+  .request-question-hidden {
+    display: none;
   }
 
   .request-needs {
@@ -5371,6 +5410,40 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  /* The free times of a day (/marcar): side by side, as many as fit. */
+  .appointment-times .field-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+    gap: var(--spacing-8) var(--spacing-16);
+  }
+
+  /* The days with free times (/marcar): links in a row that wraps. */
+  .appointment-days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+  }
+
+  .appointment-days a {
+    display: block;
+    padding: var(--spacing-8) 12px;
+    border: 2px solid var(--color-neutral-200);
+    border-radius: var(--radius-8);
+    text-decoration: none;
+  }
+
+  .appointment-days a[aria-current="date"] {
+    border-color: var(--color-primary-ui);
+    font-weight: 700;
+  }
+
+  /* The reference and the key of a report: easy to copy by hand. */
+  .whistleblowing-code {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    letter-spacing: 0.08em;
+    overflow-wrap: anywhere;
+  }
+
   .field-choices input[type="radio"] {
     width: 20px;
     height: 20px;
@@ -5835,6 +5908,90 @@
   .gallery-album-meta {
     color: var(--color-neutral-800);
     font-size: 0.9375rem;
+  }
+
+  /* Places of interest (plugins/Places): the map with all of them, the
+     cards (the cover, the category, the name and the summary), and on the
+     page of a place the links (directions, contacts) and what there is on
+     the spot. */
+  .places-map .street-map-canvas {
+    height: 26rem;
+  }
+
+  .places-grid {
+    display: grid;
+    gap: var(--spacing-32) var(--spacing-24);
+    margin-top: var(--spacing-32);
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .places-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .places-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .place-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .place-card-cover {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-bottom: var(--spacing-8);
+  }
+
+  .place-card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .place-card-text {
+    color: var(--color-neutral-800);
+  }
+
+  .place-links,
+  .place-facilities {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    list-style: none;
+  }
+
+  .place-facilities li {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  .place-facilities svg {
+    flex-shrink: 0;
+    color: var(--tenant-primary-ui);
+  }
+
+  .street-map-popup {
+    font-family: inherit;
+    font-size: 1rem;
+  }
+
+  .street-map-popup-label {
+    color: var(--color-neutral-700);
+    font-size: 0.875rem;
+  }
+
+  .street-map-popup a {
+    font-weight: 700;
   }
 
   .gallery-photo-link {
@@ -6501,80 +6658,20 @@
   }
 }
 
-/* Upload fields (templates/Form/junta/element/upload.tpl): the NataPHP
-   uploader (Dropzone) with the look of the dashed box of the file fields, and
-   each sent file as a row (name, size, "Remover"). Outside the layers on
-   purpose: nata.upload.css, which nata.form.js adds to the page, is not in a
-   layer, and would win over any rule inside one. */
-.field-group:has(> .upload-field) {
-  max-width: 40rem;
-}
-
-.form-file-uploader.upload-field.dropzone-previews {
-  --upload-radius: 6px;
-  --upload-accent: var(--color-primary-ui);
-  --upload-success: #1a7f4b;
-  --upload-error: var(--color-danger-700);
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--spacing-8);
-  min-height: 0;
-  padding: var(--spacing-24) var(--spacing-16);
-  border: 2px dashed #8c9898;
-  border-radius: 6px;
-  background: transparent;
-  color: #1d2528;
-}
-
-.form-file-uploader.upload-field.dropzone-previews:hover {
-  border-color: #8c9898;
-  background-color: #f4f6f6;
-}
-
-.form-file-uploader.upload-field.dropzone-previews.dz-drag-hover {
-  border-style: dashed;
-  border-color: var(--color-primary-ui);
-  background-color: #eef5f4;
-}
-
-.form-file-uploader.upload-field.dropzone-previews:focus-visible {
+/* Upload fields (templates/Form/junta/widget/upload.tpl): the NataPHP
+   uploader as the core draws it (nata.upload.css), with nothing changed.
+   Here only what is ours: the focus ring of the box, which
+   public/js/junta-aberta.js makes a button for the keyboard, and the field
+   without JavaScript. Outside the layers on purpose: nata.upload.css, which
+   nata.form.js adds to the page, is not in a layer. */
+.form-file-uploader.upload-field:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 
-.field-group:has(.nata-field-error--visible) > .form-file-uploader.upload-field.dropzone-previews {
-  border-color: var(--color-danger-700);
-}
-
-/* The text of the box: in the flow (not over the files), and still there
-   while more files fit. */
-.form-file-uploader.upload-field .text-background {
-  position: static;
-  padding: 0;
-  gap: var(--spacing-8);
-  text-align: center;
-}
-
-.form-file-uploader.upload-field.dropzone-previews:has(.dz-preview):not(.dz-max-files-reached) .text-background {
-  display: flex;
-}
-
-/* Without JavaScript the box is only the hint, above the plain file input. */
-html:not(.js) .form-file-uploader.upload-field.dropzone-previews {
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: default;
-}
-
-html:not(.js) .upload-field-choose,
-html:not(.js) .upload-field-drop,
-html:not(.js) .upload-field-box > .icon {
+/* Without JavaScript the uploader does nothing: only the plain file input. */
+html:not(.js) .form-file-uploader.upload-field {
   display: none;
-}
-
-.upload-field-fallback {
-  margin-top: var(--spacing-8);
 }
 
 /* Without JavaScript: the photos the record has, each with "Retirar". */
@@ -6598,138 +6695,6 @@ html:not(.js) .upload-field-box > .icon {
   aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: 4px;
-}
-
-/* A sent file: a row with the thumbnail (images) or a file icon, the name
-   and the size, and "Remover" (under them in a narrow column). Dropzone's own
-   stylesheet makes each file an inline block with margins. */
-.form-file-uploader.upload-field.dropzone-previews .dz-preview,
-.form-file-uploader.upload-field.dropzone-previews .dz-preview:hover {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 0;
-  margin: 0;
-  padding: var(--spacing-8) 12px;
-  border: 1px solid #c5cccc;
-  border-radius: 6px;
-  background: var(--color-white);
-  box-shadow: none;
-  transform: none;
-  cursor: default;
-  text-align: left;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-image {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  border-radius: 4px;
-  background: #f4f6f6;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-image img {
-  object-fit: cover;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-details,
-.form-file-uploader.upload-field.dropzone-previews .dz-preview:hover .dz-details {
-  display: flex;
-  flex: 1 1 9rem;
-  flex-direction: column;
-  min-width: 0;
-  position: static;
-  height: auto;
-  padding: 0;
-  background: none;
-  backdrop-filter: none;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-details .dz-filename {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #1d2528;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-details .dz-size {
-  font-size: 0.875rem;
-  color: #4a5559;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-progress {
-  top: auto;
-  bottom: 0;
-  border-radius: 0 0 6px 6px;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-progress .dz-upload {
-  background: var(--color-primary-ui);
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview.dz-success .dz-success-mark,
-.form-file-uploader.upload-field.dropzone-previews .dz-preview.dz-error .dz-error-mark {
-  display: none;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-error-message {
-  position: static;
-  flex-basis: 100%;
-  width: auto;
-  margin: 0;
-  height: auto;
-  padding: 0;
-  background: none;
-  color: var(--color-danger-700);
-  font-size: 0.875rem;
-  text-align: left;
-  justify-content: flex-start;
-}
-
-/* The uploader's theme gives the message a fixed width of 130px. */
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .dz-error-message span {
-  width: auto;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview.dz-error {
-  flex-wrap: wrap;
-  border-color: var(--color-danger-700);
-}
-
-/* "Remover": the small secondary button. */
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .file-actions {
-  flex: none;
-  margin-left: auto;
-  border: 0;
-  border-radius: 0;
-  overflow: visible;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .file-actions button {
-  min-height: 40px;
-  padding: 6px 14px;
-  border-radius: 4px;
-  background-color: var(--color-white);
-  box-shadow: inset 0 0 0 2px var(--color-primary-ui);
-  color: var(--color-primary-text);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .file-actions button:hover {
-  background-color: var(--color-neutral-100);
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .file-actions button:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.form-file-uploader.upload-field.dropzone-previews .dz-preview .file-actions .fa {
-  display: none;
 }
 
 /* The core's form CSS (nata.form.min.css, added to the page by nata.form.js)

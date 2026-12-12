@@ -305,7 +305,9 @@ class OnlineRequests {
         $answers = [];
         foreach ($fields as $field) {
             $value = self::normalize((string)$field->type, $data[RequestForm::fieldName((string)$field->field_key)] ?? '');
-            if ($value !== '') {
+            // A question of another case: its answer (typed before the
+            // answer it depends on changed) is not kept.
+            if ($value !== '' && $field->appliesTo($data)) {
                 $answers[] = ['key' => (string)$field->field_key, 'label' => (string)$field->label, 'value' => $value];
             }
         }
