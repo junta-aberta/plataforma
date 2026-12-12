@@ -317,7 +317,7 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->post(self::HOST, '/gestao/horario/dias-especiais', ['date' => $tomorrow, 'label' => 'Formação do pessoal', 'closed' => '1']);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('Formação do pessoal (encerrado)', $this->body());
+        $this->assertStringContainsString('<span class="opening-exception-reason">Formação do pessoal</span> (encerrado)', $this->body());
         // The same terms in the management.
         $this->get(self::HOST, '/gestao/horario');
         $this->assertStringContainsString('Alterações de horário', $this->body());
@@ -331,7 +331,7 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $days = $this->_inTenant(fn () => TableRegistry::get('Hours.SpecialDays')->find()->toArray());
         $this->assertCount(1, $days);
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('Formação do pessoal (<span class="whitespace-nowrap">14h00–16h00</span>)', $this->body());
+        $this->assertStringContainsString('<span class="opening-exception-reason">Formação do pessoal</span> (<span class="whitespace-nowrap">14h00–16h00</span>)', $this->body());
 
         $this->get(self::HOST, '/gestao/horario');
         $this->post(self::HOST, '/gestao/horario/dias-especiais/' . $days[0]->id . '/apagar');
