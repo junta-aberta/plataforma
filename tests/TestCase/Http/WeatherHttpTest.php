@@ -10,7 +10,10 @@ namespace TestCase\Http;
 use App\Core\Cache\TenantCache;
 use App\Core\Features\Features;
 use App\Core\Tenancy\Model\Entity\Tenant;
+use DateTimeImmutable;
+use DateTimeZone;
 use Nata\Cache\Cache;
+use Nata\Core\Configure;
 use TestCase\HttpTestCase;
 
 /**
@@ -58,12 +61,16 @@ class WeatherHttpTest extends HttpTestCase {
  */
     public function testPageAndAlert(): void {
         $today = gmdate('Y-m-d');
+        // A warning in force all day long, local time (the bar shows it only while it is in force).
+        $localDay = new DateTimeImmutable('today', new DateTimeZone((string)Configure::read('Config.displayTimezone')));
+        $warningStart = $localDay->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        $warningEnd = $localDay->setTime(23, 59)->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
         $this->withTenant($this->_tenant, fn () => Features::set('weather', true, ['place_label' => 'Concelho Real']));
         $this->withTenant($this->_tenant, fn () => TenantCache::write('weather', ['concelho' => '1009', 'at' => time(), 'data' => [
             'place' => 'Leiria',
             'current' => ['temperature' => 12.4, 'station' => 'Estação do teste', 'observed_at' => gmdate('Y-m-d H:00:00'), 'km' => 4.2],
             'forecast' => [['date' => $today, 'min' => 9, 'max' => 17, 'type' => 9, 'description' => 'Chuva', 'rain' => 90]],
-            'warnings' => [$warning = ['type' => 'Vento', 'level' => 'orange', 'label' => 'Laranja', 'starts_at' => $today . ' 06:00:00', 'ends_at' => $today . ' 23:00:00', 'text' => 'Rajadas até 90 km/h.']],
+            'warnings' => [$warning = ['type' => 'Vento', 'level' => 'orange', 'label' => 'Laranja', 'starts_at' => $warningStart, 'ends_at' => $warningEnd, 'text' => 'Rajadas até 90 km/h.']],
             'alerts' => [$warning],
             'fire' => ['level' => 4, 'label' => 'Muito elevado', 'burning_forbidden' => true],
             'fire_tomorrow' => null,
@@ -83,7 +90,7 @@ class WeatherHttpTest extends HttpTestCase {
         // on /tempo) and, with a warning in force now, the warning.
         $this->assertMatchesRegularExpression('#<a class="now-bar-link" href="/tempo">.*?<span class="sr-only">Temperatura agora: </span>\s*<strong>12°</strong>\s*<span class="now-bar-alert is-orange now-bar-alert-inline">.*?Aviso laranja: vento#s', $this->body());
         $this->assertStringNotContainsString('9° a 17°', $this->body());
-        $this->assertMatchesRegularExpression('#<a class="now-bar-alert-line" href="/tempo">.*?Aviso laranja: vento</span></span>\s*<span>até às 23h00</span>#s', $this->body(), 'The second line of the phone.');
+        $this->assertMatchesRegularExpression('#<a class="now-bar-alert-line" href="/tempo">.*?Aviso laranja: vento</span></span>\s*<span>até às 23h59</span>#s', $this->body(), 'The second line of the phone.');
         $this->get('tempo.localhost', '/pesquisa');
         $this->assertStringContainsString('Aviso laranja: vento', $this->body(), 'On every page.');
     }
