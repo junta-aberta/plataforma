@@ -24,7 +24,7 @@
 <div class="opening-exceptions{if isset($text_class)} {$text_class}{/if}">
     {include file='shared/_icon.tpl' name='calendar' size=22}
     <div>
-        <p class="opening-exceptions-title">Horário alterado e encerramentos</p>
+        <p class="opening-exceptions-title">Alterações de horário</p>
         <ul>
             {foreach $hours.exceptions as $day}
             <li{if $day.today} class="is-today"{/if}><strong>{if $day.today}Hoje, {/if}<time datetime="{$day.date}">{$day.when|escape}</time>:</strong> {$day.label|escape} ({if $day.hours == 'Encerrado'}encerrado{else}{Content->hours text=$day.hours}{/if})</li>
