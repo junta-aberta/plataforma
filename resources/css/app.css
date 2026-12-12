@@ -6081,7 +6081,12 @@
 }
 
 .opening-exceptions-title {
-  font-weight: 600;
+  font-size: 1.125em;
+  font-weight: 700;
+}
+
+.opening-exceptions li strong {
+  font-weight: 500;
 }
 
 .opening-exceptions ul {

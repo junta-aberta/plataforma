@@ -126,7 +126,7 @@
     </form>
 
     <section id="dias-especiais" aria-labelledby="special-days-title" class="mt-48 max-w-prose">
-        <h2 id="special-days-title" class="text-xl-bold">Horário alterado e encerramentos</h2>
+        <h2 id="special-days-title" class="text-xl-bold">Alterações de horário</h2>
         <p class="mt-8 text-m-regular text-neutral-800">Um dia desta lista substitui o horário da semana: um encerramento, uma tarde de folga, um feriado em que abre. Os dias que já passaram saem da lista.</p>
 
         {if $special_days}
@@ -162,7 +162,7 @@
 
     <section aria-labelledby="holidays-title" class="mt-48 max-w-prose">
         <h2 id="holidays-title" class="text-xl-bold">Feriados</h2>
-        <p class="mt-8 text-m-regular text-neutral-800">Nos feriados nacionais e no feriado municipal está encerrado. Para abrir num feriado, acrescente-o em «Horário alterado e encerramentos» com o horário.</p>
+        <p class="mt-8 text-m-regular text-neutral-800">Nos feriados nacionais e no feriado municipal está encerrado. Para abrir num feriado, acrescente-o em «Alterações de horário» com o horário.</p>
         {if $holidays}
         <table class="mt-24 admin-table">
             <caption class="sr-only">Feriados nos próximos 12 meses</caption>

@@ -320,7 +320,7 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Formação do pessoal (encerrado)', $this->body());
         // The same terms in the management.
         $this->get(self::HOST, '/gestao/horario');
-        $this->assertStringContainsString('Horário alterado e encerramentos', $this->body());
+        $this->assertStringContainsString('Alterações de horário', $this->body());
         $this->assertStringContainsString('<span class="status-badge">Encerrado</span>', $this->body());
         $this->get(self::HOST, '/');
         $this->assertStringContainsString('{"@type":"OpeningHoursSpecification","validFrom":"' . $tomorrow . '","validThrough":"' . $tomorrow . '","opens":"00:00","closes":"00:00"}', $this->body());
