@@ -27,7 +27,7 @@
         <p class="opening-exceptions-title">Alterações de horário</p>
         <ul>
             {foreach $hours.exceptions as $day}
-            <li{if $day.today} class="is-today"{/if}><strong>{if $day.today}Hoje, {/if}<time datetime="{$day.date}">{$day.when|escape}</time>:</strong> {$day.label|escape} ({if $day.hours == 'Encerrado'}encerrado{else}{Content->hours text=$day.hours}{/if})</li>
+            <li{if $day.today} class="is-today"{/if}><strong>{if $day.today}Hoje, {/if}<time datetime="{$day.date}">{$day.when|escape}</time>:</strong> <span class="opening-exception-reason">{$day.label|escape}</span> ({if $day.hours == 'Encerrado'}encerrado{else}{Content->hours text=$day.hours}{/if})</li>
             {/foreach}
         </ul>
     </div>

@@ -6089,6 +6089,10 @@
   font-weight: 500;
 }
 
+.opening-exception-reason {
+  font-size: 0.875em;
+}
+
 .opening-exceptions ul {
   display: flex;
   flex-direction: column;
