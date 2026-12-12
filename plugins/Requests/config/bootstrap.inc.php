@@ -1,6 +1,6 @@
 <?php
 /**
- * Requests module (contact, suggestions and complaints): bootstrap.
+ * Requests module (contact: questions, suggestions, complaints and praise): bootstrap.
  *
  * The types of messages, the limits, the retention of the unconfirmed ones,
  * the type of the inbox (the follow-up of the confirmed messages) and the path
@@ -19,7 +19,7 @@ use Requests\Service\ContactMessages;
 use Nata\Core\Configure;
 
     PublicMenu::add('contact', 'requests', 10, 'Falar com a junta', '/contacto');
-    HomeTasks::register('requests.contact', 'requests', 40, 'Contactar a junta', 'Perguntas, sugestões e reclamações, com resposta por email.', '/contacto', 'phone');
+    HomeTasks::register('requests.contact', 'requests', 40, 'Contactar a junta', 'Perguntas, sugestões, reclamações e elogios, com resposta por email.', '/contacto', 'phone');
 
     Configure::write('Requests', [
         // Stored value => label, the same for every junta.
@@ -27,6 +27,7 @@ use Nata\Core\Configure;
             'question' => 'Pedido de informação',
             'suggestion' => 'Sugestão',
             'complaint' => 'Reclamação',
+            'praise' => 'Elogio',
         ],
         // Days a message waits for the sender's confirmation before it is
         // deleted (retention_purge command, daily cron).
