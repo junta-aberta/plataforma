@@ -27,7 +27,7 @@
         "ext-sodium": "*",
         "chillerlan/php-qrcode": "^5",
         "dompdf/dompdf": "^3.1",
-        "nataphp/core": "^3.8.0",
+        "nataphp/core": "^3.8.1",
         "nataphp/notify": "^2.0.2",
         "sergiodlopes/junta-aberta-site": "*@dev",
         "spomky-labs/otphp": "^11"
