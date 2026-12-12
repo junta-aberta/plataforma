@@ -9,8 +9,7 @@
  * @license EUPL-1.2
  */
 
-use App\Core\Content\PhoneNumbers;
-use App\Core\Home\HomeSections;
+use App\Core\Home\HomeLinks;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Search\SearchProviders;
 use Nata\Core\Configure;
@@ -33,33 +32,16 @@ use Nata\ORM\TableRegistry;
         'other' => 'Outros',
     ]);
 
-    // "Contactos úteis", in the side column of the home page.
-    HomeSections::register('directory', 'directory', 50, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
-        $items = TableRegistry::get('Directory.DirectoryEntries')->find('published')
-            ->andWhere(['DirectoryEntries.on_home' => 1, 'DirectoryEntries.category !=' => 'public_services'])
-            ->limit(8)->toArray();
-        if ($items === []) {
-            return null;
-        }
-        $numbers = [];
-        foreach ($items as $entry) {
-            if ((string)$entry->phone !== '') {
-                $numbers[(string)$entry->name] = (string)$entry->phone;
-            }
-        }
+    // «Encontre também» on the home page: the useful contacts and, when there
+    // are any, the public services online (Finanças, Segurança Social, ...).
+    HomeLinks::register('directory', 'directory', 10, HomeLinks::page('Contactos úteis', 'Farmácias, bombeiros, GNR, centro de saúde e emergência.', '/diretorio'));
+    HomeLinks::register('directory.public_services', 'directory', 55, function (): array {
+        $count = TableRegistry::get('Directory.DirectoryEntries')->find('published')
+            ->andWhere(['DirectoryEntries.category' => 'public_services', 'DirectoryEntries.website IS NOT' => null])
+            ->count();
 
-        return ['items' => $items, 'call_note' => PhoneNumbers::listNote($numbers)];
-    }, HomeSections::REGION_ASIDE);
-
-    // «Serviços públicos online», below it: the public services marked for the
-    // home page, each a link to its site (Finanças, Segurança Social, ...).
-    HomeSections::register('directory.public_services', 'directory', 55, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'public_services.tpl', function () {
-        $items = TableRegistry::get('Directory.DirectoryEntries')->find('published')
-            ->andWhere(['DirectoryEntries.on_home' => 1, 'DirectoryEntries.category' => 'public_services', 'DirectoryEntries.website IS NOT' => null])
-            ->limit(10)->toArray();
-
-        return $items === [] ? null : ['items' => $items];
-    }, HomeSections::REGION_ASIDE);
+        return $count === 0 ? [] : [['label' => 'Serviços públicos online', 'description' => 'Os sites do Estado a que mais se recorre: Finanças, Segurança Social, saúde.', 'url' => '/diretorio?categoria=public_services']];
+    });
 
 /**
  * Search: the published entries of the directory (name, description, address).

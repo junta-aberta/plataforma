@@ -9,7 +9,7 @@
  * @license EUPL-1.2
  */
 
-use App\Core\Home\HomeSections;
+use App\Core\Home\HomeLinks;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Privacy\PrivacyNotices;
 use App\Core\Search\SearchProviders;
@@ -20,20 +20,16 @@ use Nata\ORM\TableRegistry;
     Configure::write('Features.adminUrls.orgaos', '/gestao/orgaos');
     Configure::write('Features.adminGroups.orgaos', 'freguesia');
 
-    // Home page: the first paragraph of the president's message of the
-    // current term, when the junta chose to show it, signed by the president.
-    HomeSections::register('orgaos.message', 'orgaos', 35, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'message.tpl', function () {
+    // «Encontre também» on the home page: the orgaos and, when the junta
+    // chose to show it, the president's message of the current term.
+    HomeLinks::register('orgaos', 'orgaos', 30, HomeLinks::page('Órgãos da freguesia', 'Quem faz parte da junta e da assembleia de freguesia, e as responsabilidades de cada um.', '/orgaos'));
+    HomeLinks::register('orgaos.message', 'orgaos', 35, function (): array {
         $term = TableRegistry::get('Orgaos.OfficeTerms')->current();
         if ($term === null || !$term->president_message_on_home || $term->messageParagraphs() === []) {
-            return null;
+            return [];
         }
-        $paragraphs = $term->messageParagraphs();
 
-        return [
-            'excerpt' => $paragraphs[0],
-            'has_more' => count($paragraphs) > 1,
-            'president' => TableRegistry::get('Orgaos.OrgaoMembers')->president((int)$term->id),
-        ];
+        return [['label' => 'Mensagem do presidente', 'description' => 'Uma palavra de quem preside à junta.', 'url' => '/orgaos#mensagem']];
     });
 
     // Privacy policy: the members of the orgaos published on the site.

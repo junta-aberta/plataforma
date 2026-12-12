@@ -10,6 +10,8 @@
  * @license EUPL-1.2
  */
 
+use App\Core\Calendar\BusinessDays;
+use App\Core\Home\HomeLinks;
 use App\Core\Home\UpcomingDays;
 use App\Core\Inbox\InboxTypes;
 use App\Core\Navigation\PublicMenu;
@@ -24,6 +26,18 @@ use Nata\ORM\TableRegistry;
     PublicMenu::add('news', 'markets', 40, 'Feiras e mercados', '/feiras');
     Configure::write('Features.adminUrls.markets', '/gestao/feiras');
     Configure::write('Features.adminGroups.markets', 'services');
+
+    // «Encontre também» on the home page, only while a market takes applications.
+    HomeLinks::register('markets', 'markets', 72, function (): array {
+        $today = BusinessDays::today();
+        foreach (TableRegistry::get('Markets.Markets')->find('published')->toArray() as $market) {
+            if ($market->acceptsApplications($today)) {
+                return [['label' => 'Candidaturas às feiras', 'description' => 'As feiras e mercados da junta aceitam candidaturas de feirantes.', 'url' => '/feiras']];
+            }
+        }
+
+        return [];
+    });
 
     Configure::write('Markets', [
         // Days an application waits for the vendor's confirmation before it

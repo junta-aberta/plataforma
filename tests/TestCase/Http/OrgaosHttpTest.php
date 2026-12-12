@@ -157,18 +157,17 @@ class OrgaosHttpTest extends HttpTestCase {
         $this->assertStringContainsString('<p>Segundo parágrafo &lt;b&gt;sem HTML&lt;/b&gt;.</p>', $this->body());
         $this->assertStringContainsString('<strong>Carla Nova</strong><br>Presidente da Junta de', $this->body());
         $this->get(self::HOST, '/');
-        $this->assertStringNotContainsString('home-president-message', $this->body());
+        $this->assertStringNotContainsString('href="/orgaos#mensagem"', $this->body());
 
         $this->post(self::HOST, '/gestao/orgaos/mandatos/' . $term->id . '/mensagem', ['office_term__message' => [
             'president_message' => "Primeiro parágrafo da mensagem.\n\nSegundo parágrafo.",
             'president_message_on_home' => '1',
         ]]);
         $this->assertSame(303, $this->statusCode(), $this->body());
+        // On the home page, a link in «Encontre também».
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('id="home-president-message"', $this->body());
-        $this->assertStringContainsString('Primeiro parágrafo da mensagem.', $this->body());
-        $this->assertStringNotContainsString('Segundo parágrafo.', $this->body());
-        $this->assertStringContainsString('href="/orgaos#mensagem"', $this->body());
+        $this->assertStringContainsString('<a href="/orgaos#mensagem" class="home-link">', $this->body());
+        $this->assertStringContainsString('Mensagem do presidente', $this->body());
 
         // An empty message never stays on the home page.
         $this->post(self::HOST, '/gestao/orgaos/mandatos/' . $term->id . '/mensagem', ['office_term__message' => [
@@ -177,7 +176,7 @@ class OrgaosHttpTest extends HttpTestCase {
         ]]);
         $this->assertSame(0, (int)$this->_term('2025–2029')->president_message_on_home);
         $this->get(self::HOST, '/');
-        $this->assertStringNotContainsString('home-president-message', $this->body());
+        $this->assertStringNotContainsString('href="/orgaos#mensagem"', $this->body());
     }
 
 /**

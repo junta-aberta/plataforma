@@ -9,7 +9,7 @@
         "concelho_code": "0308",
         "primary_color": "#1f4e8c",
         "secondary_color": "#a14d1d",
-        "site_theme": "photo",
+        "site_theme": "classic",
         "email": "geral@vale-exemplo.example",
         "phone": "200 000 000",
         "address": "Largo da Junta, 1, 0000-000 Vale Exemplo",
@@ -1418,7 +1418,6 @@
                 "subtitle": "A obra avança por troços. Enquanto durar, o trânsito faz-se num só sentido, do Largo da Feira para a Rua da Escola.",
                 "link_url": "/avisos",
                 "position": 1,
-                "featured": 1,
                 "photos": [
                     {"path": "assets/obras-rua.png", "description": "Ilustração de uma rua em obras, com passeio novo, candeeiros e um cone."}
                 ]

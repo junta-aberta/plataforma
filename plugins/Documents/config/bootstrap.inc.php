@@ -73,9 +73,10 @@ use Nata\ORM\TableRegistry;
         return $userId !== null && array_intersect(Roles::MANAGEMENT, Roles::forUser($userId)) !== [];
     });
 
-    HomeSections::register('documents', 'documents', 40, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
+    // Home page: the latest four, beside the junta's activity.
+    HomeSections::register('documents', 'documents', HomeSections::SLOT_DOCUMENTS, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
         $table = TableRegistry::get('Documents.Documents');
-        $items = $table->find('published')->limit(5)->toArray();
+        $items = $table->find('published')->limit(4)->toArray();
         if ($items === []) {
             return null;
         }

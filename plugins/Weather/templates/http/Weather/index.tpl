@@ -6,6 +6,15 @@
         {if $place_label}<p class="mt-8 text-m-semibold">Dados meteorológicos de {$place_label|escape}.</p>{/if}
     </div>
     {if $weather}
+    {if $weather.current|default:null}
+    {* The temperature now (the bar «agora» links here): the nearest station
+       that measured it, and when. *}
+    <section aria-labelledby="weather-now" class="mt-32 max-w-prose">
+        <h2 id="weather-now" class="text-xl-bold">Agora</h2>
+        <p class="mt-8"><span class="text-2xl-bold">{$weather.current.temperature|string_format:'%.1f'|replace:'.':','} °C</span></p>
+        <p class="mt-8 text-m-regular text-neutral-800">Medido na estação {$weather.current.station|escape} do IPMA, às <time datetime="{Content->isoDate value=$weather.current.observed_at}">{Content->date value=$weather.current.observed_at format='hour'}</time>.</p>
+    </section>
+    {/if}
     <section aria-labelledby="weather-fire" class="mt-32 max-w-prose">
         <h2 id="weather-fire" class="text-xl-bold">Perigo de incêndio rural</h2>
         {if $weather.fire || $weather.fire_tomorrow}

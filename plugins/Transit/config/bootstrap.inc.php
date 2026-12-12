@@ -4,14 +4,14 @@
  *
  * The networks offered (open GTFS feeds, with the attribution they ask for),
  * the limits of the import, the entries of the menus (the label says buses,
- * trains or both, from the freguesia's networks), the next departures in the
- * side column of the home page and the daily import (imports_run). No
+ * trains or both, from the freguesia's networks), the link in «Encontre
+ * também» on the home page and the daily import (imports_run). No
  * personal data: no privacy notice.
  *
  * @license EUPL-1.2
  */
 
-use App\Core\Home\HomeSections;
+use App\Core\Home\HomeLinks;
 use App\Core\Imports\ImportJobs;
 use App\Core\Navigation\PublicMenu;
 use Nata\Core\Configure;
@@ -97,14 +97,11 @@ use Transit\Service\TransitImport;
     ]);
 
 /**
- * Home page: the next departures of the chosen stops, in the side column;
- * hidden without departures left today.
+ * «Encontre também» on the home page: the page of the next departures (there
+ * is no room for them in the bar «agora»). The label says buses, trains or
+ * both, from the freguesia's networks; none without a schedule ahead.
  */
-    HomeSections::register('transit', 'transit', 4, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
-        $next = (new NextBuses())->next(4);
-
-        return $next === [] ? null : ['departures' => $next, 'title' => TransitImport::title()];
-    }, HomeSections::REGION_ASIDE);
+    HomeLinks::register('transit', 'transit', 65, fn (): array => (new NextBuses())->stops() === [] ? [] : [['label' => TransitImport::title(), 'description' => 'As partidas que faltam hoje nas paragens e estações da freguesia.', 'url' => '/autocarros']]);
 
 /**
  * The daily import of the networks' schedules; also right after a seed (the

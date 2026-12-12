@@ -3,18 +3,18 @@
  * Weather module (forecast, IPMA warnings and fire danger): bootstrap.
  *
  * Where IPMA's open data is and how long it is kept, the entry of the public
- * menu and the two sections of the home page: the orange and red warnings in
- * the alert band, and the weather of the next days with the fire danger in the
- * side column. No configuration per junta: everything comes from the concelho
- * of the tenant (tenants.concelho_code). The feature's configuration may name
+ * menu and the item of the bar «agora» of every page (the temperature now at
+ * the nearest station, and the warning in force now; the sky, the forecast of the next days, the fire
+ * danger and every warning are on /tempo). No configuration per junta:
+ * everything comes from the concelho of the tenant (tenants.concelho_code).
+ * The feature's configuration may name
  * the place the data is from (`place_label`, shown as "Dados meteorológicos de
  * …"): a demonstration with a fictitious concelho uses the code of a real one.
  *
  * @license EUPL-1.2
  */
 
-use App\Core\Features\Features;
-use App\Core\Home\HomeSections;
+use App\Core\Home\NowBar;
 use App\Core\Navigation\PublicMenu;
 use Weather\Service\LocalWeather;
 use Nata\Core\Configure;
@@ -29,18 +29,19 @@ use Nata\Core\Configure;
         'cacheSeconds' => 1800,
         // Seconds without asking IPMA again after a failure.
         'retryAfter' => 600,
+        // The temperature now: the nearest station up to this far from the
+        // freguesia, with a measurement of the last hours (the stations send
+        // one an hour, with some delay).
+        'stationMaxKm' => 30,
+        'observationMaxHours' => 3,
     ]);
 
     PublicMenu::add('news', 'weather', 50, 'Tempo e avisos', '/tempo');
 
-    HomeSections::register('weather.alerts', 'weather', 20, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'alerts.tpl', function () {
+    // The bar «agora» of every page: the temperature now, and the warning in
+    // force now (LocalWeather::barItem()); nothing when IPMA fails.
+    NowBar::register('weather', 'weather', 10, function (): ?array {
         $weather = (new LocalWeather())->forCurrentTenant();
 
-        return $weather === null || $weather['alerts'] === [] ? null : ['alerts' => $weather['alerts'], 'place' => $weather['place']];
-    }, HomeSections::REGION_ALERT);
-
-    HomeSections::register('weather', 'weather', 5, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
-        $weather = (new LocalWeather())->forCurrentTenant();
-
-        return $weather === null ? null : ['weather' => $weather, 'days' => array_slice($weather['forecast'], 0, 3), 'place_label' => trim((string)(Features::config('weather')['place_label'] ?? ''))];
-    }, HomeSections::REGION_ASIDE);
+        return $weather === null ? null : LocalWeather::barItem($weather);
+    });

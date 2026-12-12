@@ -436,7 +436,7 @@ class NewsAdminHttpTest extends HttpTestCase {
         $this->assertSame((int)$category->id, (int)$this->_find('Segunda em destaque')->category_id);
 
         $this->get(self::HOST, '/');
-        $this->assertMatchesRegularExpression('#<article class="highlight-large-text-only">\s*<p class="kicker">Festas e tradições</p>\s*<h3 class="highlight-large-title"><a href="/noticias/segunda-em-destaque">Segunda em destaque</a></h3>#', $this->body());
+        $this->assertMatchesRegularExpression('#<p class="home-kicker">Festas e tradições · Em destaque</p>\s*<h3 id="home-featured" class="home-featured-title"><a href="/noticias/segunda-em-destaque">Segunda em destaque</a></h3>#', $this->body());
 
         $this->get(self::HOST, '/gestao/noticias?categoria=' . $category->id);
         $this->assertStringContainsString('Segunda em destaque', $this->body());

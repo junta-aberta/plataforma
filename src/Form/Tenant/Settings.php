@@ -116,7 +116,16 @@ class Settings extends App {
                 'options' => SiteThemes::options(),
                 'required' => false,
             ],
-        ], $this->fieldsImage()));
+        ], $this->fieldsImage(), [
+            [
+                'type' => 'text',
+                'name' => 'cover_caption',
+                'label' => 'Legenda da fotografia',
+                'description' => 'Aparece sobre a fotografia, no canto. Ex.: Largo do antigo convento.',
+                'tooltip' => 'A descrição acima é lida pelos leitores de ecrã e não aparece. A legenda é para toda a gente; sem ela, a fotografia fica sem texto por cima.',
+                'required' => false,
+            ],
+        ]));
     }
 
 }

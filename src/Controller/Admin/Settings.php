@@ -92,8 +92,9 @@ class Settings extends App {
             'image_alt' => (string)$cover->get('image_alt'),
             'image_decorative' => $cover->get('image_decorative') ? 1 : 0,
             'image_focus' => (string)$cover->get('image_focus'),
+            'cover_caption' => (string)$tenant->cover_caption,
         ]]);
-        $this->_setImageVars($cover, 'o topo da página inicial no estilo «Fotografia»');
+        $this->_setImageVars($cover, 'o topo da página inicial');
         $this->_imageFormReady($form, $cover);
         $form->currentUpload('coat_of_arms', ['image' => (string)$tenant->coat_of_arms_path, 'alt' => 'Brasão atual'], 'Escolher outro brasão');
         $this->set([
@@ -173,6 +174,8 @@ class Settings extends App {
         foreach (self::COVER_COLUMNS as $column => $name) {
             $values[$column] = $cover->get($name);
         }
+        // The caption goes with the photo: none without one.
+        $values['cover_caption'] = $values['cover_path'] ? (trim((string)($data['cover_caption'] ?? '')) ?: null) : null;
         if ($coatOfArms->count() > 0) {
             $values['coat_of_arms_path'] = (string)$coatOfArms->storePublic('coat_of_arms')[0]->path;
         }

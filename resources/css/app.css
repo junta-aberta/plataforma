@@ -2882,57 +2882,6 @@
     font-weight: 600;
   }
 
-  /* Open now / closed (OpeningHours::display() short), a link to the hours in
-     the footer: a line of its own below the name on small screens, beside
-     the actions from md. */
-  .site-header-row:has(.header-hours) {
-    flex-wrap: wrap;
-  }
-
-  .header-hours {
-    order: 3;
-    flex-basis: 100%;
-    display: flex;
-    align-items: baseline;
-    gap: var(--spacing-8);
-    margin-top: calc(var(--spacing-8) * -1);
-    color: inherit;
-    font-size: var(--text-s-regular);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .header-hours:hover {
-    text-decoration: underline;
-  }
-
-  .header-hours::before {
-    content: "";
-    flex: none;
-    width: 0.625rem;
-    height: 0.625rem;
-    border-radius: 9999px;
-    background-color: var(--color-neutral-500);
-  }
-
-  .header-hours.is-open::before {
-    background-color: var(--color-success-700);
-  }
-
-  @media (min-width: 768px) {
-    .site-header-row:has(.header-hours) {
-      flex-wrap: nowrap;
-    }
-
-    .header-hours {
-      order: 0;
-      flex-basis: auto;
-      margin-top: 0;
-      margin-left: auto;
-      font-size: inherit;
-    }
-  }
-
   /* "Entrar" / "Balcão digital": outlined; on small screens the icon above a
      short label, beside "Menu". */
   .header-account {
@@ -3011,6 +2960,349 @@
     height: 6px;
     background-color: var(--color-primary);
     border-bottom: 3px solid var(--color-secondary-ui);
+  }
+
+  /* The bar «agora» (shared/_now_bar.tpl, App\Core\Home\NowBar): right after
+     the menu, on every public page. One line on the computer; on the phone
+     the junta and the `inline` items, «Mais» with a panel over the content
+     and the weather warning on a second line. Nothing moves by itself. */
+  .now-bar {
+    position: relative;
+    z-index: 20;
+    background-color: var(--color-white);
+    border-bottom: 1px solid var(--color-neutral-300);
+    color: var(--color-neutral-900);
+  }
+
+  .now-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .now-bar-list {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    list-style: none;
+  }
+
+  .now-bar-list > li {
+    display: flex;
+  }
+
+  .now-bar-list > li + li {
+    border-left: 1px solid var(--color-neutral-200);
+  }
+
+  .now-bar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-height: 44px;
+    padding: 2px 12px;
+    color: var(--color-neutral-900);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .now-bar-link:hover {
+    color: var(--color-neutral-900);
+  }
+
+  .now-bar-link:hover .now-bar-text {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .now-bar-link .icon {
+    flex: none;
+    color: var(--color-neutral-800);
+  }
+
+  .now-bar-junta .now-bar-link {
+    padding-left: 0;
+  }
+
+  .now-bar-chevron {
+    color: var(--color-primary-text);
+    font-weight: 700;
+  }
+
+  .now-bar-note {
+    color: var(--color-neutral-800);
+    font-size: var(--text-s-regular);
+  }
+
+  .now-bar-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background-color: var(--color-neutral-700);
+  }
+
+  .now-bar-dot.is-open {
+    background-color: var(--color-success-700);
+  }
+
+  .now-bar-dot.is-closed_today {
+    background-color: var(--color-danger-700);
+  }
+
+  /* IPMA's warning colours, each with its own text and border (contrast
+     4.5:1 and more on the badge). */
+  .now-bar-alert {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 1px var(--spacing-8);
+    border: 1px solid;
+    border-radius: 4px;
+    font-size: var(--text-s-regular);
+    font-weight: 700;
+  }
+
+  .now-bar-alert .icon {
+    color: currentColor;
+  }
+
+  .now-bar-alert.is-yellow {
+    background-color: #ffe14d;
+    border-color: #a88a00;
+    color: #1d2528;
+  }
+
+  .now-bar-alert.is-orange {
+    background-color: #ff9933;
+    border-color: #b85c00;
+    color: #1d2528;
+  }
+
+  .now-bar-alert.is-red {
+    background-color: #b3171b;
+    border-color: #7d0f12;
+    color: #ffffff;
+  }
+
+  .now-bar-more {
+    display: none;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 2px solid var(--color-primary-ui);
+    border-radius: 6px;
+    background-color: var(--color-white);
+    color: var(--color-primary-text);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .now-bar-more[aria-expanded="true"] {
+    background-color: var(--color-primary-subtle);
+  }
+
+  .now-bar-more[aria-expanded="true"] .icon {
+    transform: rotate(180deg);
+  }
+
+  .now-bar-alert-line,
+  .now-bar-panel,
+  .now-bar-narrow {
+    display: none;
+  }
+
+  .now-bar-panel ul {
+    list-style: none;
+  }
+
+  .now-bar-panel li + li {
+    border-top: 1px solid var(--color-neutral-200);
+  }
+
+  .now-bar-panel-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: var(--spacing-8) var(--spacing-16);
+    color: var(--color-neutral-900);
+    text-decoration: none;
+  }
+
+  .now-bar-panel-link:hover {
+    color: var(--color-neutral-900);
+  }
+
+  .now-bar-panel-link:hover .now-bar-panel-value {
+    text-decoration: underline;
+  }
+
+  .now-bar-panel-link .icon {
+    flex: none;
+    color: var(--color-neutral-800);
+  }
+
+  .now-bar-panel-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+
+  .now-bar-panel-label {
+    color: var(--color-neutral-800);
+    font-size: var(--text-s-regular);
+  }
+
+  /* Phone and tablet (below xl: the four items do not fit beside each other):
+     the junta takes the free width (and may wrap); the `more` items go behind
+     «Mais»; the text of the `inline` items stays for screen readers. */
+  @media (max-width: 1279.98px) {
+    .now-bar-list > li.now-bar-junta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .now-bar-junta .now-bar-link {
+      white-space: normal;
+    }
+
+    .now-bar-junta .now-bar-chevron,
+    .now-bar-wide,
+    .now-bar-alert-inline,
+    .now-bar-item.is-more {
+      display: none;
+    }
+
+    .now-bar-narrow {
+      display: inline;
+    }
+
+    .now-bar-wide-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .now-bar-item .now-bar-link {
+      padding-inline: var(--spacing-8);
+    }
+
+    .js .now-bar-more {
+      display: inline-flex;
+    }
+
+    .now-bar-alert-line {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-8);
+      min-height: 44px;
+      padding: 4px var(--spacing-16);
+      border-top: 1px solid var(--color-neutral-200);
+      color: var(--color-neutral-900);
+      font-size: 0.9375rem;
+      text-decoration: none;
+    }
+
+    .now-bar-alert-line .now-bar-chevron {
+      margin-left: auto;
+    }
+
+    /* Without JavaScript the panel is a block under the bar; with it, it opens
+       over the content, without pushing the page and without animation. */
+    .now-bar-panel {
+      display: block;
+      border-top: 1px solid var(--color-neutral-200);
+    }
+
+    .js .now-bar:not(.is-open) .now-bar-panel {
+      display: none;
+    }
+
+    .js .now-bar.is-open .now-bar-panel {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      display: block;
+      background-color: var(--color-white);
+      border-bottom: 3px solid var(--color-primary-ui);
+      box-shadow: 0 10px 18px rgb(29 37 40 / 0.22);
+    }
+  }
+
+  /* Computer: one line. The junta and the weather keep their width; when the
+     line is too short the texts marked shrinks-first give way, then
+     shrinks-last (the pharmacy's name), with an ellipsis (the link keeps the
+     whole text), each never below a width that still reads; the phone number
+     stays whole. If it still does not fit, two lines (is-crowded, from the JS). */
+  @media (min-width: 1280px) {
+    .now-bar-list > li {
+      flex: none;
+    }
+
+    /* Without JavaScript the flexbox does it (the destination gives way
+       first); with it, junta-aberta.js shortens each text in turn, never
+       below its min-width, and only then sets is-crowded. */
+    .now-bar-list > li.shrinks-first {
+      flex: 0 1000 auto;
+      min-width: 0;
+    }
+
+    .now-bar-list > li.shrinks-last {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    .js .now-bar-list > li.shrinks-first,
+    .js .now-bar-list > li.shrinks-last {
+      flex: none;
+    }
+
+    .now-bar.is-crowded .now-bar-list {
+      flex-wrap: wrap;
+    }
+
+    .now-bar-link {
+      max-width: 100%;
+      white-space: nowrap;
+    }
+
+    .now-bar-link > * {
+      flex: none;
+    }
+
+    /* The whole item is the link: the chevrons would only take the names'
+       room. */
+    .now-bar-list .now-bar-chevron {
+      display: none;
+    }
+
+    .now-bar-item.shrinks-first .now-bar-text,
+    .now-bar-item.shrinks-last .now-bar-text {
+      flex: 0 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* The shortest each name may get (in em), read by junta-aberta.js. */
+    .now-bar-item.shrinks-first .now-bar-text {
+      --now-bar-floor: 11;
+    }
+
+    .now-bar-item.shrinks-last .now-bar-text {
+      --now-bar-floor: 13;
+    }
   }
 
   /* Main menu: groups by subject on the tenant colour. A group with several
@@ -3496,131 +3788,192 @@
     text-transform: uppercase;
   }
 
-  /* Urgent notices: a full-width red band at the top. */
-  .urgent-band {
-    border-bottom: 1px solid var(--color-danger-300);
-    background-color: var(--color-danger-50);
+  /* The notices of the next days (Home/_notice_strip.tpl, NoticeStrip): one
+     light red band, the notices separated by a line, no frame of their own.
+     Each one: the label of its kind (red #8a1c1c, 9.3:1 on the band, or amber
+     #6b4700 for the junta's hours, 8.3:1), when and the title, the only link,
+     always underlined; when and the title with the same size, colour and
+     weight. Three columns from md, three lines below. */
+  .notice-strip {
+    border-bottom: 1px solid #e9c4c4;
+    background-color: #fff6f6;
   }
 
-  .urgent-list {
+  .notice-strip-inner {
+    padding-block: var(--spacing-16) var(--spacing-8);
+  }
+
+  .notice-strip-head {
     display: flex;
-    flex-direction: column;
-    list-style: none;
-  }
-
-  .urgent-item {
-    display: grid;
-    grid-template-columns: auto 1fr;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
     gap: 4px var(--spacing-16);
-    padding-block: 18px;
+    padding-bottom: var(--spacing-8);
   }
 
-  .urgent-item + .urgent-item {
-    border-top: 1px solid var(--color-danger-300);
-  }
-
-  .urgent-icon {
-    color: var(--color-danger-700);
-  }
-
-  .urgent-text {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .urgent-kicker {
-    color: var(--color-danger-800);
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-
-  .urgent-title {
-    font-size: 1.25rem;
+  .notice-strip-title {
+    color: #1d2528;
+    font-size: 1.125rem;
     font-weight: 700;
     line-height: 1.3;
   }
 
-  .urgent-when {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--spacing-8);
-    font-weight: 700;
-  }
-
-  .urgent-when .icon {
-    flex-shrink: 0;
-    margin-top: 4px;
-  }
-
-  .urgent-body {
-    font-size: 1rem;
-  }
-
-  .urgent-link {
-    grid-column: 2;
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
+  .notice-strip-all {
     font-weight: 600;
   }
 
+  .notice-strip-list {
+    list-style: none;
+  }
+
+  .notice-strip-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-block: 12px;
+    border-top: 1px solid #e9c4c4;
+  }
+
+  .notice-strip-kind {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .notice-strip-kind.is-urgent {
+    color: #8a1c1c;
+  }
+
+  .notice-strip-kind.is-hours {
+    color: #6b4700;
+  }
+
+  .notice-strip-when,
+  .notice-strip-name {
+    color: #1d2528;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .notice-strip-name a {
+    color: #1d2528;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .notice-strip-name a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* On its own page, on white: the same list, closed by a line. */
+  .notice-strip-page .notice-strip-list {
+    border-bottom: 1px solid #e9c4c4;
+  }
+
   @media (min-width: 768px) {
-    .urgent-item {
-      grid-template-columns: auto 1fr auto;
-      align-items: center;
-      gap: var(--spacing-24);
-      padding-block: var(--spacing-24);
-    }
-
-    .urgent-title {
-      font-size: 1.4375rem;
-    }
-
-    .urgent-body {
-      font-size: 1.125rem;
-    }
-
-    .urgent-link {
-      grid-column: auto;
+    .notice-strip-item {
+      display: grid;
+      grid-template-columns: 180px 270px minmax(0, 1fr);
+      align-items: baseline;
+      column-gap: var(--spacing-16);
     }
   }
 
-  /* The junta's other hours (special days): the same band in the warning
-     colours, so it is not read as an emergency. */
-  .urgent-band.is-hours {
-    border-bottom-color: var(--color-warning-300);
-    background-color: var(--color-warning-50);
-  }
-
-  .urgent-band.is-hours .urgent-icon,
-  .urgent-band.is-hours .urgent-kicker {
-    color: var(--color-warning-900);
-  }
-
-  .urgent-band.is-hours .urgent-item + .urgent-item {
-    border-top-color: var(--color-warning-300);
-  }
-
-  /* Main tasks: a grey band with the title, the search and the cards. */
-  .home-tasks {
-    border-bottom: 1px solid var(--color-neutral-200);
-    background-color: var(--color-neutral-100);
-  }
-
-  .home-tasks-inner {
+  /* Home page (Home/index.tpl), the same in every style. The top: the photo
+     of the freguesia (or the illustration), the title and the search in a
+     panel of the primary colour over its bottom (the contrast never depends on
+     the photo), then the main tasks. With notices above, the photo is lower
+     and, on the phone, goes after the tasks. */
+  .home-hero {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-16);
-    padding-block: var(--spacing-24) 28px;
+    border-bottom: 1px solid color-mix(in oklab, var(--color-primary) 14%, white);
+    background-color: color-mix(in oklab, var(--color-primary) 8%, white);
   }
 
-  .home-tasks-head {
+  .home-hero-media {
+    --hero-height: 190px;
+    position: relative;
+    overflow: hidden;
+    background-color: #c7d3da;
+  }
+
+  .home-hero.has-notices .home-hero-media {
+    --hero-height: 150px;
+    order: 2;
+  }
+
+  .home-hero-image,
+  .home-hero-illustration {
+    display: block;
+    width: 100%;
+    height: var(--hero-height);
+    object-fit: cover;
+  }
+
+  /* The caption the junta wrote, in the top corner: the panel of the
+     search, over the bottom of the photo, never covers it. */
+  .home-hero-caption {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    max-width: calc(100% - 24px);
+    padding: 4px 10px;
+    border-radius: 4px;
+    background-color: var(--color-neutral-900);
+    color: var(--color-white);
+    font-size: 0.875rem;
+  }
+
+  .home-hero-inner {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-16);
+    gap: 20px;
+    padding-bottom: 28px;
+  }
+
+  .home-hero-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: -28px 12px 0;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: var(--color-primary);
+    color: var(--color-primary-contrast);
+    box-shadow: 0 4px 18px rgb(12 30 60 / 0.25);
+  }
+
+  .home-hero.has-notices .home-hero-panel {
+    margin-top: var(--spacing-16);
+  }
+
+  .home-hero-panel .home-title {
+    color: var(--color-primary-contrast);
+  }
+
+  .home-hero-panel .site-search-label {
+    color: var(--color-primary-contrast);
+  }
+
+  .home-hero-panel .site-search-input {
+    border-color: var(--color-white);
+  }
+
+  .home-hero-panel .site-search-button {
+    border: 2px solid var(--color-primary-contrast);
+    background-color: var(--color-primary-active);
+  }
+
+  .home-hero-panel :focus-visible {
+    outline-color: var(--color-primary-contrast);
+    box-shadow: 0 0 0 6px var(--color-focus);
   }
 
   .home-search-text {
@@ -3638,16 +3991,19 @@
     list-style: none;
   }
 
+  .task-grid > li {
+    display: flex;
+  }
+
   .task-card {
     display: flex;
-    align-items: center;
+    flex: 1;
+    align-items: flex-start;
     gap: 14px;
-    height: 100%;
     min-height: 72px;
-    padding: 14px;
+    padding: 14px 16px;
     border: 1px solid var(--color-neutral-300);
-    border-bottom: 4px solid var(--color-primary-ui);
-    border-radius: 6px;
+    border-radius: var(--radius-8);
     background-color: var(--color-white);
     color: var(--color-neutral-900);
     text-decoration: none;
@@ -3655,17 +4011,20 @@
 
   .task-card:hover {
     border-color: var(--color-primary-ui);
+    box-shadow: 0 0 0 1px var(--color-primary-ui);
     color: var(--color-neutral-900);
   }
 
   .task-card-icon {
-    flex-shrink: 0;
-    color: var(--color-primary-ui);
-  }
-
-  .task-card-icon .icon {
-    width: 30px;
-    height: 30px;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-8);
+    background-color: color-mix(in oklab, var(--color-primary) 12%, white);
+    color: var(--color-primary-text);
   }
 
   .task-card-text {
@@ -3676,45 +4035,491 @@
 
   .task-card-title {
     color: var(--color-primary-text);
+    font-size: 1.0625rem;
     font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    line-height: 1.3;
   }
 
   .task-card:hover .task-card-title {
     color: var(--color-primary-text-hover);
-    text-decoration-thickness: 2px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .task-card-description {
     color: var(--color-neutral-800);
     font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  /* The parts shared by the blocks of the home page: the head (title and the
+     link to the whole list), the kicker, the title and the details of an item,
+     and the rows with a line between them. */
+  .home-block {
+    padding-top: 36px;
+  }
+
+  .home-block-head {
+    margin-bottom: 14px;
+  }
+
+  .home-kicker {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .home-item-title {
+    color: var(--color-neutral-900);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  a.home-item-title:hover,
+  .home-item-title a:hover {
+    color: var(--color-primary-text);
+    text-decoration: underline;
+  }
+
+  .home-item-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .home-item-meta {
+    color: var(--color-neutral-700);
+    font-size: 0.9375rem;
+  }
+
+  /* «O que vem aí»: a warm band with the next days (the colour of the date and
+     of the kind says what it is, with its label: the colour only helps) beside
+     the next public meeting. */
+  .home-upcoming {
+    border-bottom: 1px solid #ece2d4;
+    background-color: #f8f3ec;
+  }
+
+  .home-band-inner {
+    padding-block: 28px 32px;
+  }
+
+  .home-upcoming-grid {
+    display: grid;
+    gap: var(--spacing-24);
+    align-items: start;
+  }
+
+  .upcoming-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    list-style: none;
+  }
+
+  .upcoming-item {
+    --upcoming-colour: #8f4a1c;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border: 1px solid #e6dccd;
+    border-radius: var(--radius-8);
+    background-color: var(--color-white);
+  }
+
+  .upcoming-notice {
+    --upcoming-colour: var(--color-danger-700);
+  }
+
+  .upcoming-service {
+    --upcoming-colour: #0f5c3e;
+  }
+
+  .upcoming-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #8f4a1c;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  .upcoming-day {
+    font-size: 1.625rem;
+  }
+
+  .upcoming-month {
+    font-size: 0.875rem;
+  }
+
+  .upcoming-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .upcoming-kind {
+    color: var(--upcoming-colour);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .upcoming-empty {
+    padding: 12px 4px;
+    color: var(--color-neutral-700);
+    font-size: 1rem;
+  }
+
+  .home-meeting {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 20px;
+    border: 2px solid var(--color-primary-ui);
+    border-radius: var(--radius-8);
+    background-color: var(--color-white);
+  }
+
+  .home-meeting .home-kicker {
+    color: var(--color-primary-text);
+  }
+
+  .home-meeting-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .home-meeting-title a {
+    color: var(--color-neutral-900);
+    text-decoration: none;
+  }
+
+  .home-meeting-title a:hover {
+    color: var(--color-primary-text);
+    text-decoration: underline;
+  }
+
+  .home-meeting-when {
+    font-weight: 600;
+  }
+
+  .home-meeting-when::first-letter {
+    text-transform: uppercase;
+  }
+
+  .home-meeting-note {
+    padding: var(--spacing-8) 12px;
+    border-radius: 6px;
+    background-color: color-mix(in oklab, var(--color-primary) 12%, white);
+    font-size: 0.9375rem;
+  }
+
+  /* «Notícias»: the «Destaque» (Home/_featured.tpl; the photo only when it is
+     large enough, else a larger text) beside the latest news. */
+  .home-news-grid {
+    display: grid;
+    gap: var(--spacing-24);
+    align-items: start;
+  }
+
+  .home-featured {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-8);
+    background-color: color-mix(in oklab, var(--color-primary) 8%, white);
+  }
+
+  .home-featured-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .home-featured-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    padding: 22px 22px 24px;
+  }
+
+  .home-featured.has-image .home-featured-text {
+    padding: 18px 20px 22px;
+  }
+
+  .home-featured .home-kicker {
+    color: #8f4a1c;
+  }
+
+  .home-featured-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .home-featured.has-image .home-featured-title {
+    font-size: 1.375rem;
+  }
+
+  .home-featured-title a {
+    color: var(--color-neutral-900);
+    text-decoration: none;
+  }
+
+  .home-featured-title a:hover {
+    color: var(--color-primary-text);
+    text-decoration: underline;
+  }
+
+  .home-featured-subtitle {
+    font-size: 1.0625rem;
+  }
+
+  .home-featured-more a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-weight: 600;
+  }
+
+  .home-news-list {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+  }
+
+  .home-news-item {
+    display: flex;
+    gap: var(--spacing-16);
+    padding-block: var(--spacing-16);
+    border-top: 1px solid var(--color-neutral-200);
+  }
+
+  .home-news-image {
+    flex: none;
+    width: 96px;
+    height: 64px;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+
+  .home-news-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .home-news-summary {
+    color: var(--color-neutral-800);
+    font-size: 1rem;
+  }
+
+  /* The junta's activity beside the documents: rows with a check or a
+     document icon; the documents alone go in two columns. */
+  .home-pub {
+    display: grid;
+    gap: 36px;
+  }
+
+  .home-rows {
+    display: grid;
+    list-style: none;
+  }
+
+  .home-row {
+    display: flex;
+    gap: 12px;
+    padding-block: 12px;
+    border-top: 1px solid var(--color-neutral-200);
+  }
+
+  .home-row-check {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-top: 2px;
+    border-radius: 50%;
+    background-color: #e1f0ec;
+    color: #0f5c3e;
+  }
+
+  .home-row-icon {
+    flex: none;
+    margin-top: 2px;
+    color: var(--color-neutral-700);
+  }
+
+  /* «Galeria»: the first photos of the latest album. */
+  .home-gallery-photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    list-style: none;
+  }
+
+  .home-gallery-album {
+    margin-top: var(--spacing-8);
+  }
+
+  /* «Encontre também» (compact links) or «Conheça a junta» (large cards with
+     a description, when the page has little else). */
+  .home-links {
+    margin-top: 40px;
+    background-color: var(--color-neutral-100);
+  }
+
+  .home-links-inner {
+    padding-block: 28px;
+  }
+
+  .home-links-title {
+    margin-bottom: 14px;
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .home-links.is-large .home-links-title {
+    margin-bottom: 18px;
+    font-size: 1.375rem;
+  }
+
+  .home-links-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    list-style: none;
+  }
+
+  .home-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 56px;
+    padding: 0 var(--spacing-16);
+    border: 1px solid var(--color-neutral-300);
+    border-radius: var(--radius-8);
+    background-color: var(--color-white);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .home-link:hover {
+    border-color: var(--color-primary-ui);
+    text-decoration: underline;
+  }
+
+  .home-links.is-large .home-links-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .home-links.is-large .home-link {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 6px;
+    height: 100%;
+    padding: 18px 20px;
+    color: var(--color-neutral-900);
+    font-weight: 400;
+  }
+
+  .home-link-label {
+    color: var(--color-primary-text);
+    font-size: 1.1875rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .home-link-description {
+    color: var(--color-neutral-800);
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  /* The highlights (/destaques): each with its photo, when it has one. */
+  .highlight-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-24);
+    margin-top: var(--spacing-32);
+    list-style: none;
+  }
+
+  .highlight-list-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    padding-top: var(--spacing-24);
+    border-top: 1px solid var(--color-neutral-200);
+  }
+
+  .highlight-list-image {
+    width: 100%;
+    max-width: 360px;
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+
+  .highlight-list-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .highlight-list-title {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.25;
   }
 
   @media (min-width: 768px) {
     .home-title {
-      font-size: 2.25rem;
+      font-size: 2rem;
     }
 
-    .section-title {
-      font-size: 1.875rem;
+    .home-hero-media {
+      --hero-height: 300px;
     }
 
-    .home-tasks-inner {
-      gap: 26px;
-      padding-block: var(--spacing-48) 52px;
+    .home-hero.has-notices .home-hero-media {
+      --hero-height: 240px;
+      order: 0;
     }
 
-    .home-tasks-head {
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
+    .home-hero-caption {
+      top: var(--spacing-16);
+      right: var(--spacing-16);
+      max-width: calc(100% - 32px);
+    }
+
+    .home-hero-inner {
       gap: var(--spacing-24);
+      margin-top: -96px;
+      padding-bottom: 36px;
     }
 
-    .home-search {
-      flex: 0 1 480px;
+    .home-hero-panel,
+    .home-hero.has-notices .home-hero-panel {
+      max-width: 600px;
+      margin: 0;
+      padding: var(--spacing-24) 28px 22px;
     }
 
     .home-search-text {
@@ -3730,170 +4535,160 @@
     }
 
     .task-grid {
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+      gap: 14px;
     }
 
     .task-card {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-      min-height: 180px;
-      padding: var(--spacing-24);
-    }
-
-    .task-card-icon .icon {
-      width: 34px;
-      height: 34px;
+      min-height: 88px;
+      padding: var(--spacing-16) 18px;
     }
 
     .task-card-title {
-      font-size: 1.3125rem;
-      text-underline-offset: 4px;
+      font-size: 1.125rem;
     }
 
-    .task-card-description {
-      font-size: 1.0625rem;
+    .home-block {
+      padding-top: 44px;
     }
-  }
 
-  /* "Próximos dias na freguesia": a warm band, one row per day; the colour of
-     the date says the kind (with its label: the colour only helps). */
-  .home-upcoming {
-    border-block: 1px solid color-mix(in oklab, var(--color-secondary) 18%, white);
-    background-color: color-mix(in oklab, #ffffff 94%, var(--tenant-secondary));
-  }
+    .home-block-head {
+      margin-bottom: 18px;
+    }
 
-  .home-band-inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-16);
-    padding-block: 26px var(--spacing-24);
-  }
+    .home-block-head .section-title {
+      font-size: 1.625rem;
+    }
 
-  .upcoming-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    list-style: none;
-  }
 
-  .upcoming-item {
-    --upcoming-colour: var(--color-secondary-text);
-    display: grid;
-    grid-template-columns: 50px 1fr;
-    gap: 0 14px;
-    padding: 12px 14px;
-    border: 1px solid color-mix(in oklab, var(--color-secondary) 22%, white);
-    border-radius: 6px;
-    background-color: var(--color-white);
-  }
-
-  .upcoming-notice {
-    --upcoming-colour: var(--color-danger-700);
-  }
-
-  .upcoming-service {
-    --upcoming-colour: var(--color-primary-text);
-  }
-
-  .upcoming-date {
-    grid-row: span 3;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    color: var(--upcoming-colour);
-    font-weight: 700;
-    line-height: 1.05;
-  }
-
-  .upcoming-day {
-    font-size: 1.875rem;
-  }
-
-  .upcoming-month {
-    font-size: 0.875rem;
-  }
-
-  .upcoming-kind {
-    color: var(--upcoming-colour);
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-
-  .upcoming-title {
-    font-size: 1.0625rem;
-    font-weight: 700;
-    line-height: 1.35;
-  }
-
-  .upcoming-details {
-    color: var(--color-neutral-800);
-    font-size: 0.9375rem;
-  }
-
-  @media (min-width: 768px) {
     .home-band-inner {
-      gap: 20px;
-      padding-block: 52px 56px;
-    }
-
-    .upcoming-list {
-      gap: 12px;
+      padding-block: 36px 40px;
     }
 
     .upcoming-item {
-      grid-template-columns: 96px 96px minmax(0, 1fr) minmax(0, 340px);
-      align-items: center;
-      gap: 22px;
-      padding: var(--spacing-16) 22px;
-    }
-
-    .upcoming-date {
-      grid-row: auto;
-      flex-direction: row;
-      align-items: baseline;
-      gap: 6px;
-      line-height: 1;
+      grid-template-columns: 64px minmax(0, 1fr);
+      gap: var(--spacing-16);
+      padding: 12px var(--spacing-16);
     }
 
     .upcoming-day {
-      font-size: 2.5rem;
+      font-size: 1.75rem;
     }
 
-    .upcoming-month {
-      font-size: 1rem;
-    }
-
-    .upcoming-kind {
-      font-size: 0.875rem;
-    }
-
+    .home-item-title,
     .upcoming-title {
+      font-size: 1.125rem;
+    }
+
+    .home-meeting {
+      padding: 20px 22px;
+    }
+
+    .home-meeting-title {
+      font-size: 1.3125rem;
+    }
+
+    .home-news-grid.has-both {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      gap: 28px;
+    }
+
+    .home-featured-text {
+      padding: 28px 30px 30px;
+    }
+
+    .home-featured.has-image .home-featured-text {
+      padding: 20px var(--spacing-24) var(--spacing-24);
+    }
+
+    .home-featured-title {
+      font-size: 1.75rem;
+    }
+
+    .home-featured.has-image .home-featured-title {
+      font-size: 1.5rem;
+    }
+
+    .home-news-image {
+      width: 132px;
+      height: 88px;
+    }
+
+    .home-pub.has-both {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 40px;
+    }
+
+    .home-pub:not(.has-both) .home-documents .home-rows {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 40px;
+    }
+
+    .home-gallery-photos {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .home-links {
+      margin-top: 48px;
+    }
+
+    .home-links-inner {
+      padding-block: var(--spacing-32);
+    }
+
+    .home-links.is-large {
+      margin-top: 40px;
+    }
+
+    .home-links.is-large .home-links-inner {
+      padding-block: 40px;
+    }
+
+    .home-links-title {
       font-size: 1.25rem;
     }
 
-    .upcoming-details {
-      font-size: 1.0625rem;
+    .home-links.is-large .home-links-title {
+      font-size: 1.625rem;
+    }
+
+    .home-links.is-large .home-links-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .highlight-list-item {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--spacing-24);
+    }
+
+    .highlight-list-image {
+      width: 320px;
+      flex: none;
     }
   }
 
-  /* "Em destaque": the large one (image beside the text) and the grid. Without
-     an image, the text takes the place: no empty frame. */
-  .home-highlights {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-16);
-    padding-top: 30px;
-  }
+  @media (min-width: 1280px) {
+    .home-hero-media {
+      --hero-height: 380px;
+    }
 
-  .highlight-large {
-    display: grid;
-    overflow: hidden;
-    border: 1px solid var(--color-neutral-300);
-    border-radius: var(--radius-8);
+    .home-hero.has-notices .home-hero-media {
+      --hero-height: 300px;
+    }
+
+    .task-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .home-upcoming-grid.has-meeting {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+
+    .home-links.is-large .home-links-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
   /* An image of the management without a description nor the mark
@@ -3901,300 +4696,6 @@
   .missing-description {
     border-color: var(--color-warning-300);
     background-color: var(--color-warning-50);
-  }
-
-  /* The large highlight without a photo good for it: a block of text. */
-  .highlight-large-text-only {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
-    padding: var(--spacing-24) var(--spacing-16);
-    border: 1px solid color-mix(in oklab, var(--color-primary) 18%, white);
-    border-top: 6px solid var(--color-primary-ui);
-    border-radius: var(--radius-8);
-    background-color: var(--color-primary-subtle);
-  }
-
-  .highlight-large-text-only .highlight-large-title {
-    max-width: 24ch;
-  }
-
-  .highlight-large-text-only .highlight-large-subtitle {
-    max-width: 62ch;
-  }
-
-  .highlight-large-text-only .more-link {
-    align-self: flex-start;
-  }
-
-  .highlight-large-image {
-    width: 100%;
-    height: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-  }
-
-  .highlight-large-text {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: var(--spacing-8);
-    padding: 18px var(--spacing-16) 20px;
-    background-color: var(--color-primary-subtle);
-  }
-
-  .highlight-large-title {
-    font-size: 1.375rem;
-    font-weight: 700;
-    line-height: 1.25;
-  }
-
-  .highlight-large-title a {
-    color: var(--color-neutral-900);
-  }
-
-  .highlight-large-subtitle {
-    color: var(--color-neutral-800);
-    font-size: 1rem;
-  }
-
-  .highlight-grid {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-16);
-    list-style: none;
-  }
-
-  .highlight-item {
-    display: flex;
-    gap: 12px;
-  }
-
-  .highlight-item.no-image {
-    padding-top: var(--spacing-16);
-    border-top: 4px solid var(--color-secondary-ui);
-  }
-
-  .highlight-item-image {
-    flex-shrink: 0;
-    width: 104px;
-    height: 78px;
-    object-fit: cover;
-    border-radius: var(--radius-4);
-  }
-
-  .highlight-item-text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .highlight-item-title {
-    font-size: 1.0625rem;
-    font-weight: 700;
-    line-height: 1.35;
-  }
-
-  .highlight-item-subtitle {
-    color: var(--color-neutral-800);
-    font-size: 1rem;
-  }
-
-  @media (min-width: 768px) {
-    .home-highlights {
-      gap: 26px;
-      padding-top: 60px;
-    }
-
-    .highlight-large {
-      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-    }
-
-    .highlight-large-image {
-      aspect-ratio: 3 / 2;
-    }
-
-    .highlight-large-text {
-      gap: 14px;
-      padding: 36px 40px;
-    }
-
-    .highlight-large-title {
-      font-size: 1.9375rem;
-      line-height: 1.2;
-    }
-
-    .highlight-large-text-only {
-      gap: 14px;
-      padding: 40px 48px;
-    }
-
-    .highlight-large-text-only .highlight-large-title {
-      font-size: 2.25rem;
-    }
-
-    .highlight-large-subtitle {
-      font-size: 1.125rem;
-    }
-
-    .highlight-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 28px;
-    }
-
-    .highlight-item {
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .highlight-item-image {
-      width: 100%;
-      height: auto;
-      aspect-ratio: 16 / 9;
-      border-radius: 6px;
-    }
-
-    .highlight-item-title {
-      font-size: 1.25rem;
-      line-height: 1.3;
-    }
-
-    .highlight-item-subtitle {
-      font-size: 1.0625rem;
-    }
-  }
-
-  /* News and documents beside the useful contacts. */
-  .home-columns {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-32);
-    padding-block: var(--spacing-32);
-  }
-
-  .home-main {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-32);
-    min-width: 0;
-  }
-
-  .home-news {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
-  }
-
-  .news-rows {
-    list-style: none;
-  }
-
-  .news-row {
-    display: flex;
-    gap: 12px;
-    padding-block: 14px;
-    border-top: 1px solid var(--color-neutral-300);
-  }
-
-  .news-row:last-child {
-    border-bottom: 1px solid var(--color-neutral-300);
-  }
-
-  .news-row-image {
-    flex-shrink: 0;
-    width: 88px;
-    height: 66px;
-    object-fit: cover;
-    border-radius: var(--radius-4);
-  }
-
-  .news-row-text {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .news-row-title {
-    font-size: 1.0625rem;
-    font-weight: 700;
-    line-height: 1.35;
-  }
-
-  .news-row-date {
-    color: var(--color-neutral-800);
-    font-size: 0.875rem;
-  }
-
-  .news-row-summary {
-    font-size: 1rem;
-  }
-
-  .useful-contacts {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
-    padding: 18px var(--spacing-16) 14px;
-    border-top: 5px solid var(--color-primary-ui);
-    border-radius: var(--radius-4);
-    background-color: var(--color-neutral-100);
-  }
-
-  .useful-contacts-title {
-    font-size: 1.3125rem;
-    font-weight: 700;
-  }
-
-  .useful-contacts-list {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    column-gap: 10px;
-    font-size: 1rem;
-  }
-
-  .useful-contacts-list dt,
-  .useful-contacts-list dd {
-    padding-block: 10px;
-    border-top: 1px solid var(--color-neutral-300);
-  }
-
-  .useful-contacts-list dd a {
-    font-weight: 700;
-  }
-
-  .useful-contacts-note {
-    color: var(--color-neutral-800);
-    font-size: 0.9375rem;
-  }
-
-  /* The side column of the home page: its sections one under the other. */
-  .home-aside {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-24);
-  }
-
-  /* «Serviços públicos online» (Directory): a link to each site, with its
-     description under it. */
-  .public-services-list {
-    display: flex;
-    flex-direction: column;
-    list-style: none;
-  }
-
-  .public-services-list li {
-    padding-block: 10px;
-    border-top: 1px solid var(--color-neutral-300);
-  }
-
-  .public-services-list a {
-    font-weight: 700;
-  }
-
-  .public-services-list p {
-    margin-top: 2px;
-    color: var(--color-neutral-800);
-    font-size: 0.9375rem;
   }
 
   /* President's message (Orgaos): the text with a rule in the freguesia's
@@ -4239,69 +4740,6 @@
     object-fit: cover;
     border-radius: var(--radius-4, 4px);
     flex-shrink: 0;
-  }
-
-  @media (min-width: 768px) {
-    .home-columns {
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      gap: 56px;
-      padding-block: 64px;
-    }
-
-    .home-main {
-      flex: 999 1 560px;
-    }
-
-    .home-aside {
-      flex: 1 1 300px;
-    }
-
-    .home-news {
-      gap: 18px;
-    }
-
-    .news-row {
-      gap: 20px;
-      padding-block: 20px;
-    }
-
-    .news-row-image {
-      width: 160px;
-      height: 107px;
-    }
-
-    .news-row-title {
-      font-size: 1.25rem;
-    }
-
-    .news-row-date {
-      font-size: 1rem;
-    }
-
-    .news-row-summary {
-      font-size: 1.125rem;
-    }
-
-    .useful-contacts {
-      gap: 12px;
-      padding: 22px 22px 18px;
-    }
-
-    .useful-contacts-title {
-      font-size: 1.375rem;
-    }
-
-    .useful-contacts-list {
-      column-gap: 12px;
-      font-size: 1.0625rem;
-    }
-
-    .useful-contacts-list dt,
-    .useful-contacts-list dd {
-      padding-block: 11px;
-    }
   }
 
   /* When a notice happens, in evidence (list and page of the notices). */
@@ -5227,19 +5665,8 @@
   .site-theme-colour .site-brand:hover,
   .site-theme-colour .site-brand-concelho,
   .site-theme-colour .site-header-link,
-  .site-theme-colour .site-header-link:hover,
-  .site-theme-colour .header-hours {
+  .site-theme-colour .site-header-link:hover {
     color: var(--color-primary-contrast);
-  }
-
-  /* On the primary colour, the dot takes the text colour (open is said in words). */
-  .site-theme-colour .header-hours::before {
-    background-color: transparent;
-    border: 2px solid var(--color-primary-contrast);
-  }
-
-  .site-theme-colour .header-hours.is-open::before {
-    background-color: var(--color-primary-contrast);
   }
 
   .site-theme-colour .header-account,
@@ -5309,59 +5736,6 @@
     border-bottom: 0;
   }
 
-  /* "photo": the cover photo at the top of the home page (Home/index.tpl), the
-     title and the search in a panel of the primary colour, so that the contrast
-     never depends on the photo. Small screens: the photo above the panel. */
-  .home-hero {
-    position: relative;
-    background-color: var(--color-primary);
-    color: var(--color-primary-contrast);
-  }
-
-  .home-hero-image {
-    display: block;
-    width: 100%;
-    height: 220px;
-    object-fit: cover;
-  }
-
-  .home-hero-inner {
-    position: relative;
-    padding-block: var(--spacing-24) 28px;
-  }
-
-  .home-hero-panel {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-16);
-  }
-
-  .home-hero .site-search-label {
-    color: var(--color-primary-contrast);
-  }
-
-  .home-hero .site-search-input {
-    border-color: var(--color-white);
-  }
-
-  .home-hero .site-search-button {
-    border: 2px solid var(--color-primary-contrast);
-    background-color: var(--color-primary-active);
-  }
-
-  .home-hero :focus-visible {
-    outline-color: var(--color-primary-contrast);
-    box-shadow: 0 0 0 6px var(--color-focus);
-  }
-
-  .home-hero .home-search {
-    flex: none;
-  }
-
-  .site-theme-photo .home-tasks-inner {
-    padding-top: 28px;
-  }
-
   @media (min-width: 768px) {
     .site-theme-colour .site-nav,
     .js .site-theme-colour .site-nav {
@@ -5371,40 +5745,6 @@
     .site-theme-sober .site-nav,
     .js .site-theme-sober .site-nav {
       border-bottom-color: var(--tenant-primary-ui);
-    }
-
-    .home-hero {
-      display: flex;
-      align-items: flex-end;
-      min-height: 420px;
-    }
-
-    .home-hero.has-no-cover {
-      min-height: 0;
-    }
-
-    .home-hero-image {
-      position: absolute;
-      inset: 0;
-      height: 100%;
-    }
-
-    .home-hero-inner {
-      width: 100%;
-      padding-block: 40px;
-    }
-
-    .home-hero-panel {
-      max-width: 40rem;
-      padding: 28px 32px;
-      border-radius: 6px;
-      background-color: var(--color-primary);
-      box-shadow: var(--shadow-bottom-medium);
-    }
-
-    .has-no-cover .home-hero-panel {
-      padding-inline: 0;
-      box-shadow: none;
     }
   }
 
@@ -5506,14 +5846,6 @@
     height: 12px;
     border: 1px solid var(--color-neutral-300);
     border-bottom: 2px solid var(--tenant-primary-ui);
-  }
-
-  .theme-sketch-photo .theme-sketch-top {
-    height: 34px;
-    margin-inline: 0;
-    background:
-      linear-gradient(var(--tenant-primary), var(--tenant-primary)) 8px 50% / 45% 12px no-repeat,
-      linear-gradient(135deg, var(--color-neutral-400), var(--color-neutral-200));
   }
 
   .theme-sketch-colour .theme-sketch-header {
@@ -5662,19 +5994,6 @@
     font-weight: 700;
   }
 
-  .home-gallery-photos {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--spacing-8);
-    list-style: none;
-  }
-
-  @media (min-width: 768px) {
-    .home-gallery-photos {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
   .gallery-photo-link {
     display: block;
     border-radius: 4px;
@@ -5690,20 +6009,6 @@
 
   .gallery-photo-link:hover .gallery-photo-thumb {
     opacity: 0.85;
-  }
-
-  .home-gallery {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
-  }
-
-  .home-gallery-album {
-    color: var(--color-neutral-800);
-  }
-
-  .home-gallery-album a {
-    font-weight: 700;
   }
 
   .gallery-admin-cover {

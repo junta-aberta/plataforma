@@ -54,7 +54,7 @@ class WebAppHttpTest extends HttpTestCase {
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('<link rel="manifest" href="/manifest.webmanifest">', $this->body());
         $this->assertStringContainsString('<meta name="theme-color" content="#1f5f8b">', $this->body());
-        $this->assertStringContainsString('class="header-hours', $this->body());
+        $this->assertStringContainsString('class="now-bar', $this->body());
 
         $this->get(self::HOST, '/manifest.webmanifest');
         $this->assertSame(200, $this->statusCode());
@@ -94,7 +94,7 @@ class WebAppHttpTest extends HttpTestCase {
         $this->assertSame('noindex', $this->header('X-Robots-Tag'));
         $this->assertStringContainsString('<h1 class="text-2xl-bold">Sem ligação à internet</h1>', $this->body());
         $this->assertStringContainsString('União das Freguesias de Vale e Monte', $this->body());
-        $this->assertStringNotContainsString('class="header-hours', $this->body());
+        $this->assertStringNotContainsString('class="now-bar', $this->body(), 'Nor the bar «agora»: it would be wrong when read.');
         $this->assertStringNotContainsString('opening-week', $this->body());
     }
 

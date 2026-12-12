@@ -22,6 +22,11 @@
    opens, and on Escape or a click outside. Below md the menu is behind the
    "Menu" button (only with JavaScript: without it the menu is always open).
 
+   Right after the menu, the bar «agora» ($now_bar, App\Core\Home\NowBar,
+   shared/_now_bar.tpl): whether the junta is open now and what the modules
+   add (weather, pharmacy on duty, next bus). The full opening hours are only
+   in the footer (#horario), where the bar's junta item points.
+
    Style of the site ($site_theme, App\Core\Theme\SiteThemes): the class
    site-theme-<key> on the <body> changes only the header and the menu (and the
    top of the home page); the pages and the sections of the modules are the same
@@ -95,9 +100,6 @@
                         {/if}
                     </span>
                 </a>
-                {if $opening_hours.set}
-                <a href="#horario" class="header-hours{if $opening_hours.open} is-open{/if}"><span class="sr-only">Horário da junta: </span>{$opening_hours.short|escape}</a>
-                {/if}
                 <div class="site-header-actions">
                     {if $search_enabled}
                     <a href="/pesquisa" class="site-header-link hidden md:inline-flex">{include file='shared/_icon.tpl' name='search' size=20}Pesquisar</a>
@@ -159,6 +161,7 @@
         </nav>
         {/if}
         <div class="site-header-band" aria-hidden="true"></div>
+        {if $now_bar|default:null}{include file='shared/_now_bar.tpl' bar=$now_bar}{/if}
 
         <main id="content" tabindex="-1" class="flex-1">
             {block name='content'}{/block}

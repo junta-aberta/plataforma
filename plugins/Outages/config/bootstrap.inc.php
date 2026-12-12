@@ -5,16 +5,17 @@
  * The entry of the public menu and the path of the management area, the
  * limits, the retention of the unconfirmed subscriptions, the outages in
  * "Próximos dias na freguesia" and, when one is about to start or under way,
- * in the alert band of the home page, the imported outages waiting for
- * approval in "Precisa da sua atenção", and the privacy notice.
+ * in the notices of the next days on the home page, the imported outages
+ * waiting for approval in "Precisa da sua atenção", and the privacy notice.
  *
  * @license EUPL-1.2
  */
 
 use App\Core\Admin\Attention;
-use App\Core\Home\HomeSections;
+use App\Core\Home\NoticeStrip;
 use App\Core\Home\UpcomingDays;
 use App\Core\Imports\ImportJobs;
+use App\Core\Home\HomeLinks;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Privacy\PrivacyNotices;
 use App\Core\Retention\RetentionJobs;
@@ -25,6 +26,9 @@ use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
     PublicMenu::add('news', 'outages', 60, 'Cortes de luz e água', '/cortes');
+
+    // «Encontre também» on the home page.
+    HomeLinks::register('outages', 'outages', 50, HomeLinks::page('Cortes de luz e água', 'Os cortes programados na freguesia e os avisos por email.', '/cortes'));
     Configure::write('Features.adminUrls.outages', '/gestao/cortes');
     Configure::write('Features.adminGroups.outages', 'services');
 
@@ -50,18 +54,23 @@ use Nata\ORM\TableRegistry;
     UpcomingDays::register('outages', 'outages', function (int $limit): array {
         $items = [];
         foreach (TableRegistry::get('Outages.Outages')->find('current')->limit($limit)->toArray() as $outage) {
-            $items[] = ['starts_at' => $outage->starts_at, 'ends_at' => $outage->ends_at, 'title' => $outage->kindLabel(), 'url' => '/cortes', 'place' => mb_strimwidth((string)$outage->area, 0, 80, '…'), 'kind' => 'notice'];
+            $items[] = ['starts_at' => $outage->starts_at, 'ends_at' => $outage->ends_at, 'title' => $outage->kindLabel(), 'url' => '/cortes#corte-' . $outage->id, 'place' => mb_strimwidth((string)$outage->area, 0, 80, '…'), 'kind' => 'notice'];
         }
 
         return $items;
     });
 
-    HomeSections::register('outages', 'outages', 30, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
+    // The outages under way or starting in the next alertHours, in the notices
+    // of the next days at the top of the home page: the kind, when and where.
+    NoticeStrip::register('outages', 'outages', function (): array {
         $soon = gmdate('Y-m-d H:i:s', time() + 3600 * (int)Configure::read('Outages.alertHours'));
-        $items = TableRegistry::get('Outages.Outages')->find('current')->andWhere(['Outages.starts_at <=' => $soon])->toArray();
+        $items = [];
+        foreach (TableRegistry::get('Outages.Outages')->find('current')->andWhere(['Outages.starts_at <=' => $soon])->toArray() as $outage) {
+            $items[] = ['kind' => $outage->kindLabel(), 'tone' => 'urgent', 'title' => mb_strimwidth(trim(preg_replace('/\s+/u', ' ', (string)$outage->area)), 0, 140, '…'), 'url' => '/cortes#corte-' . $outage->id, 'starts_at' => $outage->starts_at, 'ends_at' => $outage->ends_at];
+        }
 
-        return $items === [] ? null : ['items' => $items];
-    }, HomeSections::REGION_ALERT);
+        return $items;
+    });
 
 /**
  * "Precisa da sua atenção": the outages imported from E-REDES waiting for the

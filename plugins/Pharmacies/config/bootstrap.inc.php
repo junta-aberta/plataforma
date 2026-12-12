@@ -4,12 +4,12 @@
  *
  * The entry of the public menu and the path of the management area, how many
  * days of the schedule the public page shows, and the pharmacy on duty today
- * in the side column of the home page. No personal data: no privacy notice.
+ * in the bar «agora» of every page (App\Core\Home\NowBar). No personal data: no privacy notice.
  *
  * @license EUPL-1.2
  */
 
-use App\Core\Home\HomeSections;
+use App\Core\Home\NowBar;
 use App\Core\Navigation\PublicMenu;
 use Pharmacies\Service\DutyPharmacies;
 use Nata\Core\Configure;
@@ -30,8 +30,24 @@ use Nata\Core\Configure;
         ],
     ]);
 
-    HomeSections::register('pharmacies', 'pharmacies', 3, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
+    // The bar «agora» of every page: the pharmacy on duty today (the first,
+    // when several are), with its phone; nothing without a shift today.
+    NowBar::register('pharmacies', 'pharmacies', 20, function (): ?array {
         $today = (new DutyPharmacies())->today();
+        if ($today === []) {
+            return null;
+        }
+        $pharmacy = $today[0]['pharmacy'];
+        $phone = trim((string)$pharmacy->phone);
 
-        return $today === [] ? null : ['items' => $today];
-    }, HomeSections::REGION_ASIDE);
+        return [
+            'url' => '/farmacias',
+            'icon' => 'pharmacy',
+            'sr' => 'Farmácia de serviço: ',
+            'text' => (string)$pharmacy->name,
+            'tail' => $phone === '' ? null : $phone,
+            'shrink' => 'last',
+            'label' => 'Farmácia de serviço',
+            'mobile' => 'more',
+        ];
+    });

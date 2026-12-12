@@ -162,7 +162,7 @@ class PublicContentHttpTest extends HttpTestCase {
  */
     public function testNoticesAndUrgentNoticesOnTheHomePage(): void {
         $this->get(self::HOST, '/');
-        $this->assertStringNotContainsString('id="home-urgent-notices"', $this->body(), 'No urgent notices: no section.');
+        $this->assertStringNotContainsString('id="home-notices"', $this->body(), 'No urgent notices: no section.');
 
         $this->_save('Notices.Notices', [
             ['title' => 'Aviso normal', 'urgent' => 0, 'starts_at' => $this->_utc('-2 days')],
@@ -178,13 +178,80 @@ class PublicContentHttpTest extends HttpTestCase {
         $this->assertStringNotContainsString('Aviso futuro', $this->body());
 
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('id="home-urgent-notices"', $this->body());
+        $this->assertStringContainsString('id="home-notices"', $this->body());
         $this->assertStringContainsString('Corte de água', $this->body());
         $this->assertStringNotContainsString('Aviso normal', $this->body(), 'Only urgent notices on the home page.');
 
         $expiredId = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Notices.Notices')->find()->where(['Notices.title' => 'Aviso expirado'])->first()->id);
         $this->get(self::HOST, '/avisos/' . $expiredId);
         $this->assertSame(404, $this->statusCode());
+    }
+
+/**
+ * The notices of the next days with 1, 3 and 5 of them: the total in the
+ * title (singular for one), the nearest three by start, «Todos os avisos»
+ * with the total only when some are left out, and all of them on
+ * /proximos-avisos. The outages under way or starting in the next
+ * Outages.alertHours are among them, the later ones are not.
+ *
+ * @return void
+ */
+    public function testNoticeStripWithOneThreeAndFive(): void {
+        $this->setFeatures($this->_tenant, ['notices' => true, 'outages' => true]);
+        $this->get(self::HOST, '/proximos-avisos');
+        $this->assertSame(200, $this->statusCode());
+        $this->assertStringContainsString('De momento não há avisos para os próximos dias.', $this->body());
+
+        $this->_save('Notices.Notices', [
+            ['title' => 'Aviso no dia 4', 'urgent' => 1, 'occurs_from' => $this->_utc('+4 days')],
+            ['title' => 'Aviso no dia 2', 'urgent' => 1, 'occurs_from' => $this->_utc('+2 days')],
+        ]);
+        $this->_save('Outages.Outages', [
+            ['kind' => 'water', 'area' => 'Rua do Rio', 'starts_at' => $this->_utc('+30 hours'), 'ends_at' => $this->_utc('+34 hours'), 'published' => 1],
+            ['kind' => 'electricity', 'area' => 'Rua da Fonte', 'starts_at' => $this->_utc('+60 hours'), 'ends_at' => $this->_utc('+62 hours'), 'published' => 1],
+        ]);
+        $strip = function (): string {
+            $this->get(self::HOST, '/');
+            $body = $this->body();
+            $start = strpos($body, 'id="home-notices"');
+            $this->assertNotFalse($start);
+
+            return substr($body, (int)$start, (int)strpos($body, '</section>', (int)$start) - (int)$start);
+        };
+        $titles = fn (string $html): array => preg_match_all('#<h3 class="notice-strip-name"><a href="[^"]*">([^<]*)</a></h3>#', $html, $match) ? $match[1] : [];
+
+        // Three: the outage after the next 48 hours is not one of them.
+        $html = $strip();
+        $this->assertStringContainsString('3 avisos para os próximos dias', $html);
+        $this->assertSame(['Rua do Rio', 'Aviso no dia 2', 'Aviso no dia 4'], $titles($html));
+        $this->assertStringContainsString('<p class="notice-strip-kind is-urgent">Corte de água</p>', $html);
+        $this->assertStringContainsString('>Todos os avisos</a>', $html);
+        $this->assertStringNotContainsString('Rua da Fonte', $html);
+
+        // Five: the nearest three, by start, and the total in the link.
+        $this->_save('Notices.Notices', [
+            ['title' => 'Aviso em vigor', 'urgent' => 1],
+            ['title' => 'Aviso no dia 3', 'urgent' => 1, 'occurs_from' => $this->_utc('+3 days')],
+            ['title' => 'Aviso normal', 'urgent' => 0, 'occurs_from' => $this->_utc('+1 day')],
+        ]);
+        $html = $strip();
+        $this->assertStringContainsString('5 avisos para os próximos dias', $html);
+        $this->assertSame(['Aviso em vigor', 'Rua do Rio', 'Aviso no dia 2'], $titles($html));
+        $this->assertStringContainsString('<a href="/proximos-avisos" class="notice-strip-all">Todos os avisos (5)</a>', $html);
+        $this->get(self::HOST, '/proximos-avisos');
+        $this->assertSame(5, substr_count($this->body(), 'class="notice-strip-item"'));
+        $this->assertMatchesRegularExpression('#<h2 class="notice-strip-name"><a href="/cortes\#corte-\d+">Rua do Rio</a></h2>#', $this->body(), 'To the outage on its page.');
+        $this->assertStringNotContainsString('Aviso normal', $this->body(), 'Only the urgent notices.');
+
+        // One: singular.
+        $this->withTenant($this->_tenant, function () {
+            TableRegistry::get('Notices.Notices')->deleteAll(['Notices.urgent' => 1]);
+            TableRegistry::get('Outages.Outages')->deleteAll(['Outages.area' => 'Rua da Fonte']);
+        });
+        $html = $strip();
+        $this->assertStringContainsString('1 aviso para os próximos dias', $html);
+        $this->assertSame(['Rua do Rio'], $titles($html));
+        $this->assertStringContainsString('>Todos os avisos</a>', $html);
     }
 
 /**

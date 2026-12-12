@@ -29,9 +29,9 @@ use Nata\ORM\TableRegistry;
     Configure::write('Features.adminShortcuts.activity', ['label' => 'Registar trabalho feito', 'url' => '/gestao/atividade/novo']);
 
 /**
- * Home page: the latest three pieces of work, in the main column.
+ * Home page: the latest three pieces of work, beside the documents.
  */
-    HomeSections::register('activity', 'activity', 25, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
+    HomeSections::register('activity', 'activity', HomeSections::SLOT_ACTIVITY, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
         $entries = TableRegistry::get('Activity.ActivityEntries')->find('published')->limit(3)->toArray();
 
         return $entries === [] ? null : ['entries' => $entries];

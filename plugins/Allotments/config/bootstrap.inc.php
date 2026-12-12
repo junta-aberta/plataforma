@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  */
 
+use App\Core\Home\HomeLinks;
 use App\Core\Inbox\InboxTypes;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Privacy\PrivacyNotices;
@@ -22,6 +23,15 @@ use Nata\ORM\TableRegistry;
     PublicMenu::add('services', 'allotments', 50, 'Hortas comunitárias', '/hortas');
     Configure::write('Features.adminUrls.allotments', '/gestao/hortas');
     Configure::write('Features.adminGroups.allotments', 'services');
+
+    // «Encontre também» on the home page, only while a garden takes applications.
+    HomeLinks::register('allotments', 'allotments', 70, function (): array {
+        $open = TableRegistry::get('Allotments.AllotmentGardens')->find('published')
+            ->andWhere(['AllotmentGardens.applications_open' => 1])
+            ->count();
+
+        return $open === 0 ? [] : [['label' => 'Candidaturas às hortas', 'description' => 'Há talhões nas hortas comunitárias: candidate-se ou entre na lista de espera.', 'url' => '/hortas']];
+    });
 
     Configure::write('Allotments', [
         // Days an application waits for the resident's confirmation before it

@@ -93,7 +93,7 @@ class TenantByHostTest extends HttpTestCase {
         $this->assertSame(404, $this->statusCode(), 'A disabled feature should give 404.');
 
         $this->get('com-noticias.localhost', '/');
-        $this->assertStringContainsString('id="home-news"', $this->body());
+        $this->assertStringNotContainsString('id="home-news"', $this->body(), 'No news yet: no block.');
         $this->assertStringNotContainsString('id="home-upcoming"', $this->body());
         $this->assertStringContainsString('href="/noticias"', $this->body());
 

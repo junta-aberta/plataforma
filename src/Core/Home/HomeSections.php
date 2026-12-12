@@ -12,52 +12,72 @@ use Closure;
 use LogicException;
 
 /**
- * Sections of the public home page, registered by the modules.
+ * Sections of the public home page, registered by the modules, each in its
+ * fixed place (a slot). The order of the page is the same in every freguesia,
+ * by relevance, and no one chooses it: the junta only turns modules on and
+ * off (Home/index.tpl).
  *
  * The core never depends on a module: each module registers its section in its
  * own bootstrap (`HomeSections::register()`), with the feature that enables it,
- * a provider of the view variables, its template and the region of the page it
- * goes in. The home page shows the sections of the enabled features, by
- * position, and leaves out those whose provider returns null (nothing to show).
+ * its slot, its template and a provider of the view variables, which returns
+ * null when there is nothing to show (the page then closes the gap). The
+ * provider receives the context of the page: `featured`, the content in the
+ * «Destaque» place (FeaturedContent::current(), with its `key`), so the news
+ * do not repeat it.
  *
- * Regions, from the top: REGION_ALERT (full width, above the tasks: urgent
- * notices), REGION_WIDE (full width, below the tasks: highlights), REGION_MAIN
- * (the main column) and REGION_ASIDE (the side column: useful contacts).
+ * Slots, from the top (after the notices, the tasks and the next days):
+ * SLOT_MEETING (beside the next days: the next public meeting; its `url`
+ * leaves the next days), SLOT_NEWS (beside the «Destaque»), SLOT_ACTIVITY and
+ * SLOT_DOCUMENTS (side by side, or alone at full width) and SLOT_GALLERY.
  */
 class HomeSections {
 
 /**
- * Region above the main tasks (urgent information).
+ * The next public meeting, beside the next days.
  *
  * @var string
  */
-    public const REGION_ALERT = 'alert';
+    public const SLOT_MEETING = 'meeting';
 
 /**
- * Full-width region below the main tasks.
+ * The latest news, beside the «Destaque».
  *
  * @var string
  */
-    public const REGION_WIDE = 'wide';
+    public const SLOT_NEWS = 'news';
 
 /**
- * Main column.
+ * What the junta has done.
  *
  * @var string
  */
-    public const REGION_MAIN = 'main';
+    public const SLOT_ACTIVITY = 'activity';
 
 /**
- * Side column.
+ * Documents and editais.
  *
  * @var string
  */
-    public const REGION_ASIDE = 'aside';
+    public const SLOT_DOCUMENTS = 'documents';
+
+/**
+ * The latest album of photos.
+ *
+ * @var string
+ */
+    public const SLOT_GALLERY = 'gallery';
+
+/**
+ * Every slot, in the order of the page.
+ *
+ * @var array<int, string>
+ */
+    public const SLOTS = [self::SLOT_MEETING, self::SLOT_NEWS, self::SLOT_ACTIVITY, self::SLOT_DOCUMENTS, self::SLOT_GALLERY];
 
 /**
  * Registered sections: name => definition.
  *
- * @var array<string, array{feature: string, position: int, template: string, provider: \Closure, region: string}>
+ * @var array<string, array{feature: string, slot: string, template: string, provider: \Closure}>
  */
     private static array $_sections = [];
 
@@ -66,63 +86,46 @@ class HomeSections {
  *
  * @param string $name Unique name (e.g. 'news').
  * @param string $feature Feature that enables it.
- * @param int $position Order in its region (lower first).
+ * @param string $slot One of SLOTS.
  * @param string $template Absolute path of the Smarty template of the section.
- * @param \Closure $provider Returns the view variables of the section, or null to hide it.
- * @param string $region One of the REGION_* constants.
+ * @param \Closure $provider fn (array $context): ?array, the view variables of the section, or null to hide it.
  * @return void
- * @throws \LogicException Unknown region.
+ * @throws \LogicException Unknown slot, or a slot already taken by another section.
  */
-    public static function register(string $name, string $feature, int $position, string $template, Closure $provider, string $region = self::REGION_MAIN): void {
-        if (!in_array($region, [self::REGION_ALERT, self::REGION_WIDE, self::REGION_MAIN, self::REGION_ASIDE], true)) {
-            throw new LogicException(sprintf('Unknown home page region: %s', $region));
+    public static function register(string $name, string $feature, string $slot, string $template, Closure $provider): void {
+        if (!in_array($slot, self::SLOTS, true)) {
+            throw new LogicException(sprintf('Unknown home page slot: %s', $slot));
         }
-        self::$_sections[$name] = [
-            'feature' => $feature,
-            'position' => $position,
-            'template' => $template,
-            'provider' => $provider,
-            'region' => $region,
-        ];
+        foreach (self::$_sections as $other => $section) {
+            if ($other !== $name && $section['slot'] === $slot) {
+                throw new LogicException(sprintf('The home page slot %s is already taken by %s', $slot, $other));
+            }
+        }
+        self::$_sections[$name] = ['feature' => $feature, 'slot' => $slot, 'template' => $template, 'provider' => $provider];
     }
 
 /**
- * Sections to show for the current tenant, in order, with their variables.
+ * The sections to show for the current tenant, by slot (only the slots with
+ * something to show).
  *
- * @return array<int, array{name: string, region: string, template: string, vars: array}>
+ * @param array $context Context of the page (`featured`).
+ * @return array<string, array{name: string, template: string, vars: array}>
  */
-    public static function forCurrentTenant(): array {
-        $sections = self::$_sections;
-        uasort($sections, fn (array $first, array $second) => $first['position'] <=> $second['position']);
-
+    public static function forCurrentTenant(array $context = []): array {
         $visible = [];
-        foreach ($sections as $name => $section) {
-            if (!Features::enabled($section['feature'])) {
-                continue;
+        foreach (self::SLOTS as $slot) {
+            foreach (self::$_sections as $name => $section) {
+                if ($section['slot'] !== $slot || !Features::enabled($section['feature'])) {
+                    continue;
+                }
+                $vars = ($section['provider'])($context);
+                if ($vars !== null) {
+                    $visible[$slot] = ['name' => $name, 'template' => $section['template'], 'vars' => $vars];
+                }
             }
-            $vars = ($section['provider'])();
-            if ($vars === null) {
-                continue;
-            }
-            $visible[] = ['name' => $name, 'region' => $section['region'], 'template' => $section['template'], 'vars' => $vars];
         }
 
         return $visible;
-    }
-
-/**
- * Sections to show for the current tenant, by region (every region present,
- * possibly empty).
- *
- * @return array<string, array<int, array{name: string, region: string, template: string, vars: array}>>
- */
-    public static function byRegionForCurrentTenant(): array {
-        $regions = [self::REGION_ALERT => [], self::REGION_WIDE => [], self::REGION_MAIN => [], self::REGION_ASIDE => []];
-        foreach (self::forCurrentTenant() as $section) {
-            $regions[$section['region']][] = $section;
-        }
-
-        return $regions;
     }
 
 /**

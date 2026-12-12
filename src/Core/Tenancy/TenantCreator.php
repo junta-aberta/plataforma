@@ -94,7 +94,7 @@ class TenantCreator {
         }
         // The coat of arms and the cover photo are sent again by the seed (the old files are deleted after the commit).
         $reset = ['id' => $tenant->id, 'coat_of_arms_path' => null, 'site_theme' => SiteThemes::DEFAULT, 'opening_hours' => null, 'opening_hours_note' => null];
-        foreach (['cover_path', 'cover_alt', 'cover_width', 'cover_height'] as $column) {
+        foreach (['cover_path', 'cover_alt', 'cover_caption', 'cover_width', 'cover_height'] as $column) {
             $reset[$column] = null;
         }
         $reset += ['cover_decorative' => 0, 'cover_focus_x' => 50, 'cover_focus_y' => 50];

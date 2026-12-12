@@ -28,11 +28,11 @@ use Nata\ORM\TableRegistry;
 /**
  * Home page: the latest published album with photos, a few of them.
  */
-    HomeSections::register('gallery', 'gallery', 45, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
+    HomeSections::register('gallery', 'gallery', HomeSections::SLOT_GALLERY, dirname(__DIR__) . DS . 'templates' . DS . 'home' . DS . 'section.tpl', function () {
         foreach (TableRegistry::get('Gallery.GalleryAlbums')->find('published')->limit(5)->toArray() as $album) {
-            $items = array_slice($album->allPhotos(), 0, (int)Configure::read('Gallery.homePhotos'));
-            if ($items !== []) {
-                return ['album' => $album, 'photos' => $items];
+            $photos = $album->allPhotos();
+            if ($photos !== []) {
+                return ['album' => $album, 'photos' => array_slice($photos, 0, (int)Configure::read('Gallery.homePhotos')), 'count' => count($photos)];
             }
         }
 

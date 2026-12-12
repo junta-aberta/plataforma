@@ -92,7 +92,8 @@ class PublicSiteHttpTest extends HttpTestCase {
 /**
  * The home page starts with the tasks of the enabled modules; the name, the
  * coat of arms, the opening hours and the contacts are only in the header and
- * footer; the useful contacts of the directory are at the side.
+ * footer; the useful contacts of the directory are a link at the end
+ * («Conheça a junta», large, when the page has little else).
  *
  * @return void
  */
@@ -106,10 +107,14 @@ class PublicSiteHttpTest extends HttpTestCase {
         $this->assertStringContainsString('href="/ocorrencias/nova" class="task-card"', $body);
         $this->assertStringContainsString('href="/contacto" class="task-card"', $body);
         $this->assertStringNotContainsString('Pedir um atestado', $body, 'Disabled module: no task.');
-        $this->assertLessThan(strpos($body, 'id="home-directory"'), strpos($body, 'id="home-tasks"'));
-        $this->assertStringContainsString('Farmácia do Site', $body);
-
-        $this->assertStringContainsString('Chamadas para a rede fixa nacional.', $body);
+        $this->assertLessThan(strpos($body, '<a href="/diretorio" class="home-link">'), strpos($body, 'id="home-tasks"'));
+        $this->assertStringContainsString('<h2 id="home-links" class="home-links-title">Conheça a junta</h2>', $body, 'No content blocks: the large cards.');
+        $this->assertStringContainsString('Farmácias, bombeiros, GNR, centro de saúde e emergência.', $body);
+        $this->assertStringNotContainsString('Farmácia do Site', $body);
+        // Without notices nor a cover photo: the illustration, no caption.
+        $this->assertStringContainsString('<section aria-labelledby="home-tasks" class="home-hero">', $body);
+        $this->assertStringContainsString('class="home-hero-illustration" aria-hidden="true"', $body);
+        $this->assertStringNotContainsString('home-hero-caption', $body);
 
         $this->assertSame(1, substr_count($body, 'Atendimento na junta'));
         $this->assertSame(1, substr_count($body, 'href="mailto:geral@site.example"'));
@@ -127,9 +132,11 @@ class PublicSiteHttpTest extends HttpTestCase {
     }
 
 /**
- * The junta's special days of the next week near the top of the home page
- * (after the urgent notices), «Horário alterado» or «Junta encerrada» with
- * when it reopens, only on its own site; today's first in the footer, marked «Hoje».
+ * The junta's special days of the next week in the notices of the next days,
+ * at the top of the home page: «Horário alterado» with the hours or «Junta
+ * encerrada» with when it reopens, by start with the urgent notices (one in
+ * force without a date comes first), only on its own site; today's first in
+ * the footer, marked «Hoje».
  *
  * @return void
  */
@@ -148,21 +155,25 @@ class PublicSiteHttpTest extends HttpTestCase {
 
         $this->get('especial.localhost', '/');
         $body = $this->body();
-        $this->assertStringContainsString('id="home-special-days"', $body);
-        $this->assertStringContainsString('<p class="urgent-kicker">Horário alterado</p>', $body);
-        $this->assertStringContainsString('<p class="urgent-kicker">Junta encerrada</p>', $body);
-        $this->assertStringContainsString('Férias do assistente técnico. Reabre ', $body);
-        $this->assertStringContainsString('Formação do pessoal. Horário: <span class="whitespace-nowrap">9h00–12h30</span>.', $body);
-        $this->assertStringContainsString('<time datetime="' . $today->format('Y-m-d') . '">Hoje, ', $body);
-        $this->assertStringNotContainsString('role="alert"', substr($body, (int)strpos($body, 'id="home-special-days"'), 2000));
-        $this->assertLessThan(strpos($body, 'id="home-tasks"'), strpos($body, 'id="home-special-days"'));
-        // An urgent notice always comes first.
-        $this->assertNotFalse(strpos($body, 'id="home-urgent-notices"'));
-        $this->assertLessThan(strpos($body, 'id="home-special-days"'), strpos($body, 'id="home-urgent-notices"'));
+        $this->assertNotFalse(strpos($body, 'id="home-notices"'));
+        $strip = substr($body, (int)strpos($body, 'id="home-notices"'), 3000);
+        $this->assertStringContainsString('3 avisos para os próximos dias', $strip);
+        $this->assertStringContainsString('<p class="notice-strip-kind is-hours">Horário alterado</p>', $strip);
+        $this->assertStringContainsString('<p class="notice-strip-kind is-hours">Junta encerrada</p>', $strip);
+        $this->assertStringContainsString('<a href="#horario">Férias do assistente técnico. Reabre ', $strip);
+        $this->assertStringContainsString('<a href="#horario">Formação do pessoal</a>', $strip);
+        $this->assertStringContainsString('<time datetime="' . $today->format('Y-m-d') . '">Hoje, ' . (int)$today->format('j') . ' ', $strip);
+        $this->assertStringContainsString(', 9h00–12h30</time>', $strip);
+        $this->assertStringNotContainsString('role="alert"', $strip);
+        $this->assertLessThan(strpos($body, 'id="home-tasks"'), strpos($body, 'id="home-notices"'));
+        // By start: in force without a date first, then today, then the closure.
+        $this->assertStringContainsString('<p class="notice-strip-when">Em vigor</p>', $strip);
+        $this->assertLessThan(strpos($strip, 'Horário alterado'), strpos($strip, 'Aviso urgente'));
+        $this->assertLessThan(strpos($strip, 'Junta encerrada'), strpos($strip, 'Horário alterado'));
         $this->assertStringContainsString('<li class="is-today"><strong>Hoje, <time datetime="' . $today->format('Y-m-d') . '">', $body);
 
         $this->get('outra.localhost', '/');
-        $this->assertStringNotContainsString('home-special-days', $this->body());
+        $this->assertStringNotContainsString('home-notices', $this->body());
         $this->assertStringNotContainsString('Férias do assistente técnico', $this->body());
         $this->assertSame('Freguesia Outra', (string)$other->name);
     }
@@ -250,8 +261,10 @@ class PublicSiteHttpTest extends HttpTestCase {
     }
 
 /**
- * A news item with a photo shows its cover in the list and on the home page
- * and on its page, always with its description; one without has none.
+ * A news item with a photo shows its cover in the list and on its page,
+ * always with its description, and on the home page beside its title
+ * (decorative); one without has none. The latest is the «Destaque» of the
+ * home page when there is no highlight, and is not repeated in the list.
  *
  * @return void
  */
@@ -269,11 +282,15 @@ class PublicSiteHttpTest extends HttpTestCase {
             ]);
         });
 
-        foreach (['/' => 'news-row-image', '/noticias' => 'news-item-image'] as $path => $class) {
-            $this->get(self::HOST, $path);
-            $this->assertSame(1, substr_count($this->body(), 'class="' . $class . '"'), $path);
-            $this->assertStringContainsString('<img src="/tenants/1/news/imagem.png" alt="Uma praça" class="' . $class . '"', $this->body(), $path);
-        }
+        $this->get(self::HOST, '/');
+        $body = $this->body();
+        $this->assertMatchesRegularExpression('#<h3 id="home-featured" class="home-featured-title"><a href="/noticias/sem-imagem">Sem imagem</a></h3>#', $body, 'The latest in the «Destaque».');
+        $this->assertSame(1, substr_count($body, '>Sem imagem</a>'), 'Not repeated in the list.');
+        $this->assertStringContainsString('<img src="/tenants/1/news/imagem.png" alt="" class="home-news-image"', $body);
+        $this->assertStringContainsString('<a href="/noticias" class="section-head-link">Todas as notícias', $body);
+        $this->get(self::HOST, '/noticias');
+        $this->assertSame(1, substr_count($this->body(), 'class="news-item-image"'));
+        $this->assertStringContainsString('<img src="/tenants/1/news/imagem.png" alt="Uma praça" class="news-item-image"', $this->body());
         $this->assertStringContainsString('Sem imagem', $this->body());
         $this->get(self::HOST, '/noticias/com-imagem');
         $this->assertStringContainsString('<img src="/tenants/1/news/imagem.png" alt="Uma praça"', $this->body());
@@ -290,7 +307,7 @@ class PublicSiteHttpTest extends HttpTestCase {
             $table->save($photo);
         });
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('<img src="/tenants/1/news/imagem-640w.png" srcset="/tenants/1/news/imagem-320w.png 320w, /tenants/1/news/imagem-640w.png 640w, /tenants/1/news/imagem-960w.png 960w, /tenants/1/news/imagem-1280w.png 1280w, /tenants/1/news/imagem.png 1500w" sizes="(min-width: 768px) 160px, 88px" width="1500" height="1000" alt="Uma praça" class="news-row-image" style="object-position: 100% 0%" loading="lazy"', $this->body());
+        $this->assertStringContainsString('<img src="/tenants/1/news/imagem-640w.png" srcset="/tenants/1/news/imagem-320w.png 320w, /tenants/1/news/imagem-640w.png 640w, /tenants/1/news/imagem-960w.png 960w, /tenants/1/news/imagem-1280w.png 1280w, /tenants/1/news/imagem.png 1500w" sizes="132px" width="1500" height="1000" alt="" class="home-news-image" style="object-position: 100% 0%" loading="lazy"', $this->body());
     }
 
 /**
@@ -310,9 +327,9 @@ class PublicSiteHttpTest extends HttpTestCase {
         $this->assertStringContainsString('<span class="font-bold">Quando:</span> <time datetime="2099-03-04T09:00:00+00:00">4 de março de 2099, das 09:00 às 13:00</time>', $this->body());
         $this->assertSame(1, substr_count($this->body(), 'class="notice-when"'));
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('<time datetime="2099-03-04T09:00:00+00:00">4 de março de 2099, das 09:00 às 13:00</time>', $this->body());
-        $this->assertSame(1, substr_count($this->body(), 'class="urgent-when"'));
-        $this->assertLessThan(strpos($this->body(), 'id="home-tasks"') ?: PHP_INT_MAX, strpos($this->body(), 'id="home-urgent-notices"'));
+        $this->assertStringContainsString('<p class="notice-strip-when"><time datetime="2099-03-04T09:00:00+00:00">Quarta, 4 mar. 2099, 9h00–13h00</time></p>', $this->body());
+        $this->assertSame(1, substr_count($this->body(), 'class="notice-strip-when"'));
+        $this->assertLessThan(strpos($this->body(), 'id="home-tasks"') ?: PHP_INT_MAX, strpos($this->body(), 'id="home-notices"'));
 
         $id = $this->withTenant($this->_tenant, fn () => TableRegistry::get('Notices.Notices')->find()->where(['Notices.title' => 'Corte de água'])->first()->id);
         $this->get(self::HOST, '/avisos/' . $id);

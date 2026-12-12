@@ -84,6 +84,29 @@ class OpeningHoursTest extends DatabaseTestCase {
     }
 
 /**
+ * The state of the bar «agora»: open until; closed, opening or reopening
+ * later today or on another day; closed all day (a weekend, a holiday).
+ *
+ * @return void
+ */
+    public function testNow(): void {
+        $this->withTenant($this->_tenant, function () {
+            $hours = new OpeningHours(OpeningHours::JUNTA, self::_week());
+
+            // Wednesday, 13 January 2027.
+            $this->assertSame(['state' => 'open', 'word' => 'aberta', 'detail' => 'fecha às 12h30'], $hours->now(self::_at('2027-01-13 10:00')));
+            $this->assertSame(['state' => 'closed', 'word' => 'fechada', 'detail' => 'abre às 9h00'], $hours->now(self::_at('2027-01-13 08:00')));
+            $this->assertSame(['state' => 'closed', 'word' => 'fechada', 'detail' => 'reabre às 14h00'], $hours->now(self::_at('2027-01-13 13:00')));
+            $this->assertSame(['state' => 'closed', 'word' => 'fechada', 'detail' => 'abre amanhã às 9h00'], $hours->now(self::_at('2027-01-13 18:00')));
+            // Saturday, and a holiday on a Wednesday.
+            $this->assertSame(['state' => 'closed_today', 'word' => 'encerrada hoje', 'detail' => 'reabre segunda-feira às 9h00'], $hours->now(self::_at('2027-01-16 10:00')));
+            $this->assertSame(['state' => 'closed_today', 'word' => 'encerrada hoje', 'detail' => 'reabre amanhã às 9h00'], $hours->now(self::_at('2027-12-08 10:00')));
+
+            $this->assertNull((new OpeningHours(OpeningHours::JUNTA, []))->now(self::_at('2027-01-13 10:00')), 'Without hours, nothing.');
+        });
+    }
+
+/**
  * A holiday closes an open day (and shows among the days with other hours); a
  * special day replaces both the week and the holiday; it is saved once per date.
  *

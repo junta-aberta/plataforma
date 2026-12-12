@@ -14,6 +14,7 @@ use App\Core\Auth\UserSession;
 use App\Core\Content\OpenGraph;
 use App\Core\Content\PhoneNumbers;
 use App\Core\Features\Features;
+use App\Core\Home\NowBar;
 use App\Core\Hours\OpeningHours;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Search\SearchProviders;
@@ -117,6 +118,8 @@ class App extends Controller {
             $this->title((string)$tenant->name);
         }
         $this->set(self::tenantViewVars($tenant, (string)$this->request->here));
+        // The bar «agora» of the public pages (never the management's).
+        $this->set('now_bar', ($this->request->params['prefix'] ?? null) === 'admin' ? null : NowBar::forCurrentTenant());
         $titles = (array)$this->title;
         $this->set('open_graph', OpenGraph::tags($tenant, (string)$this->request->here, count($titles) > 1 ? (string)$titles[0] : '', (string)($this->get('description') ?? ''), $this->_openGraph));
         $this->set('csrf_token', (string)($this->request->params['_csrfToken'] ?? ''));

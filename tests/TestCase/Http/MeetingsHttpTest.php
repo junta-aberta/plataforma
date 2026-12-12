@@ -156,9 +156,11 @@ class MeetingsHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/reunioes/' . $meeting->id);
         $this->assertStringContainsString('A ata é publicada aqui depois de aprovada', $this->body());
 
-        // The home page shows the next public one, also in "Próximos dias".
+        // The home page shows the next public one beside «O que vem aí»,
+        // and not again in its list.
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('id="home-meetings"', $this->body());
+        $this->assertStringContainsString('<article aria-labelledby="home-meeting" class="home-meeting">', $this->body());
+        $this->assertSame(1, substr_count($this->body(), 'href="/reunioes/' . $session->id . '"'), 'Not repeated in «O que vem aí».');
         $this->assertStringContainsString('Na ordem do dia: Orçamento para 2027; Mapa de pessoal; Informações.', $this->body());
         $this->assertStringContainsString('href="/reunioes/' . $session->id . '"', $this->body());
 

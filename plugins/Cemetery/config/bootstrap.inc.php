@@ -9,12 +9,16 @@
  */
 
 use App\Core\Privacy\PrivacyNotices;
+use App\Core\Home\HomeLinks;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Search\SearchProviders;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
     PublicMenu::add('services', 'cemetery', 40, 'Cemitério', '/cemiterio');
+
+    // «Encontre também» on the home page.
+    HomeLinks::register('cemetery', 'cemetery', 60, HomeLinks::page('Cemitério', 'O horário, os contactos e onde está sepultado quem procura.', '/cemiterio'));
     Configure::write('Features.adminUrls.cemetery', '/gestao/cemiterio');
     Configure::write('Features.adminGroups.cemetery', 'services');
 

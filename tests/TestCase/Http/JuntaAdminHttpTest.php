@@ -296,8 +296,9 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->assertStringContainsString('<dt>Domingo', $body);
         $this->assertStringContainsString('Em agosto, só de manhã.', $body);
         $this->assertMatchesRegularExpression('/(Aberto agora|Fechado (agora|hoje))/', $body);
-        // Open or closed in the header too, linked to the hours in the footer.
-        $this->assertMatchesRegularExpression('#<a href="\#horario" class="header-hours( is-open)?"><span class="sr-only">Horário da junta: </span>(Aberto até às|Fechado)#u', $body);
+        // Open or closed in the bar «agora», linked to the hours in the footer.
+        $this->assertMatchesRegularExpression('#<a class="now-bar-link" href="\#horario">\s*<span class="now-bar-dot is-(open|closed|closed_today)" aria-hidden="true"></span>\s*<span class="now-bar-wide"><span class="now-bar-text">Junta <strong>(aberta|fechada|encerrada hoje)</strong></span>#u', $body);
+        $this->assertStringNotContainsString('header-hours', $body);
         $this->assertStringContainsString('<section id="horario"', $body);
         // The same hours as structured data, for search engines.
         $this->assertMatchesRegularExpression('#<script type="application/ld\+json">(.+?)</script>#', $body);
@@ -341,8 +342,10 @@ class JuntaAdminHttpTest extends HttpTestCase {
 
 /**
  * The style of the site and the cover photo: chosen in /gestao/freguesia (a
- * cover without a description is refused), shown on the home page, previewed
- * only by the junta admin (?estilo=), and the cover removed with its file.
+ * cover without a description is refused), the photo at the top of the home
+ * page in every style (its description only as the alternative text, the
+ * caption only when written), the style previewed only by the junta admin
+ * (?estilo=), and the cover removed with its file and caption.
  *
  * @return void
  */
@@ -351,7 +354,7 @@ class JuntaAdminHttpTest extends HttpTestCase {
             'name' => 'Freguesia de Teste',
             'primary_color' => '#1d5c4a',
             'secondary_color' => '#b4632a',
-            'site_theme' => 'photo',
+            'site_theme' => 'sober',
         ];
         $cover = ['image' => [['name' => 'capa.jpg', 'type' => 'image/jpeg', 'content' => self::_jpeg(1400, 788)]]];
 
@@ -375,7 +378,8 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->postMultipart(self::HOST, '/gestao/freguesia', ['tenant__settings' => $fields + ['image_alt' => 'O largo da igreja', 'image_focus' => '50-100']], $cover);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $tenant = $this->_tenantRow();
-        $this->assertSame('photo', $tenant->site_theme);
+        $this->assertSame('sober', $tenant->site_theme);
+        $this->assertNull($tenant->cover_caption);
         $this->assertSame('O largo da igreja', $tenant->cover_alt);
         $this->assertSame(1400, (int)$tenant->cover_width);
         $this->assertSame(100, (int)$tenant->cover_focus_y);
@@ -383,26 +387,32 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->assertFileExists($coverFile);
 
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('class="site site-theme-photo ', $this->body());
-        $this->assertStringContainsString('<div class="home-hero">', $this->body());
+        $this->assertStringContainsString('class="site site-theme-sober ', $this->body());
         $this->assertStringContainsString('alt="O largo da igreja" class="home-hero-image" style="object-position: 50% 100%"', $this->body());
+        $this->assertStringNotContainsString('home-hero-caption', $this->body(), 'The description is not a caption.');
         $this->assertStringNotContainsString('theme-preview-banner', $this->body());
 
+        // The caption, written by the junta, over the photo.
+        $this->postMultipart(self::HOST, '/gestao/freguesia', ['tenant__settings' => $fields + ['image_alt' => 'O largo da igreja', 'image_focus' => '50-100', 'cover_caption' => 'Largo da Igreja']]);
+        $this->assertSame(303, $this->statusCode(), $this->body());
+        $this->get(self::HOST, '/');
+        $this->assertStringContainsString('<p class="home-hero-caption">Largo da Igreja</p>', $this->body());
+
         // The junta admin previews another style; nobody else can.
-        $this->get(self::HOST, '/?estilo=sober');
-        $this->assertStringContainsString('class="site site-theme-sober ', $this->body());
-        $this->assertStringContainsString('Pré-visualização do estilo «Sóbrio».', $this->body());
-        $this->assertStringNotContainsString('home-hero', $this->body());
+        $this->get(self::HOST, '/?estilo=colour');
+        $this->assertStringContainsString('class="site site-theme-colour ', $this->body());
+        $this->assertStringContainsString('Pré-visualização do estilo «Cabeçalho na cor».', $this->body());
+        $this->assertStringContainsString('class="home-hero-image"', $this->body(), 'The same top in every style.');
         $this->get(self::HOST, '/?estilo=xpto');
-        $this->assertStringContainsString('class="site site-theme-photo ', $this->body());
+        $this->assertStringContainsString('class="site site-theme-sober ', $this->body());
 
         $this->_cookies = [];
         $this->_login('staff@junta.example');
-        $this->get(self::HOST, '/?estilo=sober');
-        $this->assertStringContainsString('class="site site-theme-photo ', $this->body());
+        $this->get(self::HOST, '/?estilo=colour');
+        $this->assertStringContainsString('class="site site-theme-sober ', $this->body());
         $this->assertStringNotContainsString('theme-preview-banner', $this->body());
 
-        // Removing the cover: the photo style stays, on the primary colour.
+        // Removing the cover: the illustration, and the caption goes too.
         $this->_cookies = [];
         $this->_login('admin@junta.example');
         $this->postMultipart(self::HOST, '/gestao/freguesia', ['tenant__settings' => $fields + ['remove_image' => 1]]);
@@ -410,9 +420,11 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $tenant = $this->_tenantRow();
         $this->assertNull($tenant->cover_path);
         $this->assertNull($tenant->cover_alt);
+        $this->assertNull($tenant->cover_caption);
         $this->assertFileDoesNotExist($coverFile);
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('<div class="home-hero has-no-cover">', $this->body());
+        $this->assertStringContainsString('class="home-hero-illustration"', $this->body());
+        $this->assertStringNotContainsString('home-hero-caption', $this->body());
     }
 
 /**

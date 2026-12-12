@@ -2,7 +2,7 @@
    (App\Core\Home\HomeTasks::ICONS, plus search, menu, close, warning and the
    icons of the management area: home, inbox, sliders, external, logout, plus,
    alert, clock, image, message, collapse, check; of the footer: mail, place,
-   arrow-up), $size in px (default 24). It takes the colour of the text (currentColor). *}
+   arrow-up; of the bar «agora»: weather, rain, pharmacy, bus, train), $size in px (default 24). It takes the colour of the text (currentColor). *}
 {$iconSize = $size|default:24}
 <svg viewBox="0 0 24 24" width="{$iconSize}" height="{$iconSize}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
 {if $name === 'document'}<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/>
@@ -28,6 +28,11 @@
 {elseif $name === 'message'}<path d="M4 5h16v11H9l-5 4z"/>
 {elseif $name === 'collapse'}<path d="M15 6l-6 6 6 6"/>
 {elseif $name === 'check'}<path d="M5 12l5 5 9-10"/>
+{elseif $name === 'weather'}<circle cx="9" cy="9" r="3.5"/><path d="M9 2.5V4M2.5 9H4M4.4 4.4l1 1M13.6 4.4l-1 1"/><path d="M8.5 20h8.5a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.5 1.3A2.9 2.9 0 0 0 8.5 20z"/>
+{elseif $name === 'rain'}<path d="M7.5 14h10a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.3A2.9 2.9 0 0 0 7.5 14z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/>
+{elseif $name === 'pharmacy'}<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>
+{elseif $name === 'bus'}<rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 10h16M8 17v3M16 17v3M7.5 13.5h.01M16.5 13.5h.01"/>
+{elseif $name === 'train'}<rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10h12M9 17l-2 4M15 17l2 4M9.5 13.5h.01M14.5 13.5h.01"/>
 {elseif $name === 'mail'}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>
 {elseif $name === 'place'}<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.4"/>
 {elseif $name === 'arrow-up'}<path d="M12 19V5M6 11l6-6 6 6"/>

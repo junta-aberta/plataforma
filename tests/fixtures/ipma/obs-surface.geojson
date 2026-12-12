@@ -1,0 +1,8 @@
+{"type": "FeatureCollection", "features": [
+{"geometry": {"type": "Point", "coordinates": [-8.3178, 41.4289]}, "type": "Feature", "properties": {"temperatura": -99.0, "idEstacao": 1, "localEstacao": "Estação sem temperatura", "time": "2026-12-04T11:00:00"}},
+{"geometry": {"type": "Point", "coordinates": [-8.3, 41.44]}, "type": "Feature", "properties": {"temperatura": 4.0, "idEstacao": 2, "localEstacao": "Estação parada", "time": "2026-12-04T06:00:00"}},
+{"geometry": {"type": "Point", "coordinates": [-8.4251, 41.5357]}, "type": "Feature", "properties": {"temperatura": 9.8, "idEstacao": 3, "localEstacao": "Estação próxima", "time": "2026-12-04T10:00:00"}},
+{"geometry": {"type": "Point", "coordinates": [-8.4251, 41.5357]}, "type": "Feature", "properties": {"temperatura": 10.7, "idEstacao": 3, "localEstacao": "Estação próxima", "time": "2026-12-04T11:00:00"}},
+{"geometry": {"type": "Point", "coordinates": [-8.45, 41.5668]}, "type": "Feature", "properties": {"temperatura": 9.3, "idEstacao": 4, "localEstacao": "Estação mais longe", "time": "2026-12-04T11:00:00"}},
+{"geometry": {"type": "Point", "coordinates": [-6.7428, 41.8039]}, "type": "Feature", "properties": {"temperatura": 0.7, "idEstacao": 5, "localEstacao": "Estação distante", "time": "2026-12-04T11:00:00"}}
+]}
