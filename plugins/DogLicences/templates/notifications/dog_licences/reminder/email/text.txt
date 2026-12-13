@@ -1,0 +1,3 @@
+A licença n.º {{ code }} do seu cão {{ dog_name }} é válida até {{ valid_until }}.
+
+A licença renova-se todos os anos (Decreto-Lei n.º 82/2019, artigo 27.º). {{ how }}

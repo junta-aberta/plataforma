@@ -32,6 +32,7 @@ return [
     'personalities' => 'Personalidades',
     'newsletter' => 'Newsletter e alertas',
     'census' => 'Censos',
+    'dog_licences' => 'Licenças de canídeos',
     'requests' => 'Contacto',
     'issues' => 'Ocorrências',
     'cemetery' => 'Cemitério',
