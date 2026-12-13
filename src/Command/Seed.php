@@ -85,6 +85,7 @@ class Seed extends App {
         'gallery_albums' => 'gallery',
         'activity_entries' => 'activity',
         'places' => 'places',
+        'associations' => 'associations',
     ];
 
 /**
@@ -121,6 +122,7 @@ class Seed extends App {
         'acao_social_households' => 'AcaoSocial.AcaoSocialHouseholds',
         'recruitment_procedures' => 'Recruitment.RecruitmentProcedures',
         'places' => 'Places.Places',
+        'associations' => 'Associations.Associations',
         'activity_entries' => 'Activity.ActivityEntries',
     ];
 

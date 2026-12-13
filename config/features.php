@@ -28,6 +28,7 @@ return [
     'acao_social' => 'Ação social',
     'recruitment' => 'Recrutamento',
     'places' => 'Locais de interesse',
+    'associations' => 'Associações e instituições',
     'requests' => 'Contacto',
     'issues' => 'Ocorrências',
     'cemetery' => 'Cemitério',

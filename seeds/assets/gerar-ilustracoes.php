@@ -455,3 +455,56 @@ foreach ([[160, 380, 140], [1060, 400, 120]] as [$x, $y, $size]) {
     imagefilledellipse($image, $x, $y, $size, (int)($size * 1.3), colour($image, '#3f7a45'));
 }
 imagepng($image, $directory . 'moinho.png', 9);
+
+// Emblems of the sample associations (fictitious, square, on white): a ball
+// for the sports club, a lyre for the band, a tent for the scouts' group and
+// a heart for the social centre.
+$image = canvas(480, 480, '#ffffff');
+imagefilledellipse($image, 240, 240, 440, 440, colour($image, '#1f5a96'));
+imagefilledellipse($image, 240, 240, 380, 380, colour($image, '#ffffff'));
+imagefilledellipse($image, 240, 240, 250, 250, colour($image, '#1f5a96'));
+imagefilledellipse($image, 240, 240, 230, 230, colour($image, '#ffffff'));
+$pentagon = [];
+for ($corner = 0; $corner < 5; $corner++) {
+    $pentagon[] = (int)(240 + 55 * cos(deg2rad(-90 + 72 * $corner)));
+    $pentagon[] = (int)(240 + 55 * sin(deg2rad(-90 + 72 * $corner)));
+}
+imagefilledpolygon($image, $pentagon, colour($image, '#1f5a96'));
+for ($corner = 0; $corner < 5; $corner++) {
+    $angle = deg2rad(-90 + 72 * $corner);
+    imagesetthickness($image, 8);
+    imageline($image, (int)(240 + 55 * cos($angle)), (int)(240 + 55 * sin($angle)), (int)(240 + 115 * cos($angle)), (int)(240 + 115 * sin($angle)), colour($image, '#1f5a96'));
+}
+imagesetthickness($image, 1);
+imagepng($image, $directory . 'associacao-desportiva.png', 9);
+
+$image = canvas(480, 480, '#ffffff');
+imagefilledellipse($image, 240, 240, 440, 440, colour($image, '#8a2f3b'));
+imagefilledellipse($image, 240, 240, 400, 400, colour($image, '#f6e7c8'));
+imagesetthickness($image, 18);
+imagearc($image, 170, 250, 120, 300, 100, 260, colour($image, '#8a2f3b'));
+imagearc($image, 310, 250, 120, 300, 280, 80, colour($image, '#8a2f3b'));
+imagesetthickness($image, 1);
+imagefilledrectangle($image, 150, 380, 330, 400, colour($image, '#8a2f3b'));
+imagefilledrectangle($image, 150, 110, 330, 126, colour($image, '#8a2f3b'));
+foreach ([200, 240, 280] as $x) {
+    imagefilledrectangle($image, $x - 3, 126, $x + 3, 380, colour($image, '#b8860b'));
+}
+imagepng($image, $directory . 'associacao-banda.png', 9);
+
+$image = canvas(480, 480, '#ffffff');
+imagefilledellipse($image, 240, 240, 440, 440, colour($image, '#2f6b3a'));
+imagefilledellipse($image, 240, 240, 400, 400, colour($image, '#eef4e6'));
+imagefilledpolygon($image, [90, 350, 240, 120, 390, 350], colour($image, '#2f6b3a'));
+imagefilledpolygon($image, [200, 350, 240, 250, 280, 350], colour($image, '#eef4e6'));
+imagefilledrectangle($image, 70, 350, 410, 366, colour($image, '#6b4b30'));
+imagefilledellipse($image, 340, 150, 50, 50, colour($image, '#e0a526'));
+imagepng($image, $directory . 'associacao-escuteiros.png', 9);
+
+$image = canvas(480, 480, '#ffffff');
+imagefilledellipse($image, 240, 240, 440, 440, colour($image, '#c2552d'));
+imagefilledellipse($image, 240, 240, 400, 400, colour($image, '#fdf1ea'));
+imagefilledellipse($image, 190, 205, 130, 130, colour($image, '#c2552d'));
+imagefilledellipse($image, 290, 205, 130, 130, colour($image, '#c2552d'));
+imagefilledpolygon($image, [130, 235, 240, 360, 350, 235], colour($image, '#c2552d'));
+imagepng($image, $directory . 'associacao-centro-social.png', 9);

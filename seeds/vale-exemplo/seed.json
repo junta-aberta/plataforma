@@ -2624,6 +2624,77 @@
                 "published": 1
             }
         ],
+        "associations": [
+            {
+                "slug": "associacao-desportiva-do-vale",
+                "name": "Associação Desportiva do Vale (ADV)",
+                "kind": "sport",
+                "summary": "Futebol de formação para crianças dos 6 aos 14 anos, equipa sénior no campeonato distrital e caminhadas ao domingo.",
+                "description": "A Associação Desportiva do Vale foi fundada em 1978 por um grupo de moradores que queria um campo de futebol na freguesia. Hoje tem cerca de 120 atletas, dos benjamins aos veteranos, e treina no Campo da Lameira, arrelvado em 2018 com o apoio da junta.\n\nOs treinos da formação são às terças e quintas, das 18h30 às 20h00. As inscrições estão abertas todo o ano: basta aparecer num treino com um adulto.\n\nAo domingo de manhã, a secção de caminhadas sai às 8h30 do campo, num percurso diferente todas as semanas.",
+                "phone": "200 000 031",
+                "email": "geral@adv-vale.example",
+                "website": "https://adv-vale.example",
+                "address": "Campo da Lameira, Rua da Lameira",
+                "street_point": 5,
+                "position": 1,
+                "photos": [
+                    {"path": "assets/associacao-desportiva.png", "description": "Emblema da Associação Desportiva do Vale: uma bola de futebol azul dentro de um círculo."}
+                ],
+                "published": 1
+            },
+            {
+                "slug": "banda-filarmonica-do-vale",
+                "name": "Banda Filarmónica do Vale",
+                "kind": "culture",
+                "summary": "Banda de música com escola de música gratuita para crianças e jovens; toca nas festas da freguesia e da região.",
+                "phone": "200 000 032",
+                "email": "banda@vale-exemplo.example",
+                "address": "Sede da Banda, Largo da Igreja",
+                "street_point": 2,
+                "position": 2,
+                "photos": [
+                    {"path": "assets/associacao-banda.png", "description": "Emblema da Banda Filarmónica do Vale: uma lira dourada num círculo bordô."}
+                ],
+                "published": 1
+            },
+            {
+                "slug": "agrupamento-de-escuteiros-do-vale",
+                "name": "Agrupamento de Escuteiros do Vale",
+                "kind": "scouts",
+                "summary": "Atividades ao ar livre para crianças e jovens dos 6 aos 22 anos, aos sábados à tarde.",
+                "email": "escuteiros@vale-exemplo.example",
+                "address": "Salão paroquial, Rua do Outeiro",
+                "position": 3,
+                "photos": [
+                    {"path": "assets/associacao-escuteiros.png", "description": "Emblema do agrupamento: uma tenda verde com o sol por cima."}
+                ],
+                "published": 1
+            },
+            {
+                "slug": "centro-social-do-vale",
+                "name": "Centro Social e Paroquial do Vale",
+                "kind": "social",
+                "summary": "Creche, centro de dia e apoio domiciliário a idosos da freguesia, com refeições e transporte.",
+                "phone": "200 000 033",
+                "email": "centrosocial@vale-exemplo.example",
+                "address": "Rua da Escola, junto à creche",
+                "street_point": 4,
+                "position": 4,
+                "photos": [
+                    {"path": "assets/associacao-centro-social.png", "description": "Emblema do Centro Social: um coração laranja num círculo."}
+                ],
+                "published": 1
+            },
+            {
+                "slug": "associacao-de-pais-da-escola-do-vale",
+                "name": "Associação de Pais da Escola do Vale",
+                "kind": "parents",
+                "summary": "Representa os pais da escola básica e do jardim de infância; organiza o prolongamento de horário e a festa de fim de ano.",
+                "email": "pais@vale-exemplo.example",
+                "position": 5,
+                "published": 1
+            }
+        ],
         "recruitment_procedures": [
             {
                 "slug": "assistente-operacional-cantoneiro-de-limpeza",
