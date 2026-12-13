@@ -43,6 +43,7 @@
             "Associations\\": "plugins/Associations/src/",
             "Personalities\\": "plugins/Personalities/src/",
             "Newsletter\\": "plugins/Newsletter/src/",
+            "Census\\": "plugins/Census/src/",
             "Appointments\\": "plugins/Appointments/src/",
             "Outages\\": "plugins/Outages/src/",
             "Inventory\\": "plugins/Inventory/src/",

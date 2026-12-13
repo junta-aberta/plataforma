@@ -31,6 +31,7 @@ return [
     'associations' => 'Associações e instituições',
     'personalities' => 'Personalidades',
     'newsletter' => 'Newsletter e alertas',
+    'census' => 'Censos',
     'requests' => 'Contacto',
     'issues' => 'Ocorrências',
     'cemetery' => 'Cemitério',

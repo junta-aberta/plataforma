@@ -2742,6 +2742,26 @@
                 "published": 1
             }
         ],
+        "census_figures": [
+            {"year": 2021, "indicator": "population", "value": 3412},
+            {"year": 2021, "indicator": "men", "value": 1628},
+            {"year": 2021, "indicator": "women", "value": 1784},
+            {"year": 2021, "indicator": "age_0_14", "value": 402},
+            {"year": 2021, "indicator": "age_15_24", "value": 341},
+            {"year": 2021, "indicator": "age_25_64", "value": 1801},
+            {"year": 2021, "indicator": "age_65", "value": 868},
+            {"year": 2021, "indicator": "households", "value": 1386},
+            {"year": 2021, "indicator": "dwellings", "value": 1702},
+            {"year": 2011, "indicator": "population", "value": 3655},
+            {"year": 2011, "indicator": "men", "value": 1751},
+            {"year": 2011, "indicator": "women", "value": 1904},
+            {"year": 2011, "indicator": "age_0_14", "value": 498},
+            {"year": 2011, "indicator": "age_15_24", "value": 412},
+            {"year": 2011, "indicator": "age_25_64", "value": 1981},
+            {"year": 2011, "indicator": "age_65", "value": 764},
+            {"year": 2011, "indicator": "households", "value": 1372},
+            {"year": 2011, "indicator": "dwellings", "value": 1640}
+        ],
         "recruitment_procedures": [
             {
                 "slug": "assistente-operacional-cantoneiro-de-limpeza",

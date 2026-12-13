@@ -2909,6 +2909,58 @@
     margin-bottom: var(--spacing-16);
   }
 
+  /* The freguesia in numbers (/censos): the population in large, and tables
+     whose bars only repeat the written shares (the latest census in the
+     main colour, the one before in grey). */
+  .census-headline {
+    display: inline-block;
+    padding: var(--spacing-24) var(--spacing-32);
+    border-left: 6px solid var(--tenant-primary-ui);
+    background: var(--color-neutral-50);
+  }
+
+  .census-headline-label {
+    font-weight: 600;
+  }
+
+  .census-headline-number {
+    color: var(--color-neutral-900);
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .census-headline-change {
+    margin-top: var(--spacing-8);
+  }
+
+  .census-section {
+    max-width: 56rem;
+  }
+
+  .census-bar-cell {
+    min-width: 10rem;
+    white-space: nowrap;
+  }
+
+  .census-bar {
+    display: inline-block;
+    max-width: calc(100% - 4.5rem);
+    height: 0.875rem;
+    margin-right: var(--spacing-8);
+    vertical-align: middle;
+    background: var(--color-neutral-400);
+  }
+
+  .census-bar-latest {
+    background: var(--tenant-primary-ui);
+  }
+
+  .census-share {
+    font-variant-numeric: tabular-nums;
+  }
+
   .newsletter-leave {
     padding: var(--spacing-24);
     border-left: 4px solid var(--tenant-secondary-ui);

@@ -125,6 +125,7 @@ class Seed extends App {
         'places' => 'Places.Places',
         'associations' => 'Associations.Associations',
         'personalities' => 'Personalities.Personalities',
+        'census_figures' => 'Census.CensusFigures',
         'activity_entries' => 'Activity.ActivityEntries',
     ];
 
