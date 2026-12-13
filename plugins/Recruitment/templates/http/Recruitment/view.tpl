@@ -2,7 +2,7 @@
 {$status = $procedure->status()}
 <article class="content py-48">
     <p class="text-s-regular"><a href="/recrutamento">← Recrutamento</a></p>
-    <p class="mt-16"><span class="recruitment-status recruitment-status-{$status.state}">{$status.label|escape}</span></p>
+    <p class="mt-16"><span class="status-badge is-{$status.tone}">{$status.label|escape}</span></p>
     <h1 class="mt-8 text-2xl-bold md:text-3xl-bold text-neutral-900">{$procedure->title|escape}</h1>
     {if $procedure->stage_note}
     <p class="mt-16 max-w-prose text-m-regular text-neutral-900">{$procedure->stage_note|escape}</p>

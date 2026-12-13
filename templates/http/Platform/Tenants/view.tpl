@@ -9,10 +9,10 @@
             <h1 class="text-2xl-bold">{$tenant->name|escape}</h1>
             <p class="mt-8 flex flex-wrap items-center gap-16 text-m-regular">
                 {if $tenant->active}
-                <span class="status-badge status-done">Ativa</span>
+                <span class="status-badge is-success">Ativa</span>
                 <a href="{$site_url|escape}" rel="noopener" target="_blank">Abrir o site<span class="sr-only"> (abre numa janela nova)</span> ↗</a>
                 {else}
-                <span class="status-badge status-rejected">Desativada</span>
+                <span class="status-badge is-danger">Desativada</span>
                 <span class="text-neutral-800">O site e a gestão não respondem.</span>
                 {/if}
             </p>
@@ -29,7 +29,7 @@
     {include file='shared/_flash.tpl'}
 
     {if $tenant->active && !$has_admin}
-    <div class="mt-24 notice-box">
+    <div class="mt-24 callout is-warning">
         <p class="text-m-semibold">Esta freguesia ainda não tem administrador da junta.</p>
         <p class="mt-8 text-m-regular">Sem ele, ninguém da junta pode criar contas, mudar os dados da freguesia nem tratar a informação legal.</p>
         <p class="mt-16"><a href="/freguesias/{$tenant->id}/contas/nova" class="button">Convidar o administrador</a></p>
@@ -106,11 +106,11 @@
                             <td>{$account.role_label|escape}</td>
                             <td>
                                 {if !$account.active}
-                                <span class="status-badge status-rejected">Desativada</span>
+                                <span class="status-badge is-danger">Desativada</span>
                                 {elseif !$account.password}
-                                <span class="status-badge status-waiting">Convite por aceitar</span>
+                                <span class="status-badge is-warning">Convite por aceitar</span>
                                 {else}
-                                <span class="status-badge status-done">Ativa</span>
+                                <span class="status-badge is-success">Ativa</span>
                                 {/if}
                             </td>
                         </tr>

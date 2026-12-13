@@ -15,9 +15,9 @@
     <ul class="mt-32 grid gap-16 md:grid-cols-2 xl:grid-cols-4 list-none">
         {foreach $tiles as $tile}
         <li>
-            <a href="{$tile.url|escape}" class="stat-tile{if $tile.tone == 'attention'} stat-tile-attention{/if}">
-                <span class="stat-value">{$tile.value}</span>
-                <span class="stat-label">{$tile.label|escape}</span>
+            <a href="{$tile.url|escape}" class="link-card is-stacked{if $tile.tone == 'attention'} is-warning{/if}">
+                <span class="link-card-value">{$tile.value}</span>
+                <span class="link-card-title">{$tile.label|escape}</span>
             </a>
         </li>
         {/foreach}
@@ -39,11 +39,11 @@
                     </span>
                     <span class="flex flex-wrap gap-8">
                         {if !$tenant->active}
-                        <span class="status-badge status-rejected">Desativada</span>
+                        <span class="status-badge is-danger">Desativada</span>
                         {elseif !isset($counts[$tenant->id]) || $counts[$tenant->id].admins == 0}
-                        <span class="status-badge status-waiting">Sem administrador</span>
+                        <span class="status-badge is-warning">Sem administrador</span>
                         {else}
-                        <span class="status-badge status-done">Ativa</span>
+                        <span class="status-badge is-success">Ativa</span>
                         {/if}
                     </span>
                 </li>

@@ -19,7 +19,7 @@
         <dl class="mt-32 grid grid-cols-[auto_1fr] gap-x-24 gap-y-16 text-m-regular">
             {if $inbox_item}
             <dt class="font-semibold">Estado</dt>
-            <dd><span class="status-badge status-{$inbox_item->status|escape}">{$inbox_item->publicStatusLabel()|escape}</span></dd>
+            <dd><span class="status-badge is-{$inbox_item->statusTone()}">{$inbox_item->publicStatusLabel()|escape}</span></dd>
             {/if}
             {if $market}
             <dt class="font-semibold">Feira</dt>

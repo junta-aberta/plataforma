@@ -87,6 +87,20 @@ class InboxItems extends TenantScopedTable {
     ];
 
 /**
+ * Status => tone of its `.status-badge` (`is-<tone>`; see COMPONENTES.md).
+ *
+ * @var array<string, string>
+ */
+    public const TONES = [
+        self::NEW => 'info',
+        self::IN_PROGRESS => 'warning',
+        self::WAITING => 'warning',
+        self::FORWARDED => 'info',
+        self::DONE => 'success',
+        self::REJECTED => 'danger',
+    ];
+
+/**
  * Statuses still open.
  *
  * @var array<int, string>

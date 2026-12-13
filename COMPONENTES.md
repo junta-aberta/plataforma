@@ -1,0 +1,213 @@
+# Componentes das páginas públicas
+
+As caixas, os cartões, as etiquetas e as listas que as páginas públicas do tema Ágora já têm, e quando usar cada um. Antes de desenhar um bloco num módulo, procura aqui: se já existe, usa a classe que existe; se é quase igual, acrescenta uma variante à classe que existe em vez de criar uma família nova do módulo.
+
+O CSS está em `resources/css/app.css` (compilado para `public/css/app.css` com `npm run build:css`). As cores, os espaços e os cantos vêm dos tokens (`tokens/agora.css`): `--color-*`, `--spacing-*`, `--radius-*`. Breakpoints: só `xs` (360), `md` (768) e `xl` (1280).
+
+Levantamento feito a 2026-12-13, nos 120 templates públicos (sem a gestão nem a plataforma). Já juntados: as caixas (`.callout`), as etiquetas de estado (`.status-badge`), os cartões que são ligações (`.link-card`), os cartões de conteúdo e as grelhas (`.content-card`, `.card-grid`) as listas de itens (`.item-list`), os filtros (`.filter-chip`) e as linhas separadas (`.divided-list`). A secção «Repetições a juntar» da caixa de informação diz o que ainda está duplicado.
+
+## Regras para um módulo novo
+
+- Uma caixa de informação é um `.panel`. Um aviso, um erro ou uma confirmação dentro da página é uma `.callout`. Um cartão que leva a outra página é um `.link-card`.
+- Os cartões de uma lista são `.content-card` numa `.card-grid` (1 coluna, 2 a partir de `md`, 3 a partir de `xl`). Não inventes outra grelha para o mesmo efeito.
+- Um estado (aberto, cancelado, hoje) é uma etiqueta `.status-badge`, sempre com o texto escrito; a cor só reforça.
+- Os ícones são de `shared/_icon.tpl` (traço, `currentColor`, sempre decorativos). Um ícone novo acrescenta-se lá, com o nome na lista do comentário.
+- Classes novas em inglês, com o nome do papel e não do módulo quando servem a mais de um (`.callout`, não `.census-headline`).
+- Cores fixas (`#…`) só onde a cor tem significado próprio fora da marca da freguesia: os níveis de aviso do IPMA e do perigo de incêndio. O resto usa tokens.
+
+## Parciais partilhados
+
+| Parcial | Para quê |
+|---|---|
+| `shared/_icon.tpl` | Todos os ícones (`name`, `size`). |
+| `shared/_breadcrumb.tpl` | O caminho da página («Início › A Freguesia › Tempo e avisos»), a partir do menu. Parâmetro `current`. |
+| `shared/_section_head.tpl` | O título de um bloco com a ligação «Todas as …» à direita (`id`, `title`, `url`, `link`). |
+| `shared/_pagination.tpl` | A paginação das listas públicas. |
+| `shared/_flash.tpl` | A mensagem depois de gravar (`callout is-success`, `role="status"`). |
+| `shared/_opening_hours.tpl` | Um horário (a junta, um cemitério), com o estado de agora e as alterações. |
+| `shared/_gallery.tpl` | As fotografias de um conteúdo, com a lightbox. |
+| `shared/_now_bar.tpl` | A barra «agora» (só o layout a usa). |
+
+## 1. Caixa de informação: `.panel`
+
+Contorno de 2 px `neutral-200`, cantos de 8 px, fundo branco, 24 px de margem interior. Não é uma ligação (sem efeito ao passar o rato).
+
+É a caixa mais usada: mais de 30 vezes em 25 templates (documentos, ocorrências, serviços, mercados, hortas, farmácias, autocarros, indicadores, tempo, canal de denúncia, …). O espaço por dentro faz-se com utilitários: `panel flex flex-col gap-12`.
+
+```html
+<section aria-labelledby="x" class="mt-24 panel flex flex-col gap-12">
+    <h2 id="x" class="text-l-bold">Título</h2>
+    <p>…</p>
+</section>
+```
+
+**Repetições a juntar**
+- `.weather-no-warnings` e `.opening-exceptions` são caixas de 1 px com fundo claro: uma variante `.panel.is-subtle` (contorno 1 px, fundo `neutral-50`) serve às duas.
+
+## 2. Caixas de borda esquerda (aviso, erro, confirmação, informação)
+
+Uma faixa de 8 px à esquerda na cor do tom e um fundo claro do mesmo tom: **`.callout`**, uma só classe para o site, a gestão e a plataforma. O texto diz o que é; a cor só reforça.
+
+| Tom | Para quê | Exemplos |
+|---|---|---|
+| `callout is-info` | O que ter à mão, uma explicação | os documentos antes de um pedido (Services) |
+| `callout is-warning` | Falta alguma coisa, uma consequência antes de confirmar | Facebook, destaques por rever, desativar uma freguesia |
+| `callout is-danger` | Um erro, um aviso urgente | «Não encontrámos nenhum pedido…», avisos urgentes (Notices) |
+| `callout is-success` | Feito | a mensagem depois de guardar (`shared/_flash.tpl`), «A palavra-passe ficou definida» |
+| `callout is-brand` | Em destaque, na cor principal da freguesia, sem sentido de estado | sair de uma lista (Newsletter) |
+| `callout is-warning is-compact` | O aviso pequeno (4 px) por baixo de um campo da gestão | imagem pequena, notícia publicada |
+
+```html
+<p role="alert" class="mt-24 callout is-danger">Este link já não é válido. <a href="/criar-conta">Peça um novo</a>.</p>
+```
+
+As margens de fora são utilitários (`mt-24`). Um erro que aparece ao enviar leva `role="alert"`; uma confirmação, `role="status"`. O erro do formulário inteiro é a caixa do NataPHP (`.form-error-box`, ver o CLAUDE.md), com o mesmo aspeto do `is-danger`.
+
+**Fora da `.callout`, de propósito:** o `.weather-warning.is-*` (as cores são as do IPMA), e o `.census-headline` (um número grande, não uma mensagem). Um cartão de ligação que pede atenção é um `link-card is-warning` (ver 3).
+
+**Classes antigas, que já não existem:** `.notice-box`, `.notice-urgent`, `.flash`, `.form-alert`, `.form-status`, `.request-needs`, `.field-warning` e `.newsletter-leave`.
+
+## 3. Cartão que é uma ligação: `.link-card`
+
+O cartão inteiro é o `<a>`: contorno de 1 px `neutral-300`, cantos de 8 px, fundo branco; ao passar o rato, o contorno e uma sombra de 1 px na cor principal e o título sublinhado. Ocupa a altura toda da célula da grelha.
+
+| Parte | Para quê |
+|---|---|
+| `.link-card-icon` | O ícone num quadrado da cor principal clara (decorativo, `aria-hidden`) |
+| `.link-card-text` | Junta o título e a descrição ao lado do ícone |
+| `.link-card-title` | O que a ligação faz (na cor principal, negrito) |
+| `.link-card-description` | Uma frase sobre isso |
+| `.link-card-value` | Um número grande (os painéis da plataforma) |
+
+| Variante | Para quê | Onde |
+|---|---|---|
+| (nenhuma) | Ícone ao lado do texto | tarefas da página inicial, balcão digital |
+| `is-compact` | Uma linha com a seta → | «Encontre também» |
+| `is-stacked` | As partes umas por baixo das outras | «Conheça a junta», painel da plataforma |
+| `is-warning` | A barra de aviso (há alguma coisa a fazer; o texto di-lo) | painel da plataforma |
+
+```html
+<a href="/servicos/atestado" class="link-card">
+    <span class="link-card-icon" aria-hidden="true">{include file='shared/_icon.tpl' name='document' size=22}</span>
+    <span class="link-card-text">
+        <span class="link-card-title">Pedir um atestado</span>
+        <span class="link-card-description">Residência, agregado familiar, …</span>
+    </span>
+</a>
+```
+
+O tamanho num sítio próprio (as tarefas um pouco maiores a partir de `md`, «Conheça a junta» com o título sempre sublinhado) vem do contentor (`.task-grid .link-card`, `.home-links.is-large .link-card`), nunca de uma classe nova de cartão. As antigas `.task-card`, `.home-link` e `.stat-tile` já não existem.
+
+## 4. Cartões de conteúdo numa grelha: `.content-card` e `.card-grid`
+
+**A grelha** (`<ul class="mt-32 card-grid">`): 1 coluna, 2 a partir de `md`, 3 a partir de `xl`, 32 px entre linhas e 24 px entre colunas, sem marcas de lista. Com retratos, `card-grid is-portrait` (2, 3 e 4 colunas). A margem de cima é um utilitário. Hoje: locais, associações, galeria, personalidades, contactos úteis, «Dar e receber» e órgãos.
+
+**O cartão** (`<li class="content-card">`), um por registo:
+
+| Parte | Para quê |
+|---|---|
+| `.content-card-media` | A capa (4:3, cortada, cantos de 4 px); `is-portrait` para 3:4. Decorativa ao lado do título |
+| `.content-card-title` | O nome, com a ligação para a página (1.25rem, negrito) |
+| `.content-card-meta` | Uma linha de pormenores (o dia, o número de fotografias, os anos) |
+| `.content-card-text` | O resumo |
+
+```html
+<ul class="mt-32 card-grid">
+    <li class="content-card" id="local-moinho">
+        {Images->img of=$place sizes='(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw' class='content-card-media' decorative=true}
+        <p class="kicker">Património</p>
+        <h2 class="content-card-title"><a href="/locais/moinho">Moinho do Rio</a></h2>
+        <p class="content-card-text">…</p>
+    </li>
+</ul>
+```
+
+`content-card is-framed` põe o cartão numa caixa branca com contorno: a capa encosta ao contorno e o resto vai num `.content-card-body` (a margem interior). Hoje: «Dar e receber», serviços, feiras e associações (onde o logótipo inteiro num quadro, os contactos e a sede são partes do módulo, `.association-card-*`). Uma âncora para o cartão (`#personalidade-x`) marca-o com um contorno na cor principal.
+
+```html
+<ul class="mt-32 card-grid is-wide">
+    <li class="content-card is-framed">
+        <div class="content-card-body">
+            <h2 class="content-card-title"><a href="/feiras/feira-mensal">Feira mensal</a></h2>
+            <p class="content-card-text">…</p>
+            <p><span class="status-badge is-success">Candidaturas abertas</span></p>
+        </div>
+    </li>
+</ul>
+```
+
+`card-grid is-wide` fica em duas colunas também a partir de `xl`, para cartões com mais texto (serviços, feiras). As ruas em lista continuam com utilitários. As antigas `.places-grid`, `.associations-grid`, `.gallery-albums`, `.personalities-grid`, `.place-card`, `.personality-card` e `.gallery-album` já não existem.
+
+## 5. Listas de itens: `.item-list`
+
+Uma lista vertical, um item por registo, com 24 px entre itens e sem marcas de lista. A margem de cima é um utilitário.
+
+| Variante | Para quê | Onde |
+|---|---|---|
+| (nenhuma) | Cada item já é uma caixa (`.panel`) | documentos, cortes, «Os meus objetos» |
+| `is-divided` | Uma linha de 2 px `neutral-200` por baixo de cada item (não por baixo de um `.panel` nem de uma `.callout`, que têm a sua caixa) | agenda, reuniões, recrutamento, avisos (os urgentes são `callout is-danger`) |
+| `is-loose` | 32 px entre itens, para os itens com fotografia | notícias, atividade da junta |
+
+```html
+<ul class="mt-32 item-list is-divided">
+    {foreach $events as $event}
+    <li>{include file="file:`$smarty.current_dir`/_item.tpl" event=$event heading='h2'}</li>
+    {/foreach}
+</ul>
+```
+
+O conteúdo de cada item continua no `_item.tpl` do módulo; a lista só dá a moldura. Um item com a data em destaque é um `.event-item` com o `.date-badge` (o dia e o mês num quadrado da cor principal), como na agenda e nas reuniões. A antiga lista com utilitários (`flex flex-col gap-24 list-none` e `border-b-2 border-neutral-200 pb-24` em cada item) já não se usa nas páginas públicas.
+
+## 6. Etiquetas
+
+| Classe | Para quê | Onde |
+|---|---|---|
+| `.status-badge` | O estado de um registo (texto curto). Sem tom, neutra; com tom, `is-info`, `is-warning`, `is-success` ou `is-danger`. O tom vem do código, nunca do template: `InboxItem::statusTone()` (`InboxItems::TONES`), o `tone` de `Meeting::status()` e de `RecruitmentProcedure::status()` | pedidos, ocorrências, hortas, feiras, reuniões, recrutamento, gestão, plataforma |
+| `.state-pill` (com `.state-pill-dot`) | O estado de um sítio agora, numa frase com um ponto: «**De serviço agora** · até domingo às 9h00» (`is-duty`), «**Aberta** · fecha às 19h30» (`is-open`), «**Fechada** · abre amanhã às 9h00» (sem tom). As palavras são as do estado da junta (`OpeningHours::now()`, `OpeningHours::momentWords()`); o ponto tem as cores do da barra «agora» e do rodapé | farmácias |
+| `.filter-chip` numa `.filter-list` | Um filtro da lista (é uma ligação; `aria-current="page"` no escolhido), dentro de um `<nav aria-label="Categorias de …">` | notícias, atividade, associações, indicadores, reuniões, personalidades, locais, contactos úteis, «Dar e receber» |
+| `.tag-list li` | Palavras associadas, fundo `primary-subtle` | só a plataforma (`Platform/Tenants/view.tpl`) |
+| `.ipma-badge.is-yellow/orange/red` | O nível de um aviso do IPMA, com as cores do IPMA (as mesmas da barra «agora») | Weather |
+| `.opening-today`, `.calendar-today` | «Hoje» ao lado de um dia | horários, agenda |
+| `.date-badge` | A data em destaque de um item (ver 5) | Events, Meetings |
+
+```html
+<span class="status-badge is-{$inbox_item->statusTone()}">{$inbox_item->publicStatusLabel()|escape}</span>
+<span class="status-badge is-{$status.tone}">{$status.label|escape}</span>
+```
+
+Um módulo com estados novos diz o tom de cada um no código (como o `tone` do `status()` das reuniões); não cria uma classe de etiqueta. As antigas `.meeting-status`, `.recruitment-status` e `.status-new`, `.status-done`, … já não existem.
+
+```html
+<nav aria-label="Categorias das notícias" class="mt-24">
+    <ul class="filter-list">
+        <li><a href="/noticias" class="filter-chip"{if !$current_category} aria-current="page"{/if}>Todas</a></li>
+        …
+    </ul>
+</nav>
+```
+
+As antigas `.news-categories` e `.news-category-chip`, as ligações a negrito dos contactos úteis e as do «Dar e receber» (`class="tag"`, uma classe que nem existia no CSS) passaram todas a `.filter-chip`.
+
+## 7. Linhas separadas, sem moldura: `.divided-list`
+
+Para listas curtas dentro de um bloco: cada linha com um traço de 1 px `neutral-200` por cima, sem caixa e sem espaço entre linhas além da margem interior (16 px). É uma grelha de uma coluna, que um bloco pode partir em mais (os documentos da página inicial, sozinhos, em duas).
+
+| Variante | Margem de cada linha | Onde |
+|---|---|---|
+| (nenhuma) | 16 px | as notícias ao lado do «Destaque» |
+| `is-compact` | 12 px | a atividade e os documentos da página inicial, a faixa dos avisos |
+| `is-loose` | 24 px | os destaques (`/destaques`) |
+
+Num fundo com cor, o bloco escolhe a cor do traço com `--divided-list-color` (a faixa dos avisos, `#e9c4c4`). O que está dentro de cada linha (a fotografia ao lado do texto, o ícone) continua a ser do módulo: `.home-news-item`, `.home-row`, `.notice-strip-item`, `.highlight-list-item`.
+
+```html
+<ul class="divided-list is-compact home-rows">
+    <li class="home-row">…</li>
+</ul>
+```
+
+Ficam fora, de propósito: o resumo do horário na gestão (`.hours-summary`, traço por baixo e não por cima) e o `.forecast-day` no telemóvel (é um cartão no computador).
+
+## 8. Página «Tempo e avisos» (referência)
+
+Foi a primeira página refeita com estas regras: o `.panel` para «Agora», «Hoje» e o perigo de incêndio, o `.section-head` com `.section-head-link` em «Próximos dias», a `.ipma-badge` partilhada com a barra «agora» e o `shared/_breadcrumb.tpl`. As classes próprias (`.weather-*`, `.forecast-day`, `.fire-scale`) são só as que não existem noutro lado: o cartão de aviso nas cores do IPMA, os cinco dias e a escala de cinco níveis.

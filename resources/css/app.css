@@ -397,8 +397,9 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Status of a request of the inbox (App\Core\Inbox): the text says it, the
-     colour only helps (dark text on a light tint, AA). */
+  /* Status of something (a request of the inbox, a meeting, a procedure, an
+     account): the text says it, the colour only helps (dark text on a light
+     tint, AA). */
   .status-badge {
     display: inline-block;
     padding: 0 var(--spacing-8);
@@ -410,60 +411,63 @@
     white-space: nowrap;
   }
 
-  .status-new,
-  .status-forwarded {
+  /* Tones of the badge (COMPONENTES.md): the code says which one a state
+     uses (InboxItem::statusTone(), Meeting::status(), ...); without one,
+     neutral grey. */
+  .status-badge.is-info {
     border-color: var(--color-informative-300);
     background-color: var(--color-informative-50);
   }
 
-  .status-in_progress,
-  .status-waiting {
+  .status-badge.is-warning {
     border-color: var(--color-warning-300);
     background-color: var(--color-warning-50);
   }
 
-  .status-done {
+  .status-badge.is-success {
     border-color: var(--color-success-300);
     background-color: var(--color-success-50);
   }
 
-  .status-rejected {
+  .status-badge.is-danger {
     border-color: var(--color-danger-300);
     background-color: var(--color-danger-50);
   }
 
-  /* Meetings and sessions (plugins/Meetings) and procedimentos concursais
-     (plugins/Recruitment): where one stands («Hoje»,
-     «Data marcada», «Já decorreu», «Cancelada»), like the status of a
-     request; the text says it, the colour only helps. */
-  .meeting-status,
-  .recruitment-status {
-    display: inline-block;
-    padding: 0 var(--spacing-8);
-    border-radius: var(--radius-8);
+  /* State of a place now, with a dot (COMPONENTES.md): «De serviço agora ·
+     até domingo às 9h00», «Aberta · fecha às 19h30», «Fechada · abre amanhã
+     às 9h00». The text says it; the dot has the colours of the junta's
+     state in the bar «agora» (.now-bar-dot). */
+  .state-pill {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+    padding: 2px 12px;
     border: 1px solid var(--color-neutral-300);
+    border-radius: 1rem;
     background-color: var(--color-neutral-50);
     color: var(--color-neutral-900);
-    font-weight: 600;
-    white-space: nowrap;
   }
 
-  .meeting-status-today,
-  .recruitment-status-open {
+  .state-pill-dot {
+    flex: none;
+    margin-top: 0.45em;
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background-color: var(--color-neutral-700);
+  }
+
+  .state-pill.is-duty,
+  .state-pill.is-open {
     border-color: var(--color-success-300);
     background-color: var(--color-success-50);
   }
 
-  .meeting-status-scheduled,
-  .recruitment-status-upcoming {
-    border-color: var(--color-informative-300);
-    background-color: var(--color-informative-50);
-  }
-
-  .meeting-status-cancelled,
-  .recruitment-status-cancelled {
-    border-color: var(--color-danger-300);
-    background-color: var(--color-danger-50);
+  .state-pill.is-duty .state-pill-dot,
+  .state-pill.is-open .state-pill-dot {
+    background-color: var(--color-success-700);
   }
 
   /* When, where and whether the public can attend: label above the value. */
@@ -597,12 +601,6 @@
     display: none;
   }
 
-  .request-needs {
-    padding: var(--spacing-16) var(--spacing-24);
-    border-left: 4px solid var(--color-informative-500);
-    background-color: var(--color-informative-50);
-  }
-
   .request-review-head {
     display: flex;
     flex-wrap: wrap;
@@ -640,46 +638,6 @@
   /* ----- Platform administration (/plataforma): same components as the
      management of a freguesia (panels, tables, badges), plus the tiles of the
      dashboard, the data lists and the colour swatches. */
-
-  /* Tile of the dashboard: a number and what it counts; the whole tile is the
-     link. "Attention" (something to do) adds a warning bar; the text says it. */
-  .stat-tile {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
-    height: 100%;
-    padding: var(--spacing-24);
-    border: 2px solid var(--color-neutral-200);
-    border-radius: var(--radius-8);
-    background-color: var(--color-white);
-    color: var(--color-neutral-900);
-    text-decoration: none;
-  }
-
-  .stat-tile:hover {
-    border-color: var(--color-primary-ui);
-    color: var(--color-neutral-900);
-  }
-
-  .stat-tile:hover .stat-label {
-    text-decoration: underline;
-  }
-
-  .stat-tile-attention {
-    border-left: 8px solid var(--color-warning-500);
-    background-color: var(--color-warning-50);
-  }
-
-  .stat-value {
-    font-size: 2.5rem;
-    line-height: 1;
-    font-weight: 700;
-    color: var(--color-primary-text);
-  }
-
-  .stat-label {
-    font-weight: 600;
-  }
 
   /* Heading of a panel with its action on the right. */
   .panel-head {
@@ -743,11 +701,300 @@
     font-weight: 600;
   }
 
-  /* Warning box (something missing, a consequence before confirming). */
-  .notice-box {
+  /* A message box with a bar on the left (COMPONENTES.md), one for the
+     whole site and the management: is-info (what to have at hand),
+     is-warning (something missing, a consequence before confirming),
+     is-danger (an error, an urgent notice), is-success (done), is-brand (in
+     the freguesia's colour, with no meaning of state). is-compact is the
+     small one under a field. The text says what it is: the colour only
+     helps. */
+  .callout {
     padding: var(--spacing-16) var(--spacing-24);
+    border-left: 8px solid var(--color-neutral-500);
+    background-color: var(--color-neutral-50);
+    color: var(--color-neutral-900);
+  }
+
+  .callout.is-info {
+    border-left-color: var(--color-informative-500);
+    background-color: var(--color-informative-50);
+  }
+
+  .callout.is-warning {
+    border-left-color: var(--color-warning-500);
+    background-color: var(--color-warning-50);
+  }
+
+  .callout.is-danger {
+    border-left-color: var(--color-danger-700);
+    background-color: var(--color-danger-50);
+  }
+
+  .callout.is-success {
+    border-left-color: var(--color-success-700);
+    background-color: var(--color-success-50);
+  }
+
+  .callout.is-brand {
+    border-left-color: var(--tenant-primary-ui);
+    background-color: var(--color-neutral-50);
+  }
+
+  .callout.is-compact {
+    padding: var(--spacing-8) var(--spacing-16);
+    border-left-width: 4px;
+  }
+
+  .callout.is-compact.is-warning {
+    border-left-color: var(--color-warning-700);
+  }
+
+  /* A card that is a link (COMPONENTES.md): the whole card is the <a>, the
+     border and the title take the main colour on hover. Parts: -icon,
+     -text, -title, -description (and -value, a large number). is-compact
+     is one line with an arrow; is-stacked puts the parts one under the
+     other; is-warning adds the warning bar (the text says what to do). */
+  .link-card {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 14px;
+    height: 100%;
+    min-height: 72px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-neutral-300);
+    border-radius: var(--radius-8);
+    background-color: var(--color-white);
+    color: var(--color-neutral-900);
+    text-decoration: none;
+  }
+
+  .link-card:hover {
+    border-color: var(--color-primary-ui);
+    box-shadow: 0 0 0 1px var(--color-primary-ui);
+    color: var(--color-neutral-900);
+  }
+
+  .link-card-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-8);
+    background-color: color-mix(in oklab, var(--color-primary) 12%, white);
+    color: var(--color-primary-text);
+  }
+
+  .link-card-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .link-card-title {
+    color: var(--color-primary-text);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .link-card:hover .link-card-title {
+    color: var(--color-primary-text-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .link-card-description {
+    color: var(--color-neutral-800);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .link-card-value {
+    color: var(--color-primary-text);
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .link-card.is-compact {
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 56px;
+    padding: 0 var(--spacing-16);
+    font-weight: 600;
+  }
+
+  .link-card.is-compact:hover {
+    text-decoration: underline;
+  }
+
+  .link-card.is-stacked {
+    flex-direction: column;
+    gap: var(--spacing-8);
+    padding: var(--spacing-24);
+  }
+
+  .link-card.is-warning {
     border-left: 8px solid var(--color-warning-500);
     background-color: var(--color-warning-50);
+  }
+
+  /* A grid of cards (COMPONENTES.md): one column, two from md, three from
+     xl; is-wide (cards with more text) stays at two; is-portrait (upright
+     photos) has two, three and four. The margin above is a utility
+     (mt-32). */
+  .card-grid {
+    display: grid;
+    gap: var(--spacing-32) var(--spacing-24);
+    list-style: none;
+  }
+
+  .card-grid.is-portrait {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 768px) {
+    .card-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card-grid.is-portrait {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .card-grid:not(.is-wide) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card-grid.is-portrait {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* The card of a record in a grid (COMPONENTES.md): the photo on top
+     (-media, 4:3; is-portrait 3:4), the title with the link, a line of
+     details (-meta) and the text. is-framed puts it in a white box with a
+     border (the parts inside are the module's). An anchor to it
+     (#personalidade-x) marks it. */
+  .content-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    scroll-margin-top: var(--spacing-24);
+  }
+
+  .content-card-media {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-bottom: var(--spacing-8);
+  }
+
+  .content-card-media.is-portrait {
+    aspect-ratio: 3 / 4;
+  }
+
+  .content-card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .content-card-meta {
+    color: var(--color-neutral-800);
+    font-size: 0.9375rem;
+  }
+
+  .content-card-text {
+    color: var(--color-neutral-800);
+  }
+
+  .content-card:target .content-card-title {
+    outline: 3px solid var(--tenant-primary-ui);
+    outline-offset: 2px;
+  }
+
+  .content-card.is-framed {
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-neutral-300);
+    border-radius: var(--radius-8);
+    background-color: var(--color-white);
+  }
+
+  .content-card.is-framed:target {
+    outline: 3px solid var(--tenant-primary-ui);
+    outline-offset: 2px;
+  }
+
+  .content-card.is-framed:target .content-card-title {
+    outline: none;
+  }
+
+  /* Rows with a thin line above each, no box (COMPONENTES.md): the news
+     and the rows of the home page, the notice strip, the highlights. A grid
+     (one column, unless a block asks for more). is-compact has less space
+     in each row, is-loose more. A block on a tint sets
+     --divided-list-color. */
+  .divided-list {
+    display: grid;
+    list-style: none;
+  }
+
+  .divided-list > li {
+    padding-block: var(--spacing-16);
+    border-top: 1px solid var(--divided-list-color, var(--color-neutral-200));
+  }
+
+  .divided-list.is-compact > li {
+    padding-block: 12px;
+  }
+
+  .divided-list.is-loose > li {
+    padding-block: var(--spacing-24);
+  }
+
+  /* A list of records one under the other (COMPONENTES.md): news, events,
+     meetings, notices, documents. is-divided puts a line under each item
+     (not under a panel or a callout, which have their own box); is-loose
+     has more space between them (items with a photo). The margin above is
+     a utility (mt-32). */
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-24);
+    list-style: none;
+  }
+
+  .item-list.is-loose {
+    gap: var(--spacing-32);
+  }
+
+  .item-list.is-divided > li:not(.panel, .callout) {
+    padding-bottom: var(--spacing-24);
+    border-bottom: 2px solid var(--color-neutral-200);
+  }
+
+  /* Inside a framed card: the photo touches the border, the rest is in the
+     body. */
+  .content-card.is-framed .content-card-media {
+    margin-bottom: 0;
+    border-radius: 0;
+  }
+
+  .content-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    padding: var(--spacing-16) var(--spacing-24) var(--spacing-24);
   }
 
   /* ----- Platform identity (Junta Aberta): the management, the platform
@@ -3300,12 +3547,6 @@
     color: var(--color-neutral-700);
   }
 
-  .newsletter-leave {
-    padding: var(--spacing-24);
-    border-left: 4px solid var(--tenant-secondary-ui);
-    background: var(--color-neutral-50);
-  }
-
   /* ----- Public site (templates/http/layout.tpl, Home/index.tpl) ----------
      Body text of the public pages is 18px (the management keeps the base
      16px). Tenant colours: primary (menu band, tasks, buttons), secondary
@@ -3620,6 +3861,189 @@
   .breadcrumb li + li::before {
     content: "›";
     margin-right: 6px;
+  }
+
+  /* ----- Farmácia de serviço (/farmacias, plugins/Pharmacies). */
+  .pharmacy-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-32);
+    padding-top: var(--spacing-24);
+    padding-bottom: var(--spacing-56);
+  }
+
+  .pharmacy-page > h1 {
+    margin-top: calc(var(--spacing-16) * -1);
+  }
+
+  .pharmacy-outside {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .pharmacy-outside .icon {
+    flex: none;
+    color: var(--color-neutral-700);
+  }
+
+  /* The pharmacy on duty now: text and the map side by side from md. */
+  .pharmacy-duty {
+    display: grid;
+    overflow: hidden;
+    border: 2px solid var(--color-primary-ui);
+    border-radius: 12px;
+    background-color: var(--color-white);
+  }
+
+  .pharmacy-duty-text {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: var(--spacing-24);
+  }
+
+  .pharmacy-duty-name {
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .pharmacy-duty-address {
+    font-size: 1.125rem;
+  }
+
+  .pharmacy-duty-where {
+    color: var(--color-neutral-800);
+    font-size: 1rem;
+  }
+
+  .pharmacy-duty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .pharmacy-duty-actions .button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .pharmacy-duty-map {
+    position: relative;
+    min-height: 260px;
+    margin: 0;
+    background-color: var(--color-neutral-100);
+  }
+
+  .pharmacy-duty-map .street-map,
+  .pharmacy-duty-map .street-map-frame,
+  .pharmacy-duty-map .street-map-canvas {
+    height: 100%;
+    min-height: 260px;
+  }
+
+  .pharmacy-duty-map-link {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--color-neutral-300);
+    border-radius: 6px;
+    background-color: var(--color-white);
+    font-weight: 600;
+  }
+
+  @media (min-width: 768px) {
+    .pharmacy-duty.has-map {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+
+    .pharmacy-duty-text {
+      padding: 28px 32px;
+    }
+
+    .pharmacy-duty-name {
+      font-size: 2rem;
+    }
+
+    .pharmacy-duty-actions .button {
+      flex: 0 0 auto;
+    }
+
+    .pharmacy-duty-map {
+      border-left: 1px solid var(--color-neutral-200);
+    }
+  }
+
+  .pharmacy-advice {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 52rem;
+  }
+
+  .pharmacy-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  .pharmacy-weeks .is-current {
+    background-color: var(--color-primary-subtle);
+  }
+
+  .pharmacy-weeks-note {
+    color: var(--color-warning-900);
+    font-weight: 600;
+  }
+
+  /* On the phone, each shift is a block (the same table). */
+  @media (max-width: 767.98px) {
+    .pharmacy-weeks thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .pharmacy-weeks,
+    .pharmacy-weeks tbody,
+    .pharmacy-weeks tr,
+    .pharmacy-weeks th,
+    .pharmacy-weeks td {
+      display: block;
+    }
+
+    .pharmacy-weeks tr {
+      padding: 12px var(--spacing-16);
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+
+    .pharmacy-weeks th,
+    .pharmacy-weeks td {
+      padding: 2px 0;
+      border: 0;
+    }
+  }
+
+  .pharmacy-hours {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 20px;
+    padding-top: var(--spacing-8);
+    border-top: 1px solid var(--color-neutral-200);
+  }
+
+  .pharmacy-hours dt {
+    color: var(--color-neutral-800);
   }
 
   /* ----- Tempo e avisos (/tempo, plugins/Weather). */
@@ -4782,16 +5206,15 @@
     font-weight: 600;
   }
 
+  /* A .divided-list is-compact, with the line in the strip's tint. */
   .notice-strip-list {
-    list-style: none;
+    --divided-list-color: #e9c4c4;
   }
 
   .notice-strip-item {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding-block: 12px;
-    border-top: 1px solid #e9c4c4;
   }
 
   .notice-strip-kind {
@@ -4952,63 +5375,6 @@
 
   .task-grid > li {
     display: flex;
-  }
-
-  .task-card {
-    display: flex;
-    flex: 1;
-    align-items: flex-start;
-    gap: 14px;
-    min-height: 72px;
-    padding: 14px 16px;
-    border: 1px solid var(--color-neutral-300);
-    border-radius: var(--radius-8);
-    background-color: var(--color-white);
-    color: var(--color-neutral-900);
-    text-decoration: none;
-  }
-
-  .task-card:hover {
-    border-color: var(--color-primary-ui);
-    box-shadow: 0 0 0 1px var(--color-primary-ui);
-    color: var(--color-neutral-900);
-  }
-
-  .task-card-icon {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-8);
-    background-color: color-mix(in oklab, var(--color-primary) 12%, white);
-    color: var(--color-primary-text);
-  }
-
-  .task-card-text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .task-card-title {
-    color: var(--color-primary-text);
-    font-size: 1.0625rem;
-    font-weight: 700;
-    line-height: 1.3;
-  }
-
-  .task-card:hover .task-card-title {
-    color: var(--color-primary-text-hover);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .task-card-description {
-    color: var(--color-neutral-800);
-    font-size: 0.9375rem;
-    line-height: 1.4;
   }
 
   /* The parts shared by the blocks of the home page: the head (title and the
@@ -5250,17 +5616,10 @@
     font-weight: 600;
   }
 
-  .home-news-list {
-    display: flex;
-    flex-direction: column;
-    list-style: none;
-  }
-
+  /* The news beside the «Destaque»: a .divided-list. */
   .home-news-item {
     display: flex;
     gap: var(--spacing-16);
-    padding-block: var(--spacing-16);
-    border-top: 1px solid var(--color-neutral-200);
   }
 
   .home-news-image {
@@ -5289,16 +5648,10 @@
     gap: 36px;
   }
 
-  .home-rows {
-    display: grid;
-    list-style: none;
-  }
-
+  /* .home-rows is a .divided-list is-compact. */
   .home-row {
     display: flex;
     gap: 12px;
-    padding-block: 12px;
-    border-top: 1px solid var(--color-neutral-200);
   }
 
   .home-row-check {
@@ -5362,23 +5715,8 @@
     list-style: none;
   }
 
-  .home-link {
+  .home-links-list > li {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    min-height: 56px;
-    padding: 0 var(--spacing-16);
-    border: 1px solid var(--color-neutral-300);
-    border-radius: var(--radius-8);
-    background-color: var(--color-white);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .home-link:hover {
-    border-color: var(--color-primary-ui);
-    text-decoration: underline;
   }
 
   .home-links.is-large .home-links-list {
@@ -5386,46 +5724,30 @@
     gap: 14px;
   }
 
-  .home-links.is-large .home-link {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
+  /* «Conheça a junta»: the link cards larger, the title always underlined
+     (the page has little else to find). */
+  .home-links.is-large .link-card {
     gap: 6px;
-    height: 100%;
     padding: 18px 20px;
-    color: var(--color-neutral-900);
-    font-weight: 400;
   }
 
-  .home-link-label {
-    color: var(--color-primary-text);
+  .home-links.is-large .link-card-title {
     font-size: 1.1875rem;
-    font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
 
-  .home-link-description {
-    color: var(--color-neutral-800);
+  .home-links.is-large .link-card-description {
     font-size: 1rem;
     line-height: 1.45;
   }
 
-  /* The highlights (/destaques): each with its photo, when it has one. */
-  .highlight-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-24);
-    margin-top: var(--spacing-32);
-    list-style: none;
-  }
-
+  /* The highlights (/destaques), a .divided-list is-loose: each with its
+     photo, when it has one. */
   .highlight-list-item {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-16);
-    padding-top: var(--spacing-24);
-    border-top: 1px solid var(--color-neutral-200);
   }
 
   .highlight-list-image {
@@ -5499,12 +5821,12 @@
       gap: 14px;
     }
 
-    .task-card {
+    .task-grid .link-card {
       min-height: 88px;
       padding: var(--spacing-16) 18px;
     }
 
-    .task-card-title {
+    .task-grid .link-card-title {
       font-size: 1.125rem;
     }
 
@@ -5650,13 +5972,6 @@
     }
   }
 
-  /* An image of the management without a description nor the mark
-     "decorative" (the text says it; the colour only helps). */
-  .missing-description {
-    border-color: var(--color-warning-300);
-    background-color: var(--color-warning-50);
-  }
-
   /* President's message (Orgaos): the text with a rule in the freguesia's
      colour, signed with the photo and the name. */
   .president-message-body {
@@ -5702,12 +6017,6 @@
   }
 
   /* When a notice happens, in evidence (list and page of the notices). */
-  .notice-urgent {
-    padding: var(--spacing-16) var(--spacing-24);
-    border-left: 8px solid var(--color-danger-700);
-    background-color: var(--color-danger-50);
-  }
-
   .notice-when {
     display: inline-flex;
     align-items: flex-start;
@@ -5923,15 +6232,16 @@
     color: #1d2528;
   }
 
-  /* Categories of the news, as filters of the list. */
-  .news-categories {
+  /* The filters of a list (COMPONENTES.md): the categories, the kinds, the
+     years; each a link, the chosen one with aria-current="page". */
+  .filter-list {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-8);
     list-style: none;
   }
 
-  .news-category-chip {
+  .filter-chip {
     display: inline-flex;
     align-items: center;
     min-height: 40px;
@@ -5942,11 +6252,11 @@
     text-decoration: none;
   }
 
-  .news-category-chip:hover {
+  .filter-chip:hover {
     background-color: var(--color-neutral-100);
   }
 
-  .news-category-chip[aria-current="page"] {
+  .filter-chip[aria-current="page"] {
     border-color: var(--color-primary);
     background-color: var(--color-primary);
     color: var(--color-primary-contrast);
@@ -6310,14 +6620,6 @@
 
   /* Image of a content form (management): the current image with its point
      of interest, the warning of a small image, the 3 x 3 choice. */
-  .field-warning {
-    margin-top: var(--spacing-8);
-    padding: var(--spacing-8) var(--spacing-16);
-    border-left: 4px solid var(--color-warning-700);
-    background-color: var(--color-warning-50);
-    color: var(--color-neutral-900);
-  }
-
   .focus-preview {
     position: relative;
     display: inline-block;
@@ -6412,13 +6714,6 @@
   /* The options of a group are plain text: the legend is the bold label. */
   .field-choices:has(input[type="radio"]) .field-checkbox {
     font-weight: 400;
-  }
-
-  .flash {
-    padding: var(--spacing-16) var(--spacing-24);
-    border-left: 8px solid var(--color-success-700);
-    background-color: var(--color-success-50);
-    font-weight: 600;
   }
 
   /* Form fields (Ágora states: neutral border, magenta focus). */
@@ -6563,23 +6858,6 @@
      and hidden until there is a message. */
   .nata-field-error:not(.nata-field-error--visible) {
     display: none;
-  }
-
-  /* Form-level message (e.g. the single login failure message). */
-  .form-alert {
-    border-left: 8px solid var(--color-danger-700);
-    background-color: var(--color-danger-50);
-    padding: var(--spacing-16);
-    color: var(--color-neutral-900);
-    font-weight: 500;
-  }
-
-  /* Status message (e.g. the password was set). */
-  .form-status {
-    border-left: 8px solid var(--color-success-700);
-    background-color: var(--color-success-50);
-    padding: var(--spacing-16);
-    font-weight: 500;
   }
 
   .button:disabled {
@@ -6826,48 +7104,8 @@
   /* Photo gallery (Gallery): the albums in a grid of cards, the latest album's
      photos on the home page as square thumbnails, and the cover in the list
      of the management. An album's photos are the gallery of the contents
-     (.photo-gallery). */
-  .gallery-albums {
-    display: grid;
-    gap: var(--spacing-24);
-    margin-top: var(--spacing-32);
-    list-style: none;
-  }
-
-  @media (min-width: 768px) {
-    .gallery-albums {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .gallery-albums {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .gallery-album {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
-  }
-
-  .gallery-album-cover {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: 4px;
-  }
-
-  .gallery-album-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-  }
-
-  .gallery-album-meta {
-    color: var(--color-neutral-800);
-    font-size: 0.9375rem;
-  }
+     (.photo-gallery). The list of the albums is a .card-grid of
+     .content-card. */
 
   /* Places of interest (plugins/Places): the map with all of them, the
      cards (the cover, the category, the name and the summary), and on the
@@ -6877,86 +7115,10 @@
     height: 26rem;
   }
 
-  .places-grid {
-    display: grid;
-    gap: var(--spacing-32) var(--spacing-24);
-    margin-top: var(--spacing-32);
-    list-style: none;
-  }
-
-  @media (min-width: 768px) {
-    .places-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .places-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .place-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
-  }
-
-  .place-card-cover {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: 4px;
-    margin-bottom: var(--spacing-8);
-  }
-
-  .place-card-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.3;
-  }
-
-  .place-card-text {
-    color: var(--color-neutral-800);
-  }
-
   /* Associations and institutions (plugins/Associations): a card each, the
      logo whole on a neutral area (never cut, nothing over it), then the
-     kind, the name, what it does, the contacts and the seat. */
-  .associations-grid {
-    display: grid;
-    gap: var(--spacing-24);
-    margin-top: var(--spacing-32);
-    list-style: none;
-  }
-
-  @media (min-width: 768px) {
-    .associations-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .associations-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .association-card {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid var(--color-neutral-300);
-    border-radius: 8px;
-    background-color: var(--color-white);
-    scroll-margin-top: var(--spacing-24);
-  }
-
-  .association-card:target {
-    outline: 3px solid var(--tenant-primary-ui);
-    outline-offset: 2px;
-  }
-
+     kind, the name, what it does, the contacts and the seat. The card is a
+     .content-card.is-framed in a .card-grid; these are its own parts. */
   .association-card-logo {
     display: flex;
     align-items: center;
@@ -6977,24 +7139,6 @@
     height: 12rem;
     border: 1px solid var(--color-neutral-200);
     border-radius: 8px;
-  }
-
-  .association-card-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: var(--spacing-8);
-    padding: var(--spacing-16) var(--spacing-24) var(--spacing-24);
-  }
-
-  .association-card-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.3;
-  }
-
-  .association-card-text {
-    color: var(--color-neutral-800);
   }
 
   .association-card-contacts {
@@ -7032,64 +7176,8 @@
     margin-top: var(--spacing-8);
   }
 
-  /* Personalities (plugins/Personalities): the cards (the photo upright,
-     the area, the name, the years, who they were) and, on the page, the
-     photo with its origin. */
-  .personalities-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--spacing-32) var(--spacing-24);
-    margin-top: var(--spacing-32);
-    list-style: none;
-  }
-
-  @media (min-width: 768px) {
-    .personalities-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .personalities-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .personality-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
-    scroll-margin-top: var(--spacing-24);
-  }
-
-  .personality-card:target .personality-card-title {
-    outline: 3px solid var(--tenant-primary-ui);
-    outline-offset: 2px;
-  }
-
-  .personality-card-photo {
-    width: 100%;
-    aspect-ratio: 3 / 4;
-    object-fit: cover;
-    border-radius: 4px;
-    margin-bottom: var(--spacing-8);
-  }
-
-  .personality-card-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.3;
-  }
-
-  .personality-card-years {
-    color: var(--color-neutral-700);
-    font-weight: 600;
-  }
-
-  .personality-card-text {
-    color: var(--color-neutral-800);
-  }
-
+  /* Personalities (plugins/Personalities): the cards are .content-card in a
+     .card-grid.is-portrait; on the page, the photo with its origin. */
   .personality-photo {
     max-width: 360px;
   }
@@ -7305,9 +7393,19 @@
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-neutral-300) 18%, transparent);
 }
 
-.site-footer .opening-status.is-open::before {
-  background-color: var(--color-success-300);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-success-300) 22%, transparent);
+/* The junta's state: the same dot as in the bar «agora» (.now-bar-dot),
+   with a white ring that keeps it visible on the dark footer. */
+.site-footer .opening-status[class*="is-state-"]::before {
+  background-color: var(--color-neutral-700);
+  box-shadow: 0 0 0 2px var(--color-white);
+}
+
+.site-footer .opening-status.is-state-open::before {
+  background-color: var(--color-success-700);
+}
+
+.site-footer .opening-status.is-state-closed_today::before {
+  background-color: var(--color-danger-700);
 }
 
 .site-footer .opening-status-detail {
@@ -7893,7 +7991,7 @@ html:not(.js) .form-file-uploader.upload-field {
 
 /* The core's box of the form's own error ($form->error(), theme key
    formError: .form-error-box) at the top of every form, with the look of
-   .form-alert. Empty, the core keeps it in the page, collapsed (a live region
+   .callout.is-danger. Empty, the core keeps it in the page, collapsed (a live region
    that appears together with its text may not be announced). */
 .nata-form-error.form-error-box > [data-nata-form-error-message] {
   color: var(--color-neutral-900);

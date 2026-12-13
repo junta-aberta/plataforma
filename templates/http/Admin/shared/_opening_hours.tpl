@@ -23,7 +23,7 @@
     <form method="post" action="{$hours_page.url|escape}" class="mt-32 hours-form" id="hours-form" novalidate>
         <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">
         {if $hours_week_failed}
-        <p class="form-alert mb-24" role="alert">O horário não foi guardado: veja os dias assinalados.</p>
+        <p class="callout is-danger mb-24" role="alert">O horário não foi guardado: veja os dias assinalados.</p>
         {/if}
 
         {* Phone: several days at once. Inputs without a name: nothing here is

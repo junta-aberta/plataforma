@@ -56,11 +56,11 @@
                     <td>{$count.accounts}{if $count.admins == 0}<br><span class="text-s-regular">sem administrador</span>{/if}</td>
                     <td>
                         {if !$tenant->active}
-                        <span class="status-badge status-rejected">Desativada</span>
+                        <span class="status-badge is-danger">Desativada</span>
                         {elseif $count.admins == 0}
-                        <span class="status-badge status-waiting">Sem administrador</span>
+                        <span class="status-badge is-warning">Sem administrador</span>
                         {else}
-                        <span class="status-badge status-done">Ativa</span>
+                        <span class="status-badge is-success">Ativa</span>
                         {/if}
                     </td>
                 </tr>

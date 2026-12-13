@@ -31,7 +31,7 @@
                 <p class="mt-16 text-s-regular text-neutral-800">Confirme que estes dados são os do documento que recebeu.</p>
             </div>
             {else}
-            <p class="form-alert">Não encontrámos nenhum documento desta junta com este código. Confirme o código ou contacte a junta.</p>
+            <p class="callout is-danger">Não encontrámos nenhum documento desta junta com este código. Confirme o código ou contacte a junta.</p>
             {/if}
         </div>
         {/if}

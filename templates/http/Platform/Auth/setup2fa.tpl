@@ -3,7 +3,7 @@
     <div class="max-w-[560px]">
         <h1 class="text-2xl-bold">Configurar a verificação em dois passos</h1>
         {if $recovery_codes}
-        <p role="status" class="form-status mt-24">A verificação em dois passos ficou ativa.</p>
+        <p role="status" class="callout is-success mt-24">A verificação em dois passos ficou ativa.</p>
         <h2 class="mt-32 text-l-bold">Códigos de recuperação</h2>
         <p class="mt-8 text-m-regular text-neutral-800">Guarde-os num sítio seguro. Cada um serve uma vez, se perder o acesso à aplicação. Não voltam a ser mostrados.</p>
         <ul class="mt-16 grid grid-cols-2 gap-8 font-mono text-m-regular">

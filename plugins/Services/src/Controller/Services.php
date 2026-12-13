@@ -293,7 +293,7 @@ class Services extends App {
         $statuses = [];
         foreach ($requests as $request) {
             $item = Inbox::forSource(ServiceRequests::INBOX_TYPE, (int)$request->id);
-            $statuses[(int)$request->id] = $item === null ? null : ['status' => (string)$item->status, 'label' => $item->publicStatusLabel()];
+            $statuses[(int)$request->id] = $item === null ? null : ['tone' => $item->statusTone(), 'label' => $item->publicStatusLabel()];
         }
         $this->set([
             'requests' => $requests,

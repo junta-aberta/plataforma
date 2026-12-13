@@ -17,16 +17,16 @@
         </div>
 
         {if $limited}
-        <p role="alert" class="mt-32 form-alert">Fez muitas consultas seguidas a partir desta ligação. Tente de novo daqui a uma hora ou contacte a junta.</p>
+        <p role="alert" class="mt-32 callout is-danger">Fez muitas consultas seguidas a partir desta ligação. Tente de novo daqui a uma hora ou contacte a junta.</p>
         {elseif $not_found}
-        <p role="alert" class="mt-32 form-alert">Não encontrámos nenhum pedido com este código e este email. Confirme os dois: o código tem 10 letras e números e o email tem de ser o do pedido.</p>
+        <p role="alert" class="mt-32 callout is-danger">Não encontrámos nenhum pedido com este código e este email. Confirme os dois: o código tem 10 letras e números e o email tem de ser o do pedido.</p>
         {elseif $inbox_item}
         <section class="mt-32 panel" aria-labelledby="request-title">
             <h2 id="request-title" class="text-l-bold">{$inbox_item->reference|escape}</h2>
             <p class="mt-8 text-m-regular text-neutral-800">{$inbox_item->title|escape}</p>
             <dl class="mt-16 grid grid-cols-[auto_1fr] gap-x-24 gap-y-8 text-m-regular">
                 <dt class="font-semibold">Estado</dt>
-                <dd><span class="status-badge status-{$inbox_item->status|escape}">{$inbox_item->publicStatusLabel()|escape}</span>{if $inbox_item->status == 'forwarded' && $inbox_item->external_reference}<br>{$inbox_item->external_reference|escape}{/if}</dd>
+                <dd><span class="status-badge is-{$inbox_item->statusTone()}">{$inbox_item->publicStatusLabel()|escape}</span>{if $inbox_item->status == 'forwarded' && $inbox_item->external_reference}<br>{$inbox_item->external_reference|escape}{/if}</dd>
                 <dt class="font-semibold">Recebido a</dt>
                 <dd>{Content->date value=$inbox_item->created format='datetime'}</dd>
                 <dt class="font-semibold">Código</dt>

@@ -31,7 +31,7 @@
        too (the same file), never copied. *}
     <p class="mt-32 max-w-prose text-m-regular text-neutral-800">As atas estão também em <a href="{$minutes_url|escape}">Reuniões e sessões</a>, cada uma com a sua reunião ou sessão, a ordem do dia e os outros documentos.</p>
     {if $meeting_minutes}
-    <ul class="mt-24 flex flex-col gap-24 list-none">
+    <ul class="mt-24 item-list">
         {foreach $meeting_minutes as $minutes}
         <li class="panel">
             <article>
@@ -50,7 +50,7 @@
     {/if}
 
     {if $documents}
-    <ul class="mt-32 flex flex-col gap-24 list-none">
+    <ul class="mt-32 item-list">
         {foreach $documents as $document}
         {$file = $files[$document->file_id]|default:null}
         <li class="panel">

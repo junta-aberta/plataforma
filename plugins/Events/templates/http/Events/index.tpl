@@ -10,7 +10,7 @@
     {if $view_mode === 'month'}
     {include file="file:`$smarty.current_dir`/_month.tpl"}
     {elseif $events}
-    <ul class="mt-32 flex flex-col gap-24 list-none">
+    <ul class="mt-32 item-list is-divided">
         {foreach $events as $event}
         <li>{include file="file:`$smarty.current_dir`/_item.tpl" event=$event heading='h2'}</li>
         {/foreach}

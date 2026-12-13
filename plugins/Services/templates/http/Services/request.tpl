@@ -21,7 +21,7 @@
         <dl class="mt-32 grid grid-cols-[auto_1fr] gap-x-24 gap-y-16 text-m-regular">
             {if $inbox_item}
             <dt class="font-semibold">Estado</dt>
-            <dd><span class="status-badge status-{$inbox_item->status|escape}">{$inbox_item->publicStatusLabel()|escape}</span>{if $inbox_item->status == 'forwarded' && $inbox_item->external_reference}<br>{$inbox_item->external_reference|escape}{/if}</dd>
+            <dd><span class="status-badge is-{$inbox_item->statusTone()}">{$inbox_item->publicStatusLabel()|escape}</span>{if $inbox_item->status == 'forwarded' && $inbox_item->external_reference}<br>{$inbox_item->external_reference|escape}{/if}</dd>
             <dt class="font-semibold">Código para acompanhar</dt>
             <dd><strong>{$follow_code|escape}</strong><br><span class="text-s-regular text-neutral-800">Com este código e o seu email, pode ver o estado do pedido em <a href="{$lookup_path|escape}">Consultar um pedido</a>.</span></dd>
             {/if}

@@ -28,7 +28,7 @@
         {if $page}
         <p class="mt-8"><strong>{$page->page_name|escape}</strong></p>
         {if $page->invalid_at}
-        <div class="notice-box mt-16" role="alert">
+        <div class="callout is-warning mt-16" role="alert">
             <p><strong>A ligação deixou de funcionar</strong> a {Content->date value=$page->invalid_at format='datetime'}. As notícias não estão a ser publicadas no Facebook. Acontece quando a palavra-passe do Facebook muda, quando a pessoa que ligou a página deixa de a administrar ou quando a autorização é retirada.</p>
             {if $page->last_error}<p class="mt-8">Resposta do Facebook: {$page->last_error|escape}</p>{/if}
             <p class="mt-8">Para voltar a publicar, ligue a página de novo.</p>

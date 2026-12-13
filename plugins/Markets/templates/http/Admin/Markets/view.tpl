@@ -88,7 +88,7 @@
                         <td><a href="/gestao/feiras/candidaturas/{$application->id}">{$application->number}</a></td>
                         <td>{$application->name|escape}{if $application->business_name}<br><span class="text-s-regular">{$application->business_name|escape}</span>{/if}</td>
                         <td>{$application->productLabel()|escape}</td>
-                        <td>{if $inbox_items[$application->id]}<span class="status-badge status-{$inbox_items[$application->id]->status|escape}">{$inbox_items[$application->id]->statusLabel()|escape}</span>{/if}</td>
+                        <td>{if $inbox_items[$application->id]}<span class="status-badge is-{$inbox_items[$application->id]->statusTone()}">{$inbox_items[$application->id]->statusLabel()|escape}</span>{/if}</td>
                     </tr>
                     {/foreach}
                 </tbody>
