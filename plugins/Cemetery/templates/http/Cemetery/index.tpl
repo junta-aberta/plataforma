@@ -16,7 +16,7 @@
             <button type="submit" class="button">Procurar</button>
         </form>
         {if $limited}
-        <p role="status" class="mt-24 form-alert">Fez muitas pesquisas seguidas. Tente de novo dentro de uma hora, ou contacte a junta.</p>
+        <p role="status" class="mt-24 callout is-danger">Fez muitas pesquisas seguidas. Tente de novo dentro de uma hora, ou contacte a junta.</p>
         {elseif $results !== null}
         <div role="status" class="mt-24">
             {if $results}

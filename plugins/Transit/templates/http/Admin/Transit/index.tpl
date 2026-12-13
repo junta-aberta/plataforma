@@ -30,7 +30,7 @@
             <p class="mt-8 text-m-regular">{$stop_counts[$key]} paragens na rede {$network.label|escape}.{if $network.state.valid_until} Horários em vigor até {Content->date value=$network.state.valid_until}.{/if} Atualizados a {Content->date value=$network.state.imported_at format='datetime'}.</p>
             {/if}
             {if $network.state.error}
-            <div class="field-warning mt-8">
+            <div class="callout is-warning is-compact mt-8">
                 <p>A última atualização falhou{if $network.state.error_at} ({Content->date value=$network.state.error_at format='datetime'}){/if}: {$network.state.error|escape}</p>
                 <p class="mt-8">{if $network.state.imported_at}O site continua a mostrar os horários da atualização anterior.{else}O site não mostra os horários desta rede até a atualização funcionar.{/if}</p>
             </div>

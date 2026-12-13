@@ -6,7 +6,7 @@
 <ol class="list-none">
     {foreach $activity as $entry}
     <li class="border-b-2 border-neutral-200 py-16 last:border-b-0">
-        <p class="text-m-semibold">{$entry.label|escape}{if $entry.success === false} <span class="status-badge status-rejected">Falhou</span>{/if}</p>
+        <p class="text-m-semibold">{$entry.label|escape}{if $entry.success === false} <span class="status-badge is-danger">Falhou</span>{/if}</p>
         <p class="mt-8 text-s-regular text-neutral-800">
             <time datetime="{Content->isoDate value=$entry.created}">{Content->date value=$entry.created format='datetime'}</time>
             {if $show_tenant} · {if $entry.tenant_id}<a href="/freguesias/{$entry.tenant_id}">{$entry.tenant|escape}</a>{else}{$entry.tenant|escape}{/if}{/if}

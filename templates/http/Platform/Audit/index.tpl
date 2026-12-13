@@ -51,7 +51,7 @@
                     <td>{if $entry.tenant_id}<a href="/freguesias/{$entry.tenant_id}">{$entry.tenant|escape}</a>{else}{$entry.tenant|escape}{/if}</td>
                     <td>
                         {$entry.label|escape}
-                        {if $entry.success === false}<br><span class="status-badge status-rejected">Falhou</span>{/if}
+                        {if $entry.success === false}<br><span class="status-badge is-danger">Falhou</span>{/if}
                     </td>
                     <td>{$entry.actor|escape}</td>
                     <td>

@@ -45,7 +45,7 @@
                         <div class="admin-box-body flex flex-col gap-16">
                             <p class="admin-publish-state"><span>Estado</span><strong>{$entity->statusLabel()|escape}</strong></p>
                             {if $locked}
-                            <p class="field-warning">Esta notícia está publicada: só o executivo ou o administrador da junta a pode alterar.</p>
+                            <p class="callout is-warning is-compact mt-8">Esta notícia está publicada: só o executivo ou o administrador da junta a pode alterar.</p>
                             {/if}
                             <div class="publish-when" data-publish-when>
                                 {Form->field name='when'}
@@ -60,7 +60,7 @@
                             {if $entity->facebook_post_id}
                             <p class="text-s-regular">Publicada no Facebook a {Content->date value=$entity->facebook_posted_at format='datetime'}. <a href="https://www.facebook.com/{$entity->facebook_post_id|escape:'url'}" target="_blank" rel="noopener">Ver no Facebook<span class="sr-only"> (abre noutro separador)</span></a></p>
                             {elseif $entity->facebook_error && $entity->facebook_share}
-                            <div class="field-warning">
+                            <div class="callout is-warning is-compact mt-8">
                                 <p>Não foi publicada no Facebook: {$entity->facebook_error|escape}</p>
                                 {if $facebook_page && $entity->isOut() && $entity->status === 'published'}
                                 <p class="mt-8"><button type="submit" form="{$action_form_id|escape}" formaction="{$content_url}/{$entity->id}/facebook" class="admin-link-button">Tentar de novo</button></p>
@@ -118,8 +118,8 @@
                             {Form->field name='image_focus'}
                             <p id="news-image-focus-help" class="field-description" data-focus-help{if !$current_image} hidden{/if}>Escolha o ponto de interesse: é a parte que nunca fica cortada nas listas e no telemóvel. Agora: <strong class="text-neutral-900" data-focus-current>{$focus_label|escape}</strong>.</p>
                             {if !$current_image}<p class="field-description" data-focus-empty>A capa é a fotografia marcada como capa em «Fotografias» (sem nenhuma marcada, a primeira).</p>{/if}
-                            {if $image_warning}<p class="field-warning">{$image_warning|escape}</p>{/if}
-                            <p id="content-image-size" class="field-warning" data-image-size-warning aria-live="polite" hidden></p>
+                            {if $image_warning}<p class="callout is-warning is-compact mt-8">{$image_warning|escape}</p>{/if}
+                            <p id="content-image-size" class="callout is-warning is-compact mt-8" data-image-size-warning aria-live="polite" hidden></p>
                             <p class="field-description">Para {$image_large_use|escape}, pelo menos {$image_large_min.width} × {$image_large_min.height} píxeis, na horizontal.</p>
                         </div>
                     </section>

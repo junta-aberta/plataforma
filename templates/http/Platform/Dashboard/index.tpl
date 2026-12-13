@@ -39,11 +39,11 @@
                     </span>
                     <span class="flex flex-wrap gap-8">
                         {if !$tenant->active}
-                        <span class="status-badge status-rejected">Desativada</span>
+                        <span class="status-badge is-danger">Desativada</span>
                         {elseif !isset($counts[$tenant->id]) || $counts[$tenant->id].admins == 0}
-                        <span class="status-badge status-waiting">Sem administrador</span>
+                        <span class="status-badge is-warning">Sem administrador</span>
                         {else}
-                        <span class="status-badge status-done">Ativa</span>
+                        <span class="status-badge is-success">Ativa</span>
                         {/if}
                     </span>
                 </li>

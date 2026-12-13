@@ -5,7 +5,7 @@
     <p class="text-s-regular"><a href="/freguesias/{$tenant->id}">← {$tenant->name|escape}</a></p>
     {if $tenant->active}
     <h1 class="mt-16 text-2xl-bold">Desativar a {$tenant->name|escape}?</h1>
-    <div class="mt-24 max-w-prose notice-box">
+    <div class="mt-24 max-w-prose callout is-warning">
         <ul class="flex flex-col gap-8 list-disc pl-24 text-m-regular">
             <li>O site em {$tenant->domain|escape} deixa de responder, para toda a gente.</li>
             <li>Ninguém da junta consegue entrar na gestão, e as sessões abertas terminam.</li>

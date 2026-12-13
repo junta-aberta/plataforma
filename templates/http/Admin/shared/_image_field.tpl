@@ -12,11 +12,11 @@
         <span class="focus-marker" aria-hidden="true"></span>
     </div>
     {/if}
-    {if $image_warning}<p class="field-warning">{$image_warning|escape}</p>{/if}
+    {if $image_warning}<p class="callout is-warning is-compact mt-8">{$image_warning|escape}</p>{/if}
     <div class="flex flex-col gap-8">
         {Form->field name='image'}
         <p class="field-description">Para {$image_large_use|escape}, pelo menos {$image_large_min.width} × {$image_large_min.height} píxeis, na horizontal; mais pequena, aparece só em tamanho pequeno.</p>
-        <p class="field-warning" data-image-size-warning aria-live="polite" hidden></p>
+        <p class="callout is-warning is-compact mt-8" data-image-size-warning aria-live="polite" hidden></p>
     </div>
     {Form->field name='image_alt'}
     {Form->field name='image_decorative'}

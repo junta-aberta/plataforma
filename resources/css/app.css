@@ -397,8 +397,9 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Status of a request of the inbox (App\Core\Inbox): the text says it, the
-     colour only helps (dark text on a light tint, AA). */
+  /* Status of something (a request of the inbox, a meeting, a procedure, an
+     account): the text says it, the colour only helps (dark text on a light
+     tint, AA). */
   .status-badge {
     display: inline-block;
     padding: 0 var(--spacing-8);
@@ -410,58 +411,25 @@
     white-space: nowrap;
   }
 
-  .status-new,
-  .status-forwarded {
+  /* Tones of the badge (COMPONENTES.md): the code says which one a state
+     uses (InboxItem::statusTone(), Meeting::status(), ...); without one,
+     neutral grey. */
+  .status-badge.is-info {
     border-color: var(--color-informative-300);
     background-color: var(--color-informative-50);
   }
 
-  .status-in_progress,
-  .status-waiting {
+  .status-badge.is-warning {
     border-color: var(--color-warning-300);
     background-color: var(--color-warning-50);
   }
 
-  .status-done {
+  .status-badge.is-success {
     border-color: var(--color-success-300);
     background-color: var(--color-success-50);
   }
 
-  .status-rejected {
-    border-color: var(--color-danger-300);
-    background-color: var(--color-danger-50);
-  }
-
-  /* Meetings and sessions (plugins/Meetings) and procedimentos concursais
-     (plugins/Recruitment): where one stands («Hoje»,
-     «Data marcada», «Já decorreu», «Cancelada»), like the status of a
-     request; the text says it, the colour only helps. */
-  .meeting-status,
-  .recruitment-status {
-    display: inline-block;
-    padding: 0 var(--spacing-8);
-    border-radius: var(--radius-8);
-    border: 1px solid var(--color-neutral-300);
-    background-color: var(--color-neutral-50);
-    color: var(--color-neutral-900);
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .meeting-status-today,
-  .recruitment-status-open {
-    border-color: var(--color-success-300);
-    background-color: var(--color-success-50);
-  }
-
-  .meeting-status-scheduled,
-  .recruitment-status-upcoming {
-    border-color: var(--color-informative-300);
-    background-color: var(--color-informative-50);
-  }
-
-  .meeting-status-cancelled,
-  .recruitment-status-cancelled {
+  .status-badge.is-danger {
     border-color: var(--color-danger-300);
     background-color: var(--color-danger-50);
   }
@@ -595,12 +563,6 @@
      stays, with its description saying when to answer). */
   .request-question-hidden {
     display: none;
-  }
-
-  .request-needs {
-    padding: var(--spacing-16) var(--spacing-24);
-    border-left: 4px solid var(--color-informative-500);
-    background-color: var(--color-informative-50);
   }
 
   .request-review-head {
@@ -743,11 +705,52 @@
     font-weight: 600;
   }
 
-  /* Warning box (something missing, a consequence before confirming). */
-  .notice-box {
+  /* A message box with a bar on the left (COMPONENTES.md), one for the
+     whole site and the management: is-info (what to have at hand),
+     is-warning (something missing, a consequence before confirming),
+     is-danger (an error, an urgent notice), is-success (done), is-brand (in
+     the freguesia's colour, with no meaning of state). is-compact is the
+     small one under a field. The text says what it is: the colour only
+     helps. */
+  .callout {
     padding: var(--spacing-16) var(--spacing-24);
-    border-left: 8px solid var(--color-warning-500);
+    border-left: 8px solid var(--color-neutral-500);
+    background-color: var(--color-neutral-50);
+    color: var(--color-neutral-900);
+  }
+
+  .callout.is-info {
+    border-left-color: var(--color-informative-500);
+    background-color: var(--color-informative-50);
+  }
+
+  .callout.is-warning {
+    border-left-color: var(--color-warning-500);
     background-color: var(--color-warning-50);
+  }
+
+  .callout.is-danger {
+    border-left-color: var(--color-danger-700);
+    background-color: var(--color-danger-50);
+  }
+
+  .callout.is-success {
+    border-left-color: var(--color-success-700);
+    background-color: var(--color-success-50);
+  }
+
+  .callout.is-brand {
+    border-left-color: var(--tenant-primary-ui);
+    background-color: var(--color-neutral-50);
+  }
+
+  .callout.is-compact {
+    padding: var(--spacing-8) var(--spacing-16);
+    border-left-width: 4px;
+  }
+
+  .callout.is-compact.is-warning {
+    border-left-color: var(--color-warning-700);
   }
 
   /* ----- Platform identity (Junta Aberta): the management, the platform
@@ -2959,12 +2962,6 @@
 
   .census-share {
     font-variant-numeric: tabular-nums;
-  }
-
-  .newsletter-leave {
-    padding: var(--spacing-24);
-    border-left: 4px solid var(--tenant-secondary-ui);
-    background: var(--color-neutral-50);
   }
 
   /* ----- Public site (templates/http/layout.tpl, Home/index.tpl) ----------
@@ -5311,13 +5308,6 @@
     }
   }
 
-  /* An image of the management without a description nor the mark
-     "decorative" (the text says it; the colour only helps). */
-  .missing-description {
-    border-color: var(--color-warning-300);
-    background-color: var(--color-warning-50);
-  }
-
   /* President's message (Orgaos): the text with a rule in the freguesia's
      colour, signed with the photo and the name. */
   .president-message-body {
@@ -5363,12 +5353,6 @@
   }
 
   /* When a notice happens, in evidence (list and page of the notices). */
-  .notice-urgent {
-    padding: var(--spacing-16) var(--spacing-24);
-    border-left: 8px solid var(--color-danger-700);
-    background-color: var(--color-danger-50);
-  }
-
   .notice-when {
     display: inline-flex;
     align-items: flex-start;
@@ -5971,14 +5955,6 @@
 
   /* Image of a content form (management): the current image with its point
      of interest, the warning of a small image, the 3 x 3 choice. */
-  .field-warning {
-    margin-top: var(--spacing-8);
-    padding: var(--spacing-8) var(--spacing-16);
-    border-left: 4px solid var(--color-warning-700);
-    background-color: var(--color-warning-50);
-    color: var(--color-neutral-900);
-  }
-
   .focus-preview {
     position: relative;
     display: inline-block;
@@ -6073,13 +6049,6 @@
   /* The options of a group are plain text: the legend is the bold label. */
   .field-choices:has(input[type="radio"]) .field-checkbox {
     font-weight: 400;
-  }
-
-  .flash {
-    padding: var(--spacing-16) var(--spacing-24);
-    border-left: 8px solid var(--color-success-700);
-    background-color: var(--color-success-50);
-    font-weight: 600;
   }
 
   /* Form fields (Ágora states: neutral border, magenta focus). */
@@ -6224,23 +6193,6 @@
      and hidden until there is a message. */
   .nata-field-error:not(.nata-field-error--visible) {
     display: none;
-  }
-
-  /* Form-level message (e.g. the single login failure message). */
-  .form-alert {
-    border-left: 8px solid var(--color-danger-700);
-    background-color: var(--color-danger-50);
-    padding: var(--spacing-16);
-    color: var(--color-neutral-900);
-    font-weight: 500;
-  }
-
-  /* Status message (e.g. the password was set). */
-  .form-status {
-    border-left: 8px solid var(--color-success-700);
-    background-color: var(--color-success-50);
-    padding: var(--spacing-16);
-    font-weight: 500;
   }
 
   .button:disabled {
@@ -7554,7 +7506,7 @@ html:not(.js) .form-file-uploader.upload-field {
 
 /* The core's box of the form's own error ($form->error(), theme key
    formError: .form-error-box) at the top of every form, with the look of
-   .form-alert. Empty, the core keeps it in the page, collapsed (a live region
+   .callout.is-danger. Empty, the core keeps it in the page, collapsed (a live region
    that appears together with its text may not be announced). */
 .nata-form-error.form-error-box > [data-nata-form-error-message] {
   color: var(--color-neutral-900);

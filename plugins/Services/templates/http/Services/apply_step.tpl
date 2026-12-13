@@ -15,7 +15,7 @@
     <div class="mt-32 max-w-prose">
         {if $step == 'dados'}
             {if $needs}
-            <div class="request-needs">
+            <div class="callout is-info">
                 <h2 class="text-m-bold">Antes de começar, tenha à mão</h2>
                 <ul class="mt-8 list-disc pl-24 text-m-regular">
                     {foreach $needs as $need}<li>{$need|escape}</li>{/foreach}

@@ -10,8 +10,8 @@
     <div class="flex flex-col gap-8">
         {Form->field name='photos'}
         <p class="field-description">Para {$image_large_use|escape}, a capa precisa de pelo menos {$image_large_min.width} × {$image_large_min.height} píxeis, na horizontal; mais pequena, aparece só em tamanho pequeno.</p>
-        {if $image_warning}<p class="field-warning">{$image_warning|escape}</p>{/if}
-        <p class="field-warning" data-image-size-warning aria-live="polite" hidden></p>
+        {if $image_warning}<p class="callout is-warning is-compact mt-8">{$image_warning|escape}</p>{/if}
+        <p class="callout is-warning is-compact mt-8" data-image-size-warning aria-live="polite" hidden></p>
     </div>
     {if $current_image}
     <div class="flex flex-col gap-8">

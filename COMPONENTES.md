@@ -23,7 +23,7 @@ Levantamento feito a 2026-12-13, nos 120 templates públicos (sem a gestão nem 
 | `shared/_breadcrumb.tpl` | O caminho da página («Início › A Freguesia › Tempo e avisos»), a partir do menu. Parâmetro `current`. |
 | `shared/_section_head.tpl` | O título de um bloco com a ligação «Todas as …» à direita (`id`, `title`, `url`, `link`). |
 | `shared/_pagination.tpl` | A paginação das listas públicas. |
-| `shared/_flash.tpl` | A mensagem depois de gravar (`.flash`, `role="status"`). |
+| `shared/_flash.tpl` | A mensagem depois de gravar (`callout is-success`, `role="status"`). |
 | `shared/_opening_hours.tpl` | Um horário (a junta, um cemitério), com o estado de agora e as alterações. |
 | `shared/_gallery.tpl` | As fotografias de um conteúdo, com a lightbox. |
 | `shared/_now_bar.tpl` | A barra «agora» (só o layout a usa). |
@@ -47,25 +47,26 @@ Contorno de 2 px `neutral-200`, cantos de 8 px, fundo branco, 24 px de margem in
 
 ## 2. Caixas de borda esquerda (aviso, erro, confirmação, informação)
 
-Uma faixa grossa à esquerda na cor do tom e um fundo claro do mesmo tom. Hoje há onze classes para a mesma ideia, com larguras diferentes (4, 6 e 8 px):
+Uma faixa de 8 px à esquerda na cor do tom e um fundo claro do mesmo tom: **`.callout`**, uma só classe para o site, a gestão e a plataforma. O texto diz o que é; a cor só reforça.
 
-| Classe | Tom | Borda | Onde |
-|---|---|---|---|
-| `.notice-box` | aviso (`warning-500`) | 8 px | gestão, destaques, plataforma |
-| `.notice-urgent` | perigo (`danger-700`) | 8 px | Notices (avisos urgentes) |
-| `.flash` | sucesso (`success-700`) | 8 px | `shared/_flash.tpl` |
-| `.form-alert` / `.form-status` | perigo / sucesso | 8 px | formulários, consulta de pedidos, cemitério, verificação de documentos, entrar |
-| `.nata-form-error…form-error-box` | perigo | 8 px | erros do NataPHP |
-| `.request-needs` | informação (`informative-500`) | 4 px | Services (passos do pedido) |
-| `.field-warning` | aviso (`warning-700`) | 4 px | campos da gestão |
-| `.census-headline` | cor principal | 6 px | Census |
-| `.newsletter-leave` | cor secundária | 4 px | Newsletter |
-| `.weather-warning.is-*` | nível do IPMA | 8 px | Weather (cartão de aviso) |
-| `.stat-tile-attention` | aviso | 8 px | plataforma |
+| Tom | Para quê | Exemplos |
+|---|---|---|
+| `callout is-info` | O que ter à mão, uma explicação | os documentos antes de um pedido (Services) |
+| `callout is-warning` | Falta alguma coisa, uma consequência antes de confirmar | Facebook, destaques por rever, desativar uma freguesia |
+| `callout is-danger` | Um erro, um aviso urgente | «Não encontrámos nenhum pedido…», avisos urgentes (Notices) |
+| `callout is-success` | Feito | a mensagem depois de guardar (`shared/_flash.tpl`), «A palavra-passe ficou definida» |
+| `callout is-brand` | Em destaque, na cor principal da freguesia, sem sentido de estado | sair de uma lista (Newsletter) |
+| `callout is-warning is-compact` | O aviso pequeno (4 px) por baixo de um campo da gestão | imagem pequena, notícia publicada |
 
-**Usar hoje:** `.notice-box` (aviso), `.form-alert` (erro; os avisos urgentes usam `.notice-urgent`, que é a mesma caixa), `.form-status` (sucesso) e `.request-needs` (informação). Não crie outra.
+```html
+<p role="alert" class="mt-24 callout is-danger">Este link já não é válido. <a href="/criar-conta">Peça um novo</a>.</p>
+```
 
-**Repetições a juntar:** uma só classe `.callout` com `is-info`, `is-warning`, `is-danger`, `is-success` e `is-brand` (a cor principal da freguesia), sempre com 8 px e `--spacing-16 --spacing-24` de margem interior. As classes da tabela passam a ser `.callout is-…`; o `.weather-warning` fica como está, porque as cores são as do IPMA.
+As margens de fora são utilitários (`mt-24`). Um erro que aparece ao enviar leva `role="alert"`; uma confirmação, `role="status"`. O erro do formulário inteiro é a caixa do NataPHP (`.form-error-box`, ver o CLAUDE.md), com o mesmo aspeto do `is-danger`.
+
+**Fora da `.callout`, de propósito:** o `.weather-warning.is-*` (as cores são as do IPMA), o `.census-headline` (um número grande, não uma mensagem) e o `.stat-tile-attention` (um cartão de ligação da plataforma, ver 3).
+
+**Classes antigas, que já não existem:** `.notice-box`, `.notice-urgent`, `.flash`, `.form-alert`, `.form-status`, `.request-needs`, `.field-warning` e `.newsletter-leave`.
 
 ## 3. Cartão que é uma ligação
 
@@ -117,16 +118,21 @@ Notícias, agenda, reuniões, avisos, recrutamento, documentos e cortes: uma lis
 
 | Classe | Para quê | Onde |
 |---|---|---|
-| `.status-badge` | O estado de um registo (texto curto, contorno e fundo neutros) | pedidos, ocorrências, hortas, mercados, gestão |
-| `.meeting-status-*`, `.recruitment-status-*` | O mesmo, com cor por estado (hoje/aberto: sucesso; agendado/em breve: informação; cancelado: perigo) | Meetings, Recruitment |
+| `.status-badge` | O estado de um registo (texto curto). Sem tom, neutra; com tom, `is-info`, `is-warning`, `is-success` ou `is-danger`. O tom vem do código, nunca do template: `InboxItem::statusTone()` (`InboxItems::TONES`), o `tone` de `Meeting::status()` e de `RecruitmentProcedure::status()` | pedidos, ocorrências, hortas, feiras, reuniões, recrutamento, gestão, plataforma |
 | `.news-category-chip` | Um filtro da lista (é uma ligação; `aria-current="page"` no ativo). Apesar do nome, é o filtro de todos os módulos | News, Activity, Associations, Indicators, Meetings, Personalities, Places |
 | `.tag-list li` | Palavras associadas, fundo `primary-subtle` | só a plataforma (`Platform/Tenants/view.tpl`) |
 | `.ipma-badge.is-yellow/orange/red` | O nível de um aviso do IPMA, com as cores do IPMA (as mesmas da barra «agora») | Weather |
 | `.opening-today`, `.calendar-today` | «Hoje» ao lado de um dia | horários, agenda |
 | `.date-badge` | A data em destaque de um item (ver 5) | Events, Meetings |
 
+```html
+<span class="status-badge is-{$inbox_item->statusTone()}">{$inbox_item->publicStatusLabel()|escape}</span>
+<span class="status-badge is-{$status.tone}">{$status.label|escape}</span>
+```
+
+Um módulo com estados novos diz o tom de cada um no código (como o `tone` do `status()` das reuniões); não cria uma classe de etiqueta. As antigas `.meeting-status`, `.recruitment-status` e `.status-new`, `.status-done`, … já não existem.
+
 **Repetições a juntar:**
-- `.meeting-status` e `.recruitment-status` são cópias exatas do `.status-badge` (o mesmo bloco de regras, mais as cores). Passam a `.status-badge` com `is-success`, `is-info` e `is-danger`, e os dois módulos dizem só qual é o tom de cada estado.
 - `.news-category-chip` passa a `.filter-chip` (o nome do papel), já que serve sete módulos.
 
 ## 7. Linhas separadas, sem moldura

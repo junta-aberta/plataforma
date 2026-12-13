@@ -8,7 +8,7 @@
     {if $entity->facebook_post_id}
     <p class="mt-16 text-s-regular">Publicado no Facebook a {Content->date value=$entity->facebook_posted_at format='datetime'}. <a href="https://www.facebook.com/{$entity->facebook_post_id|escape:'url'}" target="_blank" rel="noopener">Ver no Facebook<span class="sr-only"> (abre noutro separador)</span></a></p>
     {elseif $entity->facebook_error && $entity->facebook_share}
-    <div class="field-warning mt-16">
+    <div class="callout is-warning is-compact mt-16">
         <p>Não foi publicado no Facebook: {$entity->facebook_error|escape}</p>
         {if $facebook_page && $is_on_site}
         <form method="post" action="{$content_url}/{$entity->id}/facebook" class="mt-8">

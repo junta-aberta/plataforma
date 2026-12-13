@@ -5,7 +5,7 @@
     {if $notices}
     <ul class="mt-32 flex flex-col gap-24 list-none">
         {foreach $notices as $notice}
-        <li class="{if $notice->urgent}notice-urgent{else}border-b-2 border-neutral-200 pb-24{/if}">
+        <li class="{if $notice->urgent}callout is-danger{else}border-b-2 border-neutral-200 pb-24{/if}">
             <article>
                 {if $notice->urgent}<p class="text-s-bold text-danger-700">Urgente</p>{/if}
                 <h2 class="text-xl-bold"><a href="/avisos/{$notice->id}">{$notice->title|escape}</a></h2>
