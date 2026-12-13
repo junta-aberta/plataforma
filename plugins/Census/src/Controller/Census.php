@@ -50,7 +50,26 @@ class Census extends App {
                 'age' => $this->_shares($figures, $years, CensusFigures::PARTS['age']),
             ],
             'homes' => $years === [] ? [] : $this->_homes($figures, $years),
+            'chart_json' => $years === [] ? null : json_encode($this->_chartData($figures, $years), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR),
+            'census_script' => self::assetVersion('js/census.js'),
         ]);
+    }
+
+/**
+ * The numbers for the charts drawn by `js/census.js` (the page works without
+ * them: the tables say the same): each year with its numbers, and the labels.
+ *
+ * @param array<int, array<string, int>> $figures Year => indicator => value.
+ * @param array<int, int> $years Years, the most recent first.
+ * @return array<string, mixed>
+ */
+    private function _chartData(array $figures, array $years): array {
+        $data = ['years' => [], 'labels' => CensusFigures::INDICATORS, 'parts' => CensusFigures::PARTS];
+        foreach ($years as $year) {
+            $data['years'][] = ['year' => $year, 'values' => $figures[$year]];
+        }
+
+        return $data;
     }
 
 /**

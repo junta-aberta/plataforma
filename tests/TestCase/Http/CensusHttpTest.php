@@ -113,6 +113,10 @@ class CensusHttpTest extends HttpTestCase {
         $this->assertStringContainsString('25,4%', $body);
         $this->assertStringContainsString('2,5', $body);
         $this->assertStringContainsString('CC BY 4.0', $body);
+        // The charts: the numbers as JSON for js/census.js, the tables kept.
+        $this->assertMatchesRegularExpression('#<script type="application/json" id="census-data">\{"years":\[\{"year":2021,"values":\{[^<]*"population":3412#', $body);
+        $this->assertMatchesRegularExpression('#<script type="module" src="/js/census\.js\?v=\d+">#', $body);
+        $this->assertStringContainsString('data-census-chart="age"', $body);
         // 2011 without the parts: only 2021 in the tables.
         $this->assertStringNotContainsString('% em 2011', $body);
         $this->get(self::HOST, '/');
