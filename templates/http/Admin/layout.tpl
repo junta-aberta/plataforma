@@ -4,7 +4,7 @@
    The management is a tool of the platform: the side menu has the logo of
    Junta Aberta (white on the petroleum of the platform) and the favicon is the
    platform's; the top bar says which freguesia is being managed, with the link
-   to its site, the user and "Sair".
+   to its site, «Criar» (Admin/_create_menu.tpl), the user and "Sair".
 
    The side menu (Admin\App::menu()) has the home and the inbox (with the
    number of open requests) and then the groups of sections, each a <details>
@@ -121,6 +121,7 @@
                         <a href="/" target="_blank" class="admin-topbar-link">Ver o site {include file='shared/_icon.tpl' name='external' size=16}<span class="sr-only"> (abre noutro separador)</span></a>
                     </div>
                     <div class="flex flex-wrap items-center gap-16">
+                        {if isset($admin_create)}{include file='Admin/_create_menu.tpl' block=false}{/if}
                         <span class="admin-user">
                             <span class="admin-avatar" aria-hidden="true">{$admin_initials|escape}</span>
                             <span class="text-s-semibold">{$admin_user->name|escape}</span>

@@ -15,4 +15,5 @@ use Nata\Routing\Router;
         Router::connect('/nova', ['action' => 'add']);
         Router::connect('/exportar', ['action' => 'export']);
         Router::connect('/:id', ['action' => 'edit'], ['pass' => ['id'], 'id' => '[0-9]+']);
+        Router::connect('/:id/lembrar', ['action' => 'remind'], ['pass' => ['id'], 'id' => '[0-9]+']);
     });

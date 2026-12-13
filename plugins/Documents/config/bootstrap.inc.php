@@ -25,24 +25,22 @@ use Nata\ORM\TableRegistry;
     Configure::write('Features.adminGroups.documents', 'content');
     Configure::write('Features.adminShortcuts.documents', ['label' => 'Novo documento', 'url' => '/gestao/documentos/novo']);
 
-    // The drafts, on the home of the management area.
-    Attention::register('documents.drafts', 'documents', 30, function (): ?array {
+    // The drafts, on the home of the management area (can wait).
+    Attention::register('documents.drafts', 'documents', 30, function (int $userId): array {
         $query = TableRegistry::get('Documents.Documents')->find()
             ->where(['Documents.published_at IS' => null])
             ->order(['Documents.updated' => 'DESC', 'Documents.id' => 'DESC']);
-        $count = $query->count();
-        if ($count === 0) {
-            return null;
+        $rows = [];
+        foreach ((clone $query)->limit(3)->toArray() as $document) {
+            $url = '/gestao/documentos/' . $document->id . '/editar';
+            $rows[] = Attention::row('later', 'document', 'Documento em rascunho', (string)$document->title, $url, 'Alterado ' . Attention::age($document->updated), null, [['label' => 'Continuar', 'url' => $url, 'sr' => ': «' . $document->title . '»']]);
         }
-        $latest = $query->first();
+        $count = $query->count();
+        if ($count > 3) {
+            $rows[] = Attention::more('later', $count - 3, sprintf('e mais %d %s', $count - 3, $count - 3 === 1 ? 'documento em rascunho' : 'documentos em rascunho'), '/gestao/documentos?estado=rascunhos');
+        }
 
-        return [
-            'title' => $count === 1 ? '1 documento por publicar' : sprintf('%d documentos por publicar', $count),
-            'icon' => 'document',
-            'text' => $count === 1 ? sprintf('«%s».', $latest->title) : sprintf('O mais recente é «%s».', $latest->title),
-            'url' => '/gestao/documentos?estado=rascunhos',
-            'link' => 'Ver rascunhos',
-        ];
+        return $rows;
     });
 
     Configure::write('Documents', [

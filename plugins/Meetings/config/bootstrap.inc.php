@@ -12,12 +12,14 @@
  */
 
 use App\Core\Admin\Attention;
+use App\Core\Admin\DayAgenda;
 use App\Core\Auth\Roles;
 use App\Core\Content\Minutes;
 use App\Core\Files\FilePolicy;
 use App\Core\Home\HomeSections;
 use App\Core\Home\UpcomingDays;
 use App\Core\Home\HomeLinks;
+use App\Core\Hours\OpeningHours;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Notify\Notifications;
 use App\Core\Privacy\PrivacyNotices;
@@ -36,7 +38,7 @@ use Nata\ORM\TableRegistry;
     HomeLinks::register('meetings', 'meetings', 20, HomeLinks::page('Reuniões e sessões', 'As reuniões do executivo e as sessões da assembleia, com as ordens do dia e as atas.', '/reunioes'));
     Configure::write('Features.adminUrls.meetings', '/gestao/reunioes');
     Configure::write('Features.adminGroups.meetings', 'freguesia');
-    Configure::write('Features.adminShortcuts.meetings', ['label' => 'Nova reunião ou sessão', 'url' => '/gestao/reunioes/nova']);
+    Configure::write('Features.adminShortcuts.meetings', ['label' => 'Nova reunião ou sessão', 'url' => '/gestao/reunioes/nova', 'group' => 'records']);
 
     Configure::write('Meetings', [
         'maxFileBytes' => 20 * 1024 * 1024,
@@ -169,9 +171,10 @@ use Nata\ORM\TableRegistry;
     });
 
 /**
- * The meetings that happened a while ago without minutes on the site.
+ * The meetings that happened a while ago without minutes on the site (can
+ * wait): the oldest three, and how many more.
  */
-    Attention::register('meetings.minutes', 'meetings', 40, function (): ?array {
+    Attention::register('meetings.minutes', 'meetings', 40, function (int $userId): array {
         $days = (int)Configure::read('Meetings.minutesNoticeDays');
         $meetings = TableRegistry::get('Meetings.Meetings')->find('published')
             ->andWhere([
@@ -182,22 +185,21 @@ use Nata\ORM\TableRegistry;
             ->order(['Meetings.starts_at' => 'ASC'])
             ->toArray();
         if ($meetings === []) {
-            return null;
+            return [];
         }
         $documents = TableRegistry::get('Meetings.MeetingFiles')->ofMeetings(array_map(fn ($meeting) => (int)$meeting->id, $meetings));
         $missing = array_values(array_filter($meetings, fn ($meeting) => empty($documents[(int)$meeting->id]['minutes'])));
-        if ($missing === []) {
-            return null;
+        $rows = [];
+        foreach (array_slice($missing, 0, 3) as $meeting) {
+            $url = '/gestao/reunioes/' . $meeting->id . '/editar';
+            $rows[] = Attention::row('later', 'calendar', 'Reunião sem ata no site', $meeting->title() . ' de ' . Content::format($meeting->starts_at, 'date'), $url, 'Foi ' . Attention::age($meeting->starts_at), null, [['label' => 'Acrescentar a ata', 'url' => $url, 'sr' => ': ' . $meeting->titleInSentence()]]);
         }
-        $first = $missing[0];
+        if (count($missing) > 3) {
+            $left = count($missing) - 3;
+            $rows[] = Attention::more('later', $left, $left === 1 ? 'e mais 1 reunião sem ata' : sprintf('e mais %d reuniões sem ata', $left), '/gestao/reunioes');
+        }
 
-        return [
-            'title' => count($missing) === 1 ? '1 reunião sem ata no site' : sprintf('%d reuniões sem ata no site', count($missing)),
-            'icon' => 'document',
-            'text' => sprintf('A mais antiga é a %s de %s.', $first->titleInSentence(), Content::format($first->starts_at, 'date')),
-            'url' => '/gestao/reunioes/' . $first->id . '/editar',
-            'link' => 'Acrescentar a ata',
-        ];
+        return $rows;
     });
 
 /**
@@ -229,19 +231,41 @@ use Nata\ORM\TableRegistry;
     });
 
 /**
- * Minutes still in the documents, waiting to be attached to their meeting.
+ * Minutes still in the documents, waiting to be attached to their meeting
+ * (can wait).
  */
-    Attention::register('meetings.unattached', 'meetings', 41, function (): ?array {
+    Attention::register('meetings.unattached', 'meetings', 41, function (int $userId): array {
         $minutes = Minutes::unattached();
         if ($minutes === []) {
-            return null;
+            return [];
         }
 
-        return [
-            'title' => count($minutes) === 1 ? '1 ata em Documentos por associar a uma reunião' : sprintf('%d atas em Documentos por associar a uma reunião', count($minutes)),
-            'icon' => 'document',
-            'text' => 'Em cada reunião, escolha a sua ata em «Ata que já está em Documentos». A ata passa para a reunião, sem cópias.',
-            'url' => '/gestao/reunioes',
-            'link' => 'Ver as reuniões',
-        ];
+        return [Attention::row('later', 'document', 'Atas em Documentos', count($minutes) === 1 ? '1 ata por associar a uma reunião' : sprintf('%d atas por associar a uma reunião', count($minutes)), '/gestao/reunioes', null, 'Em cada reunião, «Ata que já está em Documentos»', [['label' => 'Ver as reuniões', 'url' => '/gestao/reunioes']])];
+    });
+
+/**
+ * «Na junta» on the dashboard: the meetings of a day (not cancelled).
+ */
+    DayAgenda::register('meetings', 'meetings', function (string $date): array {
+        $zone = OpeningHours::zone();
+        $start = (new DateTimeImmutable($date . ' 00:00:00', $zone))->setTimezone(new DateTimeZone('UTC'));
+        $meetings = TableRegistry::get('Meetings.Meetings')->find()
+            ->where([
+                'Meetings.cancelled' => 0,
+                'Meetings.starts_at >=' => $start->format('Y-m-d H:i:s'),
+                'Meetings.starts_at <' => $start->setTimezone($zone)->modify('+1 day')->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
+            ])
+            ->order(['Meetings.starts_at' => 'ASC'])
+            ->toArray();
+        $entries = [];
+        foreach ($meetings as $meeting) {
+            $entries[] = [
+                'time' => Content::toDisplayTimezone($meeting->starts_at)?->format('H:i'),
+                'title' => $meeting->title(),
+                'url' => '/gestao/reunioes/' . $meeting->id . '/editar',
+                'note' => trim((string)$meeting->place) !== '' ? (string)$meeting->place : null,
+            ];
+        }
+
+        return $entries;
     });

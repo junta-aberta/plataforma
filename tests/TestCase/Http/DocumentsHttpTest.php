@@ -109,8 +109,8 @@ class DocumentsHttpTest extends HttpTestCase {
         $this->assertStringNotContainsString('Edital da assembleia', $this->body());
         $this->assertStringContainsString('>Rascunhos <span class="admin-tab-count">(0)</span>', $this->body(), 'The counts follow the other filters.');
         $this->get(self::HOST, '/gestao');
-        $this->assertStringContainsString('1 documento por publicar', $this->body());
-        $this->assertStringContainsString('href="/gestao/documentos?estado=rascunhos"', $this->body());
+        $this->assertStringContainsString('Documento em rascunho', $this->body());
+        $this->assertStringContainsString('href="/gestao/documentos/' . $draft->id . '/editar"', $this->body());
         $editalFile = $this->_file((int)$edital->file_id);
         $draftFile = $this->_file((int)$draft->file_id);
 

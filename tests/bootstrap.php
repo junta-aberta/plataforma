@@ -93,7 +93,7 @@ unset($_SERVER['DEV_PASSWORD'], $_ENV['DEV_PASSWORD']);
 putenv('DEV_PASSWORD');
 
 // The test database is rebuilt on every run (ids repeat): nothing in the cache survives.
-foreach (['default', 'hourly', 'rate_limit'] as $cacheConfig) {
+foreach (['default', 'hourly', 'rate_limit', 'daily'] as $cacheConfig) {
     Cache::clear(false, $cacheConfig);
 }
 

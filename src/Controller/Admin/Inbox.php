@@ -7,9 +7,11 @@
 
 namespace App\Controller\Admin;
 
+use App\Core\Admin\Reminders;
 use App\Core\Calendar\BusinessDays;
 use App\Core\Inbox\Inbox as InboxService;
 use App\Core\Inbox\InboxTypes;
+use App\Core\Inbox\Model\Table\InboxEvents;
 use App\Core\Inbox\Model\Table\InboxItems;
 use App\Core\Search\SearchProviders;
 use DateTimeImmutable;
@@ -193,7 +195,45 @@ class Inbox extends App {
         }
         $query = (string)$this->request->data('voltar');
 
-        return $this->_redirectTo('/gestao/pedidos' . (preg_match('/^[A-Za-z0-9_=&%.+-]*$/', $query) === 1 && $query !== '' ? '?' . $query : ''));
+        return $this->_redirectBack('/gestao/pedidos' . (preg_match('/^[A-Za-z0-9_=&%.+-]*$/', $query) === 1 && $query !== '' ? '?' . $query : ''));
+    }
+
+/**
+ * «Lembrar {nome}» of the dashboard (POST with CSRF): emails whoever has the
+ * open request (App\Core\Admin\Reminders, at most once a day) and notes it in
+ * the history (an action, never shown to the person who asked).
+ *
+ * @param string|null $id Id.
+ * @return \Nata\Http\Response
+ * @throws \MethodNotAllowedException Not a POST.
+ * @throws \NotFoundException The request does not exist or the user may not see it.
+ */
+    public function remind($id = null) {
+        if (!$this->request->is('post')) {
+            throw new MethodNotAllowedException('Use o botão «Lembrar».');
+        }
+        $user = $this->getAuthUser();
+        $item = TableRegistry::get('Inbox.InboxItems')->find()->where(['InboxItems.id' => (int)$id])->first();
+        if ($item === null || !InboxService::canSee($item, (int)$user->id)) {
+            throw new NotFoundException('Pedido não encontrado.');
+        }
+        if ($item->assignee_id === null || !$item->isOpen()) {
+            $this->_putFlash('Este pedido já não tem a quem lembrar.');
+
+            return $this->_redirectTo('/gestao');
+        }
+        $assigneeId = (int)$item->assignee_id;
+        $name = InboxService::assignees()[$assigneeId] ?? 'outra pessoa';
+        $deadline = $item->deadline();
+        $problem = Reminders::send('inbox-' . $item->id, $assigneeId, (int)$user->id, sprintf('o pedido «%s» (%s)', $item->title, $item->typeLabel()), mb_strtolower($deadline['label']), $item->adminPath());
+        if ($problem !== null) {
+            $this->_putFlash($problem);
+        } else {
+            InboxService::record($item, InboxEvents::ACTION, (int)$user->id, ['body' => sprintf('Lembrete enviado a %s.', $name)]);
+            $this->_putFlash(sprintf('Lembrete enviado a %s.', $name));
+        }
+
+        return $this->_redirectTo('/gestao');
     }
 
 /**

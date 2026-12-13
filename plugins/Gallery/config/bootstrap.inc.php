@@ -18,6 +18,7 @@ use Nata\ORM\TableRegistry;
 
     PublicMenu::add('news', 'gallery', 35, 'Galeria', '/galeria');
     Configure::write('Features.adminUrls.gallery', '/gestao/galeria');
+    Configure::write('Features.adminShortcuts.gallery', ['label' => 'Novo álbum de fotografias', 'url' => '/gestao/galeria/novo']);
     Configure::write('Features.adminGroups.gallery', 'content');
 
     Configure::write('Gallery', [

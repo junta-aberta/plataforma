@@ -288,9 +288,8 @@ class InboxHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Não há pedidos com estes filtros.', $this->body());
 
         $this->get(self::HOST, '/gestao');
-        $this->assertStringContainsString('1 pedido por resolver', $this->body());
-        $this->assertStringContainsString('<li class="admin-due-item is-late">', $this->body());
-        $this->assertStringContainsString('<div><dt>Pedidos recebidos</dt><dd>1</dd></div>', $this->body());
+        $this->assertMatchesRegularExpression('#class="admin-attention-group is-late">.*?Atrasado.*?>1<.*?Pedido · Serviços.*?Atestado de residência.*?Atrasado 3 dias.*?Sem responsável.*?/gestao/pedidos/' . $item->id . '/atribuir-a-mim#s', $this->body());
+        $this->assertMatchesRegularExpression('#<dt>Pedidos recebidos</dt>\s*<dd><strong class="admin-week-value">1</strong>#', $this->body());
     }
 
 /**

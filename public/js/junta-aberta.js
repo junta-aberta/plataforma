@@ -957,6 +957,38 @@
 }());
 
 /*
+ * «Criar» of the management area (Admin/_create_menu.tpl): a <details> that
+ * works without JavaScript; here, Escape closes it (focus back on its button)
+ * and a click or the focus outside closes it.
+ */
+(function () {
+    var menus = Array.prototype.slice.call(document.querySelectorAll('[data-admin-create]'));
+    if (menus.length === 0) {
+        return;
+    }
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape') {
+            return;
+        }
+        menus.forEach(function (menu) {
+            if (menu.open) {
+                menu.open = false;
+                menu.querySelector('summary').focus();
+            }
+        });
+    });
+    ['click', 'focusin'].forEach(function (type) {
+        document.addEventListener(type, function (event) {
+            menus.forEach(function (menu) {
+                if (menu.open && !menu.contains(event.target)) {
+                    menu.open = false;
+                }
+            });
+        });
+    });
+})();
+
+/*
  * Tabs of panels written one below the other ([data-tabs], e.g. the box to
  * write on the page of a request: "Responder ao freguês" and "Nota interna").
  * Each [data-tab-panel] becomes a tab named by its [data-tab-heading]; the

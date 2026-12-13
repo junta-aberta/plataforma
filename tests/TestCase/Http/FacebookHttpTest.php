@@ -279,7 +279,7 @@ class FacebookHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Não foi publicada no Facebook: Error validating access token', $this->body());
         $this->assertStringNotContainsString('Tentar de novo', $this->body(), 'Not before the page is connected again.');
         $this->get(self::HOST, '/gestao');
-        $this->assertStringContainsString('A ligação ao Facebook deixou de funcionar', $this->body());
+        $this->assertStringContainsString('deixou de aceitar as notícias', $this->body());
 
         // Connected again: "Tentar de novo".
         $this->configureServer(['FakeFacebook.error' => null]);
@@ -293,7 +293,7 @@ class FacebookHttpTest extends HttpTestCase {
         $this->assertNotEmpty($item->facebook_post_id);
         $this->assertNull($item->facebook_error);
         $this->get(self::HOST, '/gestao');
-        $this->assertStringNotContainsString('A ligação ao Facebook deixou de funcionar', $this->body());
+        $this->assertStringNotContainsString('deixou de aceitar as notícias', $this->body());
     }
 
 /**

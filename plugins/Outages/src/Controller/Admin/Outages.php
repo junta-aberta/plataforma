@@ -146,7 +146,7 @@ class Outages extends App {
         $sent = (new OutageNotices())->notify($this->_contentRow($table, (int)$id));
         $this->_putFlash($sent === 0 ? 'Corte aprovado e publicado.' : ($sent === 1 ? 'Corte aprovado, publicado e enviado por email a 1 pessoa.' : sprintf('Corte aprovado, publicado e enviado por email a %d pessoas.', $sent)));
 
-        return $this->_redirectTo('/gestao/cortes');
+        return $this->_redirectBack('/gestao/cortes');
     }
 
 /**

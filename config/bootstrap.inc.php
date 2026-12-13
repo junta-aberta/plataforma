@@ -15,6 +15,7 @@ use App\Core\Portability\DataExports;
 use App\Core\Privacy\PrivacyNotices;
 use App\Core\Retention\RetentionJobs;
 use App\Core\Scheduler\ScheduledJobs;
+use App\Core\Shortcuts\Shortcuts;
 use Nata\Cache\Cache;
 use Nata\Core\Configure;
 use Nata\Form\OptionRegistry;
@@ -172,10 +173,10 @@ use Nata\I18n\I18n;
  */
     PrivacyNotices::register('accounts', PrivacyNotices::CORE, 10, fn (): array => [
         'title' => 'Contas do balcão digital',
-        'data' => 'Nome, email, palavra-passe (guardada cifrada, nunca legível) e o papel da conta (freguês ou trabalhador da junta).',
-        'purpose' => 'Entrar no balcão digital para fazer pedidos e acompanhar os pedidos e os documentos emitidos.',
+        'data' => 'Nome, email, palavra-passe (guardada cifrada, nunca legível) e o papel da conta (freguês ou trabalhador da junta). Nas contas de gestão, quando abriram cada entrada do menu «Criar».',
+        'purpose' => 'Entrar no balcão digital para fazer pedidos e acompanhar os pedidos e os documentos emitidos. Nas contas de gestão, pôr no topo do menu «Criar» a entrada que a conta mais usa.',
         'basis' => 'Exercício de funções de interesse público da junta (artigo 6.º, n.º 1, alínea e), do RGPD).',
-        'retention' => 'Enquanto a conta estiver ativa. A conta pode ser desativada a pedido.',
+        'retention' => sprintf('Enquanto a conta estiver ativa. A conta pode ser desativada a pedido. O uso do menu «Criar» é apagado ao fim de %d dias.', (int)Configure::read('Shortcuts.days')),
     ]);
     PrivacyNotices::register('uploads', PrivacyNotices::CORE, 85, fn (): array => [
         'title' => 'Ficheiros enviados nos formulários',
@@ -274,6 +275,14 @@ use Nata\I18n\I18n;
     ]);
     ScheduledJobs::register('portability.exports', null, fn (): ?string => DataExports::runPending());
     RetentionJobs::register('portability.exports', fn (): int => DataExports::purge());
+
+/**
+ * The «Criar» menu of the management area (App\Core\Shortcuts): the entry
+ * the account opened most in the last `days` days comes first; the uses are
+ * deleted after those days (retention_purge).
+ */
+    Configure::write('Shortcuts.days', 30);
+    RetentionJobs::register('shortcuts.uses', fn (): int => Shortcuts::purge());
 
 /**
  * Core and modules (each module is a local plugin in plugins/).
@@ -403,6 +412,8 @@ use Nata\I18n\I18n;
     Cache::config('rate_limit', ['duration' => '60 minutes', 'prefix' => 'junta_aberta_throttle_'] + $cacheConfig);
     // Holidays of each tenant's concelho (App\Core\Calendar\HolidayCalendar keeps its own expiry inside).
     Cache::config('holidays', ['duration' => '40 days'] + $cacheConfig);
+    // One reminder a day per thing (App\Core\Admin\Reminders: the key has the day).
+    Cache::config('daily', ['duration' => '+1 day'] + $cacheConfig);
     unset($cacheConfig);
 
 /**

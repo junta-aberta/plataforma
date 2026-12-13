@@ -8,12 +8,16 @@
 namespace Correspondence\Controller\Admin;
 
 use App\Controller\Admin\App;
+use App\Core\Admin\Reminders;
 use App\Core\Calendar\BusinessDays;
 use App\Core\Content\Sequence;
 use App\Core\Files\FileStorage;
 use App\Core\Files\Uploads;
+use App\Core\Inbox\Inbox;
 use App\Core\Search\SearchProviders;
+use App\View\Helper\Content;
 use Correspondence\Model\Table\CorrespondenceEntries;
+use MethodNotAllowedException;
 use Nata\Core\Configure;
 use Nata\Form\Form;
 use Nata\ORM\Entity;
@@ -93,6 +97,40 @@ class Correspondence extends App {
  */
     public function edit($id = null) {
         return $this->_edit((int)$id);
+    }
+
+/**
+ * «Lembrar {nome}» of the dashboard (POST with CSRF): emails whoever has an
+ * incoming entry still to handle (App\Core\Admin\Reminders, at most once a
+ * day).
+ *
+ * @param string|null $id Id.
+ * @return \Nata\Http\Response
+ * @throws \MethodNotAllowedException Not a POST.
+ * @throws \NotFoundException The entry does not exist.
+ */
+    public function remind($id = null) {
+        if (!$this->request->is('post')) {
+            throw new MethodNotAllowedException('Use o botão «Lembrar».');
+        }
+        $entry = TableRegistry::get('Correspondence.CorrespondenceEntries')->find()->andWhere(['CorrespondenceEntries.id' => (int)$id])->first();
+        if ($entry === null) {
+            throw new NotFoundException('Registo não encontrado.');
+        }
+        if ($entry->assignee_id === null || $entry->done_on !== null) {
+            $this->_putFlash('Este registo já não tem a quem lembrar.');
+
+            return $this->_redirectTo('/gestao');
+        }
+        $name = Inbox::assignees()[(int)$entry->assignee_id] ?? 'outra pessoa';
+        $deadline = null;
+        if ($entry->due_on !== null) {
+            $deadline = 'o prazo é ' . Content::format($entry->due_on, 'date');
+        }
+        $problem = Reminders::send('correspondence-' . $entry->id, (int)$entry->assignee_id, (int)$this->getAuthUser()->id, sprintf('a correspondência %s, «%s»', $entry->code(), $entry->subject), $deadline, '/gestao/correspondencia/' . (int)$entry->id);
+        $this->_putFlash($problem ?? sprintf('Lembrete enviado a %s.', $name));
+
+        return $this->_redirectTo('/gestao');
     }
 
 /**

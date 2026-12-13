@@ -11,7 +11,9 @@
  */
 
 use App\Core\Admin\Attention;
+use App\Core\Admin\SiteNow;
 use App\Core\Home\FeaturedContent;
+use App\View\Helper\Content;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
@@ -25,24 +27,36 @@ use Nata\ORM\TableRegistry;
         'reviewDays' => 30,
     ]);
 
-    Attention::register('highlights.review', 'highlights', 40, function (): ?array {
-        $highlights = TableRegistry::get('Highlights.Highlights')->find('toReview')->toArray();
-        if ($highlights === []) {
-            return null;
-        }
+    Attention::register('highlights.review', 'highlights', 40, function (int $userId): array {
         $days = (int)Configure::read('Highlights.reviewDays');
-        $items = [];
-        foreach ($highlights as $highlight) {
-            $items[] = ['title' => (string)$highlight->title, 'url' => '/gestao/destaques#destaque-' . $highlight->id, 'meta' => 'sem data de fim'];
+        $rows = [];
+        foreach (TableRegistry::get('Highlights.Highlights')->find('toReview')->toArray() as $highlight) {
+            $rows[] = Attention::row('review', 'image', sprintf('Destaque há mais de %d dias, sem data de fim', $days), (string)$highlight->title, '/gestao/destaques#destaque-' . $highlight->id, 'Publicado ' . Attention::age($highlight->published_at), null, [
+                ['label' => 'Manter', 'url' => '/gestao/destaques/' . $highlight->id . '/manter', 'post' => true, 'sr' => ' o destaque «' . $highlight->title . '»'],
+                ['label' => 'Terminar agora', 'url' => '/gestao/destaques/' . $highlight->id . '/terminar', 'post' => true, 'sr' => ' o destaque «' . $highlight->title . '»'],
+            ]);
         }
 
+        return $rows;
+    });
+
+/**
+ * «No site agora»: the highlight of the home page (the first published) and
+ * since when.
+ */
+    SiteNow::register('highlights', 'highlights', 20, function (): ?array {
+        $table = TableRegistry::get('Highlights.Highlights');
+        $first = $table->find('published')->first();
+        if ($first === null) {
+            return ['label' => 'Destaque', 'text' => 'Nenhum destaque', 'url' => '/gestao/destaques'];
+        }
+        $count = $table->find('published')->count();
+
         return [
-            'title' => count($highlights) === 1 ? '1 destaque no site há mais de ' . $days . ' dias' : sprintf('%d destaques no site há mais de %d dias', count($highlights), $days),
-            'icon' => 'clock',
-            'text' => 'Sem data de fim, ficam na página inicial até alguém os tirar. Termine os que já passaram ou mantenha-os.',
-            'items' => $items,
-            'url' => '/gestao/destaques',
-            'link' => 'Rever os destaques',
+            'label' => 'Destaque',
+            'text' => (string)$first->title,
+            'url' => '/gestao/destaques#destaque-' . $first->id,
+            'detail' => implode(' · ', array_filter([$first->published_at !== null ? 'desde ' . Content::format($first->published_at, 'dayMonth') : null, $count > 1 ? ($count === 2 ? 'mais 1 destaque' : sprintf('mais %d destaques', $count - 1)) : null])),
         ];
     });
 

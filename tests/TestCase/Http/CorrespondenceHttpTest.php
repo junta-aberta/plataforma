@@ -137,7 +137,7 @@ class CorrespondenceHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Por tratar (2)', $this->body());
         $this->assertStringContainsString('Passou a', $this->body());
         $this->get(self::HOST, '/gestao');
-        $this->assertStringContainsString('1 entrada de correspondência com prazo a terminar', $this->body());
+        $this->assertMatchesRegularExpression('#Correspondência · E-\d+/' . $year . '.*?Pedido de parecer sobre a toponímia#s', $this->body());
 
         $this->post(self::HOST, '/gestao/correspondencia/' . $first->id, [self::FORM => ['entry_on' => $today->format('Y-m-d'), 'medium' => 'registered', 'party' => 'Câmara Municipal de Exemplo', 'subject' => 'Pedido de parecer sobre a toponímia', 'due_on' => $today->modify('-1 day')->format('Y-m-d'), 'done' => ['1'], 'document' => '']]);
         $this->assertSame(303, $this->statusCode(), $this->body());

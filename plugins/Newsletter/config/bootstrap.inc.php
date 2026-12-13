@@ -11,7 +11,9 @@
  */
 
 use App\Core\Admin\Attention;
+use App\Core\Auth\Roles;
 use App\Core\Home\HomeLinks;
+use App\Core\Inbox\Inbox;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Notify\Notifications;
 use App\Core\Privacy\PrivacyNotices;
@@ -26,7 +28,7 @@ use Newsletter\Service\Mailings;
     HomeLinks::register('newsletter', 'newsletter', 85, HomeLinks::page('Receber por email', 'Os alertas da freguesia logo que acontecem e uma newsletter por semana com o que vem aí.', '/subscrever'));
     Configure::write('Features.adminUrls.newsletter', '/gestao/newsletter');
     Configure::write('Features.adminGroups.newsletter', 'content');
-    Configure::write('Features.adminShortcuts.newsletter', ['label' => 'Nova mensagem aos inscritos', 'url' => '/gestao/newsletter/nova']);
+    Configure::write('Features.adminShortcuts.newsletter', ['label' => 'Nova mensagem aos inscritos', 'url' => '/gestao/newsletter/nova', 'group' => 'communication']);
 
     Configure::write('Newsletter', [
         // Emails go only between these local hours (an alert of the night
@@ -72,28 +74,27 @@ use Newsletter\Service\Mailings;
     });
 
 /**
- * The messages of the junta that a staff account sent for review.
+ * The messages of the junta that a staff account sent for review (only the
+ * executivo and the junta admin send them: for them, «Rever» is the main
+ * action).
  */
-    Attention::register('newsletter.pending', 'newsletter', 27, function (): ?array {
+    Attention::register('newsletter.pending', 'newsletter', 27, function (int $userId): array {
         $query = TableRegistry::get('Newsletter.NewsletterIssues')->find()
             ->where(['NewsletterIssues.status' => NewsletterIssues::STATUS_PENDING])
-            ->order(['NewsletterIssues.updated' => 'DESC', 'NewsletterIssues.id' => 'DESC']);
-        $count = $query->count();
-        if ($count === 0) {
-            return null;
-        }
-        $items = [];
+            ->order(['NewsletterIssues.updated' => 'ASC', 'NewsletterIssues.id' => 'ASC']);
+        $sends = array_intersect([Roles::EXECUTIVO, Roles::JUNTA_ADMIN], Roles::forUser($userId)) !== [];
+        $names = Inbox::assignees();
+        $rows = [];
         foreach ((clone $query)->limit(3)->toArray() as $issue) {
-            $items[] = ['title' => (string)$issue->subject, 'url' => '/gestao/newsletter/' . $issue->id];
+            $url = '/gestao/newsletter/' . $issue->id;
+            $rows[] = Attention::row('review', 'mail', 'Mensagem aos inscritos para rever', (string)$issue->subject, $url, 'Enviada ' . Attention::age($issue->updated), $names[(int)$issue->author_id] ?? null, [['label' => $sends ? 'Rever' : 'Ver', 'url' => $url, 'primary' => $sends, 'sr' => ': «' . $issue->subject . '»']]);
+        }
+        $count = $query->count();
+        if ($count > 3) {
+            $rows[] = Attention::more('review', $count - 3, sprintf('e mais %d %s', $count - 3, $count - 3 === 1 ? 'mensagem para rever' : 'mensagens para rever'), '/gestao/newsletter');
         }
 
-        return [
-            'title' => $count === 1 ? '1 mensagem aos inscritos à espera de revisão' : sprintf('%d mensagens aos inscritos à espera de revisão', $count),
-            'icon' => 'notice',
-            'url' => '/gestao/newsletter',
-            'link' => 'Ver as mensagens',
-            'items' => $items,
-        ];
+        return $rows;
     });
 
     PrivacyNotices::register('newsletter', 'newsletter', 67, fn (): array => [

@@ -11,6 +11,7 @@
  */
 
 use App\Core\Admin\Attention;
+use App\Core\Admin\SiteNow;
 use App\Core\Home\NoticeStrip;
 use App\Core\Home\UpcomingDays;
 use App\Core\Navigation\PublicMenu;
@@ -25,25 +26,41 @@ use Nata\ORM\TableRegistry;
     Configure::write('Features.adminShortcuts.notices', ['label' => 'Novo aviso', 'url' => '/gestao/avisos/novo']);
 
     // Notices in force that leave the site in the next 7 days, on the home of
-    // the management area (to extend them, if they still matter).
-    Attention::register('notices.ending', 'notices', 20, function (): ?array {
+    // the management area: «Prolongar» opens the notice to change its end.
+    Attention::register('notices.ending', 'notices', 20, function (int $userId): array {
         $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
         $notices = TableRegistry::get('Notices.Notices')->find('current')
             ->andWhere(['Notices.ends_at IS NOT' => null, 'Notices.ends_at <=' => $now->modify('+7 days')->format('Y-m-d H:i:s')])
             ->order(['Notices.ends_at' => 'ASC'])
             ->toArray();
-        if ($notices === []) {
-            return null;
+        $rows = [];
+        foreach (array_slice($notices, 0, 3) as $notice) {
+            $url = '/gestao/avisos/' . $notice->id . '/editar';
+            $rows[] = Attention::row('review', 'notice', 'Aviso a sair do site', (string)$notice->title, $url, 'Sai ' . Content::format($notice->ends_at, 'weekday'), null, [['label' => 'Prolongar', 'url' => $url, 'sr' => ': «' . $notice->title . '»']]);
         }
-        $items = [];
-        foreach ($notices as $notice) {
-            $items[] = ['title' => (string)$notice->title, 'url' => '/gestao/avisos/' . $notice->id . '/editar', 'meta' => 'sai do site ' . Content::format($notice->ends_at, 'weekday')];
+        if (count($notices) > 3) {
+            $left = count($notices) - 3;
+            $rows[] = Attention::more('review', $left, $left === 1 ? 'e mais 1 aviso que sai esta semana' : sprintf('e mais %d avisos que saem esta semana', $left), '/gestao/avisos');
         }
 
+        return $rows;
+    });
+
+    // «No site agora»: the notices in force and how many leave this week.
+    SiteNow::register('notices', 'notices', 10, function (): ?array {
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $table = TableRegistry::get('Notices.Notices');
+        $count = $table->find('current')->count();
+        if ($count === 0) {
+            return ['label' => 'Avisos ativos', 'text' => 'Nenhum aviso', 'url' => '/gestao/avisos'];
+        }
+        $ending = $table->find('current')->andWhere(['Notices.ends_at IS NOT' => null, 'Notices.ends_at <=' => $now->modify('+7 days')->format('Y-m-d H:i:s')])->count();
+
         return [
-            'title' => count($notices) === 1 ? '1 aviso sai do site esta semana' : sprintf('%d avisos saem do site esta semana', count($notices)),
-            'icon' => 'notice',
-            'items' => $items,
+            'label' => 'Avisos ativos',
+            'text' => $count === 1 ? '1 aviso' : sprintf('%d avisos', $count),
+            'url' => '/gestao/avisos',
+            'detail' => $ending === 0 ? null : ($ending === 1 ? '1 sai nos próximos 7 dias' : sprintf('%d saem nos próximos 7 dias', $ending)),
         ];
     });
 

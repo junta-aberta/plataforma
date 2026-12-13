@@ -2218,65 +2218,410 @@
     }
   }
 
-  /* Home of the management area. */
-  .admin-attention-item {
+  /* Home of the management area (Admin/Dashboard/index.tpl): the list on the
+     left, the side column on the right when the content area has room. */
+  .admin-dashboard {
+    display: grid;
+    gap: var(--spacing-24);
+    align-items: start;
+  }
+
+  @container (min-width: 60rem) {
+    .admin-dashboard {
+      grid-template-columns: minmax(0, 1fr) 21rem;
+    }
+  }
+
+  .admin-dashboard-main,
+  .admin-dashboard-side {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 18px 24px;
-    border-bottom: 1px solid #e3e8e8;
+    gap: var(--spacing-16);
+    min-width: 0;
   }
 
-  .admin-attention-item:last-child {
-    border-bottom: 0;
+  .admin-dashboard-main {
+    gap: var(--spacing-24);
   }
 
-  .admin-attention-title {
+  .admin-dashboard-summary {
+    margin-top: 10px;
+    font-size: 1.125rem;
+  }
+
+  /* «Precisa da sua atenção»: groups with a count, one row per thing. The
+     colour of a group is on its title and count and, soft, behind the icons;
+     the words say the same. */
+  .admin-attention {
+    padding: 20px 24px 16px;
+  }
+
+  .admin-attention-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .admin-attention-group {
+    --group-text: #4f5b62;
+    --group-count-bg: #e3e8ee;
+    --group-count-text: #1d2528;
+    --group-soft: #f0f3f4;
+  }
+
+  .admin-attention-group.is-late {
+    --group-text: #a32020;
+    --group-count-bg: #a32020;
+    --group-count-text: #ffffff;
+    --group-soft: #fdecec;
+  }
+
+  .admin-attention-group.is-due {
+    --group-text: #6b4700;
+    --group-count-bg: #ffe9a8;
+    --group-count-text: #4a3200;
+    --group-soft: #fff6dc;
+  }
+
+  .admin-attention-group.is-review {
+    --group-text: #0c302d;
+    --group-count-bg: #0c302d;
+    --group-count-text: #ffffff;
+    --group-soft: #e4f1ee;
+  }
+
+  .admin-attention-group-title {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 1.0625rem;
+    padding: 14px 0 6px;
+    color: var(--group-text);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .admin-attention-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 12px;
+    background-color: var(--group-count-bg);
+    color: var(--group-count-text);
+    font-size: 0.875rem;
+    letter-spacing: 0;
+  }
+
+  .admin-attention-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 14px;
+    padding: 12px 0;
+    border-top: 1px solid #e3e8ee;
+  }
+
+  .admin-attention-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-8);
+    background-color: var(--group-soft);
+    color: var(--group-text);
+  }
+
+  .admin-attention-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .admin-attention-kind {
+    color: #4f5b62;
+    font-size: 0.875rem;
+  }
+
+  .admin-attention-link {
+    font-weight: 600;
+  }
+
+  .admin-attention-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    font-size: 0.875rem;
+  }
+
+  .admin-attention-when {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--group-text);
     font-weight: 700;
   }
 
-  .admin-attention-title .icon {
-    flex: none;
-    color: #0c302d;
+  .admin-attention-group.is-review .admin-attention-when,
+  .admin-attention-group.is-later .admin-attention-when {
+    color: #4f5b62;
   }
 
-  .admin-attention-text {
-    padding-left: 32px;
+  /* The actions under the text on a phone (the width of the text column),
+     on the right of the row when there is room. */
+  .admin-attention-actions {
+    display: flex;
+    gap: 8px;
+    grid-column: 2;
+  }
+
+  .admin-attention-actions > form,
+  .admin-attention-actions > .button {
+    flex: 1;
+  }
+
+  .admin-attention-actions .button {
+    justify-content: center;
+    width: 100%;
+    white-space: nowrap;
+  }
+
+  @container (min-width: 40rem) {
+    .admin-attention-row {
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+    }
+
+    .admin-attention-actions {
+      grid-column: auto;
+    }
+
+    .admin-attention-actions > form,
+    .admin-attention-actions > .button {
+      flex: none;
+    }
+  }
+
+  .admin-attention-more {
+    padding: 2px 0 6px 50px;
+    font-size: 0.9375rem;
+  }
+
+  .admin-attention-foot {
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid #e3e8ee;
     color: #4f5b62;
     font-size: 0.9375rem;
   }
 
-  .admin-due-list {
+  .admin-attention-empty {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 8px;
-    margin: 0;
-    padding: 0;
+    padding: 24px 0 12px;
+  }
+
+  .admin-attention-done {
+    color: #1a7f4f;
+  }
+
+  /* «Criar»: in the top bar of every page and, on the phone, after the list
+     of the dashboard (is-block, the whole width). */
+  .admin-create {
+    position: relative;
+  }
+
+  .admin-create > summary {
+    min-height: 40px;
+    padding: 6px 14px;
+    cursor: pointer;
     list-style: none;
   }
 
-  .admin-due-item {
+  .admin-create > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .admin-create-chevron {
+    display: inline-flex;
+    transition: transform var(--duration-default);
+  }
+
+  .admin-create[open] .admin-create-chevron {
+    transform: rotate(180deg);
+  }
+
+  .admin-create-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 30;
+    width: 19rem;
+    padding: 6px 0;
+    border: 1px solid #c3ccd6;
+    border-radius: var(--radius-8);
+    background-color: var(--color-white);
+    box-shadow: 0 12px 28px rgb(12 48 45 / 0.22);
+  }
+
+  .admin-create.is-block .admin-create-panel {
+    position: static;
+    width: auto;
+    margin-top: 6px;
+    box-shadow: none;
+  }
+
+  .admin-create-item {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 14px;
+    color: #1d2528;
+    text-decoration: none;
+  }
+
+  .admin-create-item:hover {
+    background-color: #eef3fa;
+    color: #1d2528;
+  }
+
+  .admin-create-item.is-top {
+    font-weight: 700;
+  }
+
+  .admin-create-note {
+    margin-left: auto;
+    color: #4f5b62;
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .admin-create-group {
+    padding: 8px 14px 2px;
+    border-top: 1px solid #e3e8ee;
+    color: #4f5b62;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .admin-create-panel > .admin-create-group:first-child {
+    border-top: 0;
+  }
+
+  .admin-create-item.is-top + .admin-create-group {
+    margin-top: 4px;
+  }
+
+  /* On the phone the top bar is hidden (the menu has the account): «Criar»
+     of the dashboard takes its place; on the computer, the top bar has it. */
+  .admin-dashboard-create {
+    display: none;
+  }
+
+  @media (max-width: 767.98px) {
+    .js .admin-dashboard-create {
+      display: block;
+    }
+  }
+
+  /* The side column: «Na junta», «No site agora», «Esta semana». */
+  .admin-side-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 20px;
+  }
+
+  .admin-side-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .admin-day + .admin-day {
+    margin-top: 6px;
+  }
+
+  .admin-day-label {
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .admin-day-label .admin-muted {
+    font-weight: 400;
+  }
+
+  .admin-day-entry {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: 8px;
+    padding: 6px 0;
+    border-top: 1px solid #e3e8ee;
+    font-size: 0.9375rem;
+  }
+
+  .admin-day-time {
+    font-weight: 700;
+  }
+
+  .admin-side-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  .admin-side-list > div {
+    padding: 6px 0;
+    border-top: 1px solid #e3e8ee;
+  }
+
+  .admin-side-list dd {
+    margin: 0;
+  }
+
+  .admin-warning-text {
+    color: #6b4700;
+  }
+
+  .admin-week {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  .admin-week > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
     gap: 12px;
-    padding: 10px 12px;
-    border: 1px solid #d5dcdc;
-    border-radius: 6px;
+    padding: 8px 0;
+    border-top: 1px solid #e3e8ee;
   }
 
-  .admin-due-item.is-late {
-    border-color: #e9c1c1;
-    background-color: #fdf5f5;
+  .admin-week dd {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin: 0;
+    text-align: right;
   }
 
-  .admin-due-item.is-soon {
-    border-color: #ead9b0;
-    background-color: #fffaf0;
+  .admin-week-value {
+    color: #0c302d;
+    font-size: 1.375rem;
   }
 
   .admin-stats {
