@@ -86,6 +86,7 @@ class Seed extends App {
         'activity_entries' => 'activity',
         'places' => 'places',
         'associations' => 'associations',
+        'personalities' => 'personalities',
     ];
 
 /**
@@ -123,6 +124,7 @@ class Seed extends App {
         'recruitment_procedures' => 'Recruitment.RecruitmentProcedures',
         'places' => 'Places.Places',
         'associations' => 'Associations.Associations',
+        'personalities' => 'Personalities.Personalities',
         'activity_entries' => 'Activity.ActivityEntries',
     ];
 

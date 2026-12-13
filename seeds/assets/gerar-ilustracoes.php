@@ -508,3 +508,19 @@ imagefilledellipse($image, 190, 205, 130, 130, colour($image, '#c2552d'));
 imagefilledellipse($image, 290, 205, 130, 130, colour($image, '#c2552d'));
 imagefilledpolygon($image, [130, 235, 240, 360, 350, 235], colour($image, '#c2552d'));
 imagepng($image, $directory . 'associacao-centro-social.png', 9);
+
+// A bronze bust on a granite pedestal in a garden (personalities: the
+// monument to a fictitious poet; a geometric shape, not a likeness).
+$image = canvas(900, 1200, '#dfe9ef');
+imagefilledrectangle($image, 0, 900, 900, 1200, colour($image, '#86ab6c'));
+imagefilledellipse($image, 150, 760, 260, 340, colour($image, '#4f8f52'));
+imagefilledellipse($image, 760, 740, 280, 380, colour($image, '#3f7a45'));
+imagefilledrectangle($image, 300, 700, 600, 1040, colour($image, '#a9a297'));
+imagefilledrectangle($image, 270, 670, 630, 710, colour($image, '#928b80'));
+imagefilledrectangle($image, 270, 1030, 630, 1070, colour($image, '#928b80'));
+imagefilledrectangle($image, 360, 820, 540, 860, colour($image, '#7d766c'));
+imagefilledpolygon($image, [300, 670, 340, 560, 560, 560, 600, 670], colour($image, '#6e5236'));
+imagefilledrectangle($image, 410, 470, 490, 570, colour($image, '#6e5236'));
+imagefilledellipse($image, 450, 400, 190, 230, colour($image, '#7a5c3d'));
+imagefilledellipse($image, 420, 380, 60, 70, colour($image, '#8c6c4a'));
+imagepng($image, $directory . 'personalidade-busto.png', 9);

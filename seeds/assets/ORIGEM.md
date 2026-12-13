@@ -32,5 +32,6 @@ Regras:
 | `associacao-banda.png` (480 × 480) | Associações e instituições: «Banda Filarmónica do Vale» (emblema fictício) | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
 | `associacao-escuteiros.png` (480 × 480) | Associações e instituições: «Agrupamento de Escuteiros do Vale» (emblema fictício) | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
 | `associacao-centro-social.png` (480 × 480) | Associações e instituições: «Centro Social e Paroquial do Vale» (emblema fictício) | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `personalidade-busto.png` (900 × 1200) | Personalidades: busto do poeta fictício «Joaquim da Ribeira» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
 
 Para voltar a gerar as ilustrações: `php seeds/assets/gerar-ilustracoes.php`.

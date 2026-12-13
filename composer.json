@@ -41,6 +41,7 @@
             "Recruitment\\": "plugins/Recruitment/src/",
             "Places\\": "plugins/Places/src/",
             "Associations\\": "plugins/Associations/src/",
+            "Personalities\\": "plugins/Personalities/src/",
             "Appointments\\": "plugins/Appointments/src/",
             "Outages\\": "plugins/Outages/src/",
             "Inventory\\": "plugins/Inventory/src/",

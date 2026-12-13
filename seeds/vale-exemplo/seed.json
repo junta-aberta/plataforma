@@ -2695,6 +2695,53 @@
                 "published": 1
             }
         ],
+        "personalities": [
+            {
+                "slug": "joaquim-da-ribeira",
+                "name": "Joaquim da Ribeira",
+                "kind": "letters",
+                "born_year": 1871,
+                "died_year": 1934,
+                "summary": "Poeta e professor primário, autor de «Cantigas do Vale», o livro que pôs a freguesia em verso.",
+                "biography": "Joaquim da Ribeira nasceu no lugar do Outeiro, filho de um moleiro dos Moinhos do Ribeiro. Aprendeu a ler com o pároco e, aos dezassete anos, foi para a cidade estudar no magistério primário.\n\nVoltou à freguesia em 1895 como professor da escola do Largo, onde ensinou durante quase quarenta anos. Nas horas vagas escrevia versos sobre a vida do vale: as desfolhadas, as cheias do ribeiro, a romaria de Santa Luzia.\n\nEm 1912 reuniu-os em «Cantigas do Vale», que ainda hoje se recita nas festas. O busto em bronze no jardim do Largo da Junta foi inaugurado em 1971, no centenário do seu nascimento, e a rua da escola tem o seu nome.",
+                "photo_credit": "Ilustração do busto no jardim do Largo da Junta (exemplo).",
+                "position": 1,
+                "photos": [
+                    {"path": "assets/personalidade-busto.png", "description": "Ilustração do busto em bronze de Joaquim da Ribeira, num pedestal de granito entre duas árvores."}
+                ],
+                "published": 1
+            },
+            {
+                "slug": "maria-adelaide-fontes",
+                "name": "Maria Adelaide Fontes",
+                "kind": "benefactor",
+                "born_year": 1889,
+                "died_year": 1968,
+                "summary": "Deixou à freguesia a casa onde hoje funciona o centro de dia e o terreno do campo da Lameira.",
+                "position": 2,
+                "published": 1
+            },
+            {
+                "slug": "padre-antonio-lameiras",
+                "name": "Padre António Lameiras",
+                "kind": "religious",
+                "born_year": 1902,
+                "died_year": 1979,
+                "summary": "Pároco durante 41 anos; fundou o centro social e a banda filarmónica.",
+                "position": 3,
+                "published": 1
+            },
+            {
+                "slug": "rui-pedrosa",
+                "name": "Rui Pedrosa",
+                "kind": "sport",
+                "born_year": 1948,
+                "died_year": 2015,
+                "summary": "Atleta da Associação Desportiva do Vale, campeão nacional de corta-mato em 1972.",
+                "position": 4,
+                "published": 1
+            }
+        ],
         "recruitment_procedures": [
             {
                 "slug": "assistente-operacional-cantoneiro-de-limpeza",

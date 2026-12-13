@@ -29,6 +29,7 @@ return [
     'recruitment' => 'Recrutamento',
     'places' => 'Locais de interesse',
     'associations' => 'Associações e instituições',
+    'personalities' => 'Personalidades',
     'requests' => 'Contacto',
     'issues' => 'Ocorrências',
     'cemetery' => 'Cemitério',
