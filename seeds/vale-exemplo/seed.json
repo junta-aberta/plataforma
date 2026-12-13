@@ -2624,6 +2624,144 @@
                 "published": 1
             }
         ],
+        "associations": [
+            {
+                "slug": "associacao-desportiva-do-vale",
+                "name": "Associação Desportiva do Vale (ADV)",
+                "kind": "sport",
+                "summary": "Futebol de formação para crianças dos 6 aos 14 anos, equipa sénior no campeonato distrital e caminhadas ao domingo.",
+                "description": "A Associação Desportiva do Vale foi fundada em 1978 por um grupo de moradores que queria um campo de futebol na freguesia. Hoje tem cerca de 120 atletas, dos benjamins aos veteranos, e treina no Campo da Lameira, arrelvado em 2018 com o apoio da junta.\n\nOs treinos da formação são às terças e quintas, das 18h30 às 20h00. As inscrições estão abertas todo o ano: basta aparecer num treino com um adulto.\n\nAo domingo de manhã, a secção de caminhadas sai às 8h30 do campo, num percurso diferente todas as semanas.",
+                "phone": "200 000 031",
+                "email": "geral@adv-vale.example",
+                "website": "https://adv-vale.example",
+                "address": "Campo da Lameira, Rua da Lameira",
+                "street_point": 5,
+                "position": 1,
+                "photos": [
+                    {"path": "assets/associacao-desportiva.png", "description": "Emblema da Associação Desportiva do Vale: uma bola de futebol azul dentro de um círculo."}
+                ],
+                "published": 1
+            },
+            {
+                "slug": "banda-filarmonica-do-vale",
+                "name": "Banda Filarmónica do Vale",
+                "kind": "culture",
+                "summary": "Banda de música com escola de música gratuita para crianças e jovens; toca nas festas da freguesia e da região.",
+                "phone": "200 000 032",
+                "email": "banda@vale-exemplo.example",
+                "address": "Sede da Banda, Largo da Igreja",
+                "street_point": 2,
+                "position": 2,
+                "photos": [
+                    {"path": "assets/associacao-banda.png", "description": "Emblema da Banda Filarmónica do Vale: uma lira dourada num círculo bordô."}
+                ],
+                "published": 1
+            },
+            {
+                "slug": "agrupamento-de-escuteiros-do-vale",
+                "name": "Agrupamento de Escuteiros do Vale",
+                "kind": "scouts",
+                "summary": "Atividades ao ar livre para crianças e jovens dos 6 aos 22 anos, aos sábados à tarde.",
+                "email": "escuteiros@vale-exemplo.example",
+                "address": "Salão paroquial, Rua do Outeiro",
+                "position": 3,
+                "photos": [
+                    {"path": "assets/associacao-escuteiros.png", "description": "Emblema do agrupamento: uma tenda verde com o sol por cima."}
+                ],
+                "published": 1
+            },
+            {
+                "slug": "centro-social-do-vale",
+                "name": "Centro Social e Paroquial do Vale",
+                "kind": "social",
+                "summary": "Creche, centro de dia e apoio domiciliário a idosos da freguesia, com refeições e transporte.",
+                "phone": "200 000 033",
+                "email": "centrosocial@vale-exemplo.example",
+                "address": "Rua da Escola, junto à creche",
+                "street_point": 4,
+                "position": 4,
+                "photos": [
+                    {"path": "assets/associacao-centro-social.png", "description": "Emblema do Centro Social: um coração laranja num círculo."}
+                ],
+                "published": 1
+            },
+            {
+                "slug": "associacao-de-pais-da-escola-do-vale",
+                "name": "Associação de Pais da Escola do Vale",
+                "kind": "parents",
+                "summary": "Representa os pais da escola básica e do jardim de infância; organiza o prolongamento de horário e a festa de fim de ano.",
+                "email": "pais@vale-exemplo.example",
+                "position": 5,
+                "published": 1
+            }
+        ],
+        "personalities": [
+            {
+                "slug": "joaquim-da-ribeira",
+                "name": "Joaquim da Ribeira",
+                "kind": "letters",
+                "born_year": 1871,
+                "died_year": 1934,
+                "summary": "Poeta e professor primário, autor de «Cantigas do Vale», o livro que pôs a freguesia em verso.",
+                "biography": "Joaquim da Ribeira nasceu no lugar do Outeiro, filho de um moleiro dos Moinhos do Ribeiro. Aprendeu a ler com o pároco e, aos dezassete anos, foi para a cidade estudar no magistério primário.\n\nVoltou à freguesia em 1895 como professor da escola do Largo, onde ensinou durante quase quarenta anos. Nas horas vagas escrevia versos sobre a vida do vale: as desfolhadas, as cheias do ribeiro, a romaria de Santa Luzia.\n\nEm 1912 reuniu-os em «Cantigas do Vale», que ainda hoje se recita nas festas. O busto em bronze no jardim do Largo da Junta foi inaugurado em 1971, no centenário do seu nascimento, e a rua da escola tem o seu nome.",
+                "photo_credit": "Ilustração do busto no jardim do Largo da Junta (exemplo).",
+                "position": 1,
+                "photos": [
+                    {"path": "assets/personalidade-busto.png", "description": "Ilustração do busto em bronze de Joaquim da Ribeira, num pedestal de granito entre duas árvores."}
+                ],
+                "published": 1
+            },
+            {
+                "slug": "maria-adelaide-fontes",
+                "name": "Maria Adelaide Fontes",
+                "kind": "benefactor",
+                "born_year": 1889,
+                "died_year": 1968,
+                "summary": "Deixou à freguesia a casa onde hoje funciona o centro de dia e o terreno do campo da Lameira.",
+                "position": 2,
+                "published": 1
+            },
+            {
+                "slug": "padre-antonio-lameiras",
+                "name": "Padre António Lameiras",
+                "kind": "religious",
+                "born_year": 1902,
+                "died_year": 1979,
+                "summary": "Pároco durante 41 anos; fundou o centro social e a banda filarmónica.",
+                "position": 3,
+                "published": 1
+            },
+            {
+                "slug": "rui-pedrosa",
+                "name": "Rui Pedrosa",
+                "kind": "sport",
+                "born_year": 1948,
+                "died_year": 2015,
+                "summary": "Atleta da Associação Desportiva do Vale, campeão nacional de corta-mato em 1972.",
+                "position": 4,
+                "published": 1
+            }
+        ],
+        "census_figures": [
+            {"year": 2021, "indicator": "population", "value": 3412},
+            {"year": 2021, "indicator": "men", "value": 1628},
+            {"year": 2021, "indicator": "women", "value": 1784},
+            {"year": 2021, "indicator": "age_0_14", "value": 402},
+            {"year": 2021, "indicator": "age_15_24", "value": 341},
+            {"year": 2021, "indicator": "age_25_64", "value": 1801},
+            {"year": 2021, "indicator": "age_65", "value": 868},
+            {"year": 2021, "indicator": "households", "value": 1386},
+            {"year": 2021, "indicator": "dwellings", "value": 1702},
+            {"year": 2011, "indicator": "population", "value": 3655},
+            {"year": 2011, "indicator": "men", "value": 1751},
+            {"year": 2011, "indicator": "women", "value": 1904},
+            {"year": 2011, "indicator": "age_0_14", "value": 498},
+            {"year": 2011, "indicator": "age_15_24", "value": 412},
+            {"year": 2011, "indicator": "age_25_64", "value": 1981},
+            {"year": 2011, "indicator": "age_65", "value": 764},
+            {"year": 2011, "indicator": "households", "value": 1372},
+            {"year": 2011, "indicator": "dwellings", "value": 1640}
+        ],
         "recruitment_procedures": [
             {
                 "slug": "assistente-operacional-cantoneiro-de-limpeza",

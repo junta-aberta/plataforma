@@ -1,0 +1,5 @@
+Pediu para se inscrever nas novidades da freguesia, mas este email já está inscrito e recebe {{ lists }}.
+
+No link abaixo pode escolher o que recebe ou deixar de receber.
+
+Se não fez este pedido, ignore este email: nada muda.

@@ -28,5 +28,10 @@ Regras:
 | `editais-quadro.png` (1200 × 675) | Destaque «Recenseamento militar…» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
 | `capela.png` (1200 × 675) | Locais de interesse: «Capela de Santa Luzia» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
 | `moinho.png` (1200 × 675) | Locais de interesse: «Moinhos do Ribeiro» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `associacao-desportiva.png` (480 × 480) | Associações e instituições: «Associação Desportiva do Vale» (emblema fictício) | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `associacao-banda.png` (480 × 480) | Associações e instituições: «Banda Filarmónica do Vale» (emblema fictício) | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `associacao-escuteiros.png` (480 × 480) | Associações e instituições: «Agrupamento de Escuteiros do Vale» (emblema fictício) | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `associacao-centro-social.png` (480 × 480) | Associações e instituições: «Centro Social e Paroquial do Vale» (emblema fictício) | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
+| `personalidade-busto.png` (900 × 1200) | Personalidades: busto do poeta fictício «Joaquim da Ribeira» | Ilustração gerada por `gerar-ilustracoes.php` | Junta Aberta | CC0 1.0 |
 
 Para voltar a gerar as ilustrações: `php seeds/assets/gerar-ilustracoes.php`.
