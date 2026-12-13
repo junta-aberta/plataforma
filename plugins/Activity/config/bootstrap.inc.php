@@ -27,7 +27,7 @@ use Nata\ORM\TableRegistry;
     PublicMenu::add('news', 'activity', 30, 'Atividade da junta', '/atividade');
     Configure::write('Features.adminUrls.activity', '/gestao/atividade');
     Configure::write('Features.adminGroups.activity', 'content');
-    Configure::write('Features.adminShortcuts.activity', ['label' => 'Registar trabalho feito', 'url' => '/gestao/atividade/novo']);
+    Configure::write('Features.adminShortcuts.activity', ['label' => 'Registar trabalho feito', 'url' => '/gestao/atividade/novo', 'group' => 'records']);
 
 /**
  * Home page: the latest three pieces of work, beside the documents.

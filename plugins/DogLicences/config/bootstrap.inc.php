@@ -53,27 +53,20 @@ use Nata\ORM\TableRegistry;
 /**
  * The licences still to record in SIAC, on the management dashboard.
  */
-    Attention::register('dog_licences.siac', 'dog_licences', 9, function (): ?array {
-        $licences = TableRegistry::get('DogLicences.DogLicences')->find('toRecord')->toArray();
-        if ($licences === []) {
-            return null;
+    Attention::register('dog_licences.siac', 'dog_licences', 9, function (int $userId): array {
+        $query = TableRegistry::get('DogLicences.DogLicences')->find('toRecord');
+        $rows = [];
+        foreach ((clone $query)->limit(5)->toArray() as $licence) {
+            $title = sprintf('%s · %s', $licence->code(), (string)$licence->dog_name);
+            $url = '/gestao/licencas-caes/' . (int)$licence->id;
+            $rows[] = Attention::row('later', 'document', 'Licença por averbar no SIAC', $title, $url, 'Emitida ' . Attention::age($licence->created), null, [['label' => 'Abrir', 'url' => $url, 'sr' => ': «' . $title . '»']]);
         }
-        $items = [];
-        foreach (array_slice($licences, 0, 5) as $licence) {
-            $items[] = [
-                'title' => sprintf('%s · %s', $licence->code(), (string)$licence->dog_name),
-                'url' => '/gestao/licencas-caes/' . (int)$licence->id,
-                'meta' => (string)$licence->name,
-            ];
+        $count = $query->count();
+        if ($count > 5) {
+            $rows[] = Attention::more('later', $count - 5, sprintf('e mais %d por averbar no SIAC', $count - 5), '/gestao/licencas-caes?estado=por-averbar');
         }
 
-        return [
-            'title' => count($licences) === 1 ? '1 licença de canídeo por averbar no SIAC' : sprintf('%d licenças de canídeos por averbar no SIAC', count($licences)),
-            'icon' => 'document',
-            'url' => '/gestao/licencas-caes?estado=por-averbar',
-            'link' => 'Ver as que estão por averbar',
-            'items' => $items,
-        ];
+        return $rows;
     });
 
     PrivacyNotices::register('dog_licences', 'dog_licences', 96, fn (): array => [

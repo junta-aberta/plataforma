@@ -275,7 +275,7 @@ class HighlightsHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/gestao/destaques');
         $this->assertStringNotContainsString('Terminar agora', $this->body());
         $this->get(self::HOST, '/gestao');
-        $this->assertStringNotContainsString('no site há mais de 30 dias', $this->body());
+        $this->assertStringNotContainsString('Destaque há mais de 30 dias', $this->body());
 
         // 31 days: only the one without an end.
         $this->_publishedDaysAgo(['Velho sem fim', 'Velho com fim'], 31);
@@ -284,7 +284,7 @@ class HighlightsHttpTest extends HttpTestCase {
         $this->assertSame(1, substr_count($this->body(), 'Terminar agora'));
         $this->assertMatchesRegularExpression('#id="destaque-' . $old->id . '".*?No site há mais de 30 dias, sem data de fim#s', $this->body());
         $this->get(self::HOST, '/gestao');
-        $this->assertStringContainsString('1 destaque no site há mais de 30 dias', $this->body());
+        $this->assertStringContainsString('Destaque há mais de 30 dias, sem data de fim', $this->body());
         $this->assertStringContainsString('href="/gestao/destaques#destaque-' . $old->id . '"', $this->body());
 
         // Only by POST.
@@ -298,14 +298,14 @@ class HighlightsHttpTest extends HttpTestCase {
         $this->assertStringContainsString('continua no site', $this->body());
         $this->assertStringNotContainsString('Terminar agora', $this->body());
         $this->get(self::HOST, '/gestao');
-        $this->assertStringNotContainsString('no site há mais de 30 dias', $this->body());
+        $this->assertStringNotContainsString('Destaque há mais de 30 dias', $this->body());
         $this->get(self::HOST, '/destaques');
         $this->assertStringContainsString('Velho sem fim', $this->body());
 
         // 30 days after "Manter", it comes back.
         $this->withTenant($this->_tenant, fn () => TableRegistry::get('Highlights.Highlights')->updateAll(['kept_at' => gmdate('Y-m-d H:i:s', strtotime('-31 days'))], ['id' => $old->id]));
         $this->get(self::HOST, '/gestao');
-        $this->assertStringContainsString('1 destaque no site há mais de 30 dias', $this->body());
+        $this->assertStringContainsString('Destaque há mais de 30 dias, sem data de fim', $this->body());
 
         // "Terminar": off the site, ended in the management, no more review.
         $this->post(self::HOST, '/gestao/destaques/' . $old->id . '/terminar');
@@ -317,7 +317,7 @@ class HighlightsHttpTest extends HttpTestCase {
         $this->assertStringContainsString('terminou e saiu do site', $this->body());
         $this->assertMatchesRegularExpression('#Velho sem fim</a>.*?<span class="status-badge">Terminado</span>#s', $this->body());
         $this->get(self::HOST, '/gestao');
-        $this->assertStringNotContainsString('no site há mais de 30 dias', $this->body());
+        $this->assertStringNotContainsString('Destaque há mais de 30 dias', $this->body());
 
         // Hidden ones are never reviewed.
         $this->_publishedDaysAgo(['Recente'], 40);
@@ -327,7 +327,7 @@ class HighlightsHttpTest extends HttpTestCase {
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->assertNull($this->_highlight('Recente')->published_at);
         $this->get(self::HOST, '/gestao');
-        $this->assertStringNotContainsString('no site há mais de 30 dias', $this->body());
+        $this->assertStringNotContainsString('Destaque há mais de 30 dias', $this->body());
     }
 
 /**

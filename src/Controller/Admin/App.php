@@ -13,6 +13,7 @@ use App\Core\Features\Features;
 use App\Core\Inbox\Inbox as InboxService;
 use App\Core\Inbox\InboxTypes;
 use App\Core\Inbox\Model\Table\InboxItems;
+use App\Core\Shortcuts\Shortcuts;
 use App\Core\Social\FacebookClient;
 use ForbiddenException;
 use Nata\Core\Configure;
@@ -42,6 +43,9 @@ class App extends BaseApp {
         $this->response->header(['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex']);
         if ($this->getAuthUser() !== null) {
             $this->_requireManagement();
+            if ($this->request->is('get')) {
+                Shortcuts::record((int)$this->getAuthUser()->id, (string)parse_url((string)$this->request->here(), PHP_URL_PATH));
+            }
         }
 
         return $result;
@@ -70,6 +74,7 @@ class App extends BaseApp {
                     'admin_user' => $user,
                     'admin_initials' => self::initials((string)$user->name),
                     'admin_menu' => self::menu($this->_menuPath ?? (string)parse_url((string)$this->request->here(), PHP_URL_PATH), $this->_isJuntaAdmin()),
+                    'admin_create' => Shortcuts::menu((int)$user->id),
                     'admin_open_requests' => InboxTypes::enabled() === [] ? 0 : InboxService::visibleTo((int)$user->id)->andWhere(['InboxItems.status IN' => InboxItems::OPEN])->count(),
                 ]);
             }
@@ -154,25 +159,6 @@ class App extends BaseApp {
     }
 
 /**
- * Shortcuts of the management home ("Nova notícia", ...): one per enabled
- * feature whose module registered one (Features.adminShortcuts.<feature>:
- * `label` and `url`), in the order of the features.
- *
- * @return array<int, array{label: string, url: string}>
- */
-    public static function shortcuts(): array {
-        $shortcuts = [];
-        $registered = (array)Configure::read('Features.adminShortcuts');
-        foreach (array_keys(Features::available()) as $feature) {
-            if (isset($registered[$feature]) && Features::enabled($feature)) {
-                $shortcuts[] = ['label' => (string)$registered[$feature]['label'], 'url' => (string)$registered[$feature]['url']];
-            }
-        }
-
-        return $shortcuts;
-    }
-
-/**
  * Initials of a name for an avatar: the first letters of the first and the
  * last word ("Maria Exemplo" → "ME").
  *
@@ -190,6 +176,17 @@ class App extends BaseApp {
         }
 
         return mb_strtoupper($initials);
+    }
+
+/**
+ * Redirect after a button: back to the home of the management area when the
+ * form came from it (`voltar=painel`, Admin/Dashboard), otherwise to a page.
+ *
+ * @param string $url Where to go otherwise.
+ * @return \Nata\Http\Response
+ */
+    protected function _redirectBack(string $url) {
+        return $this->_redirectTo((string)$this->request->data('voltar') === 'painel' ? '/gestao' : $url);
     }
 
 /**

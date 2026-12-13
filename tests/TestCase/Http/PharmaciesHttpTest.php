@@ -135,7 +135,7 @@ class PharmaciesHttpTest extends HttpTestCase {
 
         $this->_login();
         $this->get(self::HOST, '/gestao');
-        $this->assertStringContainsString('A escala das farmácias está a terminar', $this->body(), 'The schedule ends within 14 days.');
+        $this->assertStringContainsString('está a terminar: importar a escala seguinte', $this->body(), 'The schedule ends within 14 days.');
         $this->get(self::HOST, '/gestao/farmacias/' . $pharmacy->id . '/apagar');
         $this->assertStringContainsString('todos os seus turnos', $this->body());
         $this->post(self::HOST, '/gestao/farmacias/' . $pharmacy->id . '/apagar', []);

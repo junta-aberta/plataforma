@@ -10,9 +10,8 @@
  * @license EUPL-1.2
  */
 
-use App\Core\Admin\Attention;
+use App\Core\Admin\DayAgenda;
 use App\Core\Home\HomeTasks;
-use App\Core\Hours\OpeningHours;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Notify\Notifications;
 use App\Core\Privacy\PrivacyNotices;
@@ -27,7 +26,7 @@ use Nata\ORM\TableRegistry;
     HomeTasks::register('appointments.book', 'appointments', 15, 'Marcar atendimento', 'Escolha a hora e evite esperar no balcão.', '/marcar', 'calendar');
     Configure::write('Features.adminUrls.appointments', '/gestao/marcacoes');
     Configure::write('Features.adminGroups.appointments', 'services');
-    Configure::write('Features.adminShortcuts.appointments', ['label' => 'Nova marcação', 'url' => '/gestao/marcacoes/nova']);
+    Configure::write('Features.adminShortcuts.appointments', ['label' => 'Nova marcação', 'url' => '/gestao/marcacoes/nova', 'group' => 'records']);
 
     Configure::write('Appointments', [
         // The settings until the junta changes them (/gestao/marcacoes/configuracao).
@@ -69,22 +68,18 @@ use Nata\ORM\TableRegistry;
     ]);
 
 /**
- * The appointments of today, on the management dashboard.
+ * «Na junta» on the dashboard: the appointments at the desk of a day.
  */
-    Attention::register('appointments.today', 'appointments', 5, function (): ?array {
-        $today = (new DateTimeImmutable('now', OpeningHours::zone()))->format('Y-m-d');
-        $appointments = TableRegistry::get('Appointments.Appointments')->find('day', ['date' => $today])
-            ->andWhere(['Appointments.status' => Bookings::BOOKED, 'Appointments.starts_at >' => gmdate('Y-m-d H:i:s')])
-            ->toArray();
-        if ($appointments === []) {
-            return null;
+    DayAgenda::register('appointments', 'appointments', function (string $date): array {
+        $entries = [];
+        foreach (TableRegistry::get('Appointments.Appointments')->find('day', ['date' => $date])->andWhere(['Appointments.status IN' => [Bookings::BOOKED, Bookings::ATTENDED]])->toArray() as $appointment) {
+            $entries[] = [
+                'time' => Content::toDisplayTimezone($appointment->starts_at)?->format('H:i'),
+                'title' => 'Marcação · ' . $appointment->subject,
+                'url' => '/gestao/marcacoes?dia=' . $date,
+                'note' => (string)$appointment->name,
+            ];
         }
 
-        return [
-            'title' => count($appointments) === 1 ? '1 atendimento marcado para hoje' : sprintf('%d atendimentos marcados para hoje', count($appointments)),
-            'icon' => 'calendar',
-            'text' => sprintf('O próximo é às %s: %s, %s.', Content::toDisplayTimezone($appointments[0]->starts_at)?->format('H\hi'), (string)$appointments[0]->name, (string)$appointments[0]->subject),
-            'url' => '/gestao/marcacoes',
-            'link' => 'Ver a agenda',
-        ];
+        return $entries;
     });

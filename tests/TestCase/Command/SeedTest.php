@@ -134,9 +134,15 @@ class SeedTest extends DatabaseTestCase {
             $this->assertNotEmpty(array_filter($newsItems, fn ($item) => $item->trashed_at !== null), 'A news item in the trash.');
             $this->assertSame(1, TableRegistry::get('Outages.Outages')->find()->where(['Outages.review' => 'pending'])->count(), 'An E-REDES outage waiting for approval.');
             $this->assertSame(3, TableRegistry::get('Allotments.AllotmentApplications')->find()->where(['AllotmentApplications.plot_id IS NOT' => null])->count(), 'Plots given.');
-            $attention = array_column(Attention::forCurrentTenant(), 'title');
-            foreach (['2 avisos saem do site esta semana', '1 documento por publicar', '1 notícia à espera de revisão', '1 reunião sem ata no site'] as $title) {
-                $this->assertContains($title, $attention);
+            $kinds = [];
+            foreach (Attention::groups(0) as $group) {
+                foreach ($group['rows'] as $row) {
+                    $kinds[] = $row['kind'];
+                }
+            }
+            $this->assertSame(2, count(array_keys($kinds, 'Aviso a sair do site', true)), 'Two notices leaving the site this week.');
+            foreach (['Documento em rascunho', 'Notícia para rever', 'Reunião sem ata no site'] as $kind) {
+                $this->assertContains($kind, $kinds);
             }
 
             // The demonstration shows every part of the home page, whenever it is seeded.

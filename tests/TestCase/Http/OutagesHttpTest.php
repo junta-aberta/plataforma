@@ -173,7 +173,7 @@ class OutagesHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/entrar');
         $this->post(self::HOST, '/entrar', ['auth__login' => ['email' => 'staff@cortes.example', 'password' => self::PASSWORD]]);
         $this->get(self::HOST, '/gestao');
-        $this->assertStringContainsString('3 cortes da E-REDES por aprovar', $this->body());
+        $this->assertSame(3, substr_count($this->body(), 'Corte por aprovar · '));
         $this->get(self::HOST, '/gestao/cortes?estado=por-aprovar');
         $this->assertStringContainsString('Por aprovar (3)', $this->body());
         $this->assertSame(3, substr_count($this->body(), '/aprovar"'));
@@ -201,7 +201,7 @@ class OutagesHttpTest extends HttpTestCase {
         $this->assertSame(303, $this->statusCode());
         $this->assertSame(['dismissed', 'dismissed'], [$byPostcode('0000-002')->review, $byPostcode('0000-003')->review], 'Kept, so not imported again.');
         $this->get(self::HOST, '/gestao');
-        $this->assertStringNotContainsString('por aprovar', $this->body());
+        $this->assertStringNotContainsString('Corte por aprovar', $this->body());
 
         // Where they come from.
         $this->get(self::HOST, '/gestao/cortes/e-redes');

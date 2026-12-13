@@ -99,7 +99,7 @@ class NewsAdminHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Ainda não há notícias.', $this->body());
 
         $this->get(self::HOST, '/gestao');
-        $this->assertStringContainsString('<a href="/gestao/noticias/nova" class="button">', $this->body(), 'The shortcut of the module on the management home.');
+        $this->assertStringContainsString('<a href="/gestao/noticias/nova" class="admin-create-item', $this->body(), 'The module is in the «Criar» menu.');
     }
 
 /**
@@ -272,7 +272,7 @@ class NewsAdminHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Pendente de revisão', $this->body());
 
         $this->get(self::HOST, '/gestao');
-        $this->assertStringContainsString('1 notícia à espera de revisão', $this->body());
+        $this->assertStringContainsString('Notícia para rever', $this->body());
 
         $this->_login('executivo@exemplo.pt');
         $this->post(self::HOST, '/gestao/noticias/' . $item->id . '/editar?acao=publicar', [self::FORM => ['title' => 'Horário de verão', 'body' => '<p>Texto.</p>', 'when' => 'now', 'visibility' => 'public']]);

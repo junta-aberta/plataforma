@@ -2,7 +2,7 @@
    (App\Core\Home\HomeTasks::ICONS, plus search, menu, close, warning and the
    icons of the management area: home, inbox, sliders, external, logout, plus,
    alert, clock, image, message, collapse, check; of the footer: mail, place,
-   arrow-up; of the bar «agora»: weather, rain, pharmacy, bus, train; the sky
+   arrow-up; of the dashboard: power, news, notice; of the bar «agora»: weather, rain, pharmacy, bus, train; the sky
    of a day, one per Weather\Service\LocalWeather::SKIES value: sky-clear,
    sky-partly_cloudy, sky-cloudy, sky-showers, sky-rain, sky-fog, sky-snow,
    sky-thunder), $size in px (default 24). It takes the colour of the text (currentColor). *}
@@ -47,6 +47,9 @@
 {elseif $name === 'mail'}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>
 {elseif $name === 'place'}<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.4"/>
 {elseif $name === 'arrow-up'}<path d="M12 19V5M6 11l6-6 6 6"/>
+{elseif $name === 'power'}<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>
+{elseif $name === 'news'}<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>
+{elseif $name === 'notice'}<path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/>
 {else}<path d="M5 12h14M13 6l6 6-6 6"/>
 {/if}
 </svg>

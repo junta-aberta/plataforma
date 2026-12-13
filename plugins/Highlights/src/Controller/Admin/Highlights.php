@@ -65,7 +65,7 @@ class Highlights extends App {
         TableRegistry::get('Highlights.Highlights')->end((int)$highlight->id);
         $this->_putFlash(sprintf('O destaque «%s» terminou e saiu do site.', $highlight->title));
 
-        return $this->_redirectTo('/gestao/destaques');
+        return $this->_redirectBack('/gestao/destaques');
     }
 
 /**
@@ -81,7 +81,7 @@ class Highlights extends App {
         TableRegistry::get('Highlights.Highlights')->keep((int)$highlight->id);
         $this->_putFlash(sprintf('O destaque «%s» continua no site. Volta a ser lembrado daqui a %d dias.', $highlight->title, (int)Configure::read('Highlights.reviewDays')));
 
-        return $this->_redirectTo('/gestao/destaques');
+        return $this->_redirectBack('/gestao/destaques');
     }
 
 /**

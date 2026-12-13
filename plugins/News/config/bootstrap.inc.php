@@ -12,10 +12,12 @@
  */
 
 use App\Core\Admin\Attention;
+use App\Core\Auth\Roles;
 use App\Core\Content\RecentContent;
 use App\Core\Content\RichText;
 use App\Core\Home\FeaturedContent;
 use App\Core\Home\HomeSections;
+use App\Core\Inbox\Inbox;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Retention\RetentionJobs;
 use App\Core\Scheduler\ScheduledJobs;
@@ -83,47 +85,41 @@ use Nata\ORM\TableRegistry;
 
 
 /**
- * "Precisa da sua atenção": the news waiting for review.
+ * "Precisa da sua atenção": the news waiting for review (only the executivo
+ * and the junta admin publish: for them, «Rever» is the main action).
  */
-    Attention::register('news.pending', 'news', 25, function (): ?array {
+    Attention::register('news.pending', 'news', 25, function (int $userId): array {
         $query = TableRegistry::get('News.NewsItems')->find()
             ->where(['NewsItems.status' => NewsItems::STATUS_PENDING, 'NewsItems.trashed_at IS' => null])
-            ->order(['NewsItems.updated' => 'DESC', 'NewsItems.id' => 'DESC']);
-        $count = $query->count();
-        if ($count === 0) {
-            return null;
-        }
-        $items = [];
+            ->order(['NewsItems.updated' => 'ASC', 'NewsItems.id' => 'ASC']);
+        $publishes = array_intersect([Roles::EXECUTIVO, Roles::JUNTA_ADMIN], Roles::forUser($userId)) !== [];
+        $names = Inbox::assignees();
+        $rows = [];
         foreach ((clone $query)->limit(3)->toArray() as $item) {
-            $items[] = ['title' => (string)$item->title, 'url' => '/gestao/noticias/' . $item->id . '/editar'];
+            $url = '/gestao/noticias/' . $item->id . '/editar';
+            $rows[] = Attention::row('review', 'news', 'Notícia para rever', (string)$item->title, $url, 'Enviada ' . Attention::age($item->updated), $names[(int)$item->author_id] ?? null, [['label' => $publishes ? 'Rever' : 'Ver', 'url' => $url, 'primary' => $publishes, 'sr' => ': «' . $item->title . '»']]);
+        }
+        $count = $query->count();
+        if ($count > 3) {
+            $rows[] = Attention::more('review', $count - 3, sprintf('e mais %d %s', $count - 3, $count - 3 === 1 ? 'notícia para rever' : 'notícias para rever'), '/gestao/noticias?estado=pendentes');
         }
 
-        return [
-            'title' => $count === 1 ? '1 notícia à espera de revisão' : sprintf('%d notícias à espera de revisão', $count),
-            'icon' => 'document',
-            'url' => '/gestao/noticias?estado=pendentes',
-            'link' => 'Rever notícias',
-            'items' => $items,
-        ];
+        return $rows;
     });
 
 /**
  * "Precisa da sua atenção": the Facebook page stopped accepting the posts (the
- * news marked are not posted until it is connected again).
+ * news marked are not posted until it is connected again; only the junta
+ * admin connects it).
  */
-    Attention::register('news.facebook', 'news', 20, function (): ?array {
+    Attention::register('news.facebook', 'news', 20, function (int $userId): array {
         $page = FacebookPage::current();
         if ($page === null || $page->invalid_at === null) {
-            return null;
+            return [];
         }
+        $isAdmin = in_array(Roles::JUNTA_ADMIN, Roles::forUser($userId), true);
 
-        return [
-            'title' => 'A ligação ao Facebook deixou de funcionar',
-            'icon' => 'warning',
-            'text' => sprintf('As notícias não estão a ser publicadas na página «%s». O administrador da junta tem de a ligar de novo.', $page->page_name),
-            'url' => '/gestao/facebook',
-            'link' => 'Ligar de novo',
-        ];
+        return [Attention::row('later', 'warning', 'Facebook', sprintf('A página «%s» deixou de aceitar as notícias', $page->page_name), '/gestao/facebook', 'Desde ' . Attention::age($page->invalid_at), $isAdmin ? null : 'O administrador da junta liga-a de novo', $isAdmin ? [['label' => 'Ligar de novo', 'url' => '/gestao/facebook', 'primary' => true]] : [])];
     });
 
 /**

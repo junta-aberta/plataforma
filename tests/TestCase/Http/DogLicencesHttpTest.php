@@ -129,7 +129,7 @@ class DogLicencesHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Farrusco', $this->body());
         $this->assertStringContainsString('Por averbar no SIAC (1)', $this->body());
         $this->get(self::HOST, '/gestao');
-        $this->assertStringContainsString('1 licença de canídeo por averbar no SIAC', $this->body());
+        $this->assertStringContainsString('Licença por averbar no SIAC', $this->body());
         $this->get(self::HOST, '/gestao/licencas-caes/' . $licence->id . '/averbar');
         $this->assertSame(405, $this->statusCode());
         $this->post(self::HOST, '/gestao/licencas-caes/' . $licence->id . '/averbar');

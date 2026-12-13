@@ -5,17 +5,19 @@
  * The entry of the public menu and the path of the management area, how many
  * shifts the public page lists, the pharmacy on duty now in the bar «agora»
  * of every page (App\Core\Home\NowBar) and the warning of the dashboard when
- * the schedule is about to end. No personal data: no privacy notice.
+ * the schedule is about to end («No site agora»). No personal data: no
+ * privacy notice.
  *
  * @license EUPL-1.2
  */
 
-use App\Core\Admin\Attention;
+use App\Core\Admin\SiteNow;
 use App\Core\Home\NowBar;
 use App\Core\Hours\OpeningHours;
 use App\Core\Navigation\PublicMenu;
 use Pharmacies\Service\DutyPharmacies;
 use Nata\Core\Configure;
+use Nata\ORM\TableRegistry;
 
     PublicMenu::add('services', 'pharmacies', 70, 'Farmácia de serviço', '/farmacias');
     Configure::write('Features.adminUrls.pharmacies', '/gestao/farmacias');
@@ -66,21 +68,25 @@ use Nata\Core\Configure;
         ];
     });
 
-    // The dashboard: the schedule ends within Pharmacies.endNoticeDays (or
-    // has ended), so the next one has to be imported.
-    Attention::register('pharmacies.schedule', 'pharmacies', 60, function (): ?array {
-        $now = DutyPharmacies::now();
-        $end = (new DutyPharmacies($now))->endsSoon((int)Configure::read('Pharmacies.endNoticeDays'));
+/**
+ * «No site agora» on the dashboard: until when the schedule goes (the end of
+ * the last shift), with a warning when it ends within
+ * Pharmacies.endNoticeDays days or has ended, so the next one is imported.
+ */
+    SiteNow::register('pharmacies', 'pharmacies', 30, function (): ?array {
+        $url = '/gestao/farmacias';
+        $end = TableRegistry::get('Pharmacies.PharmacyShifts')->lastEnd();
         if ($end === null) {
-            return null;
+            return ['label' => 'Escala das farmácias', 'text' => 'Sem turnos', 'url' => '/gestao/farmacias/importar', 'warning' => 'importar a escala'];
         }
-        $ended = $end <= $now;
+        $now = DutyPharmacies::now();
+        if ($end <= $now) {
+            return ['label' => 'Escala das farmácias', 'text' => 'Terminou ' . OpeningHours::momentWords($end, $now), 'url' => '/gestao/farmacias/importar', 'warning' => 'importar a escala seguinte'];
+        }
+        $warning = null;
+        if ((new DutyPharmacies($now))->endsSoon((int)Configure::read('Pharmacies.endNoticeDays')) !== null) {
+            $warning = 'está a terminar: importar a escala seguinte';
+        }
 
-        return [
-            'title' => $ended ? 'A escala das farmácias terminou' : 'A escala das farmácias está a terminar',
-            'icon' => 'calendar',
-            'text' => ($ended ? 'O último turno terminou ' : 'O último turno termina ') . OpeningHours::momentWords($end, $now) . '. Importe a escala seguinte para o site continuar a mostrar a farmácia de serviço.',
-            'url' => '/gestao/farmacias/importar',
-            'link' => 'Importar a escala',
-        ];
+        return ['label' => 'Escala das farmácias', 'text' => 'Até ' . OpeningHours::momentWords($end, $now), 'url' => $url, 'warning' => $warning];
     });

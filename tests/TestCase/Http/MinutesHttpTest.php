@@ -144,7 +144,7 @@ class MinutesHttpTest extends HttpTestCase {
 
         $this->setFeatures($this->_tenant, ['documents' => true, 'meetings' => true]);
         $this->get(self::HOST, '/gestao');
-        $this->assertStringContainsString('1 ata em Documentos por associar a uma reunião', $this->body());
+        $this->assertStringContainsString('1 ata por associar a uma reunião', $this->body());
         // Until it is attached, the minutes stay where they are, on the site.
         $this->get(self::HOST, '/documentos?categoria=minutes');
         $this->assertSame(1, substr_count($this->body(), '/ficheiros/' . $file->uuid));

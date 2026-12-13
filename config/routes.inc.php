@@ -108,6 +108,7 @@ use Nata\Routing\Router;
  */
     Router::connect('/gestao/pedidos', ['prefix' => 'admin', 'controller' => 'inbox', 'action' => 'index']);
     Router::connect('/gestao/pedidos/:id/atribuir-a-mim', ['prefix' => 'admin', 'controller' => 'inbox', 'action' => 'assignToMe'], ['pass' => ['id'], 'id' => '[0-9]+']);
+    Router::connect('/gestao/pedidos/:id/lembrar', ['prefix' => 'admin', 'controller' => 'inbox', 'action' => 'remind'], ['pass' => ['id'], 'id' => '[0-9]+']);
 Router::connect('/gestao/pedidos/:id/concluir', ['prefix' => 'admin', 'controller' => 'inbox', 'action' => 'conclude'], ['pass' => ['id'], 'id' => '[0-9]+']);
 
 /**

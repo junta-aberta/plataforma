@@ -14,6 +14,7 @@ use App\Core\Admin\Attention;
 use App\Core\Auth\Roles;
 use App\Core\Calendar\BusinessDays;
 use App\Core\Files\FilePolicy;
+use App\Core\Inbox\Inbox;
 use App\Core\Privacy\PrivacyNotices;
 use Correspondence\Model\Table\CorrespondenceEntries;
 use Nata\Core\Configure;
@@ -21,7 +22,7 @@ use Nata\ORM\TableRegistry;
 
     Configure::write('Features.adminUrls.correspondence', '/gestao/correspondencia');
     Configure::write('Features.adminGroups.correspondence', 'services');
-    Configure::write('Features.adminShortcuts.correspondence', ['label' => 'Registar correspondência', 'url' => '/gestao/correspondencia/nova']);
+    Configure::write('Features.adminShortcuts.correspondence', ['label' => 'Registar correspondência', 'url' => '/gestao/correspondencia/nova', 'group' => 'records']);
 
     Configure::write('Correspondence', [
         'maxFileBytes' => 20 * 1024 * 1024,
@@ -41,34 +42,43 @@ use Nata\ORM\TableRegistry;
     });
 
 /**
- * The incoming entries overdue or due soon, on the management dashboard.
+ * The incoming entries overdue or due soon, on the management dashboard: one
+ * row each (late or due by tomorrow; within dueNoticeDays, can wait), with
+ * who has it and the actions that follow (Attention::ownerActions()).
  */
-    Attention::register('correspondence.due', 'correspondence', 8, function (): ?array {
+    Attention::register('correspondence.due', 'correspondence', 8, function (int $userId): array {
         $until = (new DateTimeImmutable(BusinessDays::today()))->modify(sprintf('+%d days', (int)Configure::read('Correspondence.dueNoticeDays')))->format('Y-m-d');
         $entries = TableRegistry::get('Correspondence.CorrespondenceEntries')->find('pending')
             ->andWhere(['CorrespondenceEntries.due_on IS NOT' => null, 'CorrespondenceEntries.due_on <=' => $until])
             ->toArray();
-        if ($entries === []) {
-            return null;
+        $names = Inbox::assignees();
+        $rows = [];
+        $left = [];
+        $shown = [];
+        foreach ($entries as $entry) {
+            [$group, $when] = Attention::deadline(CorrespondenceEntries::ymd($entry->due_on));
+            if (($shown[$group] ?? 0) >= 5) {
+                $left[$group] = ($left[$group] ?? 0) + 1;
+                continue;
+            }
+            $shown[$group] = ($shown[$group] ?? 0) + 1;
+            $path = '/gestao/correspondencia/' . (int)$entry->id;
+            [$who, $actions] = Attention::ownerActions(
+                $entry->assignee_id === null ? null : (int)$entry->assignee_id,
+                $userId,
+                $names,
+                (string)$entry->subject,
+                ['label' => 'Responder', 'url' => '/gestao/correspondencia/nova?tipo=saida&resposta=' . (int)$entry->id],
+                $path . '/lembrar',
+                $path,
+            );
+            $rows[] = Attention::row($group, 'mail', 'Correspondência · ' . $entry->code(), (string)$entry->subject, $path, $when, $who, $actions);
         }
-        $today = BusinessDays::today();
-        $items = [];
-        foreach (array_slice($entries, 0, 5) as $entry) {
-            $due = CorrespondenceEntries::ymd($entry->due_on);
-            $items[] = [
-                'title' => sprintf('%s · %s', $entry->code(), (string)$entry->subject),
-                'url' => '/gestao/correspondencia/' . (int)$entry->id,
-                'meta' => $due < $today ? 'Prazo passou' : ($due === $today ? 'Prazo hoje' : 'Prazo ' . (new DateTimeImmutable($due))->format('d/m')),
-            ];
+        foreach ($left as $group => $count) {
+            $rows[] = Attention::more($group, $count, $count === 1 ? 'e mais 1 entrada de correspondência' : sprintf('e mais %d entradas de correspondência', $count), '/gestao/correspondencia?estado=por-tratar');
         }
 
-        return [
-            'title' => count($entries) === 1 ? '1 entrada de correspondência com prazo a terminar' : sprintf('%d entradas de correspondência com prazo a terminar', count($entries)),
-            'icon' => 'document',
-            'url' => '/gestao/correspondencia?estado=por-tratar',
-            'link' => 'Ver as que estão por tratar',
-            'items' => $items,
-        ];
+        return $rows;
     });
 
     PrivacyNotices::register('correspondence', 'correspondence', 95, fn (): array => [

@@ -130,7 +130,7 @@ class MeetingsHttpTest extends HttpTestCase {
         $this->assertStringContainsString(self::SESSION, $this->body());
         $this->assertStringContainsString('Falta a ata', $this->body());
         $this->get(self::HOST, '/gestao');
-        $this->assertStringContainsString('1 reunião sem ata no site', $this->body());
+        $this->assertStringContainsString('Reunião sem ata no site', $this->body());
         $this->assertStringContainsString('href="/gestao/reunioes/' . $meeting->id . '/editar"', $this->body());
 
         // The public calendar: upcoming and past, by orgao.
@@ -178,7 +178,7 @@ class MeetingsHttpTest extends HttpTestCase {
         $this->assertSame(303, $this->statusCode(), $this->body());
         $firstMinutes = $this->_document((int)$meeting->id, 'minutes');
         $this->get(self::HOST, '/gestao');
-        $this->assertStringNotContainsString('reunião sem ata no site', $this->body());
+        $this->assertStringNotContainsString('Reunião sem ata no site', $this->body());
         $this->get(self::HOST, '/gestao/reunioes/' . $meeting->id . '/editar');
         $this->assertStringContainsString('ata.pdf', $this->body());
         $this->postMultipart(self::HOST, '/gestao/reunioes/' . $meeting->id . '/editar', [self::FORM => $this->_fields('executivo', '-60 days 18:00')], [

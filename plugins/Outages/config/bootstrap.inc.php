@@ -74,29 +74,28 @@ use Nata\ORM\TableRegistry;
 
 /**
  * "Precisa da sua atenção": the outages imported from E-REDES waiting for the
- * junta's approval.
+ * junta's approval (any management account approves: «Aprovar» is the main
+ * action).
  */
-    Attention::register('outages.pending', 'outages', 15, function (): ?array {
+    Attention::register('outages.pending', 'outages', 15, function (int $userId): array {
         $query = TableRegistry::get('Outages.Outages')->find()
             ->where(['Outages.review' => 'pending'])
             ->order(['Outages.starts_at' => 'ASC']);
-        $count = $query->count();
-        if ($count === 0) {
-            return null;
-        }
-        $items = [];
+        $rows = [];
         foreach ((clone $query)->limit(3)->toArray() as $outage) {
-            $items[] = ['title' => Content::formatPeriod($outage->starts_at, $outage->ends_at), 'url' => '/gestao/cortes/' . $outage->id . '/editar', 'meta' => (string)$outage->operator];
+            $url = '/gestao/cortes/' . $outage->id . '/editar';
+            $title = Content::formatPeriod($outage->starts_at, $outage->ends_at);
+            $rows[] = Attention::row('review', 'power', 'Corte por aprovar · ' . $outage->operator, $title, $url, 'Chegou ' . Attention::age($outage->created), 'Só aparece no site depois de aprovado', [
+                ['label' => 'Aprovar', 'url' => '/gestao/cortes/' . $outage->id . '/aprovar', 'primary' => true, 'post' => true, 'sr' => ' o corte de ' . $title],
+                ['label' => 'Ver', 'url' => $url, 'sr' => ' o corte de ' . $title],
+            ]);
+        }
+        $count = $query->count();
+        if ($count > 3) {
+            $rows[] = Attention::more('review', $count - 3, sprintf('e mais %d %s', $count - 3, $count - 3 === 1 ? 'corte por aprovar' : 'cortes por aprovar'), '/gestao/cortes?estado=por-aprovar');
         }
 
-        return [
-            'title' => $count === 1 ? '1 corte da E-REDES por aprovar' : sprintf('%d cortes da E-REDES por aprovar', $count),
-            'icon' => 'notice',
-            'text' => 'Só aparecem no site, e só seguem por email, depois de aprovados.',
-            'url' => '/gestao/cortes?estado=por-aprovar',
-            'link' => 'Rever cortes',
-            'items' => $items,
-        ];
+        return $rows;
     });
 
 /**
