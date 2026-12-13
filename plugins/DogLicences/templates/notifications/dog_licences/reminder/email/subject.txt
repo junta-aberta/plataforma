@@ -1,0 +1,1 @@
+A licença de {{ dog_name }} caduca a {{ valid_until }}
