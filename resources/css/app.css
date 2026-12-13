@@ -902,6 +902,29 @@
     outline: none;
   }
 
+  /* Rows with a thin line above each, no box (COMPONENTES.md): the news
+     and the rows of the home page, the notice strip, the highlights. A grid
+     (one column, unless a block asks for more). is-compact has less space
+     in each row, is-loose more. A block on a tint sets
+     --divided-list-color. */
+  .divided-list {
+    display: grid;
+    list-style: none;
+  }
+
+  .divided-list > li {
+    padding-block: var(--spacing-16);
+    border-top: 1px solid var(--divided-list-color, var(--color-neutral-200));
+  }
+
+  .divided-list.is-compact > li {
+    padding-block: 12px;
+  }
+
+  .divided-list.is-loose > li {
+    padding-block: var(--spacing-24);
+  }
+
   /* A list of records one under the other (COMPONENTES.md): news, events,
      meetings, notices, documents. is-divided puts a line under each item
      (not under a panel or a callout, which have their own box); is-loose
@@ -4625,16 +4648,15 @@
     font-weight: 600;
   }
 
+  /* A .divided-list is-compact, with the line in the strip's tint. */
   .notice-strip-list {
-    list-style: none;
+    --divided-list-color: #e9c4c4;
   }
 
   .notice-strip-item {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding-block: 12px;
-    border-top: 1px solid #e9c4c4;
   }
 
   .notice-strip-kind {
@@ -5036,17 +5058,10 @@
     font-weight: 600;
   }
 
-  .home-news-list {
-    display: flex;
-    flex-direction: column;
-    list-style: none;
-  }
-
+  /* The news beside the «Destaque»: a .divided-list. */
   .home-news-item {
     display: flex;
     gap: var(--spacing-16);
-    padding-block: var(--spacing-16);
-    border-top: 1px solid var(--color-neutral-200);
   }
 
   .home-news-image {
@@ -5075,16 +5090,10 @@
     gap: 36px;
   }
 
-  .home-rows {
-    display: grid;
-    list-style: none;
-  }
-
+  /* .home-rows is a .divided-list is-compact. */
   .home-row {
     display: flex;
     gap: 12px;
-    padding-block: 12px;
-    border-top: 1px solid var(--color-neutral-200);
   }
 
   .home-row-check {
@@ -5175,21 +5184,12 @@
     line-height: 1.45;
   }
 
-  /* The highlights (/destaques): each with its photo, when it has one. */
-  .highlight-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-24);
-    margin-top: var(--spacing-32);
-    list-style: none;
-  }
-
+  /* The highlights (/destaques), a .divided-list is-loose: each with its
+     photo, when it has one. */
   .highlight-list-item {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-16);
-    padding-top: var(--spacing-24);
-    border-top: 1px solid var(--color-neutral-200);
   }
 
   .highlight-list-image {
@@ -5674,15 +5674,16 @@
     color: #1d2528;
   }
 
-  /* Categories of the news, as filters of the list. */
-  .news-categories {
+  /* The filters of a list (COMPONENTES.md): the categories, the kinds, the
+     years; each a link, the chosen one with aria-current="page". */
+  .filter-list {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-8);
     list-style: none;
   }
 
-  .news-category-chip {
+  .filter-chip {
     display: inline-flex;
     align-items: center;
     min-height: 40px;
@@ -5693,11 +5694,11 @@
     text-decoration: none;
   }
 
-  .news-category-chip:hover {
+  .filter-chip:hover {
     background-color: var(--color-neutral-100);
   }
 
-  .news-category-chip[aria-current="page"] {
+  .filter-chip[aria-current="page"] {
     border-color: var(--color-primary);
     background-color: var(--color-primary);
     color: var(--color-primary-contrast);

@@ -6,10 +6,10 @@
         <h1 class="text-2xl-bold text-neutral-900">{if $current_category}Notícias: {$current_category->name|escape}{else}Notícias{/if}</h1>
         {if $categories}
         <nav aria-label="Categorias das notícias" class="mt-24">
-            <ul class="news-categories">
-                <li><a href="/noticias" class="news-category-chip"{if !$current_category} aria-current="page"{/if}>Todas</a></li>
+            <ul class="filter-list">
+                <li><a href="/noticias" class="filter-chip"{if !$current_category} aria-current="page"{/if}>Todas</a></li>
                 {foreach $categories as $category}
-                <li><a href="/noticias?categoria={$category->slug|escape}" class="news-category-chip"{if $current_category && $current_category->id == $category->id} aria-current="page"{/if}>{$category->name|escape}</a></li>
+                <li><a href="/noticias?categoria={$category->slug|escape}" class="filter-chip"{if $current_category && $current_category->id == $category->id} aria-current="page"{/if}>{$category->name|escape}</a></li>
                 {/foreach}
             </ul>
         </nav>

@@ -4,7 +4,7 @@ As caixas, os cartões, as etiquetas e as listas que as páginas públicas do te
 
 O CSS está em `resources/css/app.css` (compilado para `public/css/app.css` com `npm run build:css`). As cores, os espaços e os cantos vêm dos tokens (`tokens/agora.css`): `--color-*`, `--spacing-*`, `--radius-*`. Breakpoints: só `xs` (360), `md` (768) e `xl` (1280).
 
-Levantamento feito a 2026-12-13, nos 120 templates públicos (sem a gestão nem a plataforma). Já juntados: as caixas (`.callout`), as etiquetas de estado (`.status-badge`), os cartões que são ligações (`.link-card`), os cartões de conteúdo e as grelhas (`.content-card`, `.card-grid`) e as listas de itens (`.item-list`). A secção «Repetições a juntar» das outras famílias diz o que ainda está duplicado.
+Levantamento feito a 2026-12-13, nos 120 templates públicos (sem a gestão nem a plataforma). Já juntados: as caixas (`.callout`), as etiquetas de estado (`.status-badge`), os cartões que são ligações (`.link-card`), os cartões de conteúdo e as grelhas (`.content-card`, `.card-grid`) as listas de itens (`.item-list`), os filtros (`.filter-chip`) e as linhas separadas (`.divided-list`). A secção «Repetições a juntar» da caixa de informação diz o que ainda está duplicado.
 
 ## Regras para um módulo novo
 
@@ -163,7 +163,7 @@ O conteúdo de cada item continua no `_item.tpl` do módulo; a lista só dá a m
 | Classe | Para quê | Onde |
 |---|---|---|
 | `.status-badge` | O estado de um registo (texto curto). Sem tom, neutra; com tom, `is-info`, `is-warning`, `is-success` ou `is-danger`. O tom vem do código, nunca do template: `InboxItem::statusTone()` (`InboxItems::TONES`), o `tone` de `Meeting::status()` e de `RecruitmentProcedure::status()` | pedidos, ocorrências, hortas, feiras, reuniões, recrutamento, gestão, plataforma |
-| `.news-category-chip` | Um filtro da lista (é uma ligação; `aria-current="page"` no ativo). Apesar do nome, é o filtro de todos os módulos | News, Activity, Associations, Indicators, Meetings, Personalities, Places |
+| `.filter-chip` numa `.filter-list` | Um filtro da lista (é uma ligação; `aria-current="page"` no escolhido), dentro de um `<nav aria-label="Categorias de …">` | notícias, atividade, associações, indicadores, reuniões, personalidades, locais, contactos úteis, «Dar e receber» |
 | `.tag-list li` | Palavras associadas, fundo `primary-subtle` | só a plataforma (`Platform/Tenants/view.tpl`) |
 | `.ipma-badge.is-yellow/orange/red` | O nível de um aviso do IPMA, com as cores do IPMA (as mesmas da barra «agora») | Weather |
 | `.opening-today`, `.calendar-today` | «Hoje» ao lado de um dia | horários, agenda |
@@ -176,12 +176,36 @@ O conteúdo de cada item continua no `_item.tpl` do módulo; a lista só dá a m
 
 Um módulo com estados novos diz o tom de cada um no código (como o `tone` do `status()` das reuniões); não cria uma classe de etiqueta. As antigas `.meeting-status`, `.recruitment-status` e `.status-new`, `.status-done`, … já não existem.
 
-**Repetições a juntar:**
-- `.news-category-chip` passa a `.filter-chip` (o nome do papel), já que serve sete módulos.
+```html
+<nav aria-label="Categorias das notícias" class="mt-24">
+    <ul class="filter-list">
+        <li><a href="/noticias" class="filter-chip"{if !$current_category} aria-current="page"{/if}>Todas</a></li>
+        …
+    </ul>
+</nav>
+```
 
-## 7. Linhas separadas, sem moldura
+As antigas `.news-categories` e `.news-category-chip`, as ligações a negrito dos contactos úteis e as do «Dar e receber» (`class="tag"`, uma classe que nem existia no CSS) passaram todas a `.filter-chip`.
 
-Para listas curtas dentro de um bloco (página inicial, coluna lateral): cada linha com um traço de 1 px `neutral-200` por cima, sem caixa. `.home-news-item`, `.highlight-list-item` (Highlights), `.notice-strip-item` (traço vermelho claro), `.hours-summary li` e o `.forecast-day` no telemóvel. São todas a mesma regra com espaços diferentes (12 a 24 px); quando se juntarem, `.divided-list` com `is-compact`. (O `.home-row` do CSS não tem uso nos templates: a apagar.)
+## 7. Linhas separadas, sem moldura: `.divided-list`
+
+Para listas curtas dentro de um bloco: cada linha com um traço de 1 px `neutral-200` por cima, sem caixa e sem espaço entre linhas além da margem interior (16 px). É uma grelha de uma coluna, que um bloco pode partir em mais (os documentos da página inicial, sozinhos, em duas).
+
+| Variante | Margem de cada linha | Onde |
+|---|---|---|
+| (nenhuma) | 16 px | as notícias ao lado do «Destaque» |
+| `is-compact` | 12 px | a atividade e os documentos da página inicial, a faixa dos avisos |
+| `is-loose` | 24 px | os destaques (`/destaques`) |
+
+Num fundo com cor, o bloco escolhe a cor do traço com `--divided-list-color` (a faixa dos avisos, `#e9c4c4`). O que está dentro de cada linha (a fotografia ao lado do texto, o ícone) continua a ser do módulo: `.home-news-item`, `.home-row`, `.notice-strip-item`, `.highlight-list-item`.
+
+```html
+<ul class="divided-list is-compact home-rows">
+    <li class="home-row">…</li>
+</ul>
+```
+
+Ficam fora, de propósito: o resumo do horário na gestão (`.hours-summary`, traço por baixo e não por cima) e o `.forecast-day` no telemóvel (é um cartão no computador).
 
 ## 8. Página «Tempo e avisos» (referência)
 

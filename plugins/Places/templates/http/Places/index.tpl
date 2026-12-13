@@ -9,10 +9,10 @@
 
     {if $categories|count > 1}
     <nav aria-label="Categorias dos locais" class="mt-24">
-        <ul class="news-categories">
-            <li><a href="/locais" class="news-category-chip"{if !$category} aria-current="page"{/if}>Todos</a></li>
+        <ul class="filter-list">
+            <li><a href="/locais" class="filter-chip"{if !$category} aria-current="page"{/if}>Todos</a></li>
             {foreach $categories as $key => $definition}
-            <li><a href="/locais?categoria={$definition.slug|escape}" class="news-category-chip"{if $category === $key} aria-current="page"{/if}>{$definition.label|escape}</a></li>
+            <li><a href="/locais?categoria={$definition.slug|escape}" class="filter-chip"{if $category === $key} aria-current="page"{/if}>{$definition.label|escape}</a></li>
             {/foreach}
         </ul>
     </nav>

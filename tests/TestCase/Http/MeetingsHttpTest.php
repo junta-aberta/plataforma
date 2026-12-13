@@ -144,7 +144,7 @@ class MeetingsHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/reunioes?orgao=assembleia');
         $this->assertStringContainsString(self::SESSION, $this->body());
         $this->assertStringNotContainsString(self::MEETING, $this->body());
-        $this->assertStringContainsString('href="/reunioes?orgao=assembleia" class="news-category-chip" aria-current="page"', $this->body());
+        $this->assertStringContainsString('href="/reunioes?orgao=assembleia" class="filter-chip" aria-current="page"', $this->body());
 
         // Its page: when, where, the agenda without the typed numbers.
         $this->get(self::HOST, '/reunioes/' . $session->id);

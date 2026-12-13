@@ -4,10 +4,10 @@
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">As reuniões da Junta de Freguesia e as sessões da Assembleia de Freguesia: quando e onde são, a ordem do dia e, depois, a ata.</p>
 
     <nav aria-label="Escolher o órgão" class="mt-24">
-        <ul class="news-categories">
-            <li><a href="/reunioes" class="news-category-chip"{if !$orgao} aria-current="page"{/if}>Todas</a></li>
+        <ul class="filter-list">
+            <li><a href="/reunioes" class="filter-chip"{if !$orgao} aria-current="page"{/if}>Todas</a></li>
             {foreach $orgaos as $key => $label}
-            <li><a href="/reunioes?orgao={$key|escape}" class="news-category-chip"{if $orgao === $key} aria-current="page"{/if}>{$label|escape}</a></li>
+            <li><a href="/reunioes?orgao={$key|escape}" class="filter-chip"{if $orgao === $key} aria-current="page"{/if}>{$label|escape}</a></li>
             {/foreach}
         </ul>
     </nav>

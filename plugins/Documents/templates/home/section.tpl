@@ -4,7 +4,7 @@
    it has the width to itself. *}
 <section aria-labelledby="home-documents" class="home-pub-block">
     {include file='shared/_section_head.tpl' id='home-documents' title='Documentos e editais' url='/documentos' link='Todos os documentos'}
-    <ul class="home-rows home-documents">
+    <ul class="divided-list is-compact home-rows home-documents">
         {foreach $section.items as $item}
         {$file = $section.files[$item->file_id]|default:null}
         <li class="home-row">

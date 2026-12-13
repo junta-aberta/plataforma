@@ -9,10 +9,10 @@
     </div>
 
     <nav aria-label="Categorias" class="mt-32">
-        <ul class="flex flex-wrap gap-8 list-none text-s-regular">
-            <li><a href="/dar-e-receber" class="tag"{if !$category} aria-current="page"{/if}>Todas</a></li>
+        <ul class="filter-list">
+            <li><a href="/dar-e-receber" class="filter-chip"{if !$category} aria-current="page"{/if}>Todas</a></li>
             {foreach $categories as $value => $label}
-            <li><a href="/dar-e-receber?categoria={$value}" class="tag"{if $category == $value} aria-current="page"{/if}>{$label|escape}</a></li>
+            <li><a href="/dar-e-receber?categoria={$value}" class="filter-chip"{if $category == $value} aria-current="page"{/if}>{$label|escape}</a></li>
             {/foreach}
         </ul>
     </nav>

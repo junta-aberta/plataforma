@@ -5,10 +5,10 @@
 
     {if count($present) > 1}
     <nav aria-label="Categorias" class="mt-24">
-        <ul class="flex flex-wrap gap-16 list-none">
-            <li><a href="/diretorio" class="text-m-semibold"{if !$category} aria-current="page"{/if}>Todas</a></li>
+        <ul class="filter-list">
+            <li><a href="/diretorio" class="filter-chip"{if !$category} aria-current="page"{/if}>Todas</a></li>
             {foreach $present as $key}
-            <li><a href="/diretorio?categoria={$key|escape}" class="text-m-semibold"{if $key == $category} aria-current="page"{/if}>{$categories[$key]|escape}</a></li>
+            <li><a href="/diretorio?categoria={$key|escape}" class="filter-chip"{if $key == $category} aria-current="page"{/if}>{$categories[$key]|escape}</a></li>
             {/foreach}
         </ul>
     </nav>

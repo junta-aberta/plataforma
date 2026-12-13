@@ -7,10 +7,10 @@
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">O trabalho feito pela junta ao longo do ano: obras, limpeza e manutenção, apoios e eventos.</p>
 
     <nav aria-label="Categorias da atividade" class="mt-24">
-        <ul class="news-categories">
-            <li><a href="/atividade{if $month}?mes={$month|escape}{/if}" class="news-category-chip"{if !$category} aria-current="page"{/if}>Todas</a></li>
+        <ul class="filter-list">
+            <li><a href="/atividade{if $month}?mes={$month|escape}{/if}" class="filter-chip"{if !$category} aria-current="page"{/if}>Todas</a></li>
             {foreach $categories as $key => $definition}
-            <li><a href="/atividade?categoria={$definition.slug|escape}{if $month}&amp;mes={$month|escape}{/if}" class="news-category-chip"{if $category === $key} aria-current="page"{/if}>{$definition.label|escape}</a></li>
+            <li><a href="/atividade?categoria={$definition.slug|escape}{if $month}&amp;mes={$month|escape}{/if}" class="filter-chip"{if $category === $key} aria-current="page"{/if}>{$definition.label|escape}</a></li>
             {/foreach}
         </ul>
     </nav>

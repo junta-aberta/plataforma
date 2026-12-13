@@ -2,7 +2,7 @@
    three): the title, the category and the day. *}
 <section aria-labelledby="home-activity" class="home-pub-block">
     {include file='shared/_section_head.tpl' id='home-activity' title='O que a junta tem feito' url='/atividade' link='Ver mais'}
-    <ul class="home-rows">
+    <ul class="divided-list is-compact home-rows">
         {foreach $section.entries as $entry}
         <li class="home-row">
             <span class="home-row-check" aria-hidden="true">{include file='shared/_icon.tpl' name='check' size=15}</span>

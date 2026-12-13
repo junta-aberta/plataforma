@@ -10,10 +10,10 @@
 
     {if $years}
     <nav aria-label="Período dos indicadores" class="mt-24">
-        <ul class="news-categories">
-            <li><a href="/indicadores" class="news-category-chip"{if !$year} aria-current="page"{/if}>Últimos 12 meses</a></li>
+        <ul class="filter-list">
+            <li><a href="/indicadores" class="filter-chip"{if !$year} aria-current="page"{/if}>Últimos 12 meses</a></li>
             {foreach $years as $option}
-            <li><a href="/indicadores?ano={$option}" class="news-category-chip"{if $year === $option} aria-current="page"{/if}>{$option}</a></li>
+            <li><a href="/indicadores?ano={$option}" class="filter-chip"{if $year === $option} aria-current="page"{/if}>{$option}</a></li>
             {/foreach}
         </ul>
     </nav>
