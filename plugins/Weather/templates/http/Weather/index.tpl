@@ -89,7 +89,7 @@
         </div>
         {/foreach}
         <p class="weather-fire-text{if $weather.fire.burning_forbidden} is-forbidden{/if}">{$weather.fire.text|escape}</p>
-        <p><a href="{$weather.links.burning|escape}" class="more-link">Registar uma queima no ICNF</a></p>
+        <p class="flex flex-wrap gap-x-24"><a href="{$weather.links.burning|escape}" class="more-link">Registar uma queima (ICNF)</a>{if $burn_request}<a href="{$burn_request.url|escape}" class="more-link">{$burn_request.label|escape}</a>{/if}</p>
     </section>
     {/if}
     {/capture}

@@ -15,6 +15,7 @@ use App\Core\Account\AccountDocuments;
 use App\Core\Account\AccountLinks;
 use App\Core\Auth\Permissions;
 use App\Core\Auth\Roles;
+use App\Core\Content\ActionLinks;
 use App\Core\Files\FilePolicy;
 use App\Core\Home\HomeTasks;
 use App\Core\Inbox\InboxTypes;
@@ -31,6 +32,16 @@ use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
     PublicMenu::add('services', 'services', 10, 'Todos os serviços', '/servicos');
+/**
+ * The ready-made service of the burn registration (template 'burn'), once
+ * the junta publishes it: linked from the fire danger of /tempo.
+ */
+    ActionLinks::register('burn.request', 'services', function (): ?array {
+        $service = TableRegistry::get('Services.Services')->find('published')->andWhere(['Services.template' => 'burn'])->first();
+
+        return $service === null ? null : ['label' => 'Pedir à junta para registar', 'url' => '/servicos/' . $service->slug];
+    });
+
     AccountLinks::register('services.requests', 'services', 10, 'Os meus pedidos', 'Os pedidos que fez à junta e o ponto em que estão.', '/servicos/pedidos');
     AccountLinks::register('services.documents', 'services', 20, 'Os meus documentos', 'Os atestados e as declarações que a junta emitiu para si, para descarregar.', '/balcao/documentos');
     // "Pedir um atestado": only when the junta has published services that issue documents.

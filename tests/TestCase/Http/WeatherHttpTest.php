@@ -94,6 +94,9 @@ class WeatherHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Rajadas até 90 km/h.', $body);
         $this->assertStringContainsString('não é permitido fazer queimas', $body);
         $this->assertStringContainsString('Fonte: IPMA', $body);
+        // Where to register a burn: ICNF; without the service of the junta, only that.
+        $this->assertStringContainsString('href="https://fogos.icnf.pt/queimasqueimadas" class="more-link">Registar uma queima (ICNF)</a>', $body);
+        $this->assertStringNotContainsString('Pedir à junta para registar', $body);
         $this->assertStringContainsString('Dados meteorológicos de Concelho Real.', $body);
         $this->assertStringContainsString('<p class="weather-now-temperature">12°</p>', $body);
         $this->assertStringContainsString('estação de Estação do teste', $body);

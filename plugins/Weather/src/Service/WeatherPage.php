@@ -50,7 +50,7 @@ class WeatherPage {
  *
  * @var string
  */
-    public const ICNF_BURNING_URL = 'https://fogos.icnf.pt/queimasqueimadas/';
+    public const ICNF_BURNING_URL = 'https://fogos.icnf.pt/queimasqueimadas';
 
 /**
  * Probability of rain from which a day says it (below: «Sem chuva prevista»).
@@ -90,9 +90,10 @@ class WeatherPage {
  * @param array $weather LocalWeather::build().
  * @param string $placeName Short name of the freguesia («Vale Exemplo»).
  * @param \DateTimeImmutable|null $now Now.
+ * @param bool $juntaRegisters Whether the junta registers burns for people (fire()).
  * @return array{intro: string, area: string|null, warnings: array, now: array|null, today: array|null, days: array, fire: array|null, links: array<string, string>}
  */
-    public static function build(array $weather, string $placeName, ?DateTimeImmutable $now = null): array {
+    public static function build(array $weather, string $placeName, ?DateTimeImmutable $now = null, bool $juntaRegisters = false): array {
         $lisbon = new DateTimeZone('Europe/Lisbon');
         $now = ($now ?? new DateTimeImmutable('now'))->setTimezone($lisbon);
         $todayForecast = null;
@@ -116,7 +117,7 @@ class WeatherPage {
             'now' => self::_now($current, $observedAt, $todayForecast),
             'today' => self::_today($todayForecast, $weather['point'] ?? null, $now),
             'days' => self::days((array)($weather['forecast'] ?? []), $now),
-            'fire' => self::fire($weather['fire'] ?? null, $weather['fire_tomorrow'] ?? null, $now),
+            'fire' => self::fire($weather['fire'] ?? null, $weather['fire_tomorrow'] ?? null, $now, $juntaRegisters),
             'links' => ['civil_protection' => self::CIVIL_PROTECTION_URL, 'burning' => self::ICNF_BURNING_URL],
         ];
     }
@@ -230,9 +231,10 @@ class WeatherPage {
  * @param array|null $today LocalWeather::build()['fire'].
  * @param array|null $tomorrow LocalWeather::build()['fire_tomorrow'].
  * @param \DateTimeImmutable $now Now (Lisbon).
+ * @param bool $juntaRegisters Whether the junta registers burns for people (ActionLinks 'burn.request').
  * @return array{days: array, text: string, burning_forbidden: bool, after_forecast: bool}|null
  */
-    public static function fire(?array $today, ?array $tomorrow, DateTimeImmutable $now): ?array {
+    public static function fire(?array $today, ?array $tomorrow, DateTimeImmutable $now, bool $juntaRegisters = false): ?array {
         if ($today === null && $tomorrow === null) {
             return null;
         }
@@ -252,8 +254,9 @@ class WeatherPage {
         if ($forbiddenToday) {
             $text = sprintf('Hoje o perigo é %s: não é permitido fazer queimas nem queimadas.', mb_strtolower((string)$today['label']));
         } else {
+            // The rules of ICNF's platform Queimas e Queimadas (manual of May 2022).
             $text = $today === null ? '' : sprintf('Hoje o perigo é %s. ', mb_strtolower((string)$today['label']));
-            $text .= 'Pode fazer uma queima de sobrantes agrícolas ou florestais, mas tem de a registar antes, na plataforma do ICNF ou na junta. Uma queimada (fogo em mato ou pastagem) precisa sempre de autorização.';
+            $text .= 'Uma queima de sobrantes agrícolas ou florestais tem de ser registada antes de se fazer, na plataforma do ICNF' . ($juntaRegisters ? ' ou através da junta' : '') . '. Entre 1 de junho e 31 de outubro, ou com o tempo desfavorável, precisa da autorização da câmara municipal.' . ($juntaRegisters ? '' : ' Em caso de dúvida, contacte a junta.');
             if ($forbiddenTomorrow) {
                 $text .= sprintf(' Amanhã o perigo é %s: não é permitido fazer queimas nem queimadas.', mb_strtolower((string)$tomorrow['label']));
             }

@@ -52,7 +52,7 @@ class SeedTest extends DatabaseTestCase {
             // A special day of the junta in the next week: the notice of the home page, whenever it is seeded.
             $this->assertNotEmpty($tenant->openingHours()->upcomingSpecialDays(7));
             $this->assertSame(4, TableRegistry::get('Issues.Issues')->find()->count());
-            $this->assertSame(11, TableRegistry::get('Services.Services')->find('published')->count());
+            $this->assertSame(12, TableRegistry::get('Services.Services')->find('published')->count());
             $this->assertSame(5, TableRegistry::get('Services.Services')->find()->where(['Services.issues_document' => 1])->count());
             $this->assertSame(6, TableRegistry::get('Services.ServiceRequests')->find()->count());
             $this->assertSame(20, TableRegistry::get('Inbox.InboxItems')->find()->count());
