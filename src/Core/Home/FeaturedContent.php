@@ -7,6 +7,7 @@
 
 namespace App\Core\Home;
 
+use App\Core\Features\Surfaces;
 use App\Core\Features\Features;
 use Closure;
 
@@ -45,6 +46,9 @@ class FeaturedContent {
  * @return void
  */
     public static function register(string $name, string $feature, int $position, Closure $provider): void {
+        if (!Surfaces::admit($feature, Surfaces::HOME, $name)) {
+            return;
+        }
         self::$_providers[$name] = ['feature' => $feature, 'position' => $position, 'provider' => $provider];
     }
 

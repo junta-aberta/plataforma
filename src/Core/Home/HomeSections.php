@@ -7,6 +7,7 @@
 
 namespace App\Core\Home;
 
+use App\Core\Features\Surfaces;
 use App\Core\Features\Features;
 use Closure;
 use LogicException;
@@ -93,6 +94,9 @@ class HomeSections {
  * @throws \LogicException Unknown slot, or a slot already taken by another section.
  */
     public static function register(string $name, string $feature, string $slot, string $template, Closure $provider): void {
+        if (!Surfaces::admit($feature, Surfaces::HOME, $name)) {
+            return;
+        }
         if (!in_array($slot, self::SLOTS, true)) {
             throw new LogicException(sprintf('Unknown home page slot: %s', $slot));
         }

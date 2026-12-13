@@ -201,6 +201,7 @@ use Nata\I18n\I18n;
  * config/bootstrap.inc.php.
  */
     Configure::write('Features.available', require __DIR__ . DS . 'features.php');
+    Configure::write('Features.surfaces', require __DIR__ . DS . 'surfaces.php');
     // The streets are core (other modules suggest them in their addresses).
     PublicMenu::add('freguesia', 'streets', 40, 'Ruas', '/ruas');
     Configure::write('Features.adminUrls.streets', '/gestao/ruas');

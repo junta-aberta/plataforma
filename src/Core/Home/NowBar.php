@@ -7,6 +7,7 @@
 
 namespace App\Core\Home;
 
+use App\Core\Features\Surfaces;
 use App\Core\Features\Features;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Tenancy\TenantContext;
@@ -80,6 +81,9 @@ class NowBar {
  * @return void
  */
     public static function register(string $name, string $feature, int $position, Closure $provider): void {
+        if (!Surfaces::admit($feature, Surfaces::NOW, $name)) {
+            return;
+        }
         self::$_items[$name] = ['feature' => $feature, 'position' => $position, 'provider' => $provider];
     }
 

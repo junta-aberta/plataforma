@@ -119,8 +119,10 @@ class CensusHttpTest extends HttpTestCase {
         $this->assertStringContainsString('data-census-chart="age"', $body);
         // 2011 without the parts: only 2021 in the tables.
         $this->assertStringNotContainsString('% em 2011', $body);
+        // Only in the menu, never on the home page (config/surfaces.php).
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('A freguesia em números', $this->body());
+        $this->assertStringNotContainsString('A freguesia em números', $this->body());
+        $this->assertStringContainsString('href="/censos"', $this->body());
 
         // Emptying a number removes it.
         $numbers['y2011_population'] = '';

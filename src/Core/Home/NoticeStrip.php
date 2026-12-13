@@ -7,6 +7,7 @@
 
 namespace App\Core\Home;
 
+use App\Core\Features\Surfaces;
 use App\Core\Features\Features;
 use App\Core\Hours\OpeningHours;
 use App\Core\Tenancy\TenantContext;
@@ -88,6 +89,9 @@ class NoticeStrip {
  * @return void
  */
     public static function register(string $name, string $feature, Closure $provider): void {
+        if (!Surfaces::admit($feature, Surfaces::ALERTS, $name)) {
+            return;
+        }
         self::$_providers[$name] = ['feature' => $feature, 'provider' => $provider];
     }
 
