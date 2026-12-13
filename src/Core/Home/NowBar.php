@@ -8,6 +8,7 @@
 namespace App\Core\Home;
 
 use App\Core\Features\Features;
+use App\Core\Navigation\PublicMenu;
 use App\Core\Tenancy\TenantContext;
 use Closure;
 use LogicException;
@@ -85,12 +86,15 @@ class NowBar {
 /**
  * The bar of the current tenant: the junta (null without opening hours), the
  * items of the enabled modules, the alert of the first item that has one and
- * whether the phone needs «Mais». Null when there is nothing at all.
+ * whether the phone needs «Mais». Null when there is nothing at all. The
+ * item of the page being shown is `current` (aria-current, no arrow: on
+ * /tempo, the temperature).
  *
+ * @param string $currentPath Path of the request.
  * @return array{junta: array|null, items: array<int, array>, alert: array|null, has_more: bool}|null
  * @throws \LogicException An item with an unknown place or alert level.
  */
-    public static function forCurrentTenant(): ?array {
+    public static function forCurrentTenant(string $currentPath = ''): ?array {
         $definitions = array_filter(self::$_items, fn (array $definition) => Features::enabled($definition['feature']));
         uasort($definitions, fn (array $first, array $second) => $first['position'] <=> $second['position']);
         $items = [];
@@ -101,6 +105,7 @@ class NowBar {
                 continue;
             }
             $item = self::_normalise((string)$name, $item);
+            $item['current'] = PublicMenu::isCurrent($item['url'], $currentPath);
             $alert ??= $item['alert'] === null ? null : $item['alert'] + ['url' => $item['url']];
             $items[] = $item;
         }

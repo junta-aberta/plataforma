@@ -30,11 +30,14 @@ class LocalWeatherTest extends TestCase {
         $weather = (new LocalWeather($this->_client()))->build('0308', new DateTimeImmutable('2026-12-04 12:30:00', new DateTimeZone('Europe/Lisbon')));
         $this->assertNotNull($weather);
         $this->assertSame('Braga', $weather['place']);
+        // The warnings are by district (IPMA's idAreaAviso), whatever the forecast location.
+        $this->assertSame('distrito de Braga', $weather['area']);
 
         // The forecast from today on.
         $this->assertSame(['2026-12-04', '2026-12-05'], array_column($weather['forecast'], 'date'));
         $this->assertSame(['min' => 3, 'max' => 17, 'description' => 'Céu pouco nublado'], array_intersect_key($weather['forecast'][0], ['min' => 1, 'max' => 1, 'description' => 1]));
         $this->assertSame(85, $weather['forecast'][1]['rain']);
+        $this->assertSame(['partly_cloudy', 'rain'], array_column($weather['forecast'], 'sky'));
 
         // Only the warnings of the area still in force, the most serious first;
         // green is no warning.

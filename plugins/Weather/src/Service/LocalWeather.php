@@ -65,6 +65,56 @@ class LocalWeather {
     ];
 
 /**
+ * The sky of each of IPMA's weather types: one value, one icon
+ * (shared/_icon.tpl `sky-<value>`). Only the type decides it, never the
+ * probability of rain, which is a field of its own.
+ *
+ * @var array<int, string>
+ */
+    public const SKIES = [
+        1 => 'clear', 2 => 'partly_cloudy', 3 => 'partly_cloudy', 4 => 'cloudy', 5 => 'partly_cloudy',
+        6 => 'showers', 7 => 'showers', 8 => 'showers', 9 => 'rain', 10 => 'rain', 11 => 'rain',
+        12 => 'rain', 13 => 'rain', 14 => 'rain', 15 => 'rain', 16 => 'fog', 17 => 'fog', 18 => 'snow',
+        19 => 'thunder', 20 => 'thunder', 21 => 'showers', 22 => 'clear', 23 => 'thunder', 24 => 'cloudy',
+        25 => 'cloudy', 26 => 'fog', 27 => 'cloudy', 28 => 'snow', 29 => 'snow', 30 => 'snow',
+    ];
+
+/**
+ * The sky when IPMA gives no type (0, -99): the cloud.
+ *
+ * @var string
+ */
+    public const SKY_UNKNOWN = 'cloudy';
+
+/**
+ * IPMA's warning areas (idAreaAviso): the 18 districts of the mainland and
+ * the areas of the islands, as the page names them («distrito de Braga»).
+ *
+ * @var array<string, string>
+ */
+    public const WARNING_AREAS = [
+        'AVR' => 'distrito de Aveiro', 'BJA' => 'distrito de Beja', 'BRG' => 'distrito de Braga',
+        'BGC' => 'distrito de Bragança', 'CBO' => 'distrito de Castelo Branco', 'CBR' => 'distrito de Coimbra',
+        'EVR' => 'distrito de Évora', 'FAR' => 'distrito de Faro', 'GDA' => 'distrito da Guarda',
+        'LRA' => 'distrito de Leiria', 'LSB' => 'distrito de Lisboa', 'PTG' => 'distrito de Portalegre',
+        'PTO' => 'distrito do Porto', 'STM' => 'distrito de Santarém', 'STB' => 'distrito de Setúbal',
+        'VCT' => 'distrito de Viana do Castelo', 'VRL' => 'distrito de Vila Real', 'VIS' => 'distrito de Viseu',
+        'MCN' => 'costa norte da Madeira', 'MCS' => 'costa sul da Madeira', 'MRM' => 'regiões montanhosas da Madeira',
+        'MPS' => 'Porto Santo', 'AOC' => 'grupo ocidental dos Açores', 'ACE' => 'grupo central dos Açores',
+        'AOR' => 'grupo oriental dos Açores',
+    ];
+
+/**
+ * Wind directions of the stations (idDireccVento) in words.
+ *
+ * @var array<int, string>
+ */
+    public const WIND_DIRECTIONS = [
+        1 => 'norte', 2 => 'nordeste', 3 => 'leste', 4 => 'sudeste', 5 => 'sul',
+        6 => 'sudoeste', 7 => 'oeste', 8 => 'noroeste', 9 => 'norte',
+    ];
+
+/**
  * Levels of the weather warnings shown (green is "no warning"): value =>
  * label, from the mildest.
  *
@@ -166,8 +216,11 @@ class LocalWeather {
                     'min' => (int)round((float)($day['tMin'] ?? 0)),
                     'max' => (int)round((float)($day['tMax'] ?? 0)),
                     'type' => $type,
+                    'sky' => self::sky($type),
                     'description' => self::WEATHER_TYPES[$type] ?? null,
                     'rain' => (int)round((float)($day['precipitaProb'] ?? 0)),
+                    // 1 weak, 2 moderate, 3 strong (from about 36 km/h), 4 very strong.
+                    'wind_class' => (int)($day['classWindSpeed'] ?? 0),
                 ];
             }
         }
@@ -210,6 +263,9 @@ class LocalWeather {
 
         return [
             'place' => $location === null ? null : (string)$location['local'],
+            // Where the warnings are from: IPMA issues them by district (or island group).
+            'area' => $location === null ? null : (self::WARNING_AREAS[(string)($location['idAreaAviso'] ?? '')] ?? null),
+            'point' => $point,
             'current' => $current,
             'forecast' => $forecast,
             'warnings' => $warnings,
@@ -230,7 +286,7 @@ class LocalWeather {
  * @param float $latitude Latitude of the freguesia.
  * @param float $longitude Longitude of the freguesia.
  * @param \DateTimeImmutable $now Now.
- * @return array{temperature: float, station: string, observed_at: string, km: float}|null observed_at in UTC.
+ * @return array{temperature: float, station: string, observed_at: string, km: float, humidity: int|null, wind_kmh: int|null, wind_direction: string|null}|null observed_at in UTC.
  */
     public static function nearestObservation(array $features, float $latitude, float $longitude, DateTimeImmutable $now): ?array {
         $oldest = $now->setTimezone(new DateTimeZone('UTC'))->modify(sprintf('-%d hours', (int)Configure::read('Weather.observationMaxHours')))->format('Y-m-d H:i:s');
@@ -251,11 +307,33 @@ class LocalWeather {
             }
             // The nearest station; for the same one, its latest hour.
             if ($best === null || $km < $best['km'] - 0.001 || (abs($km - $best['km']) <= 0.001 && $observedAt > $best['observed_at'])) {
-                $best = ['temperature' => (float)$temperature, 'station' => (string)($feature['properties']['localEstacao'] ?? ''), 'observed_at' => $observedAt, 'km' => $km];
+                $properties = $feature['properties'];
+                $measured = fn (string $key): ?float => is_numeric($properties[$key] ?? null) && (float)$properties[$key] > -99 ? (float)$properties[$key] : null;
+                $humidity = $measured('humidade');
+                $wind = $measured('intensidadeVentoKM');
+                $best = [
+                    'temperature' => (float)$temperature,
+                    'station' => (string)($properties['localEstacao'] ?? ''),
+                    'observed_at' => $observedAt,
+                    'km' => $km,
+                    'humidity' => $humidity === null ? null : (int)round($humidity),
+                    'wind_kmh' => $wind === null ? null : (int)round($wind),
+                    'wind_direction' => self::WIND_DIRECTIONS[(int)($properties['idDireccVento'] ?? 0)] ?? null,
+                ];
             }
         }
 
         return $best;
+    }
+
+/**
+ * The sky of one of IPMA's weather types (SKIES): always exactly one.
+ *
+ * @param int $type idWeatherType.
+ * @return string
+ */
+    public static function sky(int $type): string {
+        return self::SKIES[$type] ?? self::SKY_UNKNOWN;
     }
 
 /**
@@ -370,7 +448,8 @@ class LocalWeather {
         }
         $item = [
             'url' => '/tempo',
-            'icon' => $warning === null ? 'weather' : 'rain',
+            // Today's sky (the warning has its own icon, in its badge).
+            'icon' => $today === null ? 'weather' : 'sky-' . ($today['sky'] ?? self::sky((int)($today['type'] ?? 0))),
             'sr' => $current === null ? 'Tempo hoje: ' : 'Temperatura agora: ',
             'lead' => $current === null ? sprintf('%d° a %d°', $today['min'], $today['max']) : sprintf('%d°', (int)round((float)$current['temperature'])),
             'text' => $warning === null ? $sky : null,

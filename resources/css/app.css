@@ -3228,22 +3228,483 @@
     color: currentColor;
   }
 
-  .now-bar-alert.is-yellow {
+  /* The page being shown (the temperature on /tempo): a continuous
+     underline, no arrow. */
+  .now-bar-link.is-current {
+    box-shadow: inset 0 -3px 0 var(--color-primary-ui);
+    font-weight: 600;
+  }
+
+  /* IPMA's warning levels, shared by the bar «agora» and the badge of a
+     warning (.ipma-badge, /tempo): the level in words and in colour. */
+  .now-bar-alert.is-yellow,
+  .ipma-badge.is-yellow {
     background-color: #ffe14d;
     border-color: #a88a00;
     color: #1d2528;
   }
 
-  .now-bar-alert.is-orange {
+  .now-bar-alert.is-orange,
+  .ipma-badge.is-orange {
     background-color: #ff9933;
     border-color: #b85c00;
     color: #1d2528;
   }
 
-  .now-bar-alert.is-red {
+  .now-bar-alert.is-red,
+  .ipma-badge.is-red {
     background-color: #b3171b;
     border-color: #7d0f12;
     color: #ffffff;
+  }
+
+  .ipma-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border: 1px solid;
+    border-radius: 4px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  /* Where a page is (shared/_breadcrumb.tpl). */
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    color: var(--color-neutral-800);
+    font-size: 0.9375rem;
+  }
+
+  .breadcrumb li + li::before {
+    content: "›";
+    margin-right: 6px;
+  }
+
+  /* ----- Tempo e avisos (/tempo, plugins/Weather). */
+  .weather-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-40);
+    padding-top: var(--spacing-24);
+    padding-bottom: var(--spacing-56);
+  }
+
+  .weather-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    margin-top: calc(var(--spacing-16) * -1);
+  }
+
+  .weather-intro {
+    color: var(--color-neutral-800);
+    font-size: 1.0625rem;
+  }
+
+  .weather-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .weather-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .weather-title-note {
+    color: var(--color-neutral-800);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .weather-label {
+    color: var(--color-neutral-800);
+    font-size: var(--text-s-regular);
+  }
+
+  .weather-no-warnings {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border: 1px solid var(--color-neutral-200);
+    border-radius: var(--radius-8);
+    background-color: var(--color-neutral-50);
+  }
+
+  .weather-no-warnings .icon {
+    flex: none;
+    color: var(--color-success-600);
+  }
+
+  /* A warning: the border and a soft ground in the colour of its level. */
+  .weather-warning {
+    display: grid;
+    gap: var(--spacing-16);
+    padding: var(--spacing-16);
+    border: 1px solid;
+    border-left-width: 8px;
+    border-radius: var(--radius-8);
+  }
+
+  .weather-warning.is-yellow {
+    border-color: #a88a00;
+    background-color: #fffbe5;
+  }
+
+  .weather-warning.is-orange {
+    border-color: #b85c00;
+    background-color: #fff4e8;
+  }
+
+  .weather-warning.is-red {
+    border-color: #b3171b;
+    background-color: #fdf0f0;
+  }
+
+  .weather-warning-main,
+  .weather-warning-todo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .weather-warning-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .weather-warning-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .weather-warning-todo ul {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-left: 20px;
+    list-style: disc;
+  }
+
+  .weather-now-today {
+    display: grid;
+    gap: var(--spacing-16);
+  }
+
+  .weather-now,
+  .weather-today {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .weather-now-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .weather-now-main .icon {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    color: var(--color-primary-text);
+  }
+
+  .weather-now-temperature {
+    font-size: 3.25rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .weather-now-sky {
+    font-size: 1.125rem;
+    line-height: 1.3;
+  }
+
+  .weather-facts,
+  .weather-today-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px var(--spacing-16);
+  }
+
+  .weather-facts > div {
+    display: contents;
+  }
+
+  .weather-facts dd,
+  .weather-today-list dd {
+    font-weight: 600;
+  }
+
+  .weather-today-range {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  /* The next days: a line each on the phone (day | icon | sky and rain |
+     highest and lowest), equal cards from md, today's highlighted. One icon
+     per day. */
+  .forecast-days {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--color-neutral-200);
+  }
+
+  .forecast-day {
+    display: grid;
+    grid-template-columns: 6.5rem 28px minmax(0, 1fr) auto;
+    grid-template-areas: "name icon sky temperature" "name icon rain temperature";
+    column-gap: 10px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+
+  .forecast-day-name {
+    grid-area: name;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .forecast-day .icon {
+    grid-area: icon;
+    width: 28px;
+    height: 28px;
+    color: var(--color-primary-text);
+  }
+
+  .forecast-day-sky {
+    grid-area: sky;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+
+  .forecast-day-rain {
+    grid-area: rain;
+  }
+
+  .forecast-day-rain.is-dry {
+    display: none;
+  }
+
+  .forecast-day:has(.is-dry) .forecast-day-sky {
+    grid-row: 1 / span 2;
+  }
+
+  .forecast-day-temperature {
+    grid-area: temperature;
+    white-space: nowrap;
+  }
+
+  .forecast-day-temperature strong {
+    font-size: 1.125rem;
+  }
+
+  /* The fire danger: on the phone the level in words and a bar of five
+     segments; from md, five boxes with the names, only the current one
+     filled (the scale is aria-hidden: the words say it). */
+  .fire-day {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 0;
+    border-top: 1px solid var(--color-neutral-200);
+  }
+
+  .fire-scale {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+    width: 120px;
+  }
+
+  .fire-scale li {
+    height: 10px;
+    border-radius: 2px;
+    background-color: var(--color-neutral-200);
+  }
+
+  .fire-scale li span {
+    display: none;
+  }
+
+  /* The segments up to the current level, in its colour. */
+  @media (max-width: 767.98px) {
+    .fire-scale:has(.is-level-1.is-current) li.is-reached { background-color: #2f7a32; }
+    .fire-scale:has(.is-level-2.is-current) li.is-reached { background-color: #ffd23f; }
+    .fire-scale:has(.is-level-3.is-current) li.is-reached { background-color: #f28c28; }
+    .fire-scale:has(.is-level-4.is-current) li.is-reached { background-color: #c62828; }
+    .fire-scale:has(.is-level-5.is-current) li.is-reached { background-color: #5c1010; }
+  }
+
+  .weather-fire-text {
+    max-width: 48.75rem;
+  }
+
+  .weather-fire-text.is-forbidden {
+    font-weight: 600;
+  }
+
+  .weather-source {
+    color: var(--color-neutral-800);
+    font-size: var(--text-s-regular);
+  }
+
+  @media (min-width: 768px) {
+    .weather-title {
+      font-size: 1.5rem;
+    }
+
+    .weather-warning {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: var(--spacing-32);
+      padding: 20px 24px;
+    }
+
+    .weather-warning-title {
+      font-size: 1.375rem;
+    }
+
+    .weather-now-today {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--spacing-24);
+    }
+
+    .weather-now-main {
+      gap: 20px;
+    }
+
+    .weather-now-main .icon {
+      width: 64px;
+      height: 64px;
+    }
+
+    .weather-now-temperature {
+      font-size: 4.5rem;
+    }
+
+    .weather-now-sky {
+      font-size: 1.25rem;
+    }
+
+    .weather-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-8) var(--spacing-40);
+    }
+
+    .weather-facts > div {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .weather-today-list {
+      gap: var(--spacing-8) var(--spacing-24);
+    }
+
+    .forecast-days {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      border-top: 0;
+    }
+
+    .forecast-day {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: var(--spacing-16);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-8);
+    }
+
+    .forecast-day.is-today {
+      border-color: var(--color-primary-ui);
+      background-color: var(--color-primary-subtle);
+    }
+
+    .forecast-day-name strong {
+      font-size: 1.125rem;
+    }
+
+    .forecast-day .icon {
+      width: 40px;
+      height: 40px;
+    }
+
+    .forecast-day-sky {
+      font-size: 1rem;
+    }
+
+    .forecast-day-temperature strong {
+      font-size: 1.5rem;
+    }
+
+    .forecast-day-rain.is-dry {
+      display: block;
+    }
+
+    .fire-day {
+      display: grid;
+      grid-template-columns: 110px minmax(0, 1fr);
+      gap: var(--spacing-16);
+      align-items: center;
+      border-top: 0;
+      padding: 0;
+    }
+
+    /* The words go to screen readers only: the boxes say it. */
+    .fire-day-level {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .fire-scale {
+      gap: 4px;
+      width: auto;
+    }
+
+    .fire-scale li {
+      height: auto;
+      padding: 8px 10px;
+      border: 2px solid var(--color-neutral-200);
+      border-radius: 4px;
+      background-color: var(--color-white);
+      color: var(--color-neutral-800);
+      font-size: 0.9375rem;
+      text-align: center;
+    }
+
+    .fire-scale li span {
+      display: inline;
+    }
+
+    .fire-scale li.is-current {
+      font-weight: 700;
+    }
+
+    .fire-scale li.is-level-1.is-current { background-color: #2f7a32; border-color: #2f7a32; color: #ffffff; }
+    .fire-scale li.is-level-2.is-current { background-color: #ffd23f; border-color: #ffd23f; color: #1d2528; }
+    .fire-scale li.is-level-3.is-current { background-color: #f28c28; border-color: #f28c28; color: #1d2528; }
+    .fire-scale li.is-level-4.is-current { background-color: #c62828; border-color: #c62828; color: #ffffff; }
+    .fire-scale li.is-level-5.is-current { background-color: #5c1010; border-color: #5c1010; color: #ffffff; }
   }
 
   .now-bar-more {

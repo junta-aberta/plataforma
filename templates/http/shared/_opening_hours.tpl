@@ -9,9 +9,16 @@
  *   hours       OpeningHours::display()
  *   list_class  classes of the <dl> of the week
  *   text_class  classes of the paragraphs (optional)
+ *   subject     «Junta» (optional): the status in the words of the bar
+ *               «agora» (OpeningHours::now(), the same text in both places:
+ *               «Junta fechada · abre segunda-feira às 9h00»)
  *}
 {if $hours.set}
+{if isset($subject) && $hours.now}
+<p class="opening-status{if $hours.open} is-open{/if}{if isset($text_class)} {$text_class}{/if}"><span><span class="opening-status-headline">{$subject|escape} {$hours.now.word|escape}</span>{if $hours.now.detail} <span class="opening-status-detail">· {$hours.now.detail|escape}</span>{/if}</span></p>
+{else}
 <p class="opening-status{if $hours.open} is-open{/if}{if isset($text_class)} {$text_class}{/if}"><span><span class="opening-status-headline">{$hours.headline|escape}</span>{if $hours.detail} <span class="opening-status-detail">{$hours.detail|escape}</span>{/if}</span></p>
+{/if}
 <dl class="opening-week {$list_class}">
     {foreach $hours.summary as $line}
     <dt>{$line.days|escape}{if $line.today} <span class="opening-today">Hoje</span>{/if}</dt>

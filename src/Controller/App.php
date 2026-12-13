@@ -119,7 +119,7 @@ class App extends Controller {
         }
         $this->set(self::tenantViewVars($tenant, (string)$this->request->here));
         // The bar «agora» of the public pages (never the management's).
-        $this->set('now_bar', ($this->request->params['prefix'] ?? null) === 'admin' ? null : NowBar::forCurrentTenant());
+        $this->set('now_bar', ($this->request->params['prefix'] ?? null) === 'admin' ? null : NowBar::forCurrentTenant((string)$this->request->here));
         $titles = (array)$this->title;
         $this->set('open_graph', OpenGraph::tags($tenant, (string)$this->request->here, count($titles) > 1 ? (string)$titles[0] : '', (string)($this->get('description') ?? ''), $this->_openGraph));
         $this->set('csrf_token', (string)($this->request->params['_csrfToken'] ?? ''));

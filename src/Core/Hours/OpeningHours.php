@@ -312,16 +312,18 @@ class OpeningHours {
  *
  * @param int $exceptionDays Days ahead for the exceptions (today included).
  * @param \DateTimeImmutable|null $now Now.
- * `headline` and `detail` are the status in two parts, for the footer
- * («Fechado agora.» and «Abre amanhã às 9h00.»); the line of the week with
- * today is marked `today`.
+ * `headline` and `detail` are the status in two parts («Fechado agora.» and
+ * «Abre amanhã às 9h00.», the cemeteries); `now` is now(), the words of the
+ * bar «agora», which the junta's footer and contact page repeat («Junta
+ * fechada · abre segunda-feira às 9h00»); the line of the week with today is
+ * marked `today`.
  *
- * @return array{set: bool, open: bool, status: string, headline: string, detail: string, short: string, summary: array, note: string|null, exceptions: array<int, array{date: string, when: string, label: string, hours: string, today: bool}>}
+ * @return array{set: bool, open: bool, status: string, headline: string, detail: string, short: string, now: array|null, summary: array, note: string|null, exceptions: array<int, array{date: string, when: string, label: string, hours: string, today: bool}>}
  */
     public function display(int $exceptionDays = 14, ?DateTimeImmutable $now = null): array {
         $now = ($now ?? new DateTimeImmutable())->setTimezone(self::zone());
         if (!$this->isSet()) {
-            return ['set' => false, 'open' => false, 'status' => '', 'headline' => '', 'detail' => '', 'short' => '', 'summary' => [], 'note' => $this->_note, 'exceptions' => []];
+            return ['set' => false, 'open' => false, 'status' => '', 'headline' => '', 'detail' => '', 'short' => '', 'now' => null, 'summary' => [], 'note' => $this->_note, 'exceptions' => []];
         }
         $status = $this->status($now);
         if ($status['open']) {
@@ -362,7 +364,7 @@ class OpeningHours {
             $summary[$index]['today'] = $weekday >= $group['from'] && $weekday <= $group['to'];
         }
 
-        return ['set' => true, 'open' => $status['open'], 'status' => $text, 'headline' => $headline, 'detail' => $detail, 'short' => $short, 'summary' => $summary, 'note' => $this->_note, 'exceptions' => $exceptions];
+        return ['set' => true, 'open' => $status['open'], 'status' => $text, 'headline' => $headline, 'detail' => $detail, 'short' => $short, 'now' => $this->now($now), 'summary' => $summary, 'note' => $this->_note, 'exceptions' => $exceptions];
     }
 
 /**

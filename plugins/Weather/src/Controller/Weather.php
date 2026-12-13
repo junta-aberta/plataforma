@@ -8,12 +8,16 @@
 namespace Weather\Controller;
 
 use App\Controller\App;
+use App\Controller\WebApp;
 use App\Core\Features\Features;
+use App\Core\Tenancy\TenantContext;
 use Weather\Service\LocalWeather;
+use Weather\Service\WeatherPage;
 
 /**
- * Weather of the freguesia (/tempo): the forecast, the weather warnings in
- * force and the rural fire danger of the concelho, from IPMA.
+ * Weather of the freguesia (/tempo): the weather warnings in force, the
+ * temperature now and today, the next days and the rural fire danger of the
+ * concelho, from IPMA (laid out by WeatherPage).
  */
 class Weather extends App {
 
@@ -36,8 +40,9 @@ class Weather extends App {
  */
     public function index(): void {
         $this->_title('Tempo e avisos');
+        $weather = (new LocalWeather())->forCurrentTenant();
         $this->set([
-            'weather' => (new LocalWeather())->forCurrentTenant(),
+            'weather' => $weather === null ? null : WeatherPage::build($weather, WebApp::shortName((string)TenantContext::current()->name)),
             'place_label' => trim((string)(Features::config('weather')['place_label'] ?? '')),
         ]);
     }

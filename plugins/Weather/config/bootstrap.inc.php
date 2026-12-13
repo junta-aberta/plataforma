@@ -36,7 +36,7 @@ use Nata\Core\Configure;
         'observationMaxHours' => 3,
     ]);
 
-    PublicMenu::add('news', 'weather', 50, 'Tempo e avisos', '/tempo');
+    PublicMenu::add('freguesia', 'weather', 65, 'Tempo e avisos', '/tempo');
 
     // The bar «agora» of every page: the temperature now, and the warning in
     // force now (LocalWeather::barItem()); nothing when IPMA fails.

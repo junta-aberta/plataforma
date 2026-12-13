@@ -35,7 +35,7 @@
             {if $opening_hours.set || $opening_hours.note}
             <h3 class="mt-24 text-m-bold">Horário de atendimento</h3>
             <div class="mt-8 flex flex-col gap-8 text-m-regular">
-                {include file='shared/_opening_hours.tpl' hours=$opening_hours list_class='grid grid-cols-[auto_1fr] gap-x-16 gap-y-8 [&_dt]:font-semibold'}
+                {include file='shared/_opening_hours.tpl' hours=$opening_hours list_class='grid grid-cols-[auto_1fr] gap-x-16 gap-y-8 [&_dt]:font-semibold' subject='Junta'}
             </div>
             {/if}
         </aside>

@@ -172,7 +172,7 @@
                 {if $opening_hours.set || $opening_hours.note}
                 <section id="horario" aria-labelledby="footer-opening-hours" class="site-footer-hours-section">
                     <h2 id="footer-opening-hours" class="site-footer-title">Atendimento na junta</h2>
-                    {include file='shared/_opening_hours.tpl' hours=$opening_hours list_class='site-footer-hours'}
+                    {include file='shared/_opening_hours.tpl' hours=$opening_hours list_class='site-footer-hours' subject='Junta'}
                 </section>
                 {/if}
                 <section aria-labelledby="footer-contacts">

@@ -295,7 +295,8 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->assertStringContainsString('<dt>Sábado', $body);
         $this->assertStringContainsString('<dt>Domingo', $body);
         $this->assertStringContainsString('Em agosto, só de manhã.', $body);
-        $this->assertMatchesRegularExpression('/(Aberto agora|Fechado (agora|hoje))/', $body);
+        // The footer in the words of the bar «agora» (the same OpeningHours::now()).
+        $this->assertMatchesRegularExpression('#<span class="opening-status-headline">Junta (aberta|fechada|encerrada hoje)</span>( <span class="opening-status-detail">· (fecha|abre|reabre) [^<]+</span>)?#u', $body);
         // Open or closed in the bar «agora», linked to the hours in the footer.
         $this->assertMatchesRegularExpression('#<a class="now-bar-link" href="\#horario">\s*<span class="now-bar-dot is-(open|closed|closed_today)" aria-hidden="true"></span>\s*<span class="now-bar-wide"><span class="now-bar-text">Junta <strong>(aberta|fechada|encerrada hoje)</strong></span>#u', $body);
         $this->assertStringNotContainsString('header-hours', $body);
