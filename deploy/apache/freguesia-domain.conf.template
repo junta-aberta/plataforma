@@ -1,0 +1,30 @@
+# Virtual host of the own domain of a freguesia, written by
+# deploy/freguesia-domains.sh as /etc/apache2/sites-available/junta-aberta-<domain>.conf
+# (never by hand). The same installation as junta-aberta.pt.conf: the application
+# chooses the freguesia by the host (tenants.domain).
+#
+# __DOMAIN__ is the domain of the freguesia. __ALIAS_LINE__ and __REDIRECT_BLOCK__
+# are the other form (with or without www) and its redirect to __DOMAIN__, or
+# nothing. The 443 copy and the redirect to https are written by certbot
+# (--apache --redirect), which also renews the certificate.
+<VirtualHost *:80>
+    ServerName __DOMAIN__
+    __ALIAS_LINE__
+    DocumentRoot /var/www/junta-aberta.pt/public
+
+    <Directory /var/www/junta-aberta.pt/public>
+        Options -Indexes +FollowSymLinks
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    # Dedicated pool (not the shared www one)
+    <FilesMatch \.php$>
+        SetHandler "proxy:unix:/run/php/php8.4-fpm-junta-aberta.pt.sock|fcgi://junta-aberta.pt"
+    </FilesMatch>
+
+    __REDIRECT_BLOCK__
+
+    ErrorLog ${APACHE_LOG_DIR}/junta-aberta.pt_error.log
+    CustomLog ${APACHE_LOG_DIR}/junta-aberta.pt_access.log combined
+</VirtualHost>
