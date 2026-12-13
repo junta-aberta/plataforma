@@ -26,7 +26,7 @@
     {/if}
 
     {if $associations}
-    <ul class="associations-grid">
+    <ul class="mt-32 card-grid">
         {foreach $associations as $association}
         {include file='Associations/_card.tpl' association=$association eager=($association@index < 3)}
         {/foreach}

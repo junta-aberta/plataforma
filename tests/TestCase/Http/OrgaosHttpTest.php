@@ -166,7 +166,7 @@ class OrgaosHttpTest extends HttpTestCase {
         $this->assertSame(303, $this->statusCode(), $this->body());
         // On the home page, a link in «Encontre também».
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('<a href="/orgaos#mensagem" class="home-link">', $this->body());
+        $this->assertStringContainsString('<a href="/orgaos#mensagem" class="link-card', $this->body());
         $this->assertStringContainsString('Mensagem do presidente', $this->body());
 
         // An empty message never stays on the home page.

@@ -15,9 +15,9 @@
     <ul class="mt-32 grid gap-16 md:grid-cols-2 xl:grid-cols-4 list-none">
         {foreach $tiles as $tile}
         <li>
-            <a href="{$tile.url|escape}" class="stat-tile{if $tile.tone == 'attention'} stat-tile-attention{/if}">
-                <span class="stat-value">{$tile.value}</span>
-                <span class="stat-label">{$tile.label|escape}</span>
+            <a href="{$tile.url|escape}" class="link-card is-stacked{if $tile.tone == 'attention'} is-warning{/if}">
+                <span class="link-card-value">{$tile.value}</span>
+                <span class="link-card-title">{$tile.label|escape}</span>
             </a>
         </li>
         {/foreach}

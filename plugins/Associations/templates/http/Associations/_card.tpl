@@ -6,14 +6,14 @@
    Parameters:
      association  Associations\Model\Entity\Association
      eager        whether the logo loads at once (the first cards) *}
-<li class="association-card" id="{$association->anchor()|escape}">
+<li class="content-card is-framed" id="{$association->anchor()|escape}">
     {if $association->cover()}
     <div class="association-card-logo">{Images->img of=$association sizes='160px' class='association-card-logo-image' decorative=true eager=$eager|default:false}</div>
     {/if}
     <div class="association-card-body">
         <p class="kicker">{$association->kindLabel()|escape}</p>
-        <h2 class="association-card-title">{if $association->hasPage()}<a href="{$association->url()|escape}">{$association->name|escape}</a>{else}{$association->name|escape}{/if}</h2>
-        {if $association->summary}<p class="association-card-text">{$association->summary|escape}</p>{/if}
+        <h2 class="content-card-title">{if $association->hasPage()}<a href="{$association->url()|escape}">{$association->name|escape}</a>{else}{$association->name|escape}{/if}</h2>
+        {if $association->summary}<p class="content-card-text">{$association->summary|escape}</p>{/if}
         {if $association->phone || $association->email || $association->website}
         <ul class="association-card-contacts">
             {if $association->phone}<li>{include file='shared/_icon.tpl' name='phone' size=18}<span><a href="tel:{$association->phoneLink()|escape}">{$association->phone|escape}</a> {Content->phoneNote number=$association->phone}</span></li>{/if}

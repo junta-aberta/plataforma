@@ -18,14 +18,14 @@
     {/if}
 
     {if $people}
-    <ul class="personalities-grid">
+    <ul class="mt-32 card-grid is-portrait">
         {foreach $people as $person}
-        <li class="personality-card" id="{$person->anchor()|escape}">
-            {if $person->cover()}{Images->img of=$person sizes='(min-width: 1280px) 290px, (min-width: 768px) 33vw, 50vw' class='personality-card-photo' decorative=true eager=($person@index < 4)}{/if}
+        <li class="content-card" id="{$person->anchor()|escape}">
+            {if $person->cover()}{Images->img of=$person sizes='(min-width: 1280px) 290px, (min-width: 768px) 33vw, 50vw' class='content-card-media is-portrait' decorative=true eager=($person@index < 4)}{/if}
             <p class="kicker">{$person->kindLabel()|escape}</p>
-            <h2 class="personality-card-title">{if $person->hasPage()}<a href="{$person->url()|escape}">{$person->name|escape}</a>{else}{$person->name|escape}{/if}</h2>
-            {if $person->years()}<p class="personality-card-years"><span aria-hidden="true">{$person->years()|escape}</span><span class="sr-only">{$person->yearsSpoken()|escape}</span></p>{/if}
-            {if $person->summary}<p class="personality-card-text">{$person->summary|escape}</p>{/if}
+            <h2 class="content-card-title">{if $person->hasPage()}<a href="{$person->url()|escape}">{$person->name|escape}</a>{else}{$person->name|escape}{/if}</h2>
+            {if $person->years()}<p class="content-card-meta"><span aria-hidden="true">{$person->years()|escape}</span><span class="sr-only">{$person->yearsSpoken()|escape}</span></p>{/if}
+            {if $person->summary}<p class="content-card-text">{$person->summary|escape}</p>{/if}
         </li>
         {/foreach}
     </ul>

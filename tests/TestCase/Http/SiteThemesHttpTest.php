@@ -52,7 +52,7 @@ class SiteThemesHttpTest extends HttpTestCase {
             $this->assertStringContainsString('O que precisa de tratar?', $this->body(), $theme);
 
             preg_match_all('#<h2[^>]*>(.*?)</h2>#s', $this->body(), $headings);
-            preg_match_all('#<a href="([^"]+)" class="task-card">#', $this->body(), $tasks);
+            preg_match_all('#<a href="([^"]+)" class="link-card">#', $this->body(), $tasks);
             $sections = ['headings' => array_map('strip_tags', $headings[1]), 'tasks' => $tasks[1]];
             if ($expectedSections === null) {
                 $expectedSections = $sections;

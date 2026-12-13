@@ -6,13 +6,13 @@
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Fotografias das festas, das obras e das atividades da freguesia.</p>
 
     {if $albums}
-    <ul class="gallery-albums">
+    <ul class="mt-32 card-grid">
         {foreach $albums as $album}
         {$count = $album->allPhotos()|count}
-        <li class="gallery-album">
-            {if $album->cover()}{Images->img of=$album sizes='(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw' class='gallery-album-cover' decorative=true eager=$album@first}{/if}
-            <h2 class="gallery-album-title"><a href="{$album->url()|escape}">{$album->title|escape}</a></h2>
-            <p class="gallery-album-meta">{if $album->taken_on}{Content->date value=$album->taken_on format='date'} · {/if}{if $count == 1}1 fotografia{else}{$count} fotografias{/if}</p>
+        <li class="content-card">
+            {if $album->cover()}{Images->img of=$album sizes='(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw' class='content-card-media' decorative=true eager=$album@first}{/if}
+            <h2 class="content-card-title"><a href="{$album->url()|escape}">{$album->title|escape}</a></h2>
+            <p class="content-card-meta">{if $album->taken_on}{Content->date value=$album->taken_on format='date'} · {/if}{if $count == 1}1 fotografia{else}{$count} fotografias{/if}</p>
         </li>
         {/foreach}
     </ul>

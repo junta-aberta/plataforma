@@ -7,10 +7,10 @@
         <ul class="home-links-list">
             {foreach $links as $link}
             <li>
-                <a href="{$link.url|escape}" class="home-link">
+                <a href="{$link.url|escape}" class="link-card{if $large} is-stacked{else} is-compact{/if}">
                     {if $large}
-                    <span class="home-link-label">{$link.label|escape}</span>
-                    {if $link.description}<span class="home-link-description">{$link.description|escape}</span>{/if}
+                    <span class="link-card-title">{$link.label|escape}</span>
+                    {if $link.description}<span class="link-card-description">{$link.description|escape}</span>{/if}
                     {else}
                     {$link.label|escape}<span aria-hidden="true">→</span>
                     {/if}

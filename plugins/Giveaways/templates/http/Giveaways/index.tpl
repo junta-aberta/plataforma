@@ -18,7 +18,7 @@
     </nav>
 
     {if $items}
-    <ul class="mt-32 grid gap-24 md:grid-cols-2 xl:grid-cols-3 list-none">
+    <ul class="mt-32 card-grid">
         {foreach $items as $item}
         <li class="panel flex flex-col gap-8">
             {if $item->cover()}{Images->img of=$item sizes='(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw' class='w-full aspect-[4/3] object-cover rounded' decorative=true}{/if}

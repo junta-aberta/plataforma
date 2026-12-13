@@ -603,46 +603,6 @@
      management of a freguesia (panels, tables, badges), plus the tiles of the
      dashboard, the data lists and the colour swatches. */
 
-  /* Tile of the dashboard: a number and what it counts; the whole tile is the
-     link. "Attention" (something to do) adds a warning bar; the text says it. */
-  .stat-tile {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
-    height: 100%;
-    padding: var(--spacing-24);
-    border: 2px solid var(--color-neutral-200);
-    border-radius: var(--radius-8);
-    background-color: var(--color-white);
-    color: var(--color-neutral-900);
-    text-decoration: none;
-  }
-
-  .stat-tile:hover {
-    border-color: var(--color-primary-ui);
-    color: var(--color-neutral-900);
-  }
-
-  .stat-tile:hover .stat-label {
-    text-decoration: underline;
-  }
-
-  .stat-tile-attention {
-    border-left: 8px solid var(--color-warning-500);
-    background-color: var(--color-warning-50);
-  }
-
-  .stat-value {
-    font-size: 2.5rem;
-    line-height: 1;
-    font-weight: 700;
-    color: var(--color-primary-text);
-  }
-
-  .stat-label {
-    font-weight: 600;
-  }
-
   /* Heading of a panel with its action on the right. */
   .panel-head {
     display: flex;
@@ -751,6 +711,194 @@
 
   .callout.is-compact.is-warning {
     border-left-color: var(--color-warning-700);
+  }
+
+  /* A card that is a link (COMPONENTES.md): the whole card is the <a>, the
+     border and the title take the main colour on hover. Parts: -icon,
+     -text, -title, -description (and -value, a large number). is-compact
+     is one line with an arrow; is-stacked puts the parts one under the
+     other; is-warning adds the warning bar (the text says what to do). */
+  .link-card {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 14px;
+    height: 100%;
+    min-height: 72px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-neutral-300);
+    border-radius: var(--radius-8);
+    background-color: var(--color-white);
+    color: var(--color-neutral-900);
+    text-decoration: none;
+  }
+
+  .link-card:hover {
+    border-color: var(--color-primary-ui);
+    box-shadow: 0 0 0 1px var(--color-primary-ui);
+    color: var(--color-neutral-900);
+  }
+
+  .link-card-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-8);
+    background-color: color-mix(in oklab, var(--color-primary) 12%, white);
+    color: var(--color-primary-text);
+  }
+
+  .link-card-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .link-card-title {
+    color: var(--color-primary-text);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .link-card:hover .link-card-title {
+    color: var(--color-primary-text-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .link-card-description {
+    color: var(--color-neutral-800);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .link-card-value {
+    color: var(--color-primary-text);
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .link-card.is-compact {
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 56px;
+    padding: 0 var(--spacing-16);
+    font-weight: 600;
+  }
+
+  .link-card.is-compact:hover {
+    text-decoration: underline;
+  }
+
+  .link-card.is-stacked {
+    flex-direction: column;
+    gap: var(--spacing-8);
+    padding: var(--spacing-24);
+  }
+
+  .link-card.is-warning {
+    border-left: 8px solid var(--color-warning-500);
+    background-color: var(--color-warning-50);
+  }
+
+  /* A grid of cards (COMPONENTES.md): one column, two from md, three from
+     xl; is-portrait (upright photos) has two, three and four. The margin
+     above is a utility (mt-32). */
+  .card-grid {
+    display: grid;
+    gap: var(--spacing-32) var(--spacing-24);
+    list-style: none;
+  }
+
+  .card-grid.is-portrait {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 768px) {
+    .card-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card-grid.is-portrait {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .card-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card-grid.is-portrait {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* The card of a record in a grid (COMPONENTES.md): the photo on top
+     (-media, 4:3; is-portrait 3:4), the title with the link, a line of
+     details (-meta) and the text. is-framed puts it in a white box with a
+     border (the parts inside are the module's). An anchor to it
+     (#personalidade-x) marks it. */
+  .content-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    scroll-margin-top: var(--spacing-24);
+  }
+
+  .content-card-media {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-bottom: var(--spacing-8);
+  }
+
+  .content-card-media.is-portrait {
+    aspect-ratio: 3 / 4;
+  }
+
+  .content-card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .content-card-meta {
+    color: var(--color-neutral-800);
+    font-size: 0.9375rem;
+  }
+
+  .content-card-text {
+    color: var(--color-neutral-800);
+  }
+
+  .content-card:target .content-card-title {
+    outline: 3px solid var(--tenant-primary-ui);
+    outline-offset: 2px;
+  }
+
+  .content-card.is-framed {
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-neutral-300);
+    border-radius: var(--radius-8);
+    background-color: var(--color-white);
+  }
+
+  .content-card.is-framed:target {
+    outline: 3px solid var(--tenant-primary-ui);
+    outline-offset: 2px;
+  }
+
+  .content-card.is-framed:target .content-card-title {
+    outline: none;
   }
 
   /* ----- Platform identity (Junta Aberta): the management, the platform
@@ -4612,63 +4760,6 @@
     display: flex;
   }
 
-  .task-card {
-    display: flex;
-    flex: 1;
-    align-items: flex-start;
-    gap: 14px;
-    min-height: 72px;
-    padding: 14px 16px;
-    border: 1px solid var(--color-neutral-300);
-    border-radius: var(--radius-8);
-    background-color: var(--color-white);
-    color: var(--color-neutral-900);
-    text-decoration: none;
-  }
-
-  .task-card:hover {
-    border-color: var(--color-primary-ui);
-    box-shadow: 0 0 0 1px var(--color-primary-ui);
-    color: var(--color-neutral-900);
-  }
-
-  .task-card-icon {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-8);
-    background-color: color-mix(in oklab, var(--color-primary) 12%, white);
-    color: var(--color-primary-text);
-  }
-
-  .task-card-text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .task-card-title {
-    color: var(--color-primary-text);
-    font-size: 1.0625rem;
-    font-weight: 700;
-    line-height: 1.3;
-  }
-
-  .task-card:hover .task-card-title {
-    color: var(--color-primary-text-hover);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .task-card-description {
-    color: var(--color-neutral-800);
-    font-size: 0.9375rem;
-    line-height: 1.4;
-  }
-
   /* The parts shared by the blocks of the home page: the head (title and the
      link to the whole list), the kicker, the title and the details of an item,
      and the rows with a line between them. */
@@ -5020,23 +5111,8 @@
     list-style: none;
   }
 
-  .home-link {
+  .home-links-list > li {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    min-height: 56px;
-    padding: 0 var(--spacing-16);
-    border: 1px solid var(--color-neutral-300);
-    border-radius: var(--radius-8);
-    background-color: var(--color-white);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .home-link:hover {
-    border-color: var(--color-primary-ui);
-    text-decoration: underline;
   }
 
   .home-links.is-large .home-links-list {
@@ -5044,27 +5120,20 @@
     gap: 14px;
   }
 
-  .home-links.is-large .home-link {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
+  /* «Conheça a junta»: the link cards larger, the title always underlined
+     (the page has little else to find). */
+  .home-links.is-large .link-card {
     gap: 6px;
-    height: 100%;
     padding: 18px 20px;
-    color: var(--color-neutral-900);
-    font-weight: 400;
   }
 
-  .home-link-label {
-    color: var(--color-primary-text);
+  .home-links.is-large .link-card-title {
     font-size: 1.1875rem;
-    font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
 
-  .home-link-description {
-    color: var(--color-neutral-800);
+  .home-links.is-large .link-card-description {
     font-size: 1rem;
     line-height: 1.45;
   }
@@ -5157,12 +5226,12 @@
       gap: 14px;
     }
 
-    .task-card {
+    .task-grid .link-card {
       min-height: 88px;
       padding: var(--spacing-16) 18px;
     }
 
-    .task-card-title {
+    .task-grid .link-card-title {
       font-size: 1.125rem;
     }
 
@@ -6439,48 +6508,8 @@
   /* Photo gallery (Gallery): the albums in a grid of cards, the latest album's
      photos on the home page as square thumbnails, and the cover in the list
      of the management. An album's photos are the gallery of the contents
-     (.photo-gallery). */
-  .gallery-albums {
-    display: grid;
-    gap: var(--spacing-24);
-    margin-top: var(--spacing-32);
-    list-style: none;
-  }
-
-  @media (min-width: 768px) {
-    .gallery-albums {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .gallery-albums {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .gallery-album {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
-  }
-
-  .gallery-album-cover {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: 4px;
-  }
-
-  .gallery-album-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-  }
-
-  .gallery-album-meta {
-    color: var(--color-neutral-800);
-    font-size: 0.9375rem;
-  }
+     (.photo-gallery). The list of the albums is a .card-grid of
+     .content-card. */
 
   /* Places of interest (plugins/Places): the map with all of them, the
      cards (the cover, the category, the name and the summary), and on the
@@ -6490,86 +6519,10 @@
     height: 26rem;
   }
 
-  .places-grid {
-    display: grid;
-    gap: var(--spacing-32) var(--spacing-24);
-    margin-top: var(--spacing-32);
-    list-style: none;
-  }
-
-  @media (min-width: 768px) {
-    .places-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .places-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .place-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
-  }
-
-  .place-card-cover {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: 4px;
-    margin-bottom: var(--spacing-8);
-  }
-
-  .place-card-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.3;
-  }
-
-  .place-card-text {
-    color: var(--color-neutral-800);
-  }
-
   /* Associations and institutions (plugins/Associations): a card each, the
      logo whole on a neutral area (never cut, nothing over it), then the
-     kind, the name, what it does, the contacts and the seat. */
-  .associations-grid {
-    display: grid;
-    gap: var(--spacing-24);
-    margin-top: var(--spacing-32);
-    list-style: none;
-  }
-
-  @media (min-width: 768px) {
-    .associations-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .associations-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .association-card {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid var(--color-neutral-300);
-    border-radius: 8px;
-    background-color: var(--color-white);
-    scroll-margin-top: var(--spacing-24);
-  }
-
-  .association-card:target {
-    outline: 3px solid var(--tenant-primary-ui);
-    outline-offset: 2px;
-  }
-
+     kind, the name, what it does, the contacts and the seat. The card is a
+     .content-card.is-framed in a .card-grid; these are its own parts. */
   .association-card-logo {
     display: flex;
     align-items: center;
@@ -6598,16 +6551,6 @@
     flex-direction: column;
     gap: var(--spacing-8);
     padding: var(--spacing-16) var(--spacing-24) var(--spacing-24);
-  }
-
-  .association-card-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.3;
-  }
-
-  .association-card-text {
-    color: var(--color-neutral-800);
   }
 
   .association-card-contacts {
@@ -6645,64 +6588,8 @@
     margin-top: var(--spacing-8);
   }
 
-  /* Personalities (plugins/Personalities): the cards (the photo upright,
-     the area, the name, the years, who they were) and, on the page, the
-     photo with its origin. */
-  .personalities-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--spacing-32) var(--spacing-24);
-    margin-top: var(--spacing-32);
-    list-style: none;
-  }
-
-  @media (min-width: 768px) {
-    .personalities-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .personalities-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .personality-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
-    scroll-margin-top: var(--spacing-24);
-  }
-
-  .personality-card:target .personality-card-title {
-    outline: 3px solid var(--tenant-primary-ui);
-    outline-offset: 2px;
-  }
-
-  .personality-card-photo {
-    width: 100%;
-    aspect-ratio: 3 / 4;
-    object-fit: cover;
-    border-radius: 4px;
-    margin-bottom: var(--spacing-8);
-  }
-
-  .personality-card-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.3;
-  }
-
-  .personality-card-years {
-    color: var(--color-neutral-700);
-    font-weight: 600;
-  }
-
-  .personality-card-text {
-    color: var(--color-neutral-800);
-  }
-
+  /* Personalities (plugins/Personalities): the cards are .content-card in a
+     .card-grid.is-portrait; on the page, the photo with its origin. */
   .personality-photo {
     max-width: 360px;
   }

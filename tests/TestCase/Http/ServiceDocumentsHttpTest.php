@@ -214,7 +214,7 @@ class ServiceDocumentsHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/servicos/pedidos/' . $requestId);
         $this->assertStringContainsString('/ficheiros/' . $pdfFile->uuid, $this->body());
         $this->get(self::HOST, '/balcao');
-        $this->assertStringContainsString('href="/balcao/documentos" class="task-card"', $this->body());
+        $this->assertStringContainsString('href="/balcao/documentos" class="link-card"', $this->body());
         $this->get(self::HOST, '/balcao/documentos');
         $this->assertStringContainsString('<a href="/ficheiros/' . $pdfFile->uuid . '">Atestado de residência</a>', $this->body());
         $this->assertStringContainsString('N.º 1/' . gmdate('Y'), $this->body());

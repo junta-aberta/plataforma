@@ -4,12 +4,12 @@ As caixas, os cartões, as etiquetas e as listas que as páginas públicas do te
 
 O CSS está em `resources/css/app.css` (compilado para `public/css/app.css` com `npm run build:css`). As cores, os espaços e os cantos vêm dos tokens (`tokens/agora.css`): `--color-*`, `--spacing-*`, `--radius-*`. Breakpoints: só `xs` (360), `md` (768) e `xl` (1280).
 
-Levantamento feito a 2026-12-13, nos 120 templates públicos (sem a gestão nem a plataforma). A secção «Repetições a juntar» de cada família diz o que está duplicado hoje; ainda não foi juntado.
+Levantamento feito a 2026-12-13, nos 120 templates públicos (sem a gestão nem a plataforma). Já juntados: as caixas (`.callout`), as etiquetas de estado (`.status-badge`), os cartões que são ligações (`.link-card`), os cartões de conteúdo e as grelhas (`.content-card`, `.card-grid`). A secção «Repetições a juntar» das outras famílias diz o que ainda está duplicado.
 
 ## Regras para um módulo novo
 
-- Uma caixa de informação é um `.panel`. Um aviso, um erro ou uma confirmação dentro da página é uma caixa de borda esquerda (ver abaixo). Um cartão que leva a outra página é uma ligação inteira, com o contorno a mudar para a cor principal ao passar o rato.
-- Os cartões de uma lista ficam numa grelha que passa de 1 coluna a 2 a partir de `md` e a 3 a partir de `xl`. Não inventes outra grelha para o mesmo efeito.
+- Uma caixa de informação é um `.panel`. Um aviso, um erro ou uma confirmação dentro da página é uma `.callout`. Um cartão que leva a outra página é um `.link-card`.
+- Os cartões de uma lista são `.content-card` numa `.card-grid` (1 coluna, 2 a partir de `md`, 3 a partir de `xl`). Não inventes outra grelha para o mesmo efeito.
 - Um estado (aberto, cancelado, hoje) é uma etiqueta `.status-badge`, sempre com o texto escrito; a cor só reforça.
 - Os ícones são de `shared/_icon.tpl` (traço, `currentColor`, sempre decorativos). Um ícone novo acrescenta-se lá, com o nome na lista do comentário.
 - Classes novas em inglês, com o nome do papel e não do módulo quando servem a mais de um (`.callout`, não `.census-headline`).
@@ -42,7 +42,6 @@ Contorno de 2 px `neutral-200`, cantos de 8 px, fundo branco, 24 px de margem in
 ```
 
 **Repetições a juntar**
-- `.stat-tile` (plataforma) é um `.panel` com efeito de ligação: passa a `.panel` + a variante de ligação (ver 3).
 - `.weather-no-warnings` e `.opening-exceptions` são caixas de 1 px com fundo claro: uma variante `.panel.is-subtle` (contorno 1 px, fundo `neutral-50`) serve às duas.
 
 ## 2. Caixas de borda esquerda (aviso, erro, confirmação, informação)
@@ -64,46 +63,68 @@ Uma faixa de 8 px à esquerda na cor do tom e um fundo claro do mesmo tom: **`.c
 
 As margens de fora são utilitários (`mt-24`). Um erro que aparece ao enviar leva `role="alert"`; uma confirmação, `role="status"`. O erro do formulário inteiro é a caixa do NataPHP (`.form-error-box`, ver o CLAUDE.md), com o mesmo aspeto do `is-danger`.
 
-**Fora da `.callout`, de propósito:** o `.weather-warning.is-*` (as cores são as do IPMA), o `.census-headline` (um número grande, não uma mensagem) e o `.stat-tile-attention` (um cartão de ligação da plataforma, ver 3).
+**Fora da `.callout`, de propósito:** o `.weather-warning.is-*` (as cores são as do IPMA), e o `.census-headline` (um número grande, não uma mensagem). Um cartão de ligação que pede atenção é um `link-card is-warning` (ver 3).
 
 **Classes antigas, que já não existem:** `.notice-box`, `.notice-urgent`, `.flash`, `.form-alert`, `.form-status`, `.request-needs`, `.field-warning` e `.newsletter-leave`.
 
-## 3. Cartão que é uma ligação
+## 3. Cartão que é uma ligação: `.link-card`
 
-O cartão inteiro é o `<a>`: o título a sublinhar e o contorno na cor principal ao passar o rato. Exemplos:
+O cartão inteiro é o `<a>`: contorno de 1 px `neutral-300`, cantos de 8 px, fundo branco; ao passar o rato, o contorno e uma sombra de 1 px na cor principal e o título sublinhado. Ocupa a altura toda da célula da grelha.
 
-| Classe | Contorno | Hover | Onde |
-|---|---|---|---|
-| `.task-card` | 1 px `neutral-300` | contorno + `box-shadow` 1 px na cor principal, título sublinhado | Página inicial (tarefas) |
-| `.home-link` | 1 px `neutral-300` | contorno na cor principal, sublinhado | «Encontre também» |
-| `.stat-tile` | 2 px `neutral-200` | contorno na cor principal | plataforma |
+| Parte | Para quê |
+|---|---|
+| `.link-card-icon` | O ícone num quadrado da cor principal clara (decorativo, `aria-hidden`) |
+| `.link-card-text` | Junta o título e a descrição ao lado do ícone |
+| `.link-card-title` | O que a ligação faz (na cor principal, negrito) |
+| `.link-card-description` | Uma frase sobre isso |
+| `.link-card-value` | Um número grande (os painéis da plataforma) |
+
+| Variante | Para quê | Onde |
+|---|---|---|
+| (nenhuma) | Ícone ao lado do texto | tarefas da página inicial, balcão digital |
+| `is-compact` | Uma linha com a seta → | «Encontre também» |
+| `is-stacked` | As partes umas por baixo das outras | «Conheça a junta», painel da plataforma |
+| `is-warning` | A barra de aviso (há alguma coisa a fazer; o texto di-lo) | painel da plataforma |
 
 ```html
-<a href="/servicos/atestado" class="task-card">
-    <span class="task-card-icon">{include file='shared/_icon.tpl' name='document'}</span>
-    <span class="task-card-text">
-        <span class="task-card-title">Pedir um atestado</span>
-        <span class="task-card-description">Residência, agregado familiar, …</span>
+<a href="/servicos/atestado" class="link-card">
+    <span class="link-card-icon" aria-hidden="true">{include file='shared/_icon.tpl' name='document' size=22}</span>
+    <span class="link-card-text">
+        <span class="link-card-title">Pedir um atestado</span>
+        <span class="link-card-description">Residência, agregado familiar, …</span>
     </span>
 </a>
 ```
 
-**Repetições a juntar:** uma classe `.link-card` (contorno 1 px `neutral-300`, cantos 8 px, o hover do `.task-card`) com os elementos `-icon`, `-title` e `-description`. O `.task-card` e o `.home-link` passam a ser variantes dela.
+O tamanho num sítio próprio (as tarefas um pouco maiores a partir de `md`, «Conheça a junta» com o título sempre sublinhado) vem do contentor (`.task-grid .link-card`, `.home-links.is-large .link-card`), nunca de uma classe nova de cartão. As antigas `.task-card`, `.home-link` e `.stat-tile` já não existem.
 
-## 4. Cartões de conteúdo numa grelha
+## 4. Cartões de conteúdo numa grelha: `.content-card` e `.card-grid`
 
-Um por registo, com a imagem em cima (opcional), o título como ligação e o texto. Dois estilos:
+**A grelha** (`<ul class="mt-32 card-grid">`): 1 coluna, 2 a partir de `md`, 3 a partir de `xl`, 32 px entre linhas e 24 px entre colunas, sem marcas de lista. Com retratos, `card-grid is-portrait` (2, 3 e 4 colunas). A margem de cima é um utilitário. Hoje: locais, associações, galeria, personalidades, contactos úteis, «Dar e receber» e órgãos.
 
-- **Sem moldura** (a imagem e o texto soltos): `.place-card` (Places), `.personality-card` (Personalities, retrato 3:4), `.gallery-album` (Gallery). A imagem tem cantos de 4 px e proporção fixa (`aspect-ratio`).
-- **Com moldura** (contorno 1 px `neutral-300`, cantos 8 px, `overflow: hidden`): `.association-card` (Associations, logótipo num quadro branco de 10rem).
+**O cartão** (`<li class="content-card">`), um por registo:
 
-As grelhas são quatro cópias da mesma regra (`display: grid; gap: 24px; margin-top: 32px; list-style: none`, 2 colunas a partir de `md`, 3 a partir de `xl`): `.places-grid`, `.associations-grid`, `.gallery-albums` e `.personalities-grid` (esta com 2, 3 e 4 colunas). Outros módulos fazem a mesma grelha com utilitários: `grid gap-24 md:grid-cols-2 xl:grid-cols-3 list-none` (Directory, Giveaways, Orgaos, Streets) ou só `md:grid-cols-2` (Markets, Services).
+| Parte | Para quê |
+|---|---|
+| `.content-card-media` | A capa (4:3, cortada, cantos de 4 px); `is-portrait` para 3:4. Decorativa ao lado do título |
+| `.content-card-title` | O nome, com a ligação para a página (1.25rem, negrito) |
+| `.content-card-meta` | Uma linha de pormenores (o dia, o número de fotografias, os anos) |
+| `.content-card-text` | O resumo |
 
-**Usar hoje:** para uma lista nova de cartões, os utilitários `mt-32 grid gap-24 md:grid-cols-2 xl:grid-cols-3 list-none`.
+```html
+<ul class="mt-32 card-grid">
+    <li class="content-card" id="local-moinho">
+        {Images->img of=$place sizes='(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw' class='content-card-media' decorative=true}
+        <p class="kicker">Património</p>
+        <h2 class="content-card-title"><a href="/locais/moinho">Moinho do Rio</a></h2>
+        <p class="content-card-text">…</p>
+    </li>
+</ul>
+```
 
-**Repetições a juntar:**
-- Uma classe `.card-grid` (a regra acima) com `is-portrait` (2, 3 e 4 colunas, para retratos); as quatro grelhas e os utilitários passam a ela.
-- Um `.content-card` (sem moldura) com `-media`, `-title` e `-text`, e `.content-card.is-framed` para o das associações. `place-card`, `personality-card` e `gallery-album` têm as mesmas regras (título 1.25rem negrito, texto `neutral-800`, imagem com cantos de 4 px).
+`content-card is-framed` põe o cartão numa caixa branca com contorno (as associações: o logótipo inteiro num quadro, os contactos e a sede são partes do módulo, `.association-card-*`). Uma âncora para o cartão (`#personalidade-x`) marca-o com um contorno na cor principal.
+
+As grelhas que não são de cartões de conteúdo (os serviços e as feiras em duas colunas, as ruas em lista) continuam com utilitários. As antigas `.places-grid`, `.associations-grid`, `.gallery-albums`, `.personalities-grid`, `.place-card`, `.personality-card` e `.gallery-album` já não existem.
 
 ## 5. Listas de itens com data
 
