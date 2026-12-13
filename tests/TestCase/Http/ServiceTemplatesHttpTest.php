@@ -10,6 +10,7 @@ namespace TestCase\Http;
 use App\Command\App as ConsoleCommand;
 use App\Core\Auth\Actor;
 use App\Core\Auth\Roles;
+use App\Core\Content\ActionLinks;
 use App\Core\Tenancy\Model\Entity\Tenant;
 use Nata\ORM\Entity;
 use Nata\ORM\TableRegistry;
@@ -24,6 +25,8 @@ use TestCase\HttpTestCase;
  * code. Each template is offered once; another tenant does not see the request.
  */
 class ServiceTemplatesHttpTest extends HttpTestCase {
+
+    use RequestsServices;
 
 /**
  * Host of the test tenant.
@@ -151,6 +154,36 @@ class ServiceTemplatesHttpTest extends HttpTestCase {
     }
 
 /**
+ * The burn registration: the rules on the page, the request with the date,
+ * the place and the reason, followed in the inbox as handled in the platform
+ * of ICNF; once published, /tempo links to it (ActionLinks 'burn.request').
+ *
+ * @return void
+ */
+    public function testBurnRegistrationFromTheTemplate(): void {
+        $this->assertNull($this->withTenant($this->_tenant, fn () => ActionLinks::get('burn.request')), 'Not before the junta publishes it.');
+        $service = $this->_addFromTemplate('burn', 'Registo de queima de amontoados');
+        $this->assertSame('external', $service->handled_in);
+        $this->assertSame('Plataforma Queimas e Queimadas do ICNF', $service->external_system);
+        $this->get(self::HOST, '/servicos/' . $service->slug);
+        $this->assertStringContainsString('Decreto-Lei n.º 82/2021', $this->body());
+        $this->assertStringContainsString('pedido de autorização à câmara municipal', $this->body());
+
+        $request = $this->_askWithoutAccount($service, [
+            'field_nif' => '123456789',
+            'field_dia' => gmdate('Y-m-d', time() + 3 * 86400),
+            'field_local' => 'Rua da Fonte, terreno atrás da capela',
+            'field_motivo' => 'Gestão de sobrantes agrícolas',
+            'field_o_que' => 'Ramos da poda das videiras',
+            'field_apoio' => 'Não',
+        ]);
+        $this->assertSame('Gestão de sobrantes agrícolas', $request->answer('motivo'));
+        $this->assertSame('Rua da Fonte, terreno atrás da capela', $request->answer('local'));
+
+        $this->assertSame(['label' => 'Pedir à junta para registar', 'url' => '/servicos/' . $service->slug], $this->withTenant($this->_tenant, fn () => ActionLinks::get('burn.request')));
+    }
+
+/**
  * Each template is offered once; the service starts hidden and only the
  * junta's management area adds it.
  *
@@ -215,8 +248,8 @@ class ServiceTemplatesHttpTest extends HttpTestCase {
             'witnesses' => '0',
             'witness_fields' => [],
             'witnesses_registered' => [],
-            'handled_in' => 'platform',
-            'external_system' => '',
+            'handled_in' => (string)$service->handled_in,
+            'external_system' => (string)$service->external_system,
             'issues_document' => [],
             'document_title' => '',
             'document_text' => '',
@@ -240,13 +273,11 @@ class ServiceTemplatesHttpTest extends HttpTestCase {
  * @return \Nata\ORM\Entity The confirmed request.
  */
     private function _askWithoutAccount(Entity $service, array $answers): Entity {
-        $this->get(self::HOST, '/servicos/' . $service->slug . '/pedir');
-        $this->assertSame(200, $this->statusCode());
-        $this->postMultipart(self::HOST, '/servicos/' . $service->slug . '/pedir', ['service_request__main' => [
+        $this->_sendServiceRequest(self::HOST, (string)$service->slug, [
             'name' => 'Marta Exemplo',
             'email' => 'marta@exemplo.test',
             'phone' => '',
-        ] + $answers]);
+        ] + $answers);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->assertStringEndsWith('/servicos/enviado', (string)$this->location());
 

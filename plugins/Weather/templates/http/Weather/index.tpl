@@ -22,10 +22,12 @@
             {if $weather.fire}<dt class="font-semibold">Hoje</dt><dd>{$weather.fire.label|escape}</dd>{/if}
             {if $weather.fire_tomorrow}<dt class="font-semibold">Amanhã</dt><dd>{$weather.fire_tomorrow.label|escape}</dd>{/if}
         </dl>
-        {if ($weather.fire && $weather.fire.burning_forbidden) || ($weather.fire_tomorrow && $weather.fire_tomorrow.burning_forbidden)}
+        {$burning_forbidden = ($weather.fire && $weather.fire.burning_forbidden) || ($weather.fire_tomorrow && $weather.fire_tomorrow.burning_forbidden)}
+        {if $burning_forbidden}
         <p class="mt-16 panel text-m-semibold">Com perigo muito elevado ou máximo, não é permitido fazer queimas nem queimadas.</p>
         {/if}
-        <p class="mt-16 text-m-regular text-neutral-800">Nos outros dias, uma queima de sobrantes agrícolas ou florestais tem de ser comunicada ou autorizada antes de se fazer. Em caso de dúvida, contacte a junta.</p>
+        <p class="mt-16 text-m-regular text-neutral-800">{if $burning_forbidden}Nos outros dias, uma{else}Uma{/if} queima de sobrantes agrícolas ou florestais tem de ser registada antes de se fazer, na plataforma do ICNF{if $burn_request} ou através da junta{/if}. Entre 1 de junho e 31 de outubro, ou com o tempo desfavorável, precisa da autorização da câmara municipal.{if !$burn_request} Em caso de dúvida, contacte a junta.{/if}</p>
+        <p class="mt-16 flex flex-wrap gap-x-24 gap-y-8 text-m-regular"><a href="https://fogos.icnf.pt/queimasqueimadas">Registar uma queima (ICNF)</a>{if $burn_request}<a href="{$burn_request.url|escape}">{$burn_request.label|escape}</a>{/if}</p>
         {else}
         <p class="mt-8 text-m-regular text-neutral-800">Sem informação neste momento.</p>
         {/if}

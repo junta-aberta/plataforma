@@ -214,4 +214,72 @@ return [
             ],
         ],
     ],
+    // The burn of piles of agricultural or forest debris, registered by the
+    // junta for the fregues in the platform «Queimas e Queimadas» of ICNF
+    // (fogos.icnf.pt/queimasqueimadas), under Decreto-Lei n.º 82/2021, de 13
+    // de outubro. The rules are those of the ICNF user manual (May 2022): a
+    // prior communication, answered at once; from 1 June to 31 October, or
+    // with unfavourable weather, a request for authorisation to the câmara
+    // municipal, answered at most 4 days before the burn. Linked from the
+    // fire danger of /tempo once published (ActionLinks 'burn.request').
+    'burn' => [
+        'title' => 'Registo de queima de amontoados',
+        'summary' => 'A junta regista por si, na plataforma do ICNF, a queima de sobrantes agrícolas ou florestais.',
+        'description' => "Uma queima de amontoados (ramos, podas, sobrantes agrícolas ou florestais) tem de ser registada antes de se fazer, na plataforma Queimas e Queimadas do ICNF (Decreto-Lei n.º 82/2021, de 13 de outubro). Se não a puder registar sozinho, diga-nos o dia, o local e o que vai queimar: a junta faz o registo por si e envia-lhe o número do registo e o comprovativo.\n\nNa maior parte do ano, o registo é uma comunicação prévia, com resposta imediata. Entre 1 de junho e 31 de outubro, ou se o tempo não estiver favorável, passa a ser um pedido de autorização à câmara municipal, que decide. A resposta só é dada nos 4 dias antes da queima.\n\nCom perigo de incêndio rural muito elevado ou máximo, não é permitido fazer queimas.\n\nNo dia, antes de acender, confirme que a resposta se mantém: pode mudar com o tempo. Leve o comprovativo, para o mostrar à GNR se lho pedirem.",
+        'request_mode' => 'both',
+        'identity_check' => 'none',
+        'witnesses' => 0,
+        'witness_fields' => [],
+        'handled_in' => 'external',
+        'external_system' => 'Plataforma Queimas e Queimadas do ICNF',
+        'issues_document' => 0,
+        'restricted' => 0,
+        'response_days' => 2,
+        'retention_months' => 12,
+        'fee' => null,
+        'note' => 'A junta regista a queima na plataforma Queimas e Queimadas do ICNF (fogos.icnf.pt/queimasqueimadas) em nome de quem pede, com o NIF, o dia, o local no mapa e o motivo, e responde com o número do registo e o comprovativo. Quando é preciso autorização, quem decide é a câmara municipal, não a junta. As regras do texto são as do manual da plataforma do ICNF (versão de maio de 2022); confirme-as com o gabinete técnico florestal do concelho antes de publicar. Se a junta cobrar uma taxa, escreva-a. Linha de apoio do ICNF: 808 200 520 ou 211 389 320, todos os dias das 8h às 21h.',
+        'fields' => [
+            [
+                'field_key' => 'nif',
+                'label' => 'NIF de quem faz a queima',
+                'type' => 'tax_number',
+                'description' => 'O registo no ICNF é feito em nome de quem faz a queima.',
+                'required' => 1,
+            ],
+            [
+                'field_key' => 'dia',
+                'label' => 'Dia da queima',
+                'type' => 'date',
+                'description' => 'A resposta só é dada nos 4 dias antes.',
+                'required' => 1,
+            ],
+            [
+                'field_key' => 'local',
+                'label' => 'Onde vai ser a queima',
+                'type' => 'address',
+                'description' => 'A morada ou uma indicação do terreno: o nome do lugar, perto de quê.',
+                'required' => 1,
+            ],
+            [
+                'field_key' => 'motivo',
+                'label' => 'Motivo da queima',
+                'type' => 'choice',
+                'options' => "Gestão de sobrantes agrícolas\nGestão de sobrantes florestais\nGestão de matos\nQueima fitossanitária\nOutro motivo",
+                'required' => 1,
+            ],
+            [
+                'field_key' => 'o_que',
+                'label' => 'O que vai queimar',
+                'type' => 'textarea',
+                'description' => 'E quanto, por exemplo: ramos da poda das videiras, um monte de 2 m³.',
+                'required' => 0,
+            ],
+            [
+                'field_key' => 'apoio',
+                'label' => 'Precisa de uma equipa de apoio para fazer a queima?',
+                'type' => 'yes_no',
+                'required' => 1,
+            ],
+        ],
+    ],
 ];
