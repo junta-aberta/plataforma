@@ -94,7 +94,9 @@ class DemoResetTest extends DatabaseTestCase {
                 [['name' => 'Rua da Escola', 'points' => [[0.1, 0.1], [0.2, 0.2]]]]
             );
             $photo = StreetMap::absolutePath('tenants/' . TenantContext::id() . '/news/photo.jpg');
-            mkdir(dirname($photo), 0770, true);
+            if (!is_dir(dirname($photo))) {
+                mkdir(dirname($photo), 0770, true);
+            }
             file_put_contents($photo, 'photo');
 
             return [StreetMap::absolutePath($path), $photo];
