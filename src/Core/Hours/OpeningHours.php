@@ -799,13 +799,44 @@ class OpeningHours {
  * @return string
  */
     private function _when(int $offset, DateTimeImmutable $date): string {
+        return self::_dayWords($offset, $date);
+    }
+
+/**
+ * A moment in a sentence, in the same words as the junta's state: "hoje às
+ * 9h00", "amanhã às 9h00", "domingo às 9h00", "domingo, 20 de dezembro, às
+ * 9h00" (a week or more ahead).
+ *
+ * @param \DateTimeImmutable $moment Moment (any zone; read in the display zone).
+ * @param \DateTimeImmutable|null $now Now.
+ * @return string
+ */
+    public static function momentWords(DateTimeImmutable $moment, ?DateTimeImmutable $now = null): string {
+        $moment = $moment->setTimezone(self::zone());
+        $today = ($now ?? new DateTimeImmutable())->setTimezone(self::zone())->setTime(0, 0);
+        $day = $moment->setTime(0, 0);
+        $offset = (int)round(($day->getTimestamp() - $today->getTimestamp()) / 86400);
+        $words = self::_dayWords($offset, $day);
+        $separator = $offset >= 7 || $offset < 0 ? ', às ' : ' às ';
+
+        return $words . $separator . self::formatTime($moment->format('H:i'));
+    }
+
+/**
+ * A day in a sentence (see _when()).
+ *
+ * @param int $offset Days from today.
+ * @param \DateTimeImmutable $date Date.
+ * @return string
+ */
+    private static function _dayWords(int $offset, DateTimeImmutable $date): string {
         if ($offset === 0) {
             return 'hoje';
         }
         if ($offset === 1) {
             return 'amanhã';
         }
-        if ($offset < 7) {
+        if ($offset > 1 && $offset < 7) {
             return self::WEEKDAYS_LOWER[(int)$date->format('N')];
         }
 

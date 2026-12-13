@@ -434,6 +434,42 @@
     background-color: var(--color-danger-50);
   }
 
+  /* State of a place now, with a dot (COMPONENTES.md): «De serviço agora ·
+     até domingo às 9h00», «Aberta · fecha às 19h30», «Fechada · abre amanhã
+     às 9h00». The text says it; the dot has the colours of the junta's
+     state in the bar «agora» (.now-bar-dot). */
+  .state-pill {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+    padding: 2px 12px;
+    border: 1px solid var(--color-neutral-300);
+    border-radius: 1rem;
+    background-color: var(--color-neutral-50);
+    color: var(--color-neutral-900);
+  }
+
+  .state-pill-dot {
+    flex: none;
+    margin-top: 0.45em;
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background-color: var(--color-neutral-700);
+  }
+
+  .state-pill.is-duty,
+  .state-pill.is-open {
+    border-color: var(--color-success-300);
+    background-color: var(--color-success-50);
+  }
+
+  .state-pill.is-duty .state-pill-dot,
+  .state-pill.is-open .state-pill-dot {
+    background-color: var(--color-success-700);
+  }
+
   /* When, where and whether the public can attend: label above the value. */
   .meeting-facts,
   .recruitment-facts {
@@ -3486,6 +3522,189 @@
   .breadcrumb li + li::before {
     content: "›";
     margin-right: 6px;
+  }
+
+  /* ----- Farmácia de serviço (/farmacias, plugins/Pharmacies). */
+  .pharmacy-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-32);
+    padding-top: var(--spacing-24);
+    padding-bottom: var(--spacing-56);
+  }
+
+  .pharmacy-page > h1 {
+    margin-top: calc(var(--spacing-16) * -1);
+  }
+
+  .pharmacy-outside {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .pharmacy-outside .icon {
+    flex: none;
+    color: var(--color-neutral-700);
+  }
+
+  /* The pharmacy on duty now: text and the map side by side from md. */
+  .pharmacy-duty {
+    display: grid;
+    overflow: hidden;
+    border: 2px solid var(--color-primary-ui);
+    border-radius: 12px;
+    background-color: var(--color-white);
+  }
+
+  .pharmacy-duty-text {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: var(--spacing-24);
+  }
+
+  .pharmacy-duty-name {
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .pharmacy-duty-address {
+    font-size: 1.125rem;
+  }
+
+  .pharmacy-duty-where {
+    color: var(--color-neutral-800);
+    font-size: 1rem;
+  }
+
+  .pharmacy-duty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .pharmacy-duty-actions .button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .pharmacy-duty-map {
+    position: relative;
+    min-height: 260px;
+    margin: 0;
+    background-color: var(--color-neutral-100);
+  }
+
+  .pharmacy-duty-map .street-map,
+  .pharmacy-duty-map .street-map-frame,
+  .pharmacy-duty-map .street-map-canvas {
+    height: 100%;
+    min-height: 260px;
+  }
+
+  .pharmacy-duty-map-link {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--color-neutral-300);
+    border-radius: 6px;
+    background-color: var(--color-white);
+    font-weight: 600;
+  }
+
+  @media (min-width: 768px) {
+    .pharmacy-duty.has-map {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+
+    .pharmacy-duty-text {
+      padding: 28px 32px;
+    }
+
+    .pharmacy-duty-name {
+      font-size: 2rem;
+    }
+
+    .pharmacy-duty-actions .button {
+      flex: 0 0 auto;
+    }
+
+    .pharmacy-duty-map {
+      border-left: 1px solid var(--color-neutral-200);
+    }
+  }
+
+  .pharmacy-advice {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 52rem;
+  }
+
+  .pharmacy-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  .pharmacy-weeks .is-current {
+    background-color: var(--color-primary-subtle);
+  }
+
+  .pharmacy-weeks-note {
+    color: var(--color-warning-900);
+    font-weight: 600;
+  }
+
+  /* On the phone, each shift is a block (the same table). */
+  @media (max-width: 767.98px) {
+    .pharmacy-weeks thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .pharmacy-weeks,
+    .pharmacy-weeks tbody,
+    .pharmacy-weeks tr,
+    .pharmacy-weeks th,
+    .pharmacy-weeks td {
+      display: block;
+    }
+
+    .pharmacy-weeks tr {
+      padding: 12px var(--spacing-16);
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+
+    .pharmacy-weeks th,
+    .pharmacy-weeks td {
+      padding: 2px 0;
+      border: 0;
+    }
+  }
+
+  .pharmacy-hours {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 20px;
+    padding-top: var(--spacing-8);
+    border-top: 1px solid var(--color-neutral-200);
+  }
+
+  .pharmacy-hours dt {
+    color: var(--color-neutral-800);
   }
 
   /* ----- Tempo e avisos (/tempo, plugins/Weather). */
@@ -6835,9 +7054,19 @@
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-neutral-300) 18%, transparent);
 }
 
-.site-footer .opening-status.is-open::before {
-  background-color: var(--color-success-300);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-success-300) 22%, transparent);
+/* The junta's state: the same dot as in the bar «agora» (.now-bar-dot),
+   with a white ring that keeps it visible on the dark footer. */
+.site-footer .opening-status[class*="is-state-"]::before {
+  background-color: var(--color-neutral-700);
+  box-shadow: 0 0 0 2px var(--color-white);
+}
+
+.site-footer .opening-status.is-state-open::before {
+  background-color: var(--color-success-700);
+}
+
+.site-footer .opening-status.is-state-closed_today::before {
+  background-color: var(--color-danger-700);
 }
 
 .site-footer .opening-status-detail {

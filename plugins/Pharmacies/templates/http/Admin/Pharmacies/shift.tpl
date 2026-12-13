@@ -6,8 +6,8 @@
         {Form->open form='Pharmacies.PharmacyShift/Main'}
             <div class="admin-form-fields">
                 {Form->field name='pharmacy_id'}
-                {Form->field name='starts_on'}
-                {Form->field name='ends_on'}
+                {Form->field name='starts_at'}
+                {Form->field name='ends_at'}
                 {Form->field name='notes'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>

@@ -108,7 +108,7 @@ class SeedTest extends DatabaseTestCase {
             $this->assertSame(4, TableRegistry::get('Inventory.InventoryItems')->find()->count());
             $this->assertSame(4, TableRegistry::get('Inventory.InventoryEvents')->find()->count());
             $this->assertSame(2, TableRegistry::get('Outages.Outages')->find('current')->count());
-            $this->assertCount(1, TableRegistry::get('Pharmacies.PharmacyShifts')->onDay(BusinessDays::today()));
+            $this->assertCount(1, TableRegistry::get('Pharmacies.PharmacyShifts')->at(new DateTimeImmutable()), 'A pharmacy on duty now.');
             // Meetings: the next public one for the home page, a cancelled one, minutes on the site.
             $this->assertNotNull(TableRegistry::get('Meetings.Meetings')->nextPublic(), 'A public meeting coming up.');
             $this->assertSame(2, TableRegistry::get('Meetings.Meetings')->find('upcoming')->count());

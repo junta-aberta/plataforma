@@ -163,6 +163,7 @@ O conteúdo de cada item continua no `_item.tpl` do módulo; a lista só dá a m
 | Classe | Para quê | Onde |
 |---|---|---|
 | `.status-badge` | O estado de um registo (texto curto). Sem tom, neutra; com tom, `is-info`, `is-warning`, `is-success` ou `is-danger`. O tom vem do código, nunca do template: `InboxItem::statusTone()` (`InboxItems::TONES`), o `tone` de `Meeting::status()` e de `RecruitmentProcedure::status()` | pedidos, ocorrências, hortas, feiras, reuniões, recrutamento, gestão, plataforma |
+| `.state-pill` (com `.state-pill-dot`) | O estado de um sítio agora, numa frase com um ponto: «**De serviço agora** · até domingo às 9h00» (`is-duty`), «**Aberta** · fecha às 19h30» (`is-open`), «**Fechada** · abre amanhã às 9h00» (sem tom). As palavras são as do estado da junta (`OpeningHours::now()`, `OpeningHours::momentWords()`); o ponto tem as cores do da barra «agora» e do rodapé | farmácias |
 | `.filter-chip` numa `.filter-list` | Um filtro da lista (é uma ligação; `aria-current="page"` no escolhido), dentro de um `<nav aria-label="Categorias de …">` | notícias, atividade, associações, indicadores, reuniões, personalidades, locais, contactos úteis, «Dar e receber» |
 | `.tag-list li` | Palavras associadas, fundo `primary-subtle` | só a plataforma (`Platform/Tenants/view.tpl`) |
 | `.ipma-badge.is-yellow/orange/red` | O nível de um aviso do IPMA, com as cores do IPMA (as mesmas da barra «agora») | Weather |
