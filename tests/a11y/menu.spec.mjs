@@ -190,6 +190,7 @@ test.describe('telemóvel', () => {
         await page.goto('/');
         await page.locator('.menu-toggle').click();
         await expect(page.locator('.site-menu-actions a')).toHaveText(['Pesquisar', 'Entrar']);
+        await expect(page.locator('.site-menu-actions a[href="/entrar"] svg')).toHaveAttribute('aria-hidden', 'true');
         await expect(page.locator('.site-header .header-account')).toBeHidden();
     });
 

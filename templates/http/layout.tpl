@@ -152,11 +152,11 @@
                 <div class="site-menu-actions">
                     {if $search_enabled}<a href="/pesquisa">{include file='shared/_icon.tpl' name='search' size=18}Pesquisar</a>{/if}
                     {if $auth_user && $auth_is_management}
-                    <a href="/gestao">Gestão</a>
+                    <a href="/gestao">{include file='shared/_icon.tpl' name='person' size=18}Gestão</a>
                     {elseif $auth_user}
-                    <a href="/balcao"{if $current_path === '/balcao'} aria-current="page"{/if}>Balcão digital</a>
+                    <a href="/balcao"{if $current_path === '/balcao'} aria-current="page"{/if}>{include file='shared/_icon.tpl' name='person' size=18}Balcão digital</a>
                     {else}
-                    <a href="/entrar">Entrar</a>
+                    <a href="/entrar">{include file='shared/_icon.tpl' name='person' size=18}Entrar</a>
                     {/if}
                     {if $auth_user}<button type="submit" form="form-auth__logout">Sair</button>{/if}
                 </div>
