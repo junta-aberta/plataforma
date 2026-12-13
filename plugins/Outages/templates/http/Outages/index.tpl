@@ -7,7 +7,7 @@
     </div>
 
     {if $outages}
-    <ul class="mt-32 flex flex-col gap-24 list-none max-w-prose">
+    <ul class="mt-32 item-list max-w-prose">
         {foreach $outages as $outage}
         <li id="corte-{$outage->id}" class="panel">
             <h2 class="text-l-bold">{$outage->kindLabel()|escape}</h2>

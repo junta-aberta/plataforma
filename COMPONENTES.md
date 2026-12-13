@@ -4,7 +4,7 @@ As caixas, os cartões, as etiquetas e as listas que as páginas públicas do te
 
 O CSS está em `resources/css/app.css` (compilado para `public/css/app.css` com `npm run build:css`). As cores, os espaços e os cantos vêm dos tokens (`tokens/agora.css`): `--color-*`, `--spacing-*`, `--radius-*`. Breakpoints: só `xs` (360), `md` (768) e `xl` (1280).
 
-Levantamento feito a 2026-12-13, nos 120 templates públicos (sem a gestão nem a plataforma). Já juntados: as caixas (`.callout`), as etiquetas de estado (`.status-badge`), os cartões que são ligações (`.link-card`), os cartões de conteúdo e as grelhas (`.content-card`, `.card-grid`). A secção «Repetições a juntar» das outras famílias diz o que ainda está duplicado.
+Levantamento feito a 2026-12-13, nos 120 templates públicos (sem a gestão nem a plataforma). Já juntados: as caixas (`.callout`), as etiquetas de estado (`.status-badge`), os cartões que são ligações (`.link-card`), os cartões de conteúdo e as grelhas (`.content-card`, `.card-grid`) e as listas de itens (`.item-list`). A secção «Repetições a juntar» das outras famílias diz o que ainda está duplicado.
 
 ## Regras para um módulo novo
 
@@ -122,18 +122,41 @@ O tamanho num sítio próprio (as tarefas um pouco maiores a partir de `md`, «C
 </ul>
 ```
 
-`content-card is-framed` põe o cartão numa caixa branca com contorno (as associações: o logótipo inteiro num quadro, os contactos e a sede são partes do módulo, `.association-card-*`). Uma âncora para o cartão (`#personalidade-x`) marca-o com um contorno na cor principal.
+`content-card is-framed` põe o cartão numa caixa branca com contorno: a capa encosta ao contorno e o resto vai num `.content-card-body` (a margem interior). Hoje: «Dar e receber», serviços, feiras e associações (onde o logótipo inteiro num quadro, os contactos e a sede são partes do módulo, `.association-card-*`). Uma âncora para o cartão (`#personalidade-x`) marca-o com um contorno na cor principal.
 
-As grelhas que não são de cartões de conteúdo (os serviços e as feiras em duas colunas, as ruas em lista) continuam com utilitários. As antigas `.places-grid`, `.associations-grid`, `.gallery-albums`, `.personalities-grid`, `.place-card`, `.personality-card` e `.gallery-album` já não existem.
+```html
+<ul class="mt-32 card-grid is-wide">
+    <li class="content-card is-framed">
+        <div class="content-card-body">
+            <h2 class="content-card-title"><a href="/feiras/feira-mensal">Feira mensal</a></h2>
+            <p class="content-card-text">…</p>
+            <p><span class="status-badge is-success">Candidaturas abertas</span></p>
+        </div>
+    </li>
+</ul>
+```
 
-## 5. Listas de itens com data
+`card-grid is-wide` fica em duas colunas também a partir de `xl`, para cartões com mais texto (serviços, feiras). As ruas em lista continuam com utilitários. As antigas `.places-grid`, `.associations-grid`, `.gallery-albums`, `.personalities-grid`, `.place-card`, `.personality-card` e `.gallery-album` já não existem.
 
-Notícias, agenda, reuniões, avisos, recrutamento, documentos e cortes: uma lista vertical, um item por registo.
+## 5. Listas de itens: `.item-list`
 
-- **Com a data em destaque:** `.event-item` com `.date-badge` (o dia e o mês num quadrado da cor principal) em Events e Meetings, cada um no seu `_item.tpl`.
-- **Com uma linha entre itens:** `<ul class="mt-24 flex flex-col gap-24 list-none">` com `<li class="border-b-2 border-neutral-200 pb-24">`, repetido em Meetings, Notices, Recruitment, Documents, Events, Outages e Giveaways.
+Uma lista vertical, um item por registo, com 24 px entre itens e sem marcas de lista. A margem de cima é um utilitário.
 
-**Repetições a juntar:** uma classe `.item-list` (a lista e a linha entre itens) e o `.event-item` como item com data. O `_item.tpl` de cada módulo continua a ser dele; só muda a moldura.
+| Variante | Para quê | Onde |
+|---|---|---|
+| (nenhuma) | Cada item já é uma caixa (`.panel`) | documentos, cortes, «Os meus objetos» |
+| `is-divided` | Uma linha de 2 px `neutral-200` por baixo de cada item (não por baixo de um `.panel` nem de uma `.callout`, que têm a sua caixa) | agenda, reuniões, recrutamento, avisos (os urgentes são `callout is-danger`) |
+| `is-loose` | 32 px entre itens, para os itens com fotografia | notícias, atividade da junta |
+
+```html
+<ul class="mt-32 item-list is-divided">
+    {foreach $events as $event}
+    <li>{include file="file:`$smarty.current_dir`/_item.tpl" event=$event heading='h2'}</li>
+    {/foreach}
+</ul>
+```
+
+O conteúdo de cada item continua no `_item.tpl` do módulo; a lista só dá a moldura. Um item com a data em destaque é um `.event-item` com o `.date-badge` (o dia e o mês num quadrado da cor principal), como na agenda e nas reuniões. A antiga lista com utilitários (`flex flex-col gap-24 list-none` e `border-b-2 border-neutral-200 pb-24` em cada item) já não se usa nas páginas públicas.
 
 ## 6. Etiquetas
 

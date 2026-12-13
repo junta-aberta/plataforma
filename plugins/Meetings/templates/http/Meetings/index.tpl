@@ -15,9 +15,9 @@
     <section aria-labelledby="meetings-upcoming" class="mt-40">
         <h2 id="meetings-upcoming" class="text-xl-bold text-neutral-900">Próximas</h2>
         {if $upcoming}
-        <ul class="mt-24 flex flex-col gap-24 list-none">
+        <ul class="mt-24 item-list is-divided">
             {foreach $upcoming as $meeting}
-            <li class="border-b-2 border-neutral-200 pb-24">{include file="file:`$smarty.current_dir`/_item.tpl"}</li>
+            <li>{include file="file:`$smarty.current_dir`/_item.tpl"}</li>
             {/foreach}
         </ul>
         {else}
@@ -43,9 +43,9 @@
     <section aria-labelledby="meetings-past" class="mt-48">
         <h2 id="meetings-past" class="text-xl-bold text-neutral-900">Anteriores</h2>
         {if $past}
-        <ul class="mt-24 flex flex-col gap-24 list-none">
+        <ul class="mt-24 item-list is-divided">
             {foreach $past as $meeting}
-            <li class="border-b-2 border-neutral-200 pb-24">{include file="file:`$smarty.current_dir`/_item.tpl"}</li>
+            <li>{include file="file:`$smarty.current_dir`/_item.tpl"}</li>
             {/foreach}
         </ul>
         {include file='shared/_pagination.tpl'}

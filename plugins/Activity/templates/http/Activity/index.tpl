@@ -35,7 +35,7 @@
     {foreach $groups as $key => $group}
     <section aria-labelledby="activity-{$key|escape}" class="mt-40">
         <h2 id="activity-{$key|escape}" class="text-xl-bold text-neutral-900">{$group.label|escape}</h2>
-        <ul class="mt-24 flex flex-col gap-32 list-none">
+        <ul class="mt-24 item-list is-loose">
             {foreach $group.entries as $entry}
             <li>{include file="file:`$smarty.current_dir`/_item.tpl" entry=$entry heading='h3'}</li>
             {/foreach}

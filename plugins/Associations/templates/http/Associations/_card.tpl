@@ -10,7 +10,7 @@
     {if $association->cover()}
     <div class="association-card-logo">{Images->img of=$association sizes='160px' class='association-card-logo-image' decorative=true eager=$eager|default:false}</div>
     {/if}
-    <div class="association-card-body">
+    <div class="content-card-body">
         <p class="kicker">{$association->kindLabel()|escape}</p>
         <h2 class="content-card-title">{if $association->hasPage()}<a href="{$association->url()|escape}">{$association->name|escape}</a>{else}{$association->name|escape}{/if}</h2>
         {if $association->summary}<p class="content-card-text">{$association->summary|escape}</p>{/if}

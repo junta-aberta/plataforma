@@ -15,7 +15,7 @@
         </nav>
         {/if}
         {if $items}
-        <ul class="mt-32 flex flex-col gap-32 list-none">
+        <ul class="mt-32 item-list is-loose">
             {foreach $items as $item}
             <li>{include file="file:`$smarty.current_dir`/_item.tpl" item=$item heading='h2'}</li>
             {/foreach}

@@ -6,7 +6,7 @@
     </div>
     {include file='shared/_flash.tpl'}
     {if $items}
-    <ul class="mt-32 flex flex-col gap-24 list-none">
+    <ul class="mt-32 item-list">
         {foreach $items as $item}
         <li class="panel">
             <h2 class="text-l-bold"><a href="/dar-e-receber/{$item->id}">{$item->title|escape}</a></h2>

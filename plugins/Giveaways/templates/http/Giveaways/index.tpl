@@ -20,10 +20,13 @@
     {if $items}
     <ul class="mt-32 card-grid">
         {foreach $items as $item}
-        <li class="panel flex flex-col gap-8">
-            {if $item->cover()}{Images->img of=$item sizes='(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw' class='w-full aspect-[4/3] object-cover rounded' decorative=true}{/if}
-            <h2 class="text-l-bold"><a href="/dar-e-receber/{$item->id}">{$item->title|escape}</a></h2>
-            <p class="text-s-regular text-neutral-800">{$item->categoryLabel()|escape}{if $item->place} · {$item->place|escape}{/if}{if $item->status == 'reserved'} · <span class="text-s-semibold">Reservado</span>{/if}</p>
+        <li class="content-card is-framed">
+            {if $item->cover()}{Images->img of=$item sizes='(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw' class='content-card-media' decorative=true}{/if}
+            <div class="content-card-body">
+                <h2 class="content-card-title"><a href="/dar-e-receber/{$item->id}">{$item->title|escape}</a></h2>
+                <p class="content-card-meta">{$item->categoryLabel()|escape}{if $item->place} · {$item->place|escape}{/if}</p>
+                {if $item->status == 'reserved'}<p><span class="status-badge is-warning">Reservado</span></p>{/if}
+            </div>
         </li>
         {/foreach}
     </ul>

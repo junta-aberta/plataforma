@@ -808,8 +808,9 @@
   }
 
   /* A grid of cards (COMPONENTES.md): one column, two from md, three from
-     xl; is-portrait (upright photos) has two, three and four. The margin
-     above is a utility (mt-32). */
+     xl; is-wide (cards with more text) stays at two; is-portrait (upright
+     photos) has two, three and four. The margin above is a utility
+     (mt-32). */
   .card-grid {
     display: grid;
     gap: var(--spacing-32) var(--spacing-24);
@@ -831,7 +832,7 @@
   }
 
   @media (min-width: 1280px) {
-    .card-grid {
+    .card-grid:not(.is-wide) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
@@ -899,6 +900,42 @@
 
   .content-card.is-framed:target .content-card-title {
     outline: none;
+  }
+
+  /* A list of records one under the other (COMPONENTES.md): news, events,
+     meetings, notices, documents. is-divided puts a line under each item
+     (not under a panel or a callout, which have their own box); is-loose
+     has more space between them (items with a photo). The margin above is
+     a utility (mt-32). */
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-24);
+    list-style: none;
+  }
+
+  .item-list.is-loose {
+    gap: var(--spacing-32);
+  }
+
+  .item-list.is-divided > li:not(.panel, .callout) {
+    padding-bottom: var(--spacing-24);
+    border-bottom: 2px solid var(--color-neutral-200);
+  }
+
+  /* Inside a framed card: the photo touches the border, the rest is in the
+     body. */
+  .content-card.is-framed .content-card-media {
+    margin-bottom: 0;
+    border-radius: 0;
+  }
+
+  .content-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    padding: var(--spacing-16) var(--spacing-24) var(--spacing-24);
   }
 
   /* ----- Platform identity (Junta Aberta): the management, the platform
@@ -6543,14 +6580,6 @@
     height: 12rem;
     border: 1px solid var(--color-neutral-200);
     border-radius: 8px;
-  }
-
-  .association-card-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: var(--spacing-8);
-    padding: var(--spacing-16) var(--spacing-24) var(--spacing-24);
   }
 
   .association-card-contacts {

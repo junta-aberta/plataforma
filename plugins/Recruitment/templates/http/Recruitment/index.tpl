@@ -6,9 +6,9 @@
     <section aria-labelledby="recruitment-open" class="mt-40">
         <h2 id="recruitment-open" class="text-xl-bold text-neutral-900">Candidaturas abertas</h2>
         {if $open}
-        <ul class="mt-24 flex flex-col gap-24 list-none">
+        <ul class="mt-24 item-list is-divided">
             {foreach $open as $procedure}
-            <li class="border-b-2 border-neutral-200 pb-24">{include file="file:`$smarty.current_dir`/_item.tpl"}</li>
+            <li>{include file="file:`$smarty.current_dir`/_item.tpl"}</li>
             {/foreach}
         </ul>
         {else}
@@ -19,9 +19,9 @@
     <section aria-labelledby="recruitment-previous" class="mt-48">
         <h2 id="recruitment-previous" class="text-xl-bold text-neutral-900">Procedimentos anteriores e em curso</h2>
         {if $previous}
-        <ul class="mt-24 flex flex-col gap-24 list-none">
+        <ul class="mt-24 item-list is-divided">
             {foreach $previous as $procedure}
-            <li class="border-b-2 border-neutral-200 pb-24">{include file="file:`$smarty.current_dir`/_item.tpl"}</li>
+            <li>{include file="file:`$smarty.current_dir`/_item.tpl"}</li>
             {/foreach}
         </ul>
         {include file='shared/_pagination.tpl'}
