@@ -9,10 +9,10 @@
 
     {if $categories|count > 1}
     <nav aria-label="Categorias dos locais" class="mt-24">
-        <ul class="news-categories">
-            <li><a href="/locais" class="news-category-chip"{if !$category} aria-current="page"{/if}>Todos</a></li>
+        <ul class="filter-list">
+            <li><a href="/locais" class="filter-chip"{if !$category} aria-current="page"{/if}>Todos</a></li>
             {foreach $categories as $key => $definition}
-            <li><a href="/locais?categoria={$definition.slug|escape}" class="news-category-chip"{if $category === $key} aria-current="page"{/if}>{$definition.label|escape}</a></li>
+            <li><a href="/locais?categoria={$definition.slug|escape}" class="filter-chip"{if $category === $key} aria-current="page"{/if}>{$definition.label|escape}</a></li>
             {/foreach}
         </ul>
     </nav>
@@ -26,13 +26,13 @@
     {/if}
 
     {if $places}
-    <ul class="places-grid">
+    <ul class="mt-32 card-grid">
         {foreach $places as $place}
-        <li class="place-card">
-            {if $place->cover()}{Images->img of=$place sizes='(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw' class='place-card-cover' decorative=true eager=$place@first}{/if}
+        <li class="content-card">
+            {if $place->cover()}{Images->img of=$place sizes='(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw' class='content-card-media' decorative=true eager=$place@first}{/if}
             <p class="kicker">{$place->categoryLabel()|escape}</p>
-            <h2 class="place-card-title"><a href="{$place->url()|escape}">{$place->name|escape}</a></h2>
-            {if $place->excerpt()}<p class="place-card-text">{$place->excerpt()|truncate:200:'…'|escape}</p>{/if}
+            <h2 class="content-card-title"><a href="{$place->url()|escape}">{$place->name|escape}</a></h2>
+            {if $place->excerpt()}<p class="content-card-text">{$place->excerpt()|truncate:200:'…'|escape}</p>{/if}
         </li>
         {/foreach}
     </ul>

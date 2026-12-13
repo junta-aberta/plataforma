@@ -102,7 +102,7 @@ class DirectoryHttpTest extends HttpTestCase {
 
         // On the home page, a link in «Encontre também».
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('<a href="/diretorio" class="home-link">', $this->body());
+        $this->assertStringContainsString('<a href="/diretorio" class="link-card', $this->body());
         $this->assertStringNotContainsString('Escola do Largo', $this->body());
     }
 

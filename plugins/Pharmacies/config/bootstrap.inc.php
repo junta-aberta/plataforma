@@ -3,17 +3,18 @@
  * Pharmacies module (pharmacies on duty): bootstrap.
  *
  * The entry of the public menu and the path of the management area, how many
- * days of the schedule the public page shows, and the pharmacy on duty today
- * in the bar «agora» of every page (App\Core\Home\NowBar). No personal data: no privacy notice.
+ * shifts the public page lists, the pharmacy on duty now in the bar «agora»
+ * of every page (App\Core\Home\NowBar) and the warning of the dashboard when
+ * the schedule is about to end («No site agora»). No personal data: no
+ * privacy notice.
  *
  * @license EUPL-1.2
  */
 
 use App\Core\Admin\SiteNow;
-use App\Core\Calendar\BusinessDays;
 use App\Core\Home\NowBar;
+use App\Core\Hours\OpeningHours;
 use App\Core\Navigation\PublicMenu;
-use App\View\Helper\Content;
 use Pharmacies\Service\DutyPharmacies;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
@@ -23,35 +24,43 @@ use Nata\ORM\TableRegistry;
     Configure::write('Features.adminGroups.pharmacies', 'freguesia');
 
     Configure::write('Pharmacies', [
-        // Days after today of the schedule shown on the public page.
-        'upcomingDays' => 14,
-        // The dashboard warns when the rota written by the junta ends in less
-        // than this many days («No site agora»).
-        'rotaNoticeDays' => 14,
+        // Shifts listed in «Próximas semanas» (the one going on included).
+        'upcomingShifts' => 3,
+        // The dashboard warns when the last shift ends within these days.
+        'endNoticeDays' => 14,
+        // Largest CSV file of the schedule's import.
+        'maxImportBytes' => 1024 * 1024,
+        // A fixed moment for the pages (a date and time in the display
+        // zone), only for the tests; null in every installation.
+        'now' => null,
         // The pharmacies' line (ANF, 24 hours a day): the duty pharmacy nearest
         // to the caller. Its cost, as the line publishes it, is shown next to
         // the number (Decreto-Lei n.º 59/2021).
         'helpLine' => [
             'number' => '1400',
-            'cost' => 'chamada gratuita das 19h às 9h e aos sábados, domingos e feriados nacionais; das 9h às 19h, 0,10 € por minuto, de qualquer rede',
+            'cost' => 'Chamada gratuita das 19h às 9h e aos sábados, domingos e feriados nacionais; das 9h às 19h, 0,10 € por minuto, de qualquer rede.',
         ],
+        // The note above the help line, unless the feature's configuration
+        // has its own (night_advice).
+        'nightAdvice' => 'Antes de ir à noite, ligue para confirmar. A escala pode mudar.',
     ]);
 
-    // The bar «agora» of every page: the pharmacy on duty today (the first,
-    // when several are), with its phone; nothing without a shift today.
+    // The bar «agora» of every page: the pharmacy on duty now (the shift
+    // whose window contains this moment; with several, the one of this
+    // freguesia, then the nearest), by its short name, with its phone.
     NowBar::register('pharmacies', 'pharmacies', 20, function (): ?array {
-        $today = (new DutyPharmacies())->today();
-        if ($today === []) {
+        $current = (new DutyPharmacies())->current();
+        if ($current === []) {
             return null;
         }
-        $pharmacy = $today[0]['pharmacy'];
+        $pharmacy = $current[0]['pharmacy'];
         $phone = trim((string)$pharmacy->phone);
 
         return [
             'url' => '/farmacias',
             'icon' => 'pharmacy',
             'sr' => 'Farmácia de serviço: ',
-            'text' => (string)$pharmacy->name,
+            'text' => $pharmacy->shortName(),
             'tail' => $phone === '' ? null : $phone,
             'shrink' => 'last',
             'label' => 'Farmácia de serviço',
@@ -60,28 +69,24 @@ use Nata\ORM\TableRegistry;
     });
 
 /**
- * «No site agora» on the dashboard: until when the rota written by the junta
- * goes, with a warning when it ends in less than Pharmacies.rotaNoticeDays
- * days (or already ended).
+ * «No site agora» on the dashboard: until when the schedule goes (the end of
+ * the last shift), with a warning when it ends within
+ * Pharmacies.endNoticeDays days or has ended, so the next one is imported.
  */
     SiteNow::register('pharmacies', 'pharmacies', 30, function (): ?array {
-        $today = BusinessDays::today();
-        $last = TableRegistry::get('Pharmacies.PharmacyShifts')->find()
-            ->order(['PharmacyShifts.ends_on' => 'DESC'])
-            ->first();
         $url = '/gestao/farmacias';
-        if ($last === null) {
-            return ['label' => 'Escala das farmácias', 'text' => 'Sem turnos', 'url' => $url, 'warning' => 'acrescentar a escala'];
+        $end = TableRegistry::get('Pharmacies.PharmacyShifts')->lastEnd();
+        if ($end === null) {
+            return ['label' => 'Escala das farmácias', 'text' => 'Sem turnos', 'url' => '/gestao/farmacias/importar', 'warning' => 'importar a escala'];
         }
-        $end = substr((string)($last->ends_on instanceof DateTimeInterface ? $last->ends_on->format('Y-m-d') : $last->ends_on), 0, 10);
-        $days = (int)(new DateTimeImmutable($today))->diff(new DateTimeImmutable($end))->format('%r%a');
-        if ($days < 0) {
-            return ['label' => 'Escala das farmácias', 'text' => 'Terminou a ' . Content::format($end, 'dayMonth'), 'url' => $url, 'warning' => 'acrescentar os turnos seguintes'];
+        $now = DutyPharmacies::now();
+        if ($end <= $now) {
+            return ['label' => 'Escala das farmácias', 'text' => 'Terminou ' . OpeningHours::momentWords($end, $now), 'url' => '/gestao/farmacias/importar', 'warning' => 'importar a escala seguinte'];
         }
         $warning = null;
-        if ($days < (int)Configure::read('Pharmacies.rotaNoticeDays')) {
-            $warning = $days === 0 ? 'termina hoje: acrescentar os turnos seguintes' : sprintf('faltam %d %s: acrescentar os turnos seguintes', $days, $days === 1 ? 'dia' : 'dias');
+        if ((new DutyPharmacies($now))->endsSoon((int)Configure::read('Pharmacies.endNoticeDays')) !== null) {
+            $warning = 'está a terminar: importar a escala seguinte';
         }
 
-        return ['label' => 'Escala das farmácias', 'text' => 'Até ' . Content::format($end, 'dayMonth'), 'url' => $url, 'warning' => $warning];
+        return ['label' => 'Escala das farmácias', 'text' => 'Até ' . OpeningHours::momentWords($end, $now), 'url' => $url, 'warning' => $warning];
     });

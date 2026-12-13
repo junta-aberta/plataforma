@@ -51,12 +51,12 @@
                 <dd>{$request_count}</dd>
             </dl>
             {if !$service->feesComplete()}
-            <p class="mt-16 form-alert">Falta o valor de pelo menos uma categoria da tabela de taxas. Escreva-o em «Editar» antes de publicar o serviço.</p>
+            <p class="mt-16 callout is-danger">Falta o valor de pelo menos uma categoria da tabela de taxas. Escreva-o em «Editar» antes de publicar o serviço.</p>
             {/if}
             {if $service->issuesDocument()}
             <h3 class="mt-32 text-m-bold">Texto do documento</h3>
             {if $unknown_placeholders}
-            <p class="mt-8 form-alert">O texto usa {foreach $unknown_placeholders as $key}<code>{literal}{{/literal}{$key|escape}{literal}}{/literal}</code>{if !$key@last}, {/if}{/foreach}, que não {if count($unknown_placeholders) == 1}é uma pergunta{else}são perguntas{/if} deste serviço. Corrija o texto ou acrescente a pergunta antes de emitir documentos.</p>
+            <p class="mt-8 callout is-danger">O texto usa {foreach $unknown_placeholders as $key}<code>{literal}{{/literal}{$key|escape}{literal}}{/literal}</code>{if !$key@last}, {/if}{/foreach}, que não {if count($unknown_placeholders) == 1}é uma pergunta{else}são perguntas{/if} deste serviço. Corrija o texto ou acrescente a pergunta antes de emitir documentos.</p>
             {/if}
             <div class="mt-8 panel text-s-regular">{Content->paragraphs text=$service->document_text}</div>
             <p class="mt-8 text-s-regular text-neutral-800">Além das chaves das perguntas: {foreach $document_placeholders as $key => $meaning}<code>{literal}{{/literal}{$key|escape}{literal}}{/literal}</code> ({$meaning|escape}){if !$meaning@last}, {/if}{/foreach}.</p>
@@ -83,7 +83,7 @@
                         <a href="/gestao/servicos/campos/{$field->id}/editar" class="text-m-semibold">{$field->label|escape}</a>{if $field->required} *{/if}
                         <p class="mt-8 text-s-regular text-neutral-800">{$field->typeLabel()|escape} · <code>{literal}{{/literal}{$field->field_key|escape}{literal}}{/literal}</code></p>
                         {if isset($conditions[$field->id])}
-                        <p class="mt-8 text-s-regular{if $conditions[$field->id].broken} form-alert{else} text-neutral-800{/if}">Só quando {$conditions[$field->id].text|escape}.{if $conditions[$field->id].broken} Essa resposta já não existe: a pergunta nunca aparece. Edite-a e escolha outra.{/if}</p>
+                        <p class="mt-8 text-s-regular{if $conditions[$field->id].broken} callout is-danger{else} text-neutral-800{/if}">Só quando {$conditions[$field->id].text|escape}.{if $conditions[$field->id].broken} Essa resposta já não existe: a pergunta nunca aparece. Edite-a e escolha outra.{/if}</p>
                         {/if}
                     </div>
                     <div class="flex flex-wrap gap-8">

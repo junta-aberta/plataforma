@@ -42,6 +42,16 @@ use Nata\ORM\TableRegistry;
         return $service === null ? null : ['label' => 'Pedir à junta para registar', 'url' => '/servicos/' . $service->slug];
     });
 
+/**
+ * The ready-made service of the dog licence (template 'dog_licence'), once
+ * the junta publishes it: the link of the reminder before a licence expires.
+ */
+    ActionLinks::register('dog_licence.request', 'services', function (): ?array {
+        $service = TableRegistry::get('Services.Services')->find('published')->andWhere(['Services.template' => 'dog_licence'])->first();
+
+        return $service === null ? null : ['label' => 'Pedir a renovação', 'url' => '/servicos/' . $service->slug];
+    });
+
     AccountLinks::register('services.requests', 'services', 10, 'Os meus pedidos', 'Os pedidos que fez à junta e o ponto em que estão.', '/servicos/pedidos');
     AccountLinks::register('services.documents', 'services', 20, 'Os meus documentos', 'Os atestados e as declarações que a junta emitiu para si, para descarregar.', '/balcao/documentos');
     // "Pedir um atestado": only when the junta has published services that issue documents.
@@ -137,7 +147,7 @@ use Nata\ORM\TableRegistry;
  * page of the management area; a request is done only after the checks of its
  * service (identity in person, witnesses).
  */
-    InboxTypes::register(ServiceRequests::INBOX_TYPE, 'Serviços', 'servicos', 'services', fn (int $id): string => '/gestao/servicos/pedidos/' . $id, fn ($item, string $status): ?string => OnlineRequests::refusal($item, $status));
+    InboxTypes::register(ServiceRequests::INBOX_TYPE, 'Serviços', 'servicos', 'services', fn (int $id): string => '/gestao/servicos/pedidos/' . $id, fn ($item, string $status): ?string => OnlineRequests::refusal($item, $status), fn ($item, string $previousStatus): int => OnlineRequests::publishOutcome($item, $previousStatus));
 
 /**
  * Requests never confirmed are deleted after Services.unconfirmedDays, with

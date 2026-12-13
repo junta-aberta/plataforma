@@ -5,7 +5,7 @@
         <p class="mt-8 text-m-regular text-neutral-800">Área reservada da {$tenant->name|escape}.</p>
 
         {if $password_set}
-        <p role="status" class="form-status mt-24">A palavra-passe ficou definida. Já pode entrar.</p>
+        <p role="status" class="callout is-success mt-24">A palavra-passe ficou definida. Já pode entrar.</p>
         {/if}
 
         <div class="mt-24">

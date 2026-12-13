@@ -84,29 +84,30 @@ class Meeting extends Entity {
 
 /**
  * Where it stands on a day: `state` (`cancelled`, `today`, `scheduled`,
- * `past`) and `label` (pt-PT: «Cancelada», «Hoje», «Amanhã», «Data marcada»,
- * «Já decorreu»).
+ * `past`), `label` (pt-PT: «Cancelada», «Hoje», «Amanhã», «Data marcada»,
+ * «Já decorreu») and `tone` of its `.status-badge` (danger, success, info,
+ * neutral).
  *
  * @param \DateTimeInterface|null $now Now (tests).
- * @return array{state: string, label: string}
+ * @return array{state: string, label: string, tone: string}
  */
     public function status(?DateTimeInterface $now = null): array {
         if ($this->get('cancelled')) {
-            return ['state' => 'cancelled', 'label' => 'Cancelada'];
+            return ['state' => 'cancelled', 'label' => 'Cancelada', 'tone' => 'danger'];
         }
         $zone = new DateTimeZone((string)(Configure::read('Config.displayTimezone') ?: 'Europe/Lisbon'));
         $today = DateTimeImmutable::createFromInterface($now ?? new DateTimeImmutable('now', new DateTimeZone('UTC')))->setTimezone($zone)->format('Y-m-d');
         $start = Content::toDisplayTimezone($this->get('starts_at'));
         $day = $start === null ? '' : $start->format('Y-m-d');
         if ($day === $today) {
-            return ['state' => 'today', 'label' => 'Hoje'];
+            return ['state' => 'today', 'label' => 'Hoje', 'tone' => 'success'];
         }
         if ($day < $today) {
-            return ['state' => 'past', 'label' => 'Já decorreu'];
+            return ['state' => 'past', 'label' => 'Já decorreu', 'tone' => 'neutral'];
         }
         $tomorrow = (new DateTimeImmutable($today, $zone))->modify('+1 day')->format('Y-m-d');
 
-        return ['state' => 'scheduled', 'label' => $day === $tomorrow ? 'Amanhã' : 'Data marcada'];
+        return ['state' => 'scheduled', 'label' => $day === $tomorrow ? 'Amanhã' : 'Data marcada', 'tone' => 'info'];
     }
 
 }

@@ -15,7 +15,7 @@
         </form>
         {else}
         {if $leave}
-        <div class="mt-16 newsletter-leave">
+        <div class="mt-16 callout is-brand">
             <p class="text-m-regular">Quer deixar de receber {if $leave === 'alerts'}os alertas{else}a newsletter{/if}?</p>
             <form method="post" action="" class="mt-16">
                 <input type="hidden" name="_csrfToken" value="{$csrf_token|escape}">

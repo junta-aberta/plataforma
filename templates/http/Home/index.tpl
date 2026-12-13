@@ -48,11 +48,11 @@
         <ul class="task-grid">
             {foreach $home_tasks as $task}
             <li>
-                <a href="{$task.url|escape}" class="task-card">
-                    <span class="task-card-icon" aria-hidden="true">{include file='shared/_icon.tpl' name=$task.icon size=22}</span>
-                    <span class="task-card-text">
-                        <span class="task-card-title">{$task.label|escape}</span>
-                        <span class="task-card-description">{$task.description|escape}</span>
+                <a href="{$task.url|escape}" class="link-card">
+                    <span class="link-card-icon" aria-hidden="true">{include file='shared/_icon.tpl' name=$task.icon size=22}</span>
+                    <span class="link-card-text">
+                        <span class="link-card-title">{$task.label|escape}</span>
+                        <span class="link-card-description">{$task.description|escape}</span>
                     </span>
                 </a>
             </li>

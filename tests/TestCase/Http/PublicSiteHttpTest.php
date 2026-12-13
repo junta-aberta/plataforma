@@ -104,10 +104,10 @@ class PublicSiteHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/');
         $body = $this->body();
         $this->assertStringContainsString('id="home-tasks"', $body);
-        $this->assertStringContainsString('href="/ocorrencias/nova" class="task-card"', $body);
-        $this->assertStringContainsString('href="/contacto" class="task-card"', $body);
+        $this->assertStringContainsString('href="/ocorrencias/nova" class="link-card"', $body);
+        $this->assertStringContainsString('href="/contacto" class="link-card"', $body);
         $this->assertStringNotContainsString('Pedir um atestado', $body, 'Disabled module: no task.');
-        $this->assertLessThan(strpos($body, '<a href="/diretorio" class="home-link">'), strpos($body, 'id="home-tasks"'));
+        $this->assertLessThan(strpos($body, '<a href="/diretorio" class="link-card'), strpos($body, 'id="home-tasks"'));
         $this->assertStringContainsString('<h2 id="home-links" class="home-links-title">Conheça a junta</h2>', $body, 'No content blocks: the large cards.');
         $this->assertStringContainsString('Farmácias, bombeiros, GNR, centro de saúde e emergência.', $body);
         $this->assertStringNotContainsString('Farmácia do Site', $body);
@@ -127,7 +127,7 @@ class PublicSiteHttpTest extends HttpTestCase {
 
         $this->setFeatures($this->_tenant, ['issues' => false, 'requests' => false, 'directory' => false]);
         $this->get(self::HOST, '/');
-        $this->assertStringNotContainsString('class="task-card"', $this->body());
+        $this->assertStringNotContainsString('class="link-card"', $this->body());
         $this->assertStringNotContainsString('O que precisa de tratar?', $this->body(), 'No tasks: the title is the name.');
     }
 
@@ -234,8 +234,8 @@ class PublicSiteHttpTest extends HttpTestCase {
         $this->assertStringNotContainsString('href="/entrar" class="header-account"', $this->body());
         $this->get(self::HOST, '/balcao');
         $this->assertSame(200, $this->statusCode());
-        $this->assertStringContainsString('href="/servicos/pedidos" class="task-card"', $this->body());
-        $this->assertStringNotContainsString('href="/atestados" class="task-card"', $this->body(), 'Disabled module.');
+        $this->assertStringContainsString('href="/servicos/pedidos" class="link-card"', $this->body());
+        $this->assertStringNotContainsString('href="/atestados" class="link-card"', $this->body(), 'Disabled module.');
         $this->assertStringNotContainsString('href="/gestao"', $this->body(), 'Not a management account.');
 
         // "Sair": one form, with its hidden field, for the button of the menu

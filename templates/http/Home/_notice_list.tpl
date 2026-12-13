@@ -6,7 +6,7 @@
    $heading: the level of the titles (h3 on the home page, h2 on its page).
    One line per notice in three columns on the computer, three lines on the
    phone; nothing is cut. *}
-<ul class="notice-strip-list">
+<ul class="divided-list is-compact notice-strip-list">
     {foreach $notices as $notice}
     <li class="notice-strip-item">
         <p class="notice-strip-kind is-{$notice.tone|escape}">{$notice.kind|escape}</p>

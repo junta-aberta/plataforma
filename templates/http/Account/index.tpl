@@ -8,17 +8,17 @@
     <ul class="mt-32 grid gap-16 md:grid-cols-2 list-none">
         {foreach $account_links as $link}
         <li>
-            <a href="{$link.url|escape}" class="task-card">
-                <span class="task-card-text"><span class="task-card-title">{$link.label|escape}</span>
-                <span class="task-card-description">{$link.description|escape}</span></span>
+            <a href="{$link.url|escape}" class="link-card">
+                <span class="link-card-text"><span class="link-card-title">{$link.label|escape}</span>
+                <span class="link-card-description">{$link.description|escape}</span></span>
             </a>
         </li>
         {/foreach}
         {if $is_management}
         <li>
-            <a href="/gestao" class="task-card">
-                <span class="task-card-text"><span class="task-card-title">Gestão do site</span>
-                <span class="task-card-description">Notícias, avisos, pedidos e o resto do trabalho da junta.</span></span>
+            <a href="/gestao" class="link-card">
+                <span class="link-card-text"><span class="link-card-title">Gestão do site</span>
+                <span class="link-card-description">Notícias, avisos, pedidos e o resto do trabalho da junta.</span></span>
             </a>
         </li>
         {/if}

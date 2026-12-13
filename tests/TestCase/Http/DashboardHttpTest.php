@@ -221,7 +221,7 @@ class DashboardHttpTest extends HttpTestCase {
         $body = $this->body();
         $this->assertMatchesRegularExpression('#Na junta</h2>.*?Hoje.*?18h00.*?Evento · Concerto de Natal.*?Igreja matriz#s', $body);
         $this->assertMatchesRegularExpression('#No site agora</h2>.*?Avisos ativos.*?1 aviso#s', $body);
-        $this->assertMatchesRegularExpression('#Escala das farmácias.*?Sem turnos.*?acrescentar a escala#s', $body);
+        $this->assertMatchesRegularExpression('#Escala das farmácias.*?Sem turnos.*?importar a escala#s', $body);
         $this->assertMatchesRegularExpression('#<dt>Pedidos recebidos</dt>\s*<dd><strong class="admin-week-value">1</strong><span class="text-s-regular admin-muted">mais 1</span>#', $body);
         $this->assertMatchesRegularExpression('#<dt>Pedidos fechados</dt>\s*<dd><strong class="admin-week-value">0</strong><span class="text-s-regular admin-muted">o mesmo que na semana anterior</span>#', $body);
     }

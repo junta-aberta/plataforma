@@ -160,7 +160,7 @@ class TransitHttpTest extends HttpTestCase {
             // Not in the bar «agora» (no room): a link in «Encontre também».
             $this->assertStringNotContainsString('href="/autocarros" class="now-bar-link"', $this->body());
             $this->assertStringNotContainsString('Próximo autocarro', $this->body());
-            $this->assertStringContainsString('<a href="/autocarros" class="home-link">', $this->body());
+            $this->assertStringContainsString('<a href="/autocarros" class="link-card', $this->body());
         }
 
         $summary = $this->withTenant($this->_tenant, fn () => TransitImport::run());

@@ -9,10 +9,10 @@
 
     {if $kinds|count > 1}
     <nav aria-label="Tipos de associações" class="mt-24">
-        <ul class="news-categories">
-            <li><a href="/associacoes" class="news-category-chip"{if !$kind} aria-current="page"{/if}>Todas</a></li>
+        <ul class="filter-list">
+            <li><a href="/associacoes" class="filter-chip"{if !$kind} aria-current="page"{/if}>Todas</a></li>
             {foreach $kinds as $key => $definition}
-            <li><a href="/associacoes?tipo={$definition.slug|escape}" class="news-category-chip"{if $kind === $key} aria-current="page"{/if}>{$definition.label|escape}</a></li>
+            <li><a href="/associacoes?tipo={$definition.slug|escape}" class="filter-chip"{if $kind === $key} aria-current="page"{/if}>{$definition.label|escape}</a></li>
             {/foreach}
         </ul>
     </nav>
@@ -26,7 +26,7 @@
     {/if}
 
     {if $associations}
-    <ul class="associations-grid">
+    <ul class="mt-32 card-grid">
         {foreach $associations as $association}
         {include file='Associations/_card.tpl' association=$association eager=($association@index < 3)}
         {/foreach}

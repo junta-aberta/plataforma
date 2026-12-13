@@ -29,6 +29,16 @@ class InboxItem extends Entity {
     }
 
 /**
+ * Tone of the status badge (`.status-badge.is-<tone>`): info, warning,
+ * success or danger.
+ *
+ * @return string
+ */
+    public function statusTone(): string {
+        return InboxItems::TONES[(string)$this->status] ?? 'neutral';
+    }
+
+/**
  * Status label for the person who asked (pt-PT).
  *
  * @return string

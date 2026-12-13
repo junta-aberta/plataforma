@@ -76,26 +76,27 @@ class RecruitmentProcedure extends Entity {
 
 /**
  * The public status: `state` (upcoming, open, in_progress, completed,
- * cancelled) and `label` (pt-PT).
+ * cancelled), `label` (pt-PT) and `tone` of its `.status-badge` (info,
+ * success, danger, neutral).
  *
  * @param string|null $today Y-m-d (local); today when null.
- * @return array{state: string, label: string}
+ * @return array{state: string, label: string, tone: string}
  */
     public function status(?string $today = null): array {
         $today ??= BusinessDays::today();
         if ($this->stage === 'completed' || $this->stage === 'cancelled') {
-            return ['state' => (string)$this->stage, 'label' => RecruitmentProcedures::STAGES[(string)$this->stage]];
+            return ['state' => (string)$this->stage, 'label' => RecruitmentProcedures::STAGES[(string)$this->stage], 'tone' => $this->stage === 'cancelled' ? 'danger' : 'neutral'];
         }
         $from = RecruitmentProcedures::ymd($this->applications_from);
         $until = RecruitmentProcedures::ymd($this->applications_until);
         if ($today < $from) {
-            return ['state' => 'upcoming', 'label' => 'Candidaturas a partir de ' . Content::format($from, 'date')];
+            return ['state' => 'upcoming', 'label' => 'Candidaturas a partir de ' . Content::format($from, 'date'), 'tone' => 'info'];
         }
         if ($today <= $until) {
-            return ['state' => 'open', 'label' => 'Candidaturas abertas até ' . Content::format($until, 'date')];
+            return ['state' => 'open', 'label' => 'Candidaturas abertas até ' . Content::format($until, 'date'), 'tone' => 'success'];
         }
 
-        return ['state' => 'in_progress', 'label' => 'Candidaturas encerradas, em curso'];
+        return ['state' => 'in_progress', 'label' => 'Candidaturas encerradas, em curso', 'tone' => 'neutral'];
     }
 
 }

@@ -74,7 +74,7 @@
                         <span class="admin-list-meta">{$row->reference|escape} · {$row->name|escape} · recebido a {Content->date value=$row->created format='date'}</span>
                     </td>
                     <td data-label="Tipo">{$row->typeLabel()|escape}</td>
-                    <td><span class="status-badge status-{$row->status|escape}">{$row->statusLabel()|escape}</span></td>
+                    <td><span class="status-badge is-{$row->statusTone()}">{$row->statusLabel()|escape}</span></td>
                     <td data-label="Responsável">
                         {if $row->assignee_id && isset($assignees[$row->assignee_id])}
                         <span class="admin-user"><span class="admin-avatar admin-avatar-small" aria-hidden="true">{$assignee_initials[$row->assignee_id]|escape}</span>{if $row->assignee_id == $user_id}{$assignees[$row->assignee_id]|escape} (eu){else}{$assignees[$row->assignee_id]|escape}{/if}</span>

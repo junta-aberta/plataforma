@@ -11,7 +11,7 @@ Como pôr a plataforma no ar num servidor Ubuntu com Apache, PHP-FPM 8.4 e Maria
 | `demo.junta-aberta.pt` | Demonstração (freguesia fictícia Vale Exemplo, reposta todas as noites) |
 | `<freguesia>.junta-aberta.pt` | O site de cada freguesia (o domínio é o da coluna `tenants.domain`) |
 
-Todos os endereços chegam ao mesmo virtual host e à mesma instalação: a aplicação decide pelo host o que serve (`ResolveTenant`, `CheckArea`). Uma freguesia com domínio próprio (por exemplo `www.freguesia-exemplo.pt`) é mais um `ServerAlias`, com o seu certificado e o seu registo DNS.
+Todos os endereços chegam ao mesmo virtual host e à mesma instalação: a aplicação decide pelo host o que serve (`ResolveTenant`, `CheckArea`). Uma freguesia com domínio próprio (por exemplo `www.freguesia-exemplo.pt`) tem um virtual host e um certificado seus, feitos pelo `deploy/freguesia-domains.sh` (ver «Domínio próprio de uma freguesia»); o endereço `<freguesia>.junta-aberta.pt` continua a funcionar.
 
 ## O que fica no servidor
 
@@ -22,6 +22,7 @@ Todos os endereços chegam ao mesmo virtual host e à mesma instalação: a apli
 | Configuração (nunca no git nem no deploy) | `/var/www/junta-aberta.pt/.env` (640) |
 | Pool do PHP-FPM | `/etc/php/8.4/fpm/pool.d/junta-aberta.pt.conf` ([deploy/php-fpm](deploy/php-fpm/junta-aberta.pt.conf)) |
 | Virtual host (porta 80; a 443 é do certbot) | `/etc/apache2/sites-available/junta-aberta.pt.conf` ([deploy/apache](deploy/apache/junta-aberta.pt.conf)) |
+| Virtual hosts dos domínios próprios das freguesias | `/etc/apache2/sites-available/junta-aberta-<domínio>.conf` (do [modelo](deploy/apache/freguesia-domain.conf.template), escritos pelo `deploy/freguesia-domains.sh`) |
 | Tarefas diárias e cópias de segurança | `/etc/cron.d/juntaaberta` ([deploy/cron.d](deploy/cron.d/juntaaberta)) |
 | Rotação dos logs | `/etc/logrotate.d/juntaaberta` ([deploy/logrotate](deploy/logrotate/juntaaberta)) |
 | Base de dados | `junta_aberta_db`, utilizador `junta_aberta_user@localhost` |
@@ -133,6 +134,28 @@ Cada push para `main` (deste repositório ou do site) e cada Run workflow correm
 3. `schema_migrate`, limpeza das caches (templates compilados, traduções, lista de plugins) e reposição da demonstração.
 
 As migrações correm depois de o código novo chegar: cada uma tem de funcionar também com o código anterior.
+
+## Domínio próprio de uma freguesia
+
+Um endereço `<slug>.junta-aberta.pt` funciona logo que a freguesia é criada (DNS, virtual host e certificado em wildcard). Um domínio próprio (o `tenants.domain` de uma freguesia, escrito na plataforma em `/freguesias/:id/editar`) precisa de três coisas:
+
+1. **DNS, do lado da junta** (quem gere o domínio dela): `A <domínio> → <IP do servidor>` (e `AAAA` só para o IPv6 do servidor; nenhum registo para outro sítio). Com `www.freguesia-exemplo.pt`, convém também `A freguesia-exemplo.pt → <IP do servidor>` (e, com `freguesia-exemplo.pt`, o `www`), para a outra forma redirecionar para a principal.
+2. **O domínio na freguesia**, na plataforma.
+3. **No servidor, como root:**
+
+   ```sh
+   cd /var/www/junta-aberta.pt
+   sudo sh deploy/freguesia-domains.sh --dry-run                  # só diz o que faria
+   sudo sh deploy/freguesia-domains.sh                            # todas as freguesias ativas
+   sudo sh deploy/freguesia-domains.sh www.freguesia-exemplo.pt   # só esta
+   ```
+
+   O script lê os domínios próprios das freguesias ativas (`php bin/nata.php tenant_domains`, como `juntaaberta-php`) e, para cada um cujo DNS já aponta para este servidor: escreve o virtual host `junta-aberta-<domínio>.conf` (a outra forma, com ou sem `www`, entra como `ServerAlias` e redireciona para a principal, se o DNS dela também apontar para cá), ativa-o, verifica a configuração do Apache, recarrega-o e pede o certificado ao certbot (`--apache --redirect`: a porta 443, o redirecionamento para https e a renovação são do certbot). Um domínio cujo DNS ainda não aponta para cá fica para a vez seguinte; um já configurado não é mexido. Pode correr quantas vezes for preciso.
+
+- O script nunca apaga nada: um domínio que uma freguesia deixou de usar mantém o virtual host até alguém o desligar à mão (`a2dissite junta-aberta-<domínio>.conf` e `systemctl reload apache2`; o certificado com `certbot delete --cert-name <domínio>`).
+- **Domínio da junta atrás da Cloudflare** (proxy ligado): o DNS mostra os IPs da Cloudflare, por isso corre-se com `--skip-dns` para esse domínio, e o SSL/TLS da zona da junta fica em Full (strict).
+- O endereço `<slug>.junta-aberta.pt` continua a responder com o mesmo site; não redireciona para o domínio próprio.
+- Para configurar sozinho os domínios novos, uma linha no crontab do root (não está ativa): `30 * * * * root cd /var/www/junta-aberta.pt && sh deploy/freguesia-domains.sh >> /var/log/junta-aberta-dominios.log 2>&1`.
 
 ## Publicar as notícias no Facebook (opcional)
 

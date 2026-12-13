@@ -6,7 +6,7 @@
     <h1 class="text-2xl-bold text-neutral-900">Destaques</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">O que a junta quer que saiba agora: campanhas, obras, serviços e prazos.</p>
     {if $highlights}
-    <ul class="mt-32 highlight-list">
+    <ul class="mt-32 divided-list is-loose">
         {foreach $highlights as $item}
         <li class="highlight-list-item{if $item->cover()} has-image{/if}">
             {Images->img of=$item sizes='(min-width: 768px) 280px, 100vw' class='highlight-list-image' decorative=true}

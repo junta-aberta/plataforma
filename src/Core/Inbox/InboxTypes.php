@@ -9,21 +9,25 @@ namespace App\Core\Inbox;
 
 use App\Core\Features\Features;
 use Closure;
+use Nata\Log\Log;
 use Nata\ORM\Entity;
+use Throwable;
 
 /**
  * Types of request of the inbox, registered by the modules in their bootstrap
  * (the core never knows the modules): the module's key, its name, the key used
  * in the inbox's URL filter, the feature that turns it on, the page of a
  * request in the management area and, optionally, a guard that refuses a
- * status (e.g. "done" before the identity was checked in person).
+ * status (e.g. "done" before the identity was checked in person) and what
+ * the module does when a request changes status (e.g. publish an outcome
+ * when it is concluded).
  */
 class InboxTypes {
 
 /**
  * Registered types: type => definition.
  *
- * @var array<string, array{label: string, filter: string, feature: string, adminPath: \Closure, guard: \Closure|null}>
+ * @var array<string, array{label: string, filter: string, feature: string, adminPath: \Closure, guard: \Closure|null, onStatus: \Closure|null}>
  */
     private static array $_types = [];
 
@@ -36,15 +40,17 @@ class InboxTypes {
  * @param string $feature Feature that turns it on.
  * @param \Closure $adminPath fn (int $sourceId): string, the page of a request in the management area.
  * @param \Closure|null $guard fn (\Nata\ORM\Entity $item, string $status): ?string, a message (pt-PT) that refuses the status, or null.
+ * @param \Closure|null $onStatus fn (\Nata\ORM\Entity $item, string $previousStatus): void, after the status changed.
  * @return void
  */
-    public static function register(string $type, string $label, string $filter, string $feature, Closure $adminPath, ?Closure $guard = null): void {
+    public static function register(string $type, string $label, string $filter, string $feature, Closure $adminPath, ?Closure $guard = null, ?Closure $onStatus = null): void {
         self::$_types[$type] = [
             'label' => $label,
             'filter' => $filter,
             'feature' => $feature,
             'adminPath' => $adminPath,
             'guard' => $guard,
+            'onStatus' => $onStatus,
         ];
     }
 
@@ -120,6 +126,27 @@ class InboxTypes {
         $guard = self::$_types[(string)$item->type]['guard'] ?? null;
 
         return $guard === null ? null : $guard($item, $status);
+    }
+
+/**
+ * Tells the module of a request that its status changed (saved and in the
+ * history already). A failure of the module is logged and never undoes the
+ * change of status: the module's work can be done by hand.
+ *
+ * @param \Nata\ORM\Entity $item Request (with the new status).
+ * @param string $previousStatus Status before.
+ * @return void
+ */
+    public static function statusChanged(Entity $item, string $previousStatus): void {
+        $onStatus = self::$_types[(string)$item->type]['onStatus'] ?? null;
+        if ($onStatus === null) {
+            return;
+        }
+        try {
+            $onStatus($item, $previousStatus);
+        } catch (Throwable $throwable) {
+            Log::error(sprintf('Inbox item %d (%s): the module failed after the status changed to %s: %s', (int)$item->id, (string)$item->type, (string)$item->status, $throwable->getMessage()));
+        }
     }
 
 /**

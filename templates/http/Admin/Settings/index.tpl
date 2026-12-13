@@ -4,7 +4,7 @@
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">O que aparece no cabeçalho e no rodapé do site, nos emails e nos atestados. O endereço do site, o concelho e o distrito são definidos pela plataforma.</p>
     {include file='shared/_flash.tpl'}
     {if $color_warnings}
-    <div class="mt-24 form-alert">
+    <div class="mt-24 callout is-danger">
         <p>As cores foram ajustadas para se lerem bem:</p>
         <ul class="mt-8 list-disc pl-24">
             {foreach $color_warnings as $warning}<li>{$warning|escape}</li>{/foreach}

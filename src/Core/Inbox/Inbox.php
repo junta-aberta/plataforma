@@ -202,6 +202,7 @@ class Inbox {
         if ($status !== $previousStatus) {
             self::notify($item);
             self::record($item, InboxEvents::STATUS, $userId, ['status' => $status, 'emailed' => true]);
+            InboxTypes::statusChanged($item, $previousStatus);
         }
 
         return [];
@@ -223,6 +224,7 @@ class Inbox {
         if ((string)$item->status === $status) {
             return;
         }
+        $previousStatus = (string)$item->status;
         $item->set([
             'status' => $status,
             'closed_at' => in_array($status, InboxItems::CLOSED, true) ? ($item->closed_at ?? gmdate('Y-m-d H:i:s')) : null,
@@ -230,6 +232,7 @@ class Inbox {
         TableRegistry::get('Inbox.InboxItems')->save($item);
         self::notify($item, $paragraphs);
         self::record($item, InboxEvents::STATUS, $userId, ['status' => $status, 'emailed' => true]);
+        InboxTypes::statusChanged($item, $previousStatus);
     }
 
 /**

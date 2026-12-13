@@ -9,7 +9,7 @@
         <p class="inbox-request-meta">{$inbox_item->reference|escape} · {$inbox_item->name|escape} · recebido a <time datetime="{Content->isoDate value=$inbox_item->created}">{Content->date value=$inbox_item->created format='short'}</time></p>
     </div>
     <ul class="inbox-request-tags" aria-label="Estado e prazo">
-        <li><span class="status-badge status-{$inbox_item->status|escape}">{$inbox_item->statusLabel()|escape}</span></li>
+        <li><span class="status-badge is-{$inbox_item->statusTone()}">{$inbox_item->statusLabel()|escape}</span></li>
         {if $inbox_item->isOpen()}<li>{include file='Admin/Inbox/_deadline_tag.tpl' item=$inbox_item}</li>{/if}
     </ul>
 </div>

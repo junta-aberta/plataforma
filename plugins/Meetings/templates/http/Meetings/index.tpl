@@ -4,10 +4,10 @@
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">As reuniões da Junta de Freguesia e as sessões da Assembleia de Freguesia: quando e onde são, a ordem do dia e, depois, a ata.</p>
 
     <nav aria-label="Escolher o órgão" class="mt-24">
-        <ul class="news-categories">
-            <li><a href="/reunioes" class="news-category-chip"{if !$orgao} aria-current="page"{/if}>Todas</a></li>
+        <ul class="filter-list">
+            <li><a href="/reunioes" class="filter-chip"{if !$orgao} aria-current="page"{/if}>Todas</a></li>
             {foreach $orgaos as $key => $label}
-            <li><a href="/reunioes?orgao={$key|escape}" class="news-category-chip"{if $orgao === $key} aria-current="page"{/if}>{$label|escape}</a></li>
+            <li><a href="/reunioes?orgao={$key|escape}" class="filter-chip"{if $orgao === $key} aria-current="page"{/if}>{$label|escape}</a></li>
             {/foreach}
         </ul>
     </nav>
@@ -15,9 +15,9 @@
     <section aria-labelledby="meetings-upcoming" class="mt-40">
         <h2 id="meetings-upcoming" class="text-xl-bold text-neutral-900">Próximas</h2>
         {if $upcoming}
-        <ul class="mt-24 flex flex-col gap-24 list-none">
+        <ul class="mt-24 item-list is-divided">
             {foreach $upcoming as $meeting}
-            <li class="border-b-2 border-neutral-200 pb-24">{include file="file:`$smarty.current_dir`/_item.tpl"}</li>
+            <li>{include file="file:`$smarty.current_dir`/_item.tpl"}</li>
             {/foreach}
         </ul>
         {else}
@@ -43,9 +43,9 @@
     <section aria-labelledby="meetings-past" class="mt-48">
         <h2 id="meetings-past" class="text-xl-bold text-neutral-900">Anteriores</h2>
         {if $past}
-        <ul class="mt-24 flex flex-col gap-24 list-none">
+        <ul class="mt-24 item-list is-divided">
             {foreach $past as $meeting}
-            <li class="border-b-2 border-neutral-200 pb-24">{include file="file:`$smarty.current_dir`/_item.tpl"}</li>
+            <li>{include file="file:`$smarty.current_dir`/_item.tpl"}</li>
             {/foreach}
         </ul>
         {include file='shared/_pagination.tpl'}

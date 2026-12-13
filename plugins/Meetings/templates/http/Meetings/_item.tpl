@@ -8,7 +8,7 @@
         <span class="date-badge-month">{Content->date value=$meeting->starts_at format='month'}</span>
     </time>
     <div class="min-w-0">
-        <p><span class="meeting-status meeting-status-{$status.state}">{$status.label|escape}</span>{if !$meeting->public} <span class="meeting-status">Não aberta ao público</span>{/if}</p>
+        <p><span class="status-badge is-{$status.tone}">{$status.label|escape}</span>{if !$meeting->public} <span class="status-badge">Não aberta ao público</span>{/if}</p>
         <h3 class="mt-8 text-l-bold"><a href="/reunioes/{$meeting->id}">{$meeting->title()|escape}</a></h3>
         <p class="mt-8 text-m-regular text-neutral-800">
             <time datetime="{Content->isoDate value=$meeting->starts_at}">{Content->date value=$meeting->starts_at format='weekdayYear'}, às {Content->date value=$meeting->starts_at format='time'}</time>

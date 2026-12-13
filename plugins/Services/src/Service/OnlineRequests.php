@@ -8,6 +8,7 @@
 namespace Services\Service;
 
 use App\Core\Auth\Email;
+use App\Core\Content\Outcomes;
 use App\Core\Content\Sequence;
 use App\Core\Files\FileStorage;
 use App\Core\Files\Uploads;
@@ -247,6 +248,52 @@ class OnlineRequests {
         }
 
         return self::missingCheck($request, $service);
+    }
+
+/**
+ * After the status of a request changed (the inbox's onStatus): when it was
+ * concluded and its service was made from a template, tells the modules that
+ * follow it (Outcomes 'services.<template>.done', e.g. the register of the
+ * dog licences), with plain data: the request, who asked and the answers.
+ *
+ * @param \Nata\ORM\Entity $item Request of the inbox.
+ * @param string $previousStatus Status before.
+ * @return int Listeners that ran.
+ */
+    public static function publishOutcome(Entity $item, string $previousStatus): int {
+        if ((string)$item->status !== InboxItems::DONE || $previousStatus === InboxItems::DONE) {
+            return 0;
+        }
+        $request = TableRegistry::get('Services.ServiceRequests')->find()->where(['ServiceRequests.id' => (int)$item->source_id])->first();
+        $service = $request === null ? null : TableRegistry::get('Services.Services')->find()->where(['Services.id' => (int)$request->service_id])->first();
+        if ($service === null || (string)$service->template === '') {
+            return 0;
+        }
+        $purpose = sprintf('services.%s.done', (string)$service->template);
+        if (!Outcomes::followed($purpose)) {
+            return 0;
+        }
+        $answers = [];
+        foreach ($request->answerList() as $answer) {
+            $answers[$answer['key']] = $answer['value'];
+        }
+        $fees = [];
+        foreach ($service->feeRows() as $row) {
+            $fees[$row['label']] = $row['amount'];
+        }
+
+        return Outcomes::publish($purpose, [
+            'source_key' => 'services:' . (int)$request->id,
+            'reference' => $request->reference(),
+            'service_title' => (string)$service->title,
+            'user_id' => $request->user_id === null ? null : (int)$request->user_id,
+            'name' => (string)$request->name,
+            'email' => (string)$request->email,
+            'phone' => (string)$request->phone,
+            'answers' => $answers,
+            'fees' => $fees,
+            'concluded_at' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s'),
+        ]);
     }
 
 /**

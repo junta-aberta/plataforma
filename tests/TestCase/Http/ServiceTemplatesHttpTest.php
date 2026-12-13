@@ -342,7 +342,7 @@ class ServiceTemplatesHttpTest extends HttpTestCase {
         $this->assertSame(200, $this->statusCode());
         $this->post(self::HOST, '/consultar-pedido', ['inbox__lookup' => ['code' => $code, 'email' => $email]]);
         $this->assertSame(200, $this->statusCode());
-        $this->assertStringContainsString('<span class="status-badge status-', $this->body());
+        $this->assertStringContainsString('<span class="status-badge is-', $this->body());
         $this->assertStringContainsString('>' . $status . '</span>', $this->body());
         if ($message !== null) {
             $this->assertStringContainsString($message, $this->body());

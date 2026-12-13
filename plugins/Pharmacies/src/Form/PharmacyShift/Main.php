@@ -11,7 +11,8 @@ use App\Form\App;
 use Nata\ORM\TableRegistry;
 
 /**
- * Create and edit a duty shift (management area).
+ * Create and edit a duty shift (management area): the pharmacy and the
+ * start and end of the shift, with the time (local; stored in UTC).
  */
 class Main extends App {
 
@@ -24,7 +25,7 @@ class Main extends App {
         parent::initialize();
         $pharmacies = [];
         foreach (TableRegistry::get('Pharmacies.Pharmacies')->byId() as $id => $pharmacy) {
-            $pharmacies[$id] = (string)$pharmacy->name;
+            $pharmacies[$id] = (string)$pharmacy->name . ($pharmacy->inFreguesia() ? '' : ' (' . $pharmacy->freguesia . ')');
         }
 
         $this->elements()->loadAll([
@@ -36,25 +37,31 @@ class Main extends App {
                 'options' => ['' => 'Escolha…'] + $pharmacies,
             ],
             [
-                'type' => 'date',
-                'name' => 'starts_on',
-                'label' => 'Primeiro dia',
-                'required' => true,
+                'type' => 'datetimelocal',
+                'name' => 'starts_at',
+                'label' => 'Início do turno',
+                'description' => 'Por exemplo: domingo às 9h00.',
+                'timezone' => 'Europe/Lisbon',
+                'dateFormat' => 'Y-m-d\TH:i',
                 'prepend' => false,
+                'required' => true,
             ],
             [
-                'type' => 'date',
-                'name' => 'ends_on',
-                'label' => 'Último dia',
-                'description' => 'Para um só dia, o mesmo que o primeiro.',
-                'required' => true,
+                'type' => 'datetimelocal',
+                'name' => 'ends_at',
+                'label' => 'Fim do turno',
+                'description' => 'Por exemplo: o domingo seguinte às 9h00.',
+                'tooltip' => 'O turno vai do início até ao fim, sem o incluir: um turno de domingo às 9h00 até ao domingo seguinte às 9h00 dura uma semana, e às 3h00 de segunda-feira a farmácia de serviço ainda é a desse turno.',
+                'timezone' => 'Europe/Lisbon',
+                'dateFormat' => 'Y-m-d\TH:i',
                 'prepend' => false,
+                'required' => true,
             ],
             [
                 'type' => 'text',
                 'name' => 'notes',
                 'label' => 'Nota',
-                'description' => 'Por exemplo: serviço permanente das 9h00 às 9h00 do dia seguinte.',
+                'description' => 'Por exemplo: aberta 24 horas.',
                 'maxLength' => 255,
             ],
         ]);

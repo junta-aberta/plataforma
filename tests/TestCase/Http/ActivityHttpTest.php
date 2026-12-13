@@ -140,7 +140,7 @@ class ActivityHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/atividade?categoria=limpeza');
         $this->assertStringContainsString('Limpeza das valetas', $this->body());
         $this->assertStringNotContainsString('Repavimentação da Rua Nova', $this->body());
-        $this->assertStringContainsString('href="/atividade?categoria=limpeza" class="news-category-chip" aria-current="page"', $this->body());
+        $this->assertStringContainsString('href="/atividade?categoria=limpeza" class="filter-chip" aria-current="page"', $this->body());
         if ($thisMonth !== $lastMonth) {
             $this->get(self::HOST, '/atividade?mes=' . $lastMonth);
             $this->assertStringContainsString('Limpeza das valetas', $this->body());

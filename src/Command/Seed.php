@@ -56,7 +56,7 @@ use Throwable;
  * the documents of the services) and `content` (type => records; a record's `user_email` becomes
  * the `user_id` of that account; a record's `file` {path, category}, relative to
  * the seed's folder, is stored as a private file and becomes its `file_id`; a `public_file`
- * {path, category, column} is stored as a public file, its path in `column`; an issue, a contact message or an appointment without `token_hash` gets a random one; a correspondence entry without `number` gets the next of its direction and year; an office term's `members`
+ * {path, category, column} is stored as a public file, its path in `column`; an issue, a contact message or an appointment without `token_hash` gets a random one; a correspondence entry without `number` gets the next of its direction and year; a dog licence without `number` gets its end (a year after `valid_from`) and the next number of that year; an office term's `members`
  * are the members of its orgaos; a record's `children` are rows of other
  * tables that point at it (_saveChildren()); a service's `fields` are the questions of its
  * form; a service request's `service_slug` becomes its `service_id`; a news item's `category_slug` becomes its
@@ -126,6 +126,7 @@ class Seed extends App {
         'associations' => 'Associations.Associations',
         'personalities' => 'Personalities.Personalities',
         'census_figures' => 'Census.CensusFigures',
+        'dog_licences' => 'DogLicences.DogLicences',
         'activity_entries' => 'Activity.ActivityEntries',
     ];
 
@@ -426,6 +427,12 @@ class Seed extends App {
                 if ($type === 'correspondence_entries' && !isset($record['number'])) {
                     $record['year'] = (int)substr((string)$record['entry_on'], 0, 4);
                     $record['number'] = Sequence::next($table, 'number', ['CorrespondenceEntries.direction' => (string)$record['direction'], 'CorrespondenceEntries.year' => $record['year']]);
+                }
+                if ($type === 'dog_licences' && !isset($record['number'])) {
+                    $record['valid_from'] = substr((string)$record['valid_from'], 0, 10);
+                    $record['valid_until'] = (new DateTimeImmutable($record['valid_from']))->modify('+1 year -1 day')->format('Y-m-d');
+                    $record['year'] = (int)substr($record['valid_from'], 0, 4);
+                    $record['number'] = Sequence::next($table, 'number', ['DogLicences.year' => $record['year']]);
                 }
                 if (isset($record['author_email'])) {
                     $author = TableRegistry::get('Auth.Users')->find()->where(['Users.email' => Email::normalize((string)$record['author_email'])])->first();

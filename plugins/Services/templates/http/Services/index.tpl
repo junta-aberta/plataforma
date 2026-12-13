@@ -13,12 +13,14 @@
     </div>
 
     {if $services}
-    <ul class="mt-32 grid gap-24 md:grid-cols-2 list-none">
+    <ul class="mt-32 card-grid is-wide">
         {foreach $services as $service}
-        <li class="panel">
-            <h2 class="text-l-bold"><a href="/servicos/{$service->slug|escape}">{$service->title|escape}</a></h2>
-            <p class="mt-8 text-m-regular text-neutral-800">{$service->summary|escape}</p>
-            <p class="mt-8 text-s-regular text-neutral-800">{$service->requestModeLabel()|escape}{if $service->fee} · {$service->fee|escape}{/if}</p>
+        <li class="content-card is-framed">
+            <div class="content-card-body">
+                <h2 class="content-card-title"><a href="/servicos/{$service->slug|escape}">{$service->title|escape}</a></h2>
+                <p class="content-card-text">{$service->summary|escape}</p>
+                <p class="content-card-meta">{$service->requestModeLabel()|escape}{if $service->fee} · {$service->fee|escape}{/if}</p>
+            </div>
         </li>
         {/foreach}
     </ul>

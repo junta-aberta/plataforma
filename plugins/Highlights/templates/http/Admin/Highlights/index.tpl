@@ -20,7 +20,7 @@
                 <p class="mt-8 text-s-regular text-neutral-800">No site até {Content->date value=$row->ends_at format='datetime'}</p>
                 {/if}
                 {if isset($to_review[$row->id])}
-                <div class="notice-box mt-16">
+                <div class="callout is-warning mt-16">
                     <p class="text-s-regular">No site há mais de {$review_days} dias, sem data de fim. Ainda faz sentido estar na página inicial?</p>
                     <div class="mt-8 flex flex-wrap gap-8">
                         <form method="post" action="{$content_url}/{$row->id}/terminar">
@@ -35,7 +35,7 @@
                 </div>
                 {/if}
                 {if $row->cover() && !$row->hasLargeImage()}<p class="mt-8 text-s-semibold">A fotografia não tem tamanho suficiente para o lugar «Destaque»: aparece só o texto.</p>{/if}
-                {if $row->lacksImageDescription()}<p class="mt-8"><span class="status-badge missing-description">Descrição em falta</span></p>{/if}
+                {if $row->lacksImageDescription()}<p class="mt-8"><span class="status-badge is-warning">Descrição em falta</span></p>{/if}
             </div>
             <div class="flex flex-wrap gap-8">
                 {if !$row@first}
