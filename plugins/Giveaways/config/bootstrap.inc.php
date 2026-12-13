@@ -19,7 +19,7 @@ use Giveaways\Service\Giveaways;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
-    PublicMenu::add('freguesia', 'giveaways', 60, 'Dar e receber', '/dar-e-receber');
+    PublicMenu::add('services', 'giveaways', 80, 'Dar e receber', '/dar-e-receber');
 
     // «Encontre também» on the home page.
     HomeLinks::register('giveaways', 'giveaways', 80, HomeLinks::page('Dar e receber', 'Objetos que os vizinhos oferecem, e onde pode oferecer os seus.', '/dar-e-receber'));

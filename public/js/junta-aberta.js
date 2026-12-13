@@ -97,9 +97,11 @@
 
 /*
  * Main menu of the public site (templates/http/layout.tpl). The groups are
- * <details> and work without JavaScript; here: only one group open at a time,
- * Escape closes the open group (focus back on its summary) or the menu of the
- * small screens (focus back on the "Menu" button), and a click or the focus
+ * links to the page of their section without JavaScript; here each becomes
+ * a disclosure button (aria-expanded) for its submenu, opened on click: only
+ * one group open at a time, Escape closes the open group (focus back on its
+ * button) or the menu of the small screens (focus back on the "Menu"
+ * button), and a click or the focus
  * outside closes the open group. Below md, the "Menu" button shows and hides
  * the menu (aria-expanded); the layout adds the "js" class to <html>.
  */
@@ -112,12 +114,38 @@
         if (!nav) {
             return;
         }
-        var groups = Array.prototype.slice.call(nav.querySelectorAll('details[data-menu-group]'));
+        // Each group: the link to the page of its section becomes a disclosure
+        // button for its submenu (without JavaScript the link stays).
+        var groups = Array.prototype.slice.call(nav.querySelectorAll('[data-menu-group]')).map(function (group) {
+            var link = group.querySelector('a[data-submenu]');
+            var list = document.getElementById(link.getAttribute('data-submenu'));
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = link.className;
+            button.setAttribute('aria-expanded', 'false');
+            button.setAttribute('aria-controls', list.id);
+            button.textContent = link.textContent;
+            var arrow = document.createElement('span');
+            arrow.className = 'site-menu-arrow';
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" focusable="false"><path d="M6 9l6 6 6-6"/></svg>';
+            button.appendChild(arrow);
+            link.parentNode.replaceChild(button, link);
+            list.hidden = true;
+
+            return {element: group, button: button, list: list};
+        });
+
+        function setGroupOpen(group, open) {
+            group.button.setAttribute('aria-expanded', open ? 'true' : 'false');
+            group.list.hidden = !open;
+            group.element.classList.toggle('is-open', open);
+        }
 
         function closeGroups(except) {
             groups.forEach(function (group) {
                 if (group !== except) {
-                    group.open = false;
+                    setGroupOpen(group, false);
                 }
             });
         }
@@ -130,19 +158,28 @@
             nav.classList.toggle('is-open', open);
         }
 
+        // A press on another section button moves the focus before the click: closing the open group on that
+        // focusout would shift the accordion on a phone and the click would miss the button. The click closes it.
+        var pressing = false;
+        nav.addEventListener('pointerdown', function (event) {
+            pressing = !!event.target.closest('button.site-menu-link');
+        });
+        document.addEventListener('pointerup', function () {
+            setTimeout(function () { pressing = false; }, 0);
+        });
+
         groups.forEach(function (group) {
-            group.addEventListener('toggle', function () {
-                if (group.open) {
-                    closeGroups(group);
-                }
+            group.button.addEventListener('click', function () {
+                var open = group.button.getAttribute('aria-expanded') !== 'true';
+                closeGroups(group);
+                setGroupOpen(group, open);
             });
-            group.addEventListener('focusout', function (event) {
-                if (event.relatedTarget && !group.contains(event.relatedTarget) && window.matchMedia('(min-width: 768px)').matches) {
-                    group.open = false;
+            group.element.addEventListener('focusout', function (event) {
+                if (!pressing && event.relatedTarget && !group.element.contains(event.relatedTarget)) {
+                    setGroupOpen(group, false);
                 }
             });
         });
-
         if (toggle) {
             toggle.addEventListener('click', function () {
                 setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true');
@@ -153,10 +190,10 @@
             if (event.key !== 'Escape') {
                 return;
             }
-            var openGroup = groups.filter(function (group) { return group.open; })[0];
+            var openGroup = groups.filter(function (group) { return !group.list.hidden; })[0];
             if (openGroup) {
-                openGroup.open = false;
-                openGroup.querySelector('summary').focus();
+                setGroupOpen(openGroup, false);
+                openGroup.button.focus();
                 return;
             }
             if (toggle && nav.classList.contains('is-open') && nav.contains(document.activeElement)) {

@@ -119,8 +119,8 @@ class TransitImport {
     }
 
 /**
- * The title of the page and of the menu entry, from the networks of the
- * current tenant: «Próximos autocarros», «Próximos comboios» or both.
+ * The title of the page, from the networks of the current tenant: «Próximos
+ * autocarros», «Próximos comboios» or both (menuTitle() for the menu).
  *
  * @return string
  */
@@ -131,6 +131,16 @@ class TransitImport {
         }
 
         return count($modes) > 1 ? 'Próximos autocarros e comboios' : 'Próximos autocarros';
+    }
+
+/**
+ * The entry of the main menu, shorter than the title: «Autocarros»,
+ * «Comboios» or «Autocarros e comboios».
+ *
+ * @return string
+ */
+    public static function menuTitle(): string {
+        return mb_strtoupper(mb_substr(mb_substr(self::title(), mb_strlen('Próximos ')), 0, 1)) . mb_substr(self::title(), mb_strlen('Próximos ') + 1);
     }
 
 /**

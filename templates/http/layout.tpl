@@ -17,10 +17,15 @@
 
    Main menu ($menu, App\Core\Navigation\PublicMenu): "Início" and the groups
    by subject with entries of enabled features. A group with one entry is a
-   link; a group with several is a <details> (keyboard and screen readers
-   without JavaScript); public/js/junta-aberta.js closes the others when one
-   opens, and on Escape or a click outside. Below md the menu is behind the
-   "Menu" button (only with JavaScript: without it the menu is always open).
+   link; a group with several is, without JavaScript, a link to the page of
+   its section (which lists every entry) with the submenu under it, shown only
+   on small screens; public/js/junta-aberta.js turns the link into a
+   disclosure button (aria-expanded, aria-controls) that opens the submenu on
+   click (never on hover): one open at a time, closed by Escape (the focus
+   back on the button), by the focus leaving it or by a click outside. The
+   submenu is a list of plain links (no role=menu). Below md the menu is
+   behind the "Menu" button (only with JavaScript: without it the menu is
+   always open).
 
    Right after the menu, the bar «agora» ($now_bar, App\Core\Home\NowBar,
    shared/_now_bar.tpl): whether the junta is open now and what the modules
@@ -104,12 +109,13 @@
                     {if $search_enabled}
                     <a href="/pesquisa" class="site-header-link hidden md:inline-flex">{include file='shared/_icon.tpl' name='search' size=20}Pesquisar</a>
                     {/if}
+                    {$account_wide = ($menu) ? ' is-wide-only' : ''}
                     {if $auth_user && $auth_is_management}
-                    <a href="/gestao" class="header-account">{include file='shared/_icon.tpl' name='person' size=20}<span>Gestão</span></a>
+                    <a href="/gestao" class="header-account{$account_wide}">{include file='shared/_icon.tpl' name='person' size=20}<span>Gestão</span></a>
                     {elseif $auth_user}
-                    <a href="/balcao" class="header-account"{if $current_path === '/balcao'} aria-current="page"{/if}>{include file='shared/_icon.tpl' name='person' size=20}<span>Balcão digital</span></a>
+                    <a href="/balcao" class="header-account{$account_wide}"{if $current_path === '/balcao'} aria-current="page"{/if}>{include file='shared/_icon.tpl' name='person' size=20}<span>Balcão digital</span></a>
                     {else}
-                    <a href="/entrar" class="header-account">{include file='shared/_icon.tpl' name='person' size=20}<span>Entrar</span></a>
+                    <a href="/entrar" class="header-account{$account_wide}">{include file='shared/_icon.tpl' name='person' size=20}<span>Entrar</span></a>
                     {/if}
                     {if $menu}
                     <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-menu">
@@ -123,15 +129,6 @@
 
         {if $menu}
         <nav aria-label="Principal" id="main-menu" class="site-nav">
-            {if $search_enabled}
-            <form method="get" action="/pesquisa" role="search" class="site-search site-search-menu">
-                <label for="menu-search" class="site-search-label">Pesquisar no site</label>
-                <span class="site-search-row">
-                    <input type="search" id="menu-search" name="q" maxlength="200" class="site-search-input">
-                    <button type="submit" class="site-search-button">{include file='shared/_icon.tpl' name='search' size=22}<span class="sr-only">Pesquisar</span></button>
-                </span>
-            </form>
-            {/if}
             <div class="content">
                 <ul class="site-menu">
                     <li><a href="/" class="site-menu-link"{if $is_home} aria-current="page"{/if}>Início</a></li>
@@ -140,24 +137,30 @@
                         {if $group.url}
                         <a href="{$group.url|escape}" class="site-menu-link"{if $group.current} aria-current="page"{/if}>{$group.label|escape}</a>
                         {else}
-                        <details class="site-menu-group" data-menu-group>
-                            <summary class="site-menu-link{if $group.current} is-current{/if}">{$group.label|escape}</summary>
-                            <ul class="site-submenu">
+                        <div class="site-menu-group" data-menu-group>
+                            <a href="{$group.section_url|escape}" class="site-menu-link site-menu-section{if $group.current} is-current{/if}" data-submenu="submenu-{$group.key|escape}">{$group.label|escape}</a>
+                            <ul class="site-submenu" id="submenu-{$group.key|escape}">
                                 {foreach $group.entries as $entry}
-                                <li><a href="{$entry.url|escape}"{if $entry.current} aria-current="page"{/if}>{$entry.label|escape}</a></li>
+                                <li{if $entry.overview} class="is-overview"{/if}><a href="{$entry.url|escape}"{if $entry.current} aria-current="page"{/if}>{$entry.label|escape}</a></li>
                                 {/foreach}
                             </ul>
-                        </details>
+                        </div>
                         {/if}
                     </li>
                     {/foreach}
                 </ul>
+                <div class="site-menu-actions">
+                    {if $search_enabled}<a href="/pesquisa">{include file='shared/_icon.tpl' name='search' size=18}Pesquisar</a>{/if}
+                    {if $auth_user && $auth_is_management}
+                    <a href="/gestao">Gestão</a>
+                    {elseif $auth_user}
+                    <a href="/balcao"{if $current_path === '/balcao'} aria-current="page"{/if}>Balcão digital</a>
+                    {else}
+                    <a href="/entrar">Entrar</a>
+                    {/if}
+                    {if $auth_user}<button type="submit" form="form-auth__logout">Sair</button>{/if}
+                </div>
             </div>
-            {if $auth_user}
-            <div class="site-menu-account">
-                <button type="submit" form="form-auth__logout" class="site-menu-logout">Sair</button>
-            </div>
-            {/if}
         </nav>
         {/if}
         <div class="site-header-band" aria-hidden="true"></div>

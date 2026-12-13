@@ -27,5 +27,6 @@
     {else}
     <p class="mt-24 text-m-regular text-neutral-800">Ainda não há serviços publicados.</p>
     {/if}
+    {include file='shared/_section_links.tpl' entries=$section_entries}
 </div>
 {/block}

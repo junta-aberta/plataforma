@@ -26,7 +26,7 @@ use Whistleblowing\Service\Reports;
  * data takes the reports only when who asked for it handles them.
  */
     ExportRestrictions::register('whistleblowing', ['handle'], ['whistleblowing_reports', 'whistleblowing_messages'], 'As denúncias do canal de denúncia e as suas mensagens');
-    PublicMenu::add('freguesia', 'whistleblowing', 90, 'Canal de denúncia', '/denuncias');
+    PublicMenu::add('junta', 'whistleblowing', 90, 'Canal de denúncia', '/denuncias');
     Configure::write('Features.adminUrls.whistleblowing', '/gestao/denuncias');
     Configure::write('Features.adminGroups.whistleblowing', 'freguesia');
 

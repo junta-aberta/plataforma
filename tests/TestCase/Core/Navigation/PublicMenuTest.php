@@ -17,13 +17,16 @@ use PHPUnit\Framework\TestCase;
 class PublicMenuTest extends TestCase {
 
 /**
- * At most six top entries: "Início" and MAX_GROUPS groups.
+ * At most seven top entries: "Início" and MAX_GROUPS groups, each with the
+ * path of its own page; at most eight entries in a submenu.
  *
  * @return void
  */
-    public function testAtMostSixTopEntries(): void {
+    public function testAtMostSevenTopEntries(): void {
         $this->assertLessThanOrEqual(PublicMenu::MAX_GROUPS, count(PublicMenu::GROUPS));
-        $this->assertSame(5, PublicMenu::MAX_GROUPS);
+        $this->assertSame(6, PublicMenu::MAX_GROUPS);
+        $this->assertSame(array_keys(PublicMenu::GROUPS), array_keys(PublicMenu::SLUGS));
+        $this->assertSame(8, PublicMenu::MAX_ENTRIES);
     }
 
 /**

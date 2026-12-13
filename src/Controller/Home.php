@@ -13,6 +13,8 @@ use App\Core\Home\HomeSections;
 use App\Core\Home\HomeTasks;
 use App\Core\Home\NoticeStrip;
 use App\Core\Home\UpcomingDays;
+use App\Core\Navigation\PublicMenu;
+use NotFoundException;
 
 /**
  * Public home page of the tenant, and every notice of the next days.
@@ -33,7 +35,7 @@ class Home extends App {
  */
     public function beforeFilter() {
         $result = parent::beforeFilter();
-        $this->Auth->allow(['index', 'notices']);
+        $this->Auth->allow(['index', 'notices', 'section']);
 
         return $result;
     }
@@ -86,6 +88,26 @@ class Home extends App {
     public function notices(): void {
         $this->_title('Avisos para os próximos dias');
         $this->set('notices', NoticeStrip::forCurrentTenant());
+    }
+
+/**
+ * The page of a section of the main menu without a page of its own
+ * (/seccao/<slug>: «Notícias e Agenda», «Contacto»): every entry of the
+ * section, also those the submenu leaves out. Without JavaScript, the top
+ * entry of the menu links here.
+ *
+ * @param string|null $slug A value of PublicMenu::SLUGS.
+ * @return void
+ * @throws \NotFoundException Unknown section, or one without entries.
+ */
+    public function section($slug = null): void {
+        $key = array_search((string)$slug, PublicMenu::SLUGS, true);
+        $group = $key === false ? null : PublicMenu::group((string)$key, (string)$this->request->here);
+        if ($group === null) {
+            throw new NotFoundException('Página não encontrada.');
+        }
+        $this->_title($group['label']);
+        $this->set('section', $group);
     }
 
 }

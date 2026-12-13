@@ -32,7 +32,7 @@ use Meetings\Service\MeetingNotices;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
-    PublicMenu::add('freguesia', 'meetings', 25, 'Reuniões e sessões', '/reunioes');
+    PublicMenu::add('junta', 'meetings', 25, 'Reuniões e sessões', '/reunioes');
 
     // «Encontre também» on the home page.
     HomeLinks::register('meetings', 'meetings', 20, HomeLinks::page('Reuniões e sessões', 'As reuniões do executivo e as sessões da assembleia, com as ordens do dia e as atas.', '/reunioes'));

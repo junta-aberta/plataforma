@@ -287,10 +287,18 @@
         ],
         "pages": [
             {
-                "title": "A freguesia",
+                "title": "Sobre a freguesia",
                 "slug": "a-freguesia",
-                "body": "Texto de exemplo sobre uma freguesia fictícia.",
-                "published": 1
+                "body": "Vale Exemplo é uma freguesia rural, entre o rio e a serra, com cerca de 3200 habitantes espalhados por nove lugares.\n\nA igreja matriz, o Largo da Feira e os moinhos do rio são o coração da freguesia. A agricultura convive com pequenas empresas e com quem trabalha na cidade e volta ao fim do dia.",
+                "published": 1,
+                "menu_section": "freguesia"
+            },
+            {
+                "title": "Sobre a junta",
+                "slug": "sobre-a-junta",
+                "body": "A Junta de Freguesia é o órgão executivo da freguesia: trata do dia a dia, dos pedidos e dos serviços de proximidade. A Assembleia de Freguesia é o órgão deliberativo, eleito pelos fregueses, e acompanha e aprova o trabalho da junta.\n\nNesta secção encontra quem faz parte dos órgãos, as reuniões e sessões, os documentos e os números do trabalho da junta.",
+                "published": 1,
+                "menu_section": "junta"
             }
         ],
         "issues": [

@@ -16,7 +16,7 @@ use App\Core\Search\SearchProviders;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
-    PublicMenu::add('freguesia', 'orgaos', 20, 'Órgãos da freguesia', '/orgaos');
+    PublicMenu::add('junta', 'orgaos', 20, 'Órgãos da freguesia', '/orgaos');
     Configure::write('Features.adminUrls.orgaos', '/gestao/orgaos');
     Configure::write('Features.adminGroups.orgaos', 'freguesia');
 

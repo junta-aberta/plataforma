@@ -8,6 +8,7 @@
                 {Form->field name='title'}
                 {Form->field name='body'}
                 {include file='Admin/shared/_photos_field.tpl'}
+                {Form->field name='menu_section'}
                 {Form->field name='published'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>

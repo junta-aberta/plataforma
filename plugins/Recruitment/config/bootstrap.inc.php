@@ -19,7 +19,7 @@ use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 use Recruitment\Model\Table\RecruitmentFiles;
 
-    PublicMenu::add('freguesia', 'recruitment', 60, 'Recrutamento', '/recrutamento');
+    PublicMenu::add('junta', 'recruitment', 60, 'Recrutamento', '/recrutamento');
     Configure::write('Features.adminUrls.recruitment', '/gestao/recrutamento');
     Configure::write('Features.adminGroups.recruitment', 'freguesia');
 

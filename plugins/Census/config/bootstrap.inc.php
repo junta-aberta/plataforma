@@ -14,7 +14,7 @@ use App\Core\Navigation\PublicMenu;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
-    PublicMenu::add('freguesia', 'census', 19, 'Censos', '/censos');
+    PublicMenu::add('freguesia', 'census', 70, 'Censos e números', '/censos');
     Configure::write('Features.adminUrls.census', '/gestao/censos');
     Configure::write('Features.adminGroups.census', 'freguesia');
 

@@ -20,7 +20,7 @@ use Documents\Model\Table\Documents;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
-    PublicMenu::add('freguesia', 'documents', 30, 'Documentos', '/documentos');
+    PublicMenu::add('junta', 'documents', 30, 'Documentos', '/documentos');
     Configure::write('Features.adminUrls.documents', '/gestao/documentos');
     Configure::write('Features.adminGroups.documents', 'content');
     Configure::write('Features.adminShortcuts.documents', ['label' => 'Novo documento', 'url' => '/gestao/documentos/novo']);

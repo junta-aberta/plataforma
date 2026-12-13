@@ -31,7 +31,7 @@ use Services\Service\OnlineRequests;
 use Nata\Core\Configure;
 use Nata\ORM\TableRegistry;
 
-    PublicMenu::add('services', 'services', 10, 'Todos os serviços', '/servicos');
+    PublicMenu::add('services', 'services', 10, 'Todos os serviços', '/servicos', true);
 /**
  * The ready-made service of the burn registration (template 'burn'), once
  * the junta publishes it: linked from the fire danger of /tempo.

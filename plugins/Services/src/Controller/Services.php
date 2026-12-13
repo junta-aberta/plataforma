@@ -8,6 +8,7 @@
 namespace Services\Controller;
 
 use App\Controller\App;
+use App\Core\Navigation\PublicMenu;
 use App\Core\Files\Uploads;
 use App\Core\Http\FormSteps;
 use App\Core\Http\SubmissionLimit;
@@ -61,6 +62,7 @@ class Services extends App {
             'services' => $query->toArray(),
             'documents_only' => $documentsOnly,
             'auth_user_requests' => $this->getAuthUser() !== null,
+            'section_entries' => $documentsOnly ? [] : PublicMenu::sectionEntries('services', (string)$this->request->here),
         ]);
     }
 

@@ -11,5 +11,6 @@
         {Content->paragraphs text=$page->body}
     </div>
     {include file='shared/_gallery.tpl' photos=$page->galleryPhotos() title=$page->title}
+    {include file='shared/_section_links.tpl' entries=$section_entries}
 </article>
 {/block}

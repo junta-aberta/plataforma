@@ -35,3 +35,5 @@ seeds/private/
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+/test-results/
+/playwright-report/

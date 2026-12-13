@@ -56,8 +56,9 @@ class PublicSiteHttpTest extends HttpTestCase {
 
 /**
  * The groups follow the enabled modules: a group with one entry is a link, one
- * with several opens a list; the pages are entries of "A Freguesia", never a
- * top entry; at most six top entries; the current page is marked.
+ * with several links to the page of its section (a disclosure button with
+ * JavaScript) over its list; the pages are entries of "A Freguesia", never a
+ * top entry; at most seven top entries; the current page is marked.
  *
  * @return void
  */
@@ -67,9 +68,8 @@ class PublicSiteHttpTest extends HttpTestCase {
 
         $this->get(self::HOST, '/noticias');
         $menu = $this->_menu();
-        $this->assertStringContainsString('<summary class="site-menu-link">A Freguesia</summary>', $menu);
-        $this->assertStringContainsString('href="/paginas/historia"', $menu);
-        $this->assertStringContainsString('href="/orgaos"', $menu);
+        $this->assertStringContainsString('<a href="/paginas/historia" class="site-menu-link">A Freguesia</a>', $menu);
+        $this->assertStringContainsString('<a href="/orgaos" class="site-menu-link">A Junta</a>', $menu);
         $this->assertStringNotContainsString('href="/paginas"', $menu, '"Páginas" is not an entry.');
         // One entry each: plain links with the group's name.
         $this->assertStringContainsString('href="/noticias" class="site-menu-link" aria-current="page">Notícias e Agenda</a>', $menu);
@@ -81,11 +81,12 @@ class PublicSiteHttpTest extends HttpTestCase {
         $this->setFeatures($this->_tenant, ['notices' => true, 'events' => true, 'services' => true, 'requests' => true, 'directory' => true, 'documents' => true, 'streets' => true]);
         $this->get(self::HOST, '/agenda');
         $menu = $this->_menu();
-        $this->assertSame(6, substr_count($menu, 'class="site-menu-link'), 'Início and the five groups.');
-        $this->assertStringContainsString('<summary class="site-menu-link is-current">Notícias e Agenda</summary>', $menu);
+        $this->assertSame(7, substr_count($menu, 'class="site-menu-link'), 'Início and the six groups.');
+        $this->assertStringContainsString('<a href="/seccao/noticias-e-agenda" class="site-menu-link site-menu-section is-current" data-submenu="submenu-news">Notícias e Agenda</a>', $menu);
         $this->assertStringContainsString('<a href="/agenda" aria-current="page">Agenda</a>', $menu);
         $this->assertStringContainsString('<a href="/servicos" class="site-menu-link">Serviços</a>', $menu, 'The atestados are services: one entry.');
-        $this->assertStringContainsString('<summary class="site-menu-link">Contacto</summary>', $menu);
+        $this->assertStringContainsString('<a href="/seccao/a-junta" class="site-menu-link site-menu-section" data-submenu="submenu-junta">A Junta</a>', $menu, 'Órgãos and Documentos, without a page of the section.');
+        $this->assertStringContainsString('<a href="/seccao/contacto" class="site-menu-link site-menu-section" data-submenu="submenu-contact">Contacto</a>', $menu);
         $this->assertStringContainsString('href="/diretorio"', $menu);
     }
 

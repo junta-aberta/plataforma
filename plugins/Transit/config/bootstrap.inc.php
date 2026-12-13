@@ -18,7 +18,7 @@ use Nata\Core\Configure;
 use Transit\Service\NextBuses;
 use Transit\Service\TransitImport;
 
-    PublicMenu::addProvider('services', 'transit', 75, fn (): array => [['label' => TransitImport::title(), 'url' => '/autocarros']]);
+    PublicMenu::addProvider('services', 'transit', 75, fn (): array => [['label' => TransitImport::menuTitle(), 'url' => '/autocarros']]);
     Configure::write('Features.adminUrls.transit', '/gestao/autocarros');
     Configure::write('Features.adminGroups.transit', 'freguesia');
 

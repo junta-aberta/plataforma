@@ -9,6 +9,7 @@ namespace Pages\Controller;
 
 use App\Controller\App;
 use App\Core\Content\OpenGraph;
+use App\Core\Navigation\PublicMenu;
 use Nata\ORM\TableRegistry;
 use NotFoundException;
 
@@ -55,7 +56,10 @@ class Pages extends App {
         }
 
         $this->_title((string)$page->title);
-        $this->set('page', $page);
+        $this->set([
+            'page' => $page,
+            'section_entries' => $page->menu_section ? PublicMenu::sectionEntries((string)$page->menu_section, (string)$this->request->here) : [],
+        ]);
         // Shared on the social networks with its cover.
         $this->_openGraph(['image' => OpenGraph::photo($page->cover(), (string)$page->title)]);
     }

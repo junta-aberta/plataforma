@@ -15,6 +15,7 @@ use App\Core\Files\Photos;
 use Nata\Form\Form;
 use Nata\ORM\Entity;
 use Nata\ORM\Table;
+use Pages\Model\Entity\Page;
 
 /**
  * Pages: management (/gestao/paginas), each with its photos (ManagesPhotos:
@@ -91,7 +92,8 @@ class Pages extends App {
 /**
  * A new page gets a slug from its title, unique in the tenant; an existing one
  * keeps its slug (its public address does not change). The fields of the
- * photos are not columns.
+ * photos are not columns. A page that becomes the page of a section of the
+ * menu takes the mark from the one that had it (one per section).
  *
  * @param \Nata\ORM\Entity $entity Page.
  * @param \Nata\ORM\Table $table Table.
@@ -100,6 +102,16 @@ class Pages extends App {
     protected function _beforeContentSave(Entity $entity, Table $table): void {
         if (empty($entity->get('id')) || (string)$entity->get('slug') === '') {
             $entity->set('slug', Slugs::unique($table, (string)$entity->get('title'), $entity->get('id') ? (int)$entity->get('id') : null));
+        }
+        // One page per section of the menu: the one chosen takes the mark.
+        $section = (string)$entity->get('menu_section');
+        $entity->set('menu_section', isset(Page::MENU_SECTIONS[$section]) ? $section : null);
+        if ($entity->get('menu_section') !== null) {
+            $conditions = ['Pages.menu_section' => $section];
+            if ($entity->get('id')) {
+                $conditions['Pages.id !='] = (int)$entity->get('id');
+            }
+            $table->updateAll(['menu_section' => null], $conditions);
         }
         $this->_photosBeforeSave($entity);
     }
