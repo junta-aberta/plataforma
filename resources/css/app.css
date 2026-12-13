@@ -2222,6 +2222,7 @@
      left, the side column on the right when the content area has room. */
   .admin-dashboard {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-24);
     align-items: start;
   }
@@ -2406,6 +2407,10 @@
     .admin-attention-actions > form,
     .admin-attention-actions > .button {
       flex: none;
+    }
+
+    .admin-attention-actions .button {
+      width: auto;
     }
   }
 
