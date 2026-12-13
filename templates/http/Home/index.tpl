@@ -6,7 +6,10 @@
    2. the photo of the freguesia (tenants.cover_*; its description is only the
       alternative text, the caption the junta writes, cover_caption, goes in
       the top corner, where the search never covers it) or, without one, an
-      illustration; over its bottom, the title and
+      illustration. On screens wider than the content, the photo keeps the
+      width of the content (never wider than the photo itself) and the sides
+      show the same image, blurred: a second <img> with the same srcset and
+      sizes, so the browser downloads the photo once; over its bottom, the title and
       the search, then the main tasks ($home_tasks, HomeTasks). With notices the
       photo is lower and, on the phone, goes after the tasks;
    3. «O que vem aí»: the next days ($upcoming_days, UpcomingDays) beside the
@@ -25,8 +28,12 @@
 <section aria-labelledby="home-tasks" class="home-hero{if $notice_strip} has-notices{/if}">
     <div class="home-hero-media">
         {if $tenant->cover_path}
-        {Images->img row=$tenant prefix='cover' sizes='100vw' class='home-hero-image' eager=true}
-        {if $tenant->cover_caption}<p class="home-hero-caption">{$tenant->cover_caption|escape}</p>{/if}
+        {$hero_sizes = '(min-width: 1200px) 1136px, 100vw'}
+        <div class="home-hero-fill" aria-hidden="true">{Images->img row=$tenant prefix='cover' sizes=$hero_sizes class='home-hero-fill-image' eager=true decorative=true}</div>
+        <div class="home-hero-frame"{if $tenant->cover_width} style="--photo-width: {(int)$tenant->cover_width}px"{/if}>
+            {Images->img row=$tenant prefix='cover' sizes=$hero_sizes class='home-hero-image' eager=true}
+            {if $tenant->cover_caption}<p class="home-hero-caption">{$tenant->cover_caption|escape}</p>{/if}
+        </div>
         {else}
         {include file='Home/_illustration.tpl'}
         {/if}

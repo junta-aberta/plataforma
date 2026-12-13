@@ -391,6 +391,14 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->assertStringContainsString('class="site site-theme-sober ', $this->body());
         $this->assertStringContainsString('alt="O largo da igreja" class="home-hero-image" style="object-position: 50% 100%"', $this->body());
         $this->assertStringNotContainsString('home-hero-caption', $this->body(), 'The description is not a caption.');
+        // The blurred sides on wide screens: the same photo, decorative, with the same srcset and sizes (one download).
+        $this->assertMatchesRegularExpression('#<div class="home-hero-fill" aria-hidden="true"><img [^>]*alt="" class="home-hero-fill-image"#', $this->body());
+        preg_match_all('#<img src="[^"]+" srcset="([^"]+)" sizes="([^"]+)"[^>]*class="home-hero-(?:fill-)?image"#', $this->body(), $images);
+        $this->assertCount(2, $images[1]);
+        $this->assertSame($images[1][0], $images[1][1]);
+        $this->assertSame('(min-width: 1200px) 1136px, 100vw', $images[2][0]);
+        $this->assertSame($images[2][0], $images[2][1]);
+        $this->assertMatchesRegularExpression('#<div class="home-hero-frame" style="--photo-width: \d+px">#', $this->body(), 'Never wider than the photo.');
         $this->assertStringNotContainsString('theme-preview-banner', $this->body());
 
         // The caption, written by the junta, over the photo.

@@ -5833,6 +5833,48 @@
     object-fit: cover;
   }
 
+  /* The photo in its frame. On screens wider than the content (1200 px, the
+     max-width of .content) the frame takes the width of the content, never
+     more than the photo's own width (--photo-width), and the sides show the
+     same photo, heavily blurred and darkened: the second <img> has the same
+     srcset and sizes, so it is the same download, and it is not displayed
+     (nor painted) on narrower screens. The sharp photo dissolves into the
+     blur over the last 12% of each side (a mask, no visible line). */
+  .home-hero-frame {
+    position: relative;
+  }
+
+  .home-hero-fill {
+    display: none;
+  }
+
+  @media (min-width: 1200px) {
+    .home-hero-fill {
+      display: block;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background-color: var(--color-neutral-900);
+    }
+
+    .home-hero-fill-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(48px) brightness(0.7);
+      transform: scale(1.3);
+    }
+
+    .home-hero-frame {
+      width: min(calc(1200px - 2 * var(--spacing-32)), var(--photo-width, 100%));
+      margin-inline: auto;
+    }
+
+    .home-hero-frame .home-hero-image {
+      mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    }
+  }
+
   /* The caption the junta wrote, in the top corner: the panel of the
      search, over the bottom of the photo, never covers it. */
   .home-hero-caption {
