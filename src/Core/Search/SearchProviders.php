@@ -7,6 +7,7 @@
 
 namespace App\Core\Search;
 
+use App\Core\Features\Surfaces;
 use App\Core\Features\Features;
 use Closure;
 use Normalizer;
@@ -39,6 +40,9 @@ class SearchProviders {
  * @return void
  */
     public static function register(string $type, string $label, string $feature, Closure $provider): void {
+        if (!Surfaces::admit($feature, Surfaces::SEARCH, $type)) {
+            return;
+        }
         self::$_providers[$type] = ['label' => $label, 'feature' => $feature, 'provider' => $provider];
     }
 

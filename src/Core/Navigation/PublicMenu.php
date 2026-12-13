@@ -7,6 +7,7 @@
 
 namespace App\Core\Navigation;
 
+use App\Core\Features\Surfaces;
 use App\Core\Features\Features;
 use Closure;
 use LogicException;
@@ -61,6 +62,9 @@ class PublicMenu {
  * @return void
  */
     public static function add(string $group, string $feature, int $position, string $label, string $url): void {
+        if (!Surfaces::admit($feature, Surfaces::MENU, $url)) {
+            return;
+        }
         self::addProvider($group, $feature, $position, fn (): array => [['label' => $label, 'url' => $url]]);
     }
 
@@ -76,6 +80,9 @@ class PublicMenu {
  * @throws \LogicException Unknown group.
  */
     public static function addProvider(string $group, string $feature, int $position, Closure $provider): void {
+        if (!Surfaces::admit($feature, Surfaces::MENU, $group)) {
+            return;
+        }
         if (!isset(self::GROUPS[$group])) {
             throw new LogicException(sprintf('Unknown public menu group: %s', $group));
         }

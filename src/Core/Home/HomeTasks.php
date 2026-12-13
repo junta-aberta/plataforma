@@ -7,6 +7,7 @@
 
 namespace App\Core\Home;
 
+use App\Core\Features\Surfaces;
 use App\Core\Features\Features;
 use Closure;
 use LogicException;
@@ -50,6 +51,9 @@ class HomeTasks {
  * @throws \LogicException Unknown icon.
  */
     public static function register(string $name, string $feature, int $position, string $label, string|Closure $description, string $url, string $icon = 'arrow', ?Closure $visible = null): void {
+        if (!Surfaces::admit($feature, Surfaces::HOME, $name)) {
+            return;
+        }
         if (!in_array($icon, self::ICONS, true)) {
             throw new LogicException(sprintf('Unknown task icon: %s', $icon));
         }

@@ -7,6 +7,7 @@
 
 namespace App\Core\Home;
 
+use App\Core\Features\Surfaces;
 use App\Core\Features\Features;
 use Closure;
 use DateTimeInterface;
@@ -52,6 +53,9 @@ class UpcomingDays {
  * @return void
  */
     public static function register(string $name, string $feature, Closure $provider): void {
+        if (!Surfaces::admit($feature, Surfaces::HOME, $name)) {
+            return;
+        }
         self::$_providers[$name] = ['feature' => $feature, 'provider' => $provider];
     }
 
