@@ -30,6 +30,7 @@ return [
     'places' => 'Locais de interesse',
     'associations' => 'Associações e instituições',
     'personalities' => 'Personalidades',
+    'newsletter' => 'Newsletter e alertas',
     'requests' => 'Contacto',
     'issues' => 'Ocorrências',
     'cemetery' => 'Cemitério',

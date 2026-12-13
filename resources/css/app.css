@@ -2808,6 +2808,113 @@
     font-weight: 400;
   }
 
+  /* An on/off switch (switch.tpl): the real checkbox, transparent, lies over
+     the drawn track, so it keeps the click, the keyboard and the focus. The
+     state is also in the position of the knob and the colour, never the
+     colour alone. */
+  .field-switch {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-16);
+    cursor: pointer;
+  }
+
+  .field-switch input[type="checkbox"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3rem;
+    height: 1.75rem;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .field-switch-track {
+    position: relative;
+    flex-shrink: 0;
+    width: 3rem;
+    height: 1.75rem;
+    border: 2px solid var(--color-neutral-700);
+    border-radius: 999px;
+    background: #fff;
+    transition: background-color 0.15s;
+  }
+
+  .field-switch-track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    background: var(--color-neutral-700);
+    transition: transform 0.15s;
+  }
+
+  .field-switch input:checked + .field-switch-track {
+    border-color: var(--tenant-primary-ui);
+    background: var(--tenant-primary-ui);
+  }
+
+  .field-switch input:checked + .field-switch-track::after {
+    background: #fff;
+    transform: translateX(1.25rem);
+  }
+
+  .field-switch input:focus-visible + .field-switch-track {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .field-switch input:disabled + .field-switch-track {
+    opacity: 0.5;
+  }
+
+  .field-switch-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field-switch-label {
+    font-weight: 700;
+  }
+
+  .field-switch .field-description {
+    font-weight: 400;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .field-switch-track,
+    .field-switch-track::after {
+      transition: none;
+    }
+  }
+
+  /* Subscriptions by email (/subscrever): the switches of the lists and the
+     box that asks to leave one list (the link at the end of each email). */
+  .newsletter-switches {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-24);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .newsletter-switches legend {
+    margin-bottom: var(--spacing-16);
+  }
+
+  .newsletter-leave {
+    padding: var(--spacing-24);
+    border-left: 4px solid var(--tenant-secondary-ui);
+    background: var(--color-neutral-50);
+  }
+
   /* ----- Public site (templates/http/layout.tpl, Home/index.tpl) ----------
      Body text of the public pages is 18px (the management keeps the base
      16px). Tenant colours: primary (menu band, tasks, buttons), secondary

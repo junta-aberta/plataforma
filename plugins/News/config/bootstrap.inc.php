@@ -12,6 +12,7 @@
  */
 
 use App\Core\Admin\Attention;
+use App\Core\Content\RecentContent;
 use App\Core\Content\RichText;
 use App\Core\Home\FeaturedContent;
 use App\Core\Home\HomeSections;
@@ -150,4 +151,20 @@ use Nata\ORM\TableRegistry;
         }
 
         return $results;
+    });
+
+/**
+ * The weekly newsletter («O que aconteceu»): the news published since its
+ * last edition.
+ */
+    RecentContent::register('news', 'news', 10, 'Notícias', function (DateTimeImmutable $since, int $limit): array {
+        $items = [];
+        $news = TableRegistry::get('News.NewsItems')->find('published')
+            ->andWhere(['NewsItems.published_at >' => $since->format('Y-m-d H:i:s')])
+            ->limit($limit)->toArray();
+        foreach ($news as $item) {
+            $items[] = ['title' => (string)$item->title, 'url' => '/noticias/' . $item->slug, 'date' => $item->published_at, 'summary' => (string)($item->summary ?: mb_strimwidth(RichText::toPlainText((string)$item->body), 0, 200, '…'))];
+        }
+
+        return $items;
     });

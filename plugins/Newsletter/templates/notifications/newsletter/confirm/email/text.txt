@@ -1,0 +1,7 @@
+Pediu para receber por email {{ lists }} da freguesia.
+
+Os alertas chegam logo: avisos urgentes, cortes de luz e água, avisos meteorológicos laranja e vermelho e dias em que a junta fecha ou muda o horário. A newsletter chega uma vez por semana, com o que vem aí e o que se passou.
+
+Para começar a receber, confirme no link abaixo. No mesmo link pode mudar o que recebe ou deixar de receber.
+
+Se não fez este pedido, ignore este email.

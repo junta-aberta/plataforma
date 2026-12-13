@@ -9,6 +9,7 @@
  */
 
 use Activity\Service\ActivityFacebook;
+use App\Core\Content\RecentContent;
 use App\Core\Home\HomeSections;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Scheduler\ScheduledJobs;
@@ -55,4 +56,20 @@ use Nata\ORM\TableRegistry;
         }
 
         return $results;
+    });
+
+/**
+ * The weekly newsletter («O que aconteceu»): the work of the junta published
+ * since its last edition (by the day it was done).
+ */
+    RecentContent::register('activity', 'activity', 20, 'Atividade da junta', function (DateTimeImmutable $since, int $limit): array {
+        $items = [];
+        $entries = TableRegistry::get('Activity.ActivityEntries')->find('published')
+            ->andWhere(['ActivityEntries.done_on >' => $since->setTimezone(new DateTimeZone((string)(Configure::read('Config.displayTimezone') ?: 'Europe/Lisbon')))->format('Y-m-d')])
+            ->limit($limit)->toArray();
+        foreach ($entries as $entry) {
+            $items[] = ['title' => (string)$entry->title, 'url' => '/atividade/' . $entry->id, 'date' => $entry->done_on, 'summary' => mb_strimwidth($entry->excerpt(), 0, 200, '…')];
+        }
+
+        return $items;
     });
