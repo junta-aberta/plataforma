@@ -2961,6 +2961,345 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* The charts of js/census.js: the year filter scoping everything below
+     it, the tiles, the age bars (one colour: the freguesia's), the dumbbells
+     when comparing (the earlier census in grey) and the segmented bar of the
+     sexes (the colour and a light tint of it, a 2px gap, the share written
+     inside). Text never takes the series colour. */
+  .census-view {
+    margin-top: var(--spacing-32);
+  }
+
+  .census-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+  }
+
+  .census-filter-button {
+    min-height: 44px;
+    padding: var(--spacing-8) var(--spacing-16);
+    border-radius: var(--radius-8);
+    font-weight: 600;
+    background: var(--color-white);
+    color: var(--color-neutral-900);
+    box-shadow: inset 0 0 0 1px var(--color-neutral-400);
+    cursor: pointer;
+  }
+
+  .census-filter-button:hover {
+    background: var(--color-neutral-100);
+  }
+
+  .census-filter-button[aria-pressed='true'] {
+    background: var(--tenant-primary);
+    color: var(--tenant-primary-contrast);
+    box-shadow: none;
+  }
+
+  .census-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-16);
+    max-width: 56rem;
+    margin-top: var(--spacing-24);
+  }
+
+  .census-tile {
+    flex: 1 1 12rem;
+    padding: var(--spacing-16) var(--spacing-24);
+    border-radius: var(--radius-8);
+    background: var(--color-neutral-50);
+  }
+
+  .census-tile-hero {
+    flex-basis: 100%;
+    border-left: 6px solid var(--tenant-primary-ui);
+  }
+
+  .census-tile-label {
+    font-weight: 600;
+    color: var(--color-neutral-800);
+  }
+
+  .census-tile-value {
+    margin-top: 4px;
+    color: var(--color-neutral-900);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .census-tile-hero .census-tile-value {
+    font-size: 3.5rem;
+  }
+
+  .census-tile-change {
+    margin-top: 4px;
+    color: var(--color-neutral-800);
+  }
+
+  .census-table {
+    margin-top: var(--spacing-16);
+  }
+
+  .census-table-toggle {
+    padding: 0;
+    font-weight: 600;
+    color: var(--tenant-primary-text);
+    text-decoration: underline;
+    background: none;
+    cursor: pointer;
+  }
+
+  .census-table > .overflow-x-auto {
+    margin-top: var(--spacing-16);
+  }
+
+  .census-chart {
+    margin-top: var(--spacing-16);
+  }
+
+  .census-chart-note,
+  .census-chart-empty {
+    margin-bottom: var(--spacing-16);
+    color: var(--color-neutral-800);
+  }
+
+  .census-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8) var(--spacing-24);
+    margin-bottom: var(--spacing-16);
+    padding: 0;
+    list-style: none;
+  }
+
+  .census-legend li {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  .census-bars {
+    display: grid;
+    gap: 4px;
+  }
+
+  /* On a phone the label goes above the bar (and, compared, the shares
+     beside it); from md, the label is a column on the left. */
+  .census-bar-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px var(--spacing-16);
+    padding: var(--spacing-8) 0;
+  }
+
+  .census-bar-row:has(.census-dumbbell-value) {
+    grid-template-columns: 1fr auto;
+  }
+
+  .census-bar-row:has(.census-dumbbell-value) .census-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .census-axis .census-row-label {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .census-bar-row {
+      grid-template-columns: 10rem 1fr;
+      align-items: center;
+    }
+
+    .census-bar-row:has(.census-dumbbell-value) {
+      grid-template-columns: 10rem 1fr auto;
+    }
+
+    .census-bar-row:has(.census-dumbbell-value) .census-track {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .census-axis .census-row-label {
+      display: block;
+    }
+
+    .census-dumbbell-value {
+      min-width: 9rem;
+      text-align: right;
+    }
+  }
+
+  .census-axis {
+    padding-top: 0;
+  }
+
+  .census-axis .census-track {
+    min-height: 1.5rem;
+  }
+
+  .census-tick {
+    position: absolute;
+    top: 0;
+    font-size: 0.875rem;
+    color: var(--color-neutral-700);
+    transform: translateX(-50%);
+  }
+
+  .census-track {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-height: 24px;
+  }
+
+  .census-bar-mark {
+    display: block;
+    flex: none;
+    width: calc((100% - 8rem) * var(--share));
+    height: 20px;
+    border-radius: 0 4px 4px 0;
+    background: var(--tenant-primary-ui);
+  }
+
+  .census-bar-value,
+  .census-dumbbell-value {
+    white-space: nowrap;
+    color: var(--color-neutral-900);
+  }
+
+  .census-track-dumbbell {
+    position: relative;
+    margin: 0 8px;
+  }
+
+  .census-dumbbell-line {
+    position: absolute;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--color-neutral-400);
+  }
+
+  .census-dot,
+  .census-dot-key {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--color-white);
+  }
+
+  .census-dot {
+    position: absolute;
+    top: 50%;
+    margin: -7px 0 0 -7px;
+  }
+
+  .census-dot-key {
+    display: inline-block;
+  }
+
+  .census-dot-earlier {
+    background: var(--color-neutral-500);
+  }
+
+  .census-dot-later {
+    background: var(--tenant-primary-ui);
+  }
+
+  .census-stack-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-16);
+    max-width: 56rem;
+    margin-top: var(--spacing-8);
+  }
+
+  .census-row-year {
+    flex: none;
+    width: 3rem;
+    font-weight: 600;
+  }
+
+  .census-stack {
+    display: flex;
+    flex: 1;
+    gap: 2px;
+  }
+
+  .census-segment {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: 28px;
+    padding: 0 var(--spacing-8);
+    overflow: hidden;
+  }
+
+  .census-segment:first-child {
+    border-radius: 4px 0 0 4px;
+  }
+
+  .census-segment:last-child {
+    justify-content: flex-end;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .census-segment-text {
+    overflow: hidden;
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .census-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+  }
+
+  .census-swatch-0 {
+    background: var(--tenant-primary);
+    color: var(--tenant-primary-contrast);
+  }
+
+  .census-swatch-1 {
+    background: color-mix(in oklab, var(--tenant-primary) 22%, var(--color-white));
+    color: var(--color-neutral-900);
+  }
+
+  .census-hoverable {
+    cursor: default;
+  }
+
+  .census-bar-row.census-hoverable:hover,
+  .census-bar-row.census-hoverable:focus-visible {
+    background: var(--color-neutral-50);
+  }
+
+  .census-tooltip {
+    position: absolute;
+    z-index: 50;
+    display: grid;
+    max-width: 20rem;
+    padding: var(--spacing-8) 12px;
+    border-radius: var(--radius-8);
+    font-size: 1rem;
+    color: var(--color-neutral-900);
+    background: var(--color-white);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+    pointer-events: none;
+  }
+
+  .census-tooltip span {
+    color: var(--color-neutral-700);
+  }
+
   .newsletter-leave {
     padding: var(--spacing-24);
     border-left: 4px solid var(--tenant-secondary-ui);
