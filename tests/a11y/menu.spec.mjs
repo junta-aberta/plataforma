@@ -186,12 +186,15 @@ test.describe('telemóvel', () => {
         await expect(toggle).toBeFocused();
     });
 
-    test('«Pesquisar» e a conta no fim do menu', async ({ page }) => {
+    test('«Menu», «Pesquisar» e a conta na barra de topo, como no Ágora', async ({ page }) => {
         await page.goto('/');
-        await page.locator('.menu-toggle').click();
-        await expect(page.locator('.site-menu-actions a')).toHaveText(['Pesquisar', 'Entrar']);
-        await expect(page.locator('.site-menu-actions a[href="/entrar"] svg')).toHaveAttribute('aria-hidden', 'true');
-        await expect(page.locator('.site-header .header-account')).toBeHidden();
+        const bar = page.locator('.site-general-bar');
+        await expect(bar.locator('.menu-toggle')).toBeVisible();
+        await expect(bar.getByRole('link', { name: 'Pesquisar', exact: true })).toBeVisible();
+        await expect(bar.getByRole('link', { name: 'Entrar', exact: true })).toBeVisible();
+        await expect(bar.locator('a[href="/entrar"] svg')).toHaveAttribute('aria-hidden', 'true');
+        // The menu is inside the header.
+        await expect(page.locator('header.site-header nav#main-menu')).toHaveCount(1);
     });
 
     test('axe sem violações com o acordeão aberto', async ({ page }) => {

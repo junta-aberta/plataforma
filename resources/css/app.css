@@ -3929,13 +3929,91 @@
     line-height: 1.55;
   }
 
-  /* Header: white, the name and coat of arms of the freguesia, the search and
-     the account. */
+  /* Header (the Ágora header): the general bar on top (the «Menu» button of
+     the small screens, the search and the account) and the main bar (the
+     coat of arms and the name of the freguesia, then the menu). The colours
+     are variables, chosen by the style (site-theme-<key>, at the end of the
+     file): «Claro» (light, these values) and «Escuro» (dark). */
+  .site-header {
+    --header-general-bg: var(--color-neutral-100);
+    --header-general-fg: var(--color-neutral-900);
+    --header-general-hover: var(--color-neutral-200);
+    --header-main-bg: var(--color-white);
+    --header-main-fg: var(--color-neutral-900);
+    --header-main-muted: var(--color-neutral-800);
+    --header-main-hover: var(--color-neutral-100);
+    --header-current: var(--color-primary-ui);
+    --header-divider: var(--color-neutral-200);
+  }
+
+  .site-general-bar {
+    background-color: var(--header-general-bg);
+    color: var(--header-general-fg);
+  }
+
+  .site-general-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-height: 48px;
+  }
+
+  .site-general-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .site-general-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-8);
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: var(--spacing-8);
+    border-radius: var(--radius-4);
+    color: var(--header-general-fg);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  .site-general-link:hover {
+    background-color: var(--header-general-hover);
+    color: var(--header-general-fg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .site-general-link[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  /* On the small screens the search is the icon (its name stays for the
+     screen readers); the account keeps its name. */
+  .site-general-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .site-main-bar {
+    border-bottom: 1px solid var(--header-divider);
+    background-color: var(--header-main-bg);
+    color: var(--header-main-fg);
+  }
+
   .site-header-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-16);
     padding-block: var(--spacing-16);
   }
 
@@ -3944,12 +4022,12 @@
     align-items: center;
     gap: var(--spacing-16);
     min-width: 0;
-    color: var(--color-neutral-900);
+    color: var(--header-main-fg);
     text-decoration: none;
   }
 
   .site-brand:hover {
-    color: var(--color-neutral-900);
+    color: var(--header-main-fg);
   }
 
   .site-brand:hover .site-brand-name {
@@ -3976,56 +4054,11 @@
 
   .site-brand-concelho {
     font-size: 0.8125rem;
-    color: var(--color-neutral-800);
+    color: var(--header-main-muted);
   }
 
-  .site-header-actions {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-8);
-    flex-shrink: 0;
-  }
-
-  .site-header-link {
-    align-items: center;
-    gap: var(--spacing-8);
-    min-height: 48px;
-    padding-inline: var(--spacing-8);
-    font-weight: 600;
-  }
-
-  /* "Entrar" / "Balcão digital": outlined; on small screens the icon above a
-     short label, beside "Menu". */
-  .header-account {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    min-width: 56px;
-    min-height: 54px;
-    padding: 0 var(--spacing-8);
-    border: 2px solid var(--color-primary-ui);
-    border-radius: var(--radius-4);
-    color: var(--color-primary-text);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1.15;
-    text-align: center;
-    text-decoration: none;
-  }
-
-  .header-account:hover {
-    background-color: var(--color-primary-subtle);
-    color: var(--color-primary-text);
-  }
-
-  .header-account span {
-    max-width: 4.5rem;
-  }
-
-  /* "Menu" button: only below md and with JavaScript (without it the menu is
-     always open). */
+  /* "Menu" button, on the left of the general bar: only below md and with
+     JavaScript (without it the menu is always open). */
   .menu-toggle {
     display: none;
   }
@@ -4033,14 +4066,15 @@
   .js .menu-toggle {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 58px;
-    min-height: 54px;
+    min-height: 44px;
+    margin-left: calc(var(--spacing-8) * -1);
+    padding-inline: var(--spacing-8);
     border: 0;
     border-radius: var(--radius-4);
-    background-color: var(--color-primary);
-    color: var(--color-primary-contrast);
-    font-size: 0.8125rem;
+    background-color: transparent;
+    color: var(--header-general-fg);
+    font-family: inherit;
+    font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
   }
@@ -4048,9 +4082,8 @@
   .menu-toggle-open,
   .menu-toggle-close {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 2px;
+    gap: var(--spacing-8);
   }
 
   .menu-toggle-close,
@@ -4063,15 +4096,7 @@
   }
 
   .menu-toggle:hover {
-    background-color: var(--color-primary-hover);
-  }
-
-  /* Small screens: a band of the tenant colours under the header (on larger
-     ones the menu is that band). */
-  .site-header-band {
-    height: 6px;
-    background-color: var(--color-primary);
-    border-bottom: 3px solid var(--color-secondary-ui);
+    background-color: var(--header-general-hover);
   }
 
   /* The bar «agora» (shared/_now_bar.tpl, App\Core\Home\NowBar): right after
@@ -5176,13 +5201,13 @@
 
   /* Main menu (layout.tpl, PublicMenu; the design «Menu do site»): Início,
      the sections and Ocorrências. Small screens (and zoom of 200–400%): under
-     the header, behind «Menu», a white list where each section is an
-     accordion (a disclosure button made by junta-aberta.js; without
-     JavaScript a link to the page of the section, with its submenu shown),
-     then «Pesquisar» and the account side by side. From md: a band of the
-     tenant colour with a panel under each section. */
+     the name of the freguesia, behind «Menu», a white list where each
+     section is an accordion (a disclosure button made by junta-aberta.js;
+     without JavaScript a link to the page of the section, with its submenu
+     shown), then «Sair» with a session. From md: a row of the main bar of the
+     header, in its colours, with a panel under each section. */
   .site-nav {
-    border-bottom: 1px solid #d3d9dc;
+    border-top: 1px solid #d3d9dc;
     background-color: var(--color-white);
   }
 
@@ -5309,7 +5334,8 @@
     border-bottom: 1px solid #d3d9dc;
   }
 
-  /* «Pesquisar» and the account (and «Sair») at the end of the menu. */
+  /* «Sair» at the end of the menu of the small screens (with a session; the
+     search and the account are in the general bar of the header). */
   .site-menu-actions {
     display: flex;
     flex-wrap: wrap;
@@ -5317,7 +5343,6 @@
     padding-block: var(--spacing-16);
   }
 
-  .site-menu-actions > a,
   .site-menu-actions > button {
     display: inline-flex;
     flex: 1 1 8rem;
@@ -5335,11 +5360,6 @@
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
-  }
-
-  /* On the small screens the account is at the end of the menu. */
-  .header-account.is-wide-only {
-    display: none;
   }
 
   /* Search: a label above a field with its button (menu of the small screens,
@@ -5397,7 +5417,7 @@
 
   @media (min-width: 768px) {
     .site-header-row {
-      padding-block: 18px;
+      padding-block: 18px var(--spacing-8);
     }
 
     .site-brand-arms {
@@ -5412,35 +5432,23 @@
       font-size: 1rem;
     }
 
-    .header-account {
-      flex-direction: row;
-      gap: var(--spacing-8);
-      min-height: 48px;
-      padding: 0 18px;
-      font-size: 1.125rem;
-    }
-
-    .header-account span {
-      max-width: none;
+    .site-general-label {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
     }
 
     .js .menu-toggle {
       display: none;
     }
 
-    .site-header-band {
-      display: none;
-    }
-
-    .header-account.is-wide-only {
-      display: inline-flex;
-    }
-
     .site-nav,
     .js .site-nav {
       display: block;
-      border-bottom: 3px solid var(--color-secondary-ui);
-      background-color: var(--color-primary);
+      border-top: 0;
+      background-color: transparent;
     }
 
     .site-menu-actions {
@@ -5464,7 +5472,7 @@
     .site-menu-link,
     .site-menu-link:hover {
       padding-inline: 16px;
-      color: var(--color-primary-contrast);
+      color: var(--header-main-fg);
       font-size: 1rem;
     }
 
@@ -5474,13 +5482,13 @@
     }
 
     button.site-menu-link[aria-expanded="true"] {
-      background-color: color-mix(in oklab, var(--color-primary) 76%, black);
+      background-color: var(--header-main-hover);
     }
 
-    /* The section of the current page: underlined in white. */
+    /* The section of the current page: underlined (the colour of the style). */
     a.site-menu-link[aria-current="page"],
     .site-menu-link.is-current {
-      box-shadow: inset 0 -4px 0 var(--color-primary-contrast);
+      box-shadow: inset 0 -4px 0 var(--header-current);
     }
 
     /* Without JavaScript the section is a link to its page, which lists
@@ -7509,12 +7517,11 @@
   }
 
   /* ----- Styles of the public site (App\Core\Theme\SiteThemes) -------------
-     The class site-theme-<key> on the <body> changes only the header, the menu
-     and the top of the home page; the pages and the sections of the modules are
-     the same in every style. "classic" is the rules above. The colours are
-     always the --tenant-* of TenantColors (AA contrast): a style only chooses
-     which of them goes where. The menu rules use --color-primary*: a style that
-     puts the menu on another colour redefines those variables inside .site-nav. */
+     The class site-theme-<key> on the <body> changes only the colours of the
+     header; the pages and the sections of the modules are the same in every
+     style. "light" is the rules above. The colours are always the --tenant-*
+     of TenantColors (AA contrast): a style only chooses which of them goes
+     where, in the --header-* variables of .site-header. */
 
   /* Preview of a style (?estilo=, only for the junta admin). */
   .theme-preview-banner {
@@ -7535,82 +7542,34 @@
     box-shadow: 0 0 0 6px var(--color-focus);
   }
 
-  /* "colour": the header on the primary colour, the menu on the secondary. */
-  .site-theme-colour .site-header {
-    background-color: var(--color-primary);
-    color: var(--color-primary-contrast);
+  /* "dark" (Escuro, the dark version of the Ágora header): the general bar
+     on a dark tone of the primary colour, the main bar on the primary colour,
+     the text in its contrast colour (TenantColors: AA on both, the dark tone
+     moves away from the text). The open menu of the small screens stays white. */
+  .site-theme-dark .site-header {
+    --header-general-bg: var(--color-primary-strong);
+    --header-general-fg: var(--color-primary-contrast);
+    --header-general-hover: var(--color-primary-active);
+    --header-main-bg: var(--color-primary);
+    --header-main-fg: var(--color-primary-contrast);
+    --header-main-muted: var(--color-primary-contrast);
+    --header-main-hover: var(--color-primary-active);
+    --header-current: var(--color-primary-contrast);
+    --header-divider: var(--color-primary);
   }
 
-  .site-theme-colour .site-brand,
-  .site-theme-colour .site-brand:hover,
-  .site-theme-colour .site-brand-concelho,
-  .site-theme-colour .site-header-link,
-  .site-theme-colour .site-header-link:hover {
-    color: var(--color-primary-contrast);
-  }
-
-  .site-theme-colour .header-account,
-  .site-theme-colour .header-account:hover {
-    border-color: var(--color-primary-contrast);
-    color: var(--color-primary-contrast);
-  }
-
-  .site-theme-colour .header-account:hover {
-    background-color: var(--color-primary-hover);
-  }
-
-  .js .site-theme-colour .menu-toggle {
-    border: 2px solid var(--color-primary-contrast);
-  }
-
-  .site-theme-colour .site-header :focus-visible {
+  .site-theme-dark .site-general-bar :focus-visible,
+  .site-theme-dark .site-header-row :focus-visible {
     outline-color: var(--color-primary-contrast);
     box-shadow: 0 0 0 6px var(--color-focus);
   }
 
-  .site-theme-colour .site-nav {
-    --color-primary: var(--tenant-secondary);
-    --color-primary-contrast: var(--tenant-secondary-contrast);
-    --color-primary-hover: var(--color-secondary-hover);
-    --color-primary-active: var(--color-secondary-active);
-  }
-
-  .site-theme-colour .site-header-band {
-    background-color: var(--color-secondary);
-    border-bottom: 0;
-  }
-
-  /* "sober": the header and the menu white; the colour in the details. */
-  .site-theme-sober .site-nav {
-    --color-primary: var(--color-white);
-    --color-primary-contrast: var(--color-neutral-900);
-    --color-primary-hover: var(--color-neutral-100);
-    --color-primary-active: var(--color-neutral-100);
-    border-top: 1px solid var(--color-neutral-200);
-  }
-
   @media (min-width: 768px) {
-    .site-theme-sober a.site-menu-link[aria-current="page"],
-    .site-theme-sober .site-menu-link.is-current {
-      box-shadow: inset 0 -4px 0 var(--tenant-primary-ui);
-    }
-  }
-
-  .site-theme-sober .site-header-band {
-    height: 4px;
-    background-color: var(--color-primary-ui);
-    border-bottom: 0;
-  }
-
-  @media (min-width: 768px) {
-    .site-theme-colour .site-nav,
-    .js .site-theme-colour .site-nav {
-      border-bottom: 0;
-    }
-
-    .site-theme-sober .site-nav,
-    .js .site-theme-sober .site-nav {
-      border-bottom-color: var(--tenant-primary-ui);
+    .site-theme-dark .site-menu > li > :focus-visible,
+    .site-theme-dark .site-menu-group > :focus-visible {
+      outline-color: var(--color-primary-contrast);
+      outline-offset: -2px;
+      box-shadow: inset 0 0 0 6px var(--color-focus);
     }
   }
 
@@ -7683,16 +7642,17 @@
     display: block;
   }
 
+  /* The general bar and the main bar of the header ("light"). */
   .theme-sketch-header {
-    height: 14px;
-    background-color: var(--color-white);
-    border-bottom: 1px solid var(--color-neutral-200);
+    height: 6px;
+    background-color: var(--color-neutral-100);
   }
 
   .theme-sketch-menu {
-    height: 8px;
-    background-color: var(--tenant-primary);
-    border-bottom: 2px solid var(--tenant-secondary-ui);
+    height: 16px;
+    margin-top: -3px;
+    background-color: var(--color-white);
+    border-bottom: 1px solid var(--color-neutral-200);
   }
 
   .theme-sketch-top {
@@ -7714,20 +7674,13 @@
     border-bottom: 2px solid var(--tenant-primary-ui);
   }
 
-  .theme-sketch-colour .theme-sketch-header {
+  .theme-sketch-dark .theme-sketch-header {
+    background-color: color-mix(in oklab, var(--tenant-primary) 55%, var(--tenant-primary-shade));
+  }
+
+  .theme-sketch-dark .theme-sketch-menu {
     background-color: var(--tenant-primary);
     border-bottom: 0;
-  }
-
-  .theme-sketch-colour .theme-sketch-menu {
-    background-color: var(--tenant-secondary);
-    border-bottom: 0;
-  }
-
-  .theme-sketch-sober .theme-sketch-menu {
-    background-color: var(--color-white);
-    border-top: 1px solid var(--color-neutral-200);
-    border-bottom: 2px solid var(--tenant-primary-ui);
   }
 
   /* Photo gallery (Gallery): the albums in a grid of cards, the latest album's

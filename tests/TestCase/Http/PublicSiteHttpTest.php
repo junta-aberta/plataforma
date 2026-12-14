@@ -220,7 +220,7 @@ class PublicSiteHttpTest extends HttpTestCase {
     public function testAccountInTheHeader(): void {
         $this->setFeatures($this->_tenant, ['services' => true, 'news' => true]);
         $this->get(self::HOST, '/noticias');
-        $this->assertStringContainsString('<a href="/entrar" class="header-account is-wide-only">', $this->body());
+        $this->assertStringContainsString('<a href="/entrar" class="site-general-link header-account">', $this->body());
 
         $this->withTenant($this->_tenant, function () {
             TableRegistry::get('Auth.Users')->save(['email' => 'ana@site.example', 'name' => 'Ana', 'password_hash' => password_hash('uma frase longa de teste', PASSWORD_DEFAULT), 'active' => 1]);
@@ -231,7 +231,7 @@ class PublicSiteHttpTest extends HttpTestCase {
         $this->post(self::HOST, '/entrar', ['auth__login' => ['email' => 'ana@site.example', 'password' => 'uma frase longa de teste']]);
 
         $this->get(self::HOST, '/noticias');
-        $this->assertStringContainsString('<a href="/balcao" class="header-account is-wide-only">', $this->body());
+        $this->assertStringContainsString('<a href="/balcao" class="site-general-link header-account">', $this->body());
         $this->assertStringNotContainsString('href="/entrar"', $this->body());
         $this->get(self::HOST, '/balcao');
         $this->assertSame(200, $this->statusCode());
@@ -257,7 +257,7 @@ class PublicSiteHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/entrar');
         $this->post(self::HOST, '/entrar', ['auth__login' => ['email' => 'ana@site.example', 'password' => 'uma frase longa de teste']]);
         $this->get(self::HOST, '/noticias');
-        $this->assertStringContainsString('<a href="/gestao" class="header-account is-wide-only">', $this->body());
+        $this->assertStringContainsString('<a href="/gestao" class="site-general-link header-account">', $this->body());
         $this->assertStringNotContainsString('href="/balcao"', $this->body());
     }
 

@@ -11,7 +11,7 @@ namespace App\Core\Theme;
  * Styles of the public site of a freguesia (tenants.site_theme), chosen by its
  * junta admin. The same list for every freguesia: never a style for one.
  *
- * A style changes only the header and the menu (a class site-theme-<key> on
+ * A style changes only the colours of the header and the menu (a class site-theme-<key> on
  * the <body> of the layout). The home page, with the cover photo of the
  * freguesia at the top, and the sections of the modules are the same in every
  * style, so a new module works in all of them.
@@ -24,25 +24,23 @@ class SiteThemes {
  *
  * @var string
  */
-    public const DEFAULT = 'classic';
+    public const DEFAULT = 'dark';
 
 /**
  * Styles: key => label and description (pt-PT, shown in the management).
+ * The two versions of the Ágora header: a general bar on top (search and
+ * account) and the main bar with the coat of arms and the menu.
  *
  * @var array<string, array{label: string, description: string}>
  */
     public const THEMES = [
-        'classic' => [
-            'label' => 'Clássico',
-            'description' => 'Cabeçalho branco com o brasão e o menu numa faixa na cor principal.',
+        'dark' => [
+            'label' => 'Escuro',
+            'description' => 'Barra de topo num tom escuro da cor principal; o brasão e o menu sobre a cor principal.',
         ],
-        'colour' => [
-            'label' => 'Cabeçalho na cor',
-            'description' => 'Cabeçalho na cor principal e o menu na cor secundária.',
-        ],
-        'sober' => [
-            'label' => 'Sóbrio',
-            'description' => 'Cabeçalho e menu brancos; a cor fica só nos pormenores.',
+        'light' => [
+            'label' => 'Claro',
+            'description' => 'Barra de topo cinzenta; o brasão e o menu sobre branco, com a cor só nos pormenores.',
         ],
     ];
 

@@ -44,7 +44,7 @@
                    preview it on the site (?estilo=, only for the junta admin). *}
                 <fieldset class="flex flex-col gap-16" aria-describedby="site-theme-description">
                     <legend class="text-l-bold">Estilo do site</legend>
-                    <p id="site-theme-description" class="field-description">Muda o cabeçalho e o menu. Todas as páginas e secções aparecem em qualquer estilo, com as cores e o brasão da freguesia.</p>
+                    <p id="site-theme-description" class="field-description">Muda as cores do cabeçalho e do menu. Todas as páginas e secções aparecem em qualquer estilo, com as cores e o brasão da freguesia.</p>
                     <div class="theme-options">
                         {foreach $site_themes as $key => $theme}
                         <div class="theme-option">

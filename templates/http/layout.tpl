@@ -92,78 +92,79 @@
         <p class="theme-preview-banner" role="status"><strong>Pré-visualização do estilo «{$theme_preview|escape}».</strong> <span>Só o administrador da junta vê esta versão; o site continua com o estilo escolhido até guardar outro em <a href="/gestao/freguesia">Dados da freguesia</a>.</span></p>
         {/if}
 
+        {* The header of the Ágora: the general bar (the «Menu» button of the
+           small screens, the search and the account) and the main bar (the
+           coat of arms and the name, then the menu, inside the header). The
+           style (site-theme-<key>) chooses only their colours. *}
         <header class="site-header">
-            <div class="content site-header-row">
-                <a href="/" class="site-brand"{if $is_home} aria-current="page"{/if}>
-                    {if $tenant->coat_of_arms_path}
-                    <img src="{Images->url path=$tenant->coat_of_arms_path}" alt="" width="48" height="56" class="site-brand-arms">
-                    {/if}
-                    <span class="site-brand-text">
-                        <span class="site-brand-name">{$tenant->name|escape}</span>
-                        {if $tenant->concelho}
-                        <span class="site-brand-concelho">Concelho de {$tenant->concelho|escape}</span>
-                        {/if}
-                    </span>
-                </a>
-                <div class="site-header-actions">
-                    {if $search_enabled}
-                    <a href="/pesquisa" class="site-header-link hidden md:inline-flex">{include file='shared/_icon.tpl' name='search' size=20}Pesquisar</a>
-                    {/if}
-                    {$account_wide = ($menu) ? ' is-wide-only' : ''}
-                    {if $auth_user && $auth_is_management}
-                    <a href="/gestao" class="header-account{$account_wide}">{include file='shared/_icon.tpl' name='person' size=20}<span>Gestão</span></a>
-                    {elseif $auth_user}
-                    <a href="/balcao" class="header-account{$account_wide}"{if $current_path === '/balcao'} aria-current="page"{/if}>{include file='shared/_icon.tpl' name='person' size=20}<span>Balcão digital</span></a>
-                    {else}
-                    <a href="/entrar" class="header-account{$account_wide}">{include file='shared/_icon.tpl' name='person' size=20}<span>Entrar</span></a>
-                    {/if}
+            <div class="site-general-bar">
+                <div class="content site-general-row">
                     {if $menu}
                     <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-menu">
-                        <span class="menu-toggle-open">{include file='shared/_icon.tpl' name='menu' size=22}Menu</span>
-                        <span class="menu-toggle-close">{include file='shared/_icon.tpl' name='close' size=22}Fechar</span>
+                        <span class="menu-toggle-open">{include file='shared/_icon.tpl' name='menu' size=20}Menu</span>
+                        <span class="menu-toggle-close">{include file='shared/_icon.tpl' name='close' size=20}Fechar</span>
                     </button>
                     {/if}
+                    <div class="site-general-actions">
+                        {if $search_enabled}
+                        <a href="/pesquisa" class="site-general-link"{if $current_path === '/pesquisa'} aria-current="page"{/if}>{include file='shared/_icon.tpl' name='search' size=20}<span class="site-general-label">Pesquisar</span></a>
+                        {/if}
+                        {if $auth_user && $auth_is_management}
+                        <a href="/gestao" class="site-general-link header-account">{include file='shared/_icon.tpl' name='person' size=20}<span>Gestão</span></a>
+                        {elseif $auth_user}
+                        <a href="/balcao" class="site-general-link header-account"{if $current_path === '/balcao'} aria-current="page"{/if}>{include file='shared/_icon.tpl' name='person' size=20}<span>Balcão digital</span></a>
+                        {else}
+                        <a href="/entrar" class="site-general-link header-account">{include file='shared/_icon.tpl' name='person' size=20}<span>Entrar</span></a>
+                        {/if}
+                    </div>
                 </div>
             </div>
-        </header>
-
-        {if $menu}
-        <nav aria-label="Principal" id="main-menu" class="site-nav">
-            <div class="content">
-                <ul class="site-menu">
-                    <li><a href="/" class="site-menu-link"{if $is_home} aria-current="page"{/if}>Início</a></li>
-                    {foreach $menu as $group}
-                    <li>
-                        {if $group.url}
-                        <a href="{$group.url|escape}" class="site-menu-link"{if $group.current} aria-current="page"{/if}>{$group.label|escape}</a>
-                        {else}
-                        <div class="site-menu-group" data-menu-group>
-                            <a href="{$group.section_url|escape}" class="site-menu-link site-menu-section{if $group.current} is-current{/if}" data-submenu="submenu-{$group.key|escape}">{$group.label|escape}</a>
-                            <ul class="site-submenu" id="submenu-{$group.key|escape}">
-                                {foreach $group.entries as $entry}
-                                <li{if $entry.overview} class="is-overview"{/if}><a href="{$entry.url|escape}"{if $entry.current} aria-current="page"{/if}>{$entry.label|escape}</a></li>
-                                {/foreach}
-                            </ul>
+            <div class="site-main-bar">
+                <div class="content site-header-row">
+                    <a href="/" class="site-brand"{if $is_home} aria-current="page"{/if}>
+                        {if $tenant->coat_of_arms_path}
+                        <img src="{Images->url path=$tenant->coat_of_arms_path}" alt="" width="48" height="56" class="site-brand-arms">
+                        {/if}
+                        <span class="site-brand-text">
+                            <span class="site-brand-name">{$tenant->name|escape}</span>
+                            {if $tenant->concelho}
+                            <span class="site-brand-concelho">Concelho de {$tenant->concelho|escape}</span>
+                            {/if}
+                        </span>
+                    </a>
+                </div>
+                {if $menu}
+                <nav aria-label="Principal" id="main-menu" class="site-nav">
+                    <div class="content">
+                        <ul class="site-menu">
+                            <li><a href="/" class="site-menu-link"{if $is_home} aria-current="page"{/if}>Início</a></li>
+                            {foreach $menu as $group}
+                            <li>
+                                {if $group.url}
+                                <a href="{$group.url|escape}" class="site-menu-link"{if $group.current} aria-current="page"{/if}>{$group.label|escape}</a>
+                                {else}
+                                <div class="site-menu-group" data-menu-group>
+                                    <a href="{$group.section_url|escape}" class="site-menu-link site-menu-section{if $group.current} is-current{/if}" data-submenu="submenu-{$group.key|escape}">{$group.label|escape}</a>
+                                    <ul class="site-submenu" id="submenu-{$group.key|escape}">
+                                        {foreach $group.entries as $entry}
+                                        <li{if $entry.overview} class="is-overview"{/if}><a href="{$entry.url|escape}"{if $entry.current} aria-current="page"{/if}>{$entry.label|escape}</a></li>
+                                        {/foreach}
+                                    </ul>
+                                </div>
+                                {/if}
+                            </li>
+                            {/foreach}
+                        </ul>
+                        {if $auth_user}
+                        <div class="site-menu-actions">
+                            <button type="submit" form="form-auth__logout">Sair</button>
                         </div>
                         {/if}
-                    </li>
-                    {/foreach}
-                </ul>
-                <div class="site-menu-actions">
-                    {if $search_enabled}<a href="/pesquisa">{include file='shared/_icon.tpl' name='search' size=18}Pesquisar</a>{/if}
-                    {if $auth_user && $auth_is_management}
-                    <a href="/gestao">{include file='shared/_icon.tpl' name='person' size=18}Gestão</a>
-                    {elseif $auth_user}
-                    <a href="/balcao"{if $current_path === '/balcao'} aria-current="page"{/if}>{include file='shared/_icon.tpl' name='person' size=18}Balcão digital</a>
-                    {else}
-                    <a href="/entrar">{include file='shared/_icon.tpl' name='person' size=18}Entrar</a>
-                    {/if}
-                    {if $auth_user}<button type="submit" form="form-auth__logout">Sair</button>{/if}
-                </div>
+                    </div>
+                </nav>
+                {/if}
             </div>
-        </nav>
-        {/if}
-        <div class="site-header-band" aria-hidden="true"></div>
+        </header>
         {if $now_bar|default:null}{include file='shared/_now_bar.tpl' bar=$now_bar}{/if}
 
         <main id="content" tabindex="-1" class="flex-1">
