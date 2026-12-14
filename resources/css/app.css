@@ -5892,7 +5892,7 @@
   /* The photo in its frame. On screens wider than the content (1200 px, the
      max-width of .content) the frame takes the width of the content, never
      more than the photo's own width (--photo-width), and the sides show the
-     same photo, heavily blurred and darkened: the second <img> has the same
+     same photo, heavily blurred: the second <img> has the same
      srcset and sizes, so it is the same download, and it is not displayed
      (nor painted) on narrower screens. The sharp photo dissolves into the
      blur over the last 12% of each side (a mask, no visible line). */
@@ -5917,7 +5917,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      filter: blur(48px) brightness(0.7);
+      filter: blur(48px);
       transform: scale(1.3);
     }
 
