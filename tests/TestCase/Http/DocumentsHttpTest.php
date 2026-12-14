@@ -200,7 +200,7 @@ class DocumentsHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/gestao/documentos/novo');
         $this->post(self::HOST, '/gestao/documentos/novo', [self::FORM => $this->_fields('Outro', 'regulations', '') + ['file' => ['path' => '../../config/app.php', 'store' => $posted['store'], 'name' => 'app.php']]]);
         $this->assertSame(200, $this->statusCode());
-        $this->assertStringContainsString('Ficheiro inválido. Volte a enviá-lo.', $this->body());
+        $this->assertStringContainsString('Não foi possível usar este ficheiro. Volte a enviá-lo.', $this->body());
 
         // Content that is not a PDF, sent through the uploader
         $this->get(self::HOST, '/gestao/documentos/novo');
