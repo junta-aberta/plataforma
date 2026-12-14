@@ -113,7 +113,7 @@ trait ImageFieldsTrait {
  * @return array Element config.
  */
     protected function fieldImageFile(): array {
-        return $this->uploadField('image', 'Ficheiro da imagem (opcional)', Uploads::IMAGES, ResponsiveImages::MAX_UPLOAD_BYTES, 1);
+        return $this->uploadField('image', 'Ficheiro da imagem', Uploads::IMAGES, ResponsiveImages::MAX_UPLOAD_BYTES, 1);
     }
 
 }

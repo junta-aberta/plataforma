@@ -375,7 +375,7 @@ class LoginHttpTest extends HttpTestCase {
     }
 
 /**
- * The login form of the theme 'junta': labels tied to the inputs, required
+ * The login form of the theme 'junta': labels tied to the inputs, no required
  * marker, no placeholder as label, the error elements referenced by
  * aria-describedby, aria-invalid on an invalid field, the failure message in a
  * role="alert" region, the CSRF token kept after a refused submission.
@@ -390,7 +390,8 @@ class LoginHttpTest extends HttpTestCase {
             $this->assertMatchesRegularExpression('#<input [^>]*id="' . $inputId . '"[^>]*autocomplete="' . $autocomplete . '"[^>]*required[^>]*aria-describedby="' . $inputId . '-error"#', $page);
             $this->assertStringContainsString('id="' . $inputId . '-error"', $page);
         }
-        $this->assertStringContainsString('<span class="field-required" aria-hidden="true"> *</span>', $page);
+        // The Ágora marks only the optional fields: no asterisk, the required attribute is enough.
+        $this->assertStringNotContainsString('field-required', $page);
         $this->assertStringNotContainsString('placeholder=', $page);
         $this->assertMatchesRegularExpression('#<div id="form-auth__login-error" class="nata-form-error form-error-box" role="alert" data-nata-form-error><span data-nata-form-error-message></span></div>#', $page, 'The alert region (the core box) is in the page before any message.');
         $this->assertStringContainsString('class="nata form-auth__login form-ajax"', $page, 'AJAX form of nata.form.js.');

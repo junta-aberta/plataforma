@@ -7351,9 +7351,6 @@
     flex-direction: column;
   }
 
-  .field-required {
-    color: var(--color-danger-800);
-  }
 
   /* A step smaller than the label (16px on the public pages, whose text is
      18px), so the label reads first; never below 16px there. */
@@ -8454,6 +8451,22 @@ html:not(.js) .form-file-uploader.upload-field {
    has no layer, so it wins over every layer of this file: what we change in
    its tooltip and in the head of a field is here, outside the layers, with a
    class more than the core's rules. */
+
+/* "Este campo é opcional", under the control (templates/Form/junta/field.tpl,
+   https://zeroheight.com/1be481dc2/p/600b68-inputs-and-select): the size and
+   colour of the description, without the core's faded look
+   (.nata-label-optional), which would lower the contrast. */
+.field-group .field-optional {
+  margin-top: var(--spacing-8);
+  color: var(--color-neutral-800);
+  font-size: 1rem;
+  line-height: 1.5;
+  opacity: 1;
+}
+
+.admin-content .field-group .field-optional {
+  font-size: 0.9375rem;
+}
 
 /* The head of a field with a tooltip (theme key "head"): the label, then the
    core's "?" button; the margin moves from the label to the head. */

@@ -331,18 +331,19 @@ use Nata\I18n\I18n;
         // Dates and times are the browser's own inputs (calendar, keyboard and
         // screen readers of the system), not the core's flatpickr.
         'datePicker' => false,
-        // Every field that is not required says so beside its label (not on
-        // a lone checkbox; a field where it makes no sense, as a list of
-        // radios that always has a value, sets 'label.optional' => false).
-        'optionalCue' => '(opcional)',
+        // Every field that is not required says so under the control, in the
+        // Ágora's words (templates/Form/junta/field.tpl; not on a lone
+        // checkbox; a field where it makes no sense, as a list of radios that
+        // always has a value, sets 'label.optional' => false).
+        'optionalCue' => 'Este campo é opcional',
         'labelable' => ['upload' => false, 'focus_point' => false],
         'classes' => [
             'field' => 'field-group',
             'label' => 'field-label',
             'required' => 'field-required',
-            // "(opcional)" and the tooltip are the core's (nata.form.css):
-            // normal weight, the colours in resources/css/app.css.
-            'optional' => '',
+            // The optional cue under the control; the tooltip is the core's
+            // (nata.form.css), with the colours in resources/css/app.css.
+            'optional' => 'field-optional',
             'head' => 'field-head',
             'tooltip.button' => '',
             'tooltip.bubble' => '',

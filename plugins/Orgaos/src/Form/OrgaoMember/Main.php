@@ -71,7 +71,7 @@ class Main extends App {
                 'description' => 'Número: os mais baixos aparecem primeiro.',
                 'attrs' => ['inputmode' => 'numeric', 'pattern' => '[0-9]*', 'maxlength' => '4'],
             ],
-            $this->uploadField('photo', 'Fotografia (opcional)', OrgaoMembers::PHOTO_TYPES, OrgaoMembers::PHOTO_MAX_BYTES, 1, [
+            $this->uploadField('photo', 'Fotografia', OrgaoMembers::PHOTO_TYPES, OrgaoMembers::PHOTO_MAX_BYTES, 1, [
                 'hint' => 'JPG, PNG ou WebP, até 3 MB, de preferência na vertical.',
             ]),
             [

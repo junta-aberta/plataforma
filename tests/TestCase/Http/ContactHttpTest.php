@@ -81,6 +81,9 @@ class ContactHttpTest extends HttpTestCase {
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('200 000 002', $this->body());
         $this->assertStringContainsString('href="/contacto"', $this->body());
+        // As in the Ágora, only the optional field is marked, under its control.
+        $this->assertMatchesRegularExpression('#<input id="' . self::FORM . '-phone"[^>]*>\s*<p class="[^"]*\bfield-optional\b[^"]*">Este campo é opcional</p>#', $this->body());
+        $this->assertSame(1, substr_count($this->body(), 'Este campo é opcional'));
 
         $this->post(self::HOST, '/contacto', [self::FORM => $this->_message()]);
         $this->assertSame(303, $this->statusCode(), $this->body());
