@@ -60,7 +60,7 @@ msgid "ID"
 msgstr "ID"
 
 msgid "Invalid characters. Only letters, whitespace and hyphens (-) are allowed."
-msgstr "Caracteres inválidos. Apenas letras, espaços e hífenes (-) são permitidos."
+msgstr "Escreva só letras, espaços e hífenes (-)."
 
 msgid "It must be a valid hexadecimal color code (ex: #000000)."
 msgstr "Tem de ser um código de cor hexadecimal válido (ex: #000000)."
@@ -69,16 +69,16 @@ msgid "It must be a valid URL."
 msgstr "Tem de ser um URL válido."
 
 msgid "Latitude and longitude must be numeric!"
-msgstr "Latitude e longitude têm de ser numéricas!"
+msgstr "Escreva a latitude e a longitude em números."
 
 msgid "Latitude and longitude must be separated by a comma (e.g. 45.3454656, -34.435632)!"
-msgstr "Latitude e longitude têm de ser separadas por uma vírgula (ex: 45.3454656, -34.435632)!"
+msgstr "Separe a latitude e a longitude com uma vírgula (por exemplo: 45.3454656, -34.435632)."
 
 msgid "Latitude must be numeric!"
-msgstr "A latitude tem de ser numérica!"
+msgstr "Escreva a latitude em números."
 
 msgid "Longitude must be numeric!"
-msgstr "A longitude tem de ser numérica!"
+msgstr "Escreva a longitude em números."
 
 msgid "Male"
 msgstr "Masculino"
@@ -141,13 +141,13 @@ msgid "The uploaded file was only partially uploaded"
 msgstr "O ficheiro enviado foi apenas parcialmente carregado"
 
 msgid "This email is invalid."
-msgstr "Este email é inválido."
+msgstr "Escreva o email completo, como nome@exemplo.pt."
 
 msgid "This field is required!"
-msgstr "Este campo é obrigatório!"
+msgstr "Preencha este campo."
 
 msgid "Unknown upload error"
-msgstr "Erro desconhecido no envio"
+msgstr "Não foi possível enviar o ficheiro. Tente outra vez."
 
 msgid "URLs are not allowed."
 msgstr "URLs não são permitidos."
@@ -181,16 +181,16 @@ msgstr "min"
 
 # Nata upload field (server validation and the browser uploader, nata.form.js).
 msgid "Store mismatch for uploaded file."
-msgstr "Ficheiro inválido. Volte a enviá-lo."
+msgstr "Não foi possível usar este ficheiro. Volte a enviá-lo."
 
 msgid "Invalid file path."
-msgstr "Ficheiro inválido. Volte a enviá-lo."
+msgstr "Não foi possível usar este ficheiro. Volte a enviá-lo."
 
 msgid "Uploaded file is no longer available."
 msgstr "O ficheiro enviado já não está disponível. Volte a enviá-lo."
 
 msgid "Invalid upload data. Use the upload control to select a file."
-msgstr "Envio inválido. Escolha o ficheiro outra vez."
+msgstr "Escolha o ficheiro outra vez no campo de envio."
 
 msgid "Missing data from file(s). Error processing image."
 msgstr "Faltam dados do ficheiro. Volte a enviá-lo."
@@ -264,7 +264,7 @@ msgid "Error calculating file hash or requesting URL."
 msgstr "Não foi possível preparar o envio. Tente novamente."
 
 msgid "Unknown error."
-msgstr "Erro desconhecido."
+msgstr "Não foi possível concluir. Tente outra vez."
 
 # Junta Aberta: core messages used here and missing above.
 msgid "Please wait..."
@@ -296,7 +296,7 @@ msgid "Must be a whole number."
 msgstr "Tem de ser um número inteiro."
 
 msgid "Invalid value."
-msgstr "Valor inválido."
+msgstr "Confirme o que escolheu ou escreveu neste campo."
 
 # Nata core messages added with NataPHP 1.8.0: validation, uploads, dates,
 # sizes and pagination (the ORM, cache and storage errors are for developers
@@ -346,7 +346,7 @@ msgid "The provided value is invalid"
 msgstr "O valor indicado não é válido"
 
 msgid "An internal error has occurred."
-msgstr "Ocorreu um erro interno."
+msgstr "Não foi possível concluir o pedido. Tente outra vez daqui a pouco."
 
 msgid "The page at %s doesn't exist."
 msgstr "A página %s não existe."

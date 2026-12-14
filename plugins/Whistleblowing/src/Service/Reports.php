@@ -268,7 +268,7 @@ class Reports {
     public function update(Entity $report, array $data, Entity $staff): ?string {
         $status = (string)($data['status'] ?? $report->status);
         if (!isset(self::STATUSES[$status])) {
-            return 'Estado inválido.';
+            return 'Escolha um dos estados da lista.';
         }
         $measures = self::_optional($data['measures'] ?? null);
         $result = self::_optional($data['result'] ?? null);

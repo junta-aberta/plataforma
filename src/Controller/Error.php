@@ -80,8 +80,8 @@ class Error extends Controller {
  */
     protected function _errorPage(int $statusCode): void {
         [$title, $message] = self::MESSAGES[$statusCode] ?? ($statusCode >= 500
-            ? ['Ocorreu um erro', 'Não foi possível mostrar esta página. Tente novamente dentro de alguns minutos.']
-            : ['Pedido inválido', 'Não foi possível responder a este pedido.']);
+            ? ['Não foi possível mostrar esta página', 'Tente novamente dentro de alguns minutos.']
+            : ['Não foi possível abrir esta página', 'Volte à página anterior e tente outra vez.']);
 
         $this->viewBuilder()->prefix('');
         $this->viewBuilder()->templatePath('Error');

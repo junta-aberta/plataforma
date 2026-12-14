@@ -25,7 +25,7 @@ class Auth extends App {
  *
  * @var string
  */
-    public const INVALID_CODE_MESSAGE = 'Código inválido.';
+    public const INVALID_CODE_MESSAGE = 'Este código não corresponde. Confirme-o e escreva-o outra vez.';
 
 /**
  * Every step of the login is public, and so is the redirect of the old

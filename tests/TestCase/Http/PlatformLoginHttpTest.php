@@ -8,6 +8,7 @@
 namespace TestCase\Http;
 
 use App\Command\App as ConsoleCommand;
+use App\Controller\Platform\Auth;
 use App\Core\Auth\Actor;
 use App\Core\Auth\LoginService;
 use App\Core\Auth\Platform\Clock;
@@ -73,9 +74,9 @@ class PlatformLoginHttpTest extends HttpTestCase {
         $this->assertMatchesRegularExpression('#<input id="platform__code-code"[^>]*type="text"[^>]*inputmode="numeric"[^>]*autocomplete="one-time-code"#', $this->body());
         $this->post(self::PLATFORM_HOST, '/verificar', $this->_codeData('000000'));
         $this->assertSame(200, $this->statusCode());
-        $this->assertMatchesRegularExpression('#<p id="platform__code-code-error"[^>]*>\s*<span data-nata-form-error-message>Código inválido\.</span>#', $this->body());
+        $this->assertMatchesRegularExpression('#<p id="platform__code-code-error"[^>]*>\s*<span data-nata-form-error-message>' . preg_quote(Auth::INVALID_CODE_MESSAGE, '#') . '</span>#', $this->body());
         $this->postAjax(self::PLATFORM_HOST, '/verificar', $this->_codeData('111111'));
-        $this->assertSame('Código inválido.', json_decode($this->body(), true)['form']['elements']['platform__code-code']['error']);
+        $this->assertSame(Auth::INVALID_CODE_MESSAGE, json_decode($this->body(), true)['form']['elements']['platform__code-code']['error']);
 
         $cookieBeforeTheCode = $this->_cookies[self::SESSION_COOKIE];
         $this->post(self::PLATFORM_HOST, '/verificar', $this->_codeData($this->_currentCode(self::SECRET)));

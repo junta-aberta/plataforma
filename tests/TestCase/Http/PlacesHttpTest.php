@@ -98,7 +98,7 @@ class PlacesHttpTest extends HttpTestCase {
 
         $this->postMultipart(self::HOST, '/gestao/locais/novo', [self::FORM => $this->_fields('Capela de Santa Luzia', ['email' => 'capela@'])]);
         $this->assertSame(200, $this->statusCode());
-        $this->assertStringContainsString('Este email é inválido.', $this->body());
+        $this->assertStringContainsString('Escreva o email completo, como nome@exemplo.pt.', $this->body());
         $this->postMultipart(self::HOST, '/gestao/locais/novo', [self::FORM => $this->_fields('Capela de Santa Luzia', [
             'latitude' => '41.44',
             'longitude' => '',

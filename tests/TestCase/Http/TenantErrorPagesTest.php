@@ -82,7 +82,7 @@ class TenantErrorPagesTest extends HttpTestCase {
         $this->get(self::HOST, '/__test/throw/500');
 
         $this->assertSame(500, $this->statusCode());
-        $this->_assertTenantPage('Freguesia de Erros Teste', 'Ocorreu um erro');
+        $this->_assertTenantPage('Freguesia de Erros Teste', 'Não foi possível mostrar esta página');
         $this->assertStringNotContainsString('secret internal detail', $this->body());
     }
 
@@ -99,7 +99,7 @@ class TenantErrorPagesTest extends HttpTestCase {
         $this->get(self::HOST, '/__test/throw/500');
 
         $this->assertSame(500, $this->statusCode());
-        $this->assertStringContainsString('<title>Ocorreu um erro</title>', $this->body());
+        $this->assertStringContainsString('<title>Não foi possível mostrar esta página</title>', $this->body());
         $this->assertStringNotContainsString('Freguesia de Erros Teste', $this->body(), 'Not the tenant page of TenantErrorPages.');
         $this->assertStringNotContainsString('--tenant-primary:#1f5f8b', $this->body());
     }
