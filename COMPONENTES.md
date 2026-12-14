@@ -11,7 +11,7 @@ Levantamento feito a 2026-12-13, nos 120 templates públicos (sem a gestão nem 
 - Uma caixa de informação é um `.panel`. Um aviso, um erro ou uma confirmação dentro da página é uma `.callout`. Um cartão que leva a outra página é um `.link-card`.
 - Os cartões de uma lista são `.content-card` numa `.card-grid` (1 coluna, 2 a partir de `md`, 3 a partir de `xl`). Não inventes outra grelha para o mesmo efeito.
 - Um estado (aberto, cancelado, hoje) é uma etiqueta `.status-badge`, sempre com o texto escrito; a cor só reforça.
-- Os ícones são de `shared/_icon.tpl` (traço, `currentColor`, sempre decorativos). Um ícone novo acrescenta-se lá, com o nome na lista do comentário.
+- Os ícones são de `shared/_icon.tpl` (os ícones de linha do Ágora, `currentColor`, sempre decorativos). Um ícone novo vem da biblioteca do Ágora (o desenho do módulo `line-*` do pacote) e acrescenta-se lá, com o nome na lista do comentário; só o que o Ágora não tem (o tempo, o comboio) é desenhado com um traço de 2 px.
 - As ligações são as do Ágora (`a` no `app.css`): uma ligação no meio do texto (num parágrafo, numa célula, no texto de uma notícia) está sublinhada e o sublinhado sai com o rato por cima; uma ligação isolada (numa lista, num cartão) não está sublinhada e o sublinhado aparece com o rato por cima. Uma ligação sozinha num `<p>` («← Notícias», «Ver todas as notícias») leva `class="link-standalone"`. Com o botão do rato carregado, o sublinhado fica tracejado.
 - Classes novas em inglês, com o nome do papel e não do módulo quando servem a mais de um (`.callout`, não `.census-headline`).
 - Cores fixas (`#…`) só onde a cor tem significado próprio fora da marca da freguesia: os níveis de aviso do IPMA e do perigo de incêndio. O resto usa tokens.

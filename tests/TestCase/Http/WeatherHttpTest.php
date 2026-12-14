@@ -116,7 +116,7 @@ class WeatherHttpTest extends HttpTestCase {
         $this->assertCount(5, $days[1]);
         foreach ($days[1] as $index => $day) {
             $this->assertSame(1, substr_count($day, '<svg'), 'Day ' . $index);
-            $this->assertStringContainsString('stroke-linejoin="round" aria-hidden="true"', $day);
+            $this->assertStringContainsString('stroke-linejoin="round"><', $day, 'Drawn with a stroke: the Ágora icons have no sky.');
         }
         $this->assertStringContainsString('Céu limpo', $days[1][1]);
         $this->assertStringContainsString('Chuva: 96%', $days[1][1]);
@@ -125,7 +125,7 @@ class WeatherHttpTest extends HttpTestCase {
         $this->get('tempo.localhost', '/');
         // The bar «agora» of every page: only the temperature now (the rest is
         // on /tempo) and, with a warning in force now, the warning.
-        $this->assertMatchesRegularExpression('#<a class="now-bar-link" href="/tempo">\s*<svg[^>]*>\s*<path d="M7.5 14h10.*?<span class="sr-only">Temperatura agora: </span>\s*<strong>12°</strong>\s*(<span class="sr-only">[^<]+</span>\s*)?<span class="now-bar-alert is-orange now-bar-alert-inline">.*?Aviso laranja: vento#s', $this->body());
+        $this->assertMatchesRegularExpression('#<a class="now-bar-link" href="/tempo">\s*<svg[^>]*>\s*<g[^>]*><path d="M7.5 14h10.*?<span class="sr-only">Temperatura agora: </span>\s*<strong>12°</strong>\s*(<span class="sr-only">[^<]+</span>\s*)?<span class="now-bar-alert is-orange now-bar-alert-inline">.*?Aviso laranja: vento#s', $this->body());
         $this->assertStringNotContainsString('9° a 17°', $this->body());
         $this->assertMatchesRegularExpression('#<a class="now-bar-alert-line" href="/tempo">.*?Aviso laranja: vento</span></span>\s*<span>até às 23h59</span>#s', $this->body(), 'The second line of the phone.');
         $this->get('tempo.localhost', '/pesquisa');

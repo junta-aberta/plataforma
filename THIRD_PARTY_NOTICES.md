@@ -5,10 +5,10 @@ O Junta Aberta é distribuído sob a EUPL-1.2 (ver LICENSE). Inclui ou deriva do
 ## Ágora Design System
 
 - Origem: pacote npm `@ama-pt/agora-design-system`, versão 4.0.4 (publicado a 2026-11-06).
-- Usado em: `tokens/agora.css` (valores dos tokens: neutros, cores de estado, foco, tipografia, espaçamento, breakpoints, raios, sombras, z-index) e nos estilos de formulário e foco de `resources/css/app.css`.
+- Usado em: `tokens/agora.css` (valores dos tokens: neutros, cores de estado, foco, tipografia, espaçamento, breakpoints, raios, sombras, z-index), nos estilos de formulário, foco e ligações de `resources/css/app.css` e nos ícones: os desenhos (os caminhos SVG) dos ícones `line-*` em `templates/http/shared/_icon.tpl` e na seta dos submenus de `public/js/junta-aberta.js`, e dos ícones `solid-facebook`, `solid-instagram`, `solid-youtube` e `solid-whatsapp` em `templates/http/shared/_social_icon.tpl`, copiados dos módulos de ícones do pacote.
 - Licença: MIT, declarada no `package.json` do pacote (`"license": "MIT"`, `"author": "AMA"`).
 - Nota: o pacote não inclui o ficheiro LICENSE nem um aviso de copyright, e o repositório indicado (`gitlab.devops.ama.lan`) não é público. O texto abaixo é o texto MIT padrão, atribuído à AMA, autora declarada do pacote.
-- Não foram copiados: as paletas primária e secundária do gov.pt, logótipos, ícones nem componentes React.
+- Não foram copiados: as paletas primária e secundária do gov.pt, logótipos nem componentes React (dos ícones, só os desenhos).
 
 ```
 MIT License
@@ -169,6 +169,6 @@ Os ficheiros de `public/map/` são gerados por `npm run build:map` (`resources/m
 ## Simple Icons
 
 - Origem: pacote npm `simple-icons`, versão 16.40.0 (https://simpleicons.org).
-- Usado em: `templates/http/shared/_social_icon.tpl` (os desenhos dos logótipos do Facebook, Instagram, YouTube, WhatsApp e TikTok, nas ligações às redes sociais de cada freguesia).
+- Usado em: `templates/http/shared/_social_icon.tpl` (o desenho do logótipo do TikTok, que o Ágora não tem, nas ligações às redes sociais de cada freguesia).
 - Licença: CC0 1.0 Universal (domínio público), declarada no `package.json` do pacote (`"license": "CC0-1.0"`).
 - Nota: os logótipos são marcas dos seus titulares. São usados só para indicar a ligação à página da freguesia nessa rede, nunca como marca do Junta Aberta nem para sugerir uma parceria.
