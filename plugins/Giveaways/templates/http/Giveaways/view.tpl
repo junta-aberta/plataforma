@@ -1,6 +1,6 @@
 {block name='content'}
 <div class="content py-48">
-    <p class="text-s-regular"><a href="/dar-e-receber">← Dar e receber</a></p>
+    <p class="text-s-regular"><a class="link-standalone" href="/dar-e-receber">← Dar e receber</a></p>
     <div class="mt-16 grid gap-48 md:grid-cols-2">
         <div>
             {if $item->cover()}{Images->img of=$item sizes='(min-width: 768px) 50vw, 100vw' class='w-full rounded' decorative=true}{/if}

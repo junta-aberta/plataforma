@@ -15,7 +15,7 @@
         {else}
         <p class="mt-16 text-m-regular">A referência e a chave só aparecem uma vez, logo a seguir ao envio.</p>
         {/if}
-        <p class="mt-24 text-m-regular"><a href="/denuncias/acompanhar">Acompanhar uma denúncia</a></p>
+        <p class="mt-24 text-m-regular"><a class="link-standalone" href="/denuncias/acompanhar">Acompanhar uma denúncia</a></p>
     </div>
 </div>
 {/block}

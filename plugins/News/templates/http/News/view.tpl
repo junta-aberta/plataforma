@@ -15,8 +15,8 @@
 {/if}
 <div class="content py-48 news-layout">
 <article class="news-layout-main">
-    <p class="text-s-regular"><a href="/noticias">← Notícias</a></p>
-    {if $category}<p class="kicker mt-16"><a href="/noticias?categoria={$category->slug|escape}">{$category->name|escape}</a></p>{/if}
+    <p class="text-s-regular"><a class="link-standalone" href="/noticias">← Notícias</a></p>
+    {if $category}<p class="kicker mt-16"><a class="link-standalone" href="/noticias?categoria={$category->slug|escape}">{$category->name|escape}</a></p>{/if}
     <h1 class="mt-16 text-2xl-bold md:text-3xl-bold text-neutral-900">{if $item->title}{$item->title|escape}{else}Notícia sem título{/if}</h1>
     {if $item->published_at}
     <p class="mt-8 text-s-regular text-neutral-700">{if $preview && $item->isFuture()}Agendada para{else}Publicada a{/if} <time datetime="{Content->isoDate value=$item->published_at}">{Content->date value=$item->published_at}</time></p>

@@ -26,7 +26,7 @@
             <button type="submit" class="button button-secondary">{if $appointment->status === 'pending'}Não quero esta marcação{else}Cancelar a marcação{/if}</button>
         </form>
         {/if}
-        <p class="mt-32 text-m-regular"><a href="/marcar">Fazer outra marcação</a></p>
+        <p class="mt-32 text-m-regular"><a class="link-standalone" href="/marcar">Fazer outra marcação</a></p>
     </div>
 </div>
 {/block}

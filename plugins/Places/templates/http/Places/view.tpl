@@ -5,8 +5,8 @@
    the spot, the contacts and the other places of the same category. *}
 {block name='content'}
 <article class="content py-48">
-    <p class="text-s-regular"><a href="/locais">← Locais de interesse</a></p>
-    <p class="mt-16 kicker"><a href="/locais?categoria={$place->categorySlug()|escape}">{$place->categoryLabel()|escape}</a></p>
+    <p class="text-s-regular"><a class="link-standalone" href="/locais">← Locais de interesse</a></p>
+    <p class="mt-16 kicker"><a class="link-standalone" href="/locais?categoria={$place->categorySlug()|escape}">{$place->categoryLabel()|escape}</a></p>
     <h1 class="mt-8 text-2xl-bold md:text-3xl-bold text-neutral-900">{$place->name|escape}</h1>
     {if $place->summary}<p class="mt-8 max-w-prose text-l-regular text-neutral-800">{$place->summary|escape}</p>{/if}
 

@@ -32,6 +32,6 @@
             {/if}
         </div>
         {/if}
-        {if $association->hasPage()}<p><a href="{$association->url()|escape}">Mais sobre {$association->name|escape}</a></p>{/if}
+        {if $association->hasPage()}<p><a class="link-standalone" href="{$association->url()|escape}">Mais sobre {$association->name|escape}</a></p>{/if}
     </div>
 </li>

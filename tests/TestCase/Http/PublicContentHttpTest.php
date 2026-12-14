@@ -122,7 +122,7 @@ class PublicContentHttpTest extends HttpTestCase {
         $this->assertSame(404, $this->statusCode());
 
         $this->get(self::HOST, '/noticias/passeio');
-        $this->assertStringContainsString('<a href="/noticias?categoria=obras">Obras</a>', $this->body());
+        $this->assertStringContainsString('<a class="link-standalone" href="/noticias?categoria=obras">Obras</a>', $this->body());
     }
 
 /**

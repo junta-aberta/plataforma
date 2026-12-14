@@ -5,7 +5,7 @@
 {block name='content'}
 <div class="content py-48">
     <div class="max-w-prose">
-        <p class="text-s-regular"><a href="{$back_url|escape}">← {$back_label|escape}</a></p>
+        <p class="text-s-regular"><a class="link-standalone" href="{$back_url|escape}">← {$back_label|escape}</a></p>
         <p class="mt-16 text-m-regular text-neutral-800">Pedir: {$service->title|escape}</p>
         <h1 class="mt-8 text-2xl-bold"><span class="request-step-count">Passo {$step_number} de {$steps|count}<span class="sr-only">:</span></span> {$steps[$step]|escape}</h1>
 

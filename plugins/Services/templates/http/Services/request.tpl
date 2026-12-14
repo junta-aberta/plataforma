@@ -1,7 +1,7 @@
 {block name='content'}
 <div class="content py-48">
     <div class="max-w-prose">
-        {if $service_request->user_id}<p class="text-s-regular"><a href="/servicos/pedidos">← Os meus pedidos</a></p>{/if}
+        {if $service_request->user_id}<p class="text-s-regular"><a class="link-standalone" href="/servicos/pedidos">← Os meus pedidos</a></p>{/if}
         <h1 class="mt-16 text-2xl-bold">{$service_request->reference()|escape}</h1>
         {if $service}<p class="mt-8 text-l-regular text-neutral-800">{$service->title|escape}</p>{/if}
         {include file='shared/_flash.tpl'}

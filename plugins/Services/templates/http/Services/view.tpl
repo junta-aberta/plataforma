@@ -1,7 +1,7 @@
 {block name='content'}
 <div class="content py-48">
     <div class="max-w-prose">
-        <p class="text-s-regular"><a href="/servicos">← Serviços</a></p>
+        <p class="text-s-regular"><a class="link-standalone" href="/servicos">← Serviços</a></p>
         <h1 class="mt-16 text-2xl-bold">{$service->title|escape}</h1>
         <p class="mt-8 text-l-regular text-neutral-800">{$service->summary|escape}</p>
         {if $service->description}

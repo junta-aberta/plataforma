@@ -3,8 +3,8 @@
    the same area. *}
 {block name='content'}
 <article class="content py-48">
-    <p class="text-s-regular"><a href="/personalidades">← Personalidades</a></p>
-    <p class="mt-16 kicker"><a href="/personalidades?tipo={$person->kindSlug()|escape}">{$person->kindLabel()|escape}</a></p>
+    <p class="text-s-regular"><a class="link-standalone" href="/personalidades">← Personalidades</a></p>
+    <p class="mt-16 kicker"><a class="link-standalone" href="/personalidades?tipo={$person->kindSlug()|escape}">{$person->kindLabel()|escape}</a></p>
     <h1 class="mt-8 text-2xl-bold md:text-3xl-bold text-neutral-900">{$person->name|escape}</h1>
     {if $person->years()}<p class="mt-8 text-l-regular text-neutral-800"><span aria-hidden="true">{$person->years()|escape}</span><span class="sr-only">{$person->yearsSpoken()|escape}</span></p>{/if}
     {if $person->summary}<p class="mt-8 max-w-prose text-l-regular text-neutral-800">{$person->summary|escape}</p>{/if}

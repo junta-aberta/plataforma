@@ -11,6 +11,6 @@
         <h3 id="home-featured" class="home-featured-title"><a href="{$entry.url|escape}"{if $entry.external} rel="noopener noreferrer"{/if}>{$entry.title|escape}</a></h3>
         {if $entry.subtitle}<p class="home-featured-subtitle">{$entry.subtitle|escape}</p>{/if}
         {if $entry.date}<p class="home-item-meta"><time datetime="{Content->isoDate value=$entry.date}">{Content->date value=$entry.date}</time></p>{/if}
-        {if $entry.more}<p class="home-featured-more"><a href="{$entry.more.url|escape}">{$entry.more.label|escape} <span aria-hidden="true">→</span></a></p>{/if}
+        {if $entry.more}<p class="home-featured-more"><a class="link-standalone" href="{$entry.more.url|escape}">{$entry.more.label|escape} <span aria-hidden="true">→</span></a></p>{/if}
     </div>
 </article>

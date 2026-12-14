@@ -21,7 +21,7 @@
             </li>
             {/foreach}
         </ul>
-        <p class="news-aside-more"><a href="/noticias">Ver todas as notícias</a></p>
+        <p class="news-aside-more"><a class="link-standalone" href="/noticias">Ver todas as notícias</a></p>
     </section>
     {/if}
 
@@ -42,7 +42,7 @@
             </li>
             {/foreach}
         </ol>
-        {if $features.events}<p class="news-aside-more"><a href="/agenda">Ver a agenda completa</a></p>{/if}
+        {if $features.events}<p class="news-aside-more"><a class="link-standalone" href="/agenda">Ver a agenda completa</a></p>{/if}
     </section>
     {/if}
 

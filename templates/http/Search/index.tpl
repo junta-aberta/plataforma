@@ -44,7 +44,7 @@
             {/foreach}
         </ul>
         {if !$type && count($group.results) >= $per_type}
-        <p class="mt-16"><a href="/pesquisa?q={$search_text|escape:'url'}&amp;tipo={$key|escape:'url'}" class="text-m-semibold">Mais resultados em {$group.label|escape}</a></p>
+        <p class="mt-16"><a href="/pesquisa?q={$search_text|escape:'url'}&amp;tipo={$key|escape:'url'}" class="link-standalone text-m-semibold">Mais resultados em {$group.label|escape}</a></p>
         {/if}
     </section>
     {/foreach}

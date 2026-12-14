@@ -115,7 +115,7 @@ class HighlightsHttpTest extends HttpTestCase {
         $body = $this->body();
         $this->assertMatchesRegularExpression('#<h3 id="home-featured" class="home-featured-title"><a href="/agenda">Feira</a></h3>#', $body);
         $this->assertStringNotContainsString('Câmara', $body);
-        $this->assertStringContainsString('<a href="/destaques">Mais destaques (2) <span aria-hidden="true">→</span></a>', $body);
+        $this->assertStringContainsString('<a class="link-standalone" href="/destaques">Mais destaques (2) <span aria-hidden="true">→</span></a>', $body);
         $this->assertStringContainsString('Em destaque', $body, 'Without the news, the head of the block.');
         $this->get(self::HOST, '/destaques');
         $body = $this->body();

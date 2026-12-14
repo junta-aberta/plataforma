@@ -2,7 +2,7 @@
 <div class="content py-48">
     <div class="max-w-prose">
         {if $documents_only}
-        <p class="text-s-regular"><a href="/servicos">← Todos os serviços</a></p>
+        <p class="text-s-regular"><a class="link-standalone" href="/servicos">← Todos os serviços</a></p>
         <h1 class="mt-16 text-2xl-bold text-neutral-900">Atestados e declarações</h1>
         <p class="mt-16 text-m-regular text-neutral-800">Os documentos que a junta emite, o que precisa e como pedir.</p>
         {else}

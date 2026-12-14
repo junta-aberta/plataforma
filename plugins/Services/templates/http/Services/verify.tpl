@@ -1,7 +1,7 @@
 {block name='content'}
 <div class="content py-48">
     <div class="max-w-prose">
-        <p class="text-s-regular"><a href="/servicos">← Serviços</a></p>
+        <p class="text-s-regular"><a class="link-standalone" href="/servicos">← Serviços</a></p>
         <h1 class="mt-16 text-2xl-bold">Verificar um documento</h1>
         <p class="mt-8 text-m-regular text-neutral-800">Escreva o código de verificação impresso no fundo do atestado ou da declaração.</p>
 

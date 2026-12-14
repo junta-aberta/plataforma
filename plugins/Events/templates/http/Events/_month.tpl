@@ -9,7 +9,7 @@
         <h2 id="calendar-title" class="text-xl-bold calendar-title">{$month_name|escape}</h2>
         {if $has_next}<a href="/agenda?vista=mes&amp;mes={$month.next}" rel="nofollow" class="calendar-nav-link"><span class="sr-only">Mês seguinte: </span>{$next_name|escape}{include file='shared/_icon.tpl' name='arrow' size=18}</a>{else}<span></span>{/if}
     </div>
-    {if $month.current !== $current_month}<p class="mt-8"><a href="/agenda?vista=mes">Voltar a este mês</a></p>{/if}
+    {if $month.current !== $current_month}<p class="mt-8"><a class="link-standalone" href="/agenda?vista=mes">Voltar a este mês</a></p>{/if}
     {if !$event_count}
     <p class="mt-16 text-m-regular text-neutral-800">Não há eventos em {$month_name|escape}.</p>
     {/if}

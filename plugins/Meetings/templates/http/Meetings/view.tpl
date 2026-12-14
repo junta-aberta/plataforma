@@ -1,7 +1,7 @@
 {block name='content'}
 {$status = $meeting->status()}
 <article class="content py-48">
-    <p class="text-s-regular"><a href="/reunioes">← Reuniões e sessões</a></p>
+    <p class="text-s-regular"><a class="link-standalone" href="/reunioes">← Reuniões e sessões</a></p>
     <p class="mt-16"><span class="status-badge is-{$status.tone}">{$status.label|escape}</span></p>
     <h1 class="mt-8 text-2xl-bold md:text-3xl-bold text-neutral-900">{$meeting->title()|escape}</h1>
     {if $meeting->cancelled && $meeting->cancel_reason}

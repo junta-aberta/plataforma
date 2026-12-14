@@ -3,8 +3,8 @@
    scripts of the networks). *}
 {block name='content'}
 <article class="content py-48">
-    <p class="text-s-regular"><a href="/atividade">← Atividade da junta</a></p>
-    <p class="mt-16 kicker"><a href="/atividade?categoria={$entry->categorySlug()|escape}">{$entry->categoryLabel()|escape}</a></p>
+    <p class="text-s-regular"><a class="link-standalone" href="/atividade">← Atividade da junta</a></p>
+    <p class="mt-16 kicker"><a class="link-standalone" href="/atividade?categoria={$entry->categorySlug()|escape}">{$entry->categoryLabel()|escape}</a></p>
     <h1 class="mt-8 text-2xl-bold md:text-3xl-bold text-neutral-900">{$entry->title|escape}</h1>
     <p class="mt-8 text-m-regular text-neutral-800"><time datetime="{Content->isoDate value=$entry->done_on}">{Content->date value=$entry->done_on}</time>{if $entry->place} · {$entry->place|escape}{/if}</p>
     {$cover = $entry->cover()}

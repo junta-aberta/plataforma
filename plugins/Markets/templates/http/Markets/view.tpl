@@ -1,6 +1,6 @@
 {block name='content'}
 <div class="content py-48">
-    <p class="text-s-regular"><a href="/feiras">← Feiras e mercados</a></p>
+    <p class="text-s-regular"><a class="link-standalone" href="/feiras">← Feiras e mercados</a></p>
     <div class="mt-16 max-w-prose">
         <h1 class="text-2xl-bold text-neutral-900">{$market->name|escape}</h1>
         <p class="mt-8 text-l-regular text-neutral-800">{$market->summary|escape}</p>

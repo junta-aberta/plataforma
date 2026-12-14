@@ -1,6 +1,6 @@
 {block name='content'}
 <div class="content py-48">
-    <p class="text-s-regular"><a href="/dar-e-receber">← Dar e receber</a></p>
+    <p class="text-s-regular"><a class="link-standalone" href="/dar-e-receber">← Dar e receber</a></p>
     <div class="mt-16 max-w-prose">
         <h1 class="text-2xl-bold text-neutral-900">Oferecer um objeto</h1>
         <p class="mt-8 text-m-regular text-neutral-800">O anúncio fica no site enquanto o objeto estiver disponível (pode renová-lo). Quem o quiser escreve-lhe pelo site e a mensagem chega ao seu email; o seu email só fica a ser conhecido quando responder.</p>

@@ -165,14 +165,57 @@
     outline-offset: 2px;
   }
 
+  /* Links as the Ágora anchors (https://zeroheight.com/1be481dc2/p/77bdd5).
+     A link on its own (a list, a card, «Todos os avisos») is the
+     agora-anchor-link: no underline, the underline in the darker tone on
+     hover and dashed while pressed. A link inside running text (a paragraph,
+     a table cell, the text of a news item) is the agora-anchor-text:
+     underlined, the underline leaves on hover and is dashed while pressed.
+     The same thickness and distance everywhere (--link-underline-*). */
+  :root {
+    --link-underline-thickness: 0.094rem;
+    --link-underline-offset: 0.388rem;
+  }
+
   a {
     color: var(--color-primary-text);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: var(--link-underline-thickness);
+    text-underline-offset: var(--link-underline-offset);
+  }
+
+  a :where(*) {
+    text-decoration-thickness: var(--link-underline-thickness);
   }
 
   a:hover {
     color: var(--color-primary-text-hover);
+    text-decoration-color: currentColor;
+  }
+
+  :where(p, dd, td, blockquote, figcaption, .rich-text) a {
+    text-decoration-color: currentColor;
+  }
+
+  :where(p, dd, td, blockquote, figcaption, .rich-text) a:hover {
+    text-decoration-color: transparent;
+  }
+
+  /* A link alone in its paragraph («← Notícias», «Ver todas as notícias») is
+     a link on its own, not running text. */
+  .link-standalone {
+    text-decoration-color: transparent;
+  }
+
+  .link-standalone:hover {
+    text-decoration-color: currentColor;
+  }
+
+  a:where(:active),
+  :where(p, dd, td, blockquote, figcaption, .rich-text) a:active {
+    text-decoration-color: currentColor;
+    text-decoration-style: dashed;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -828,8 +871,7 @@
 
   .link-card:hover .link-card-title {
     color: var(--color-primary-text-hover);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration: underline var(--link-underline-thickness);
   }
 
   .link-card-description {
@@ -855,7 +897,7 @@
   }
 
   .link-card.is-compact:hover {
-    text-decoration: underline;
+    text-decoration: underline var(--link-underline-thickness);
   }
 
   .link-card.is-stacked {
@@ -1064,7 +1106,7 @@
   }
 
   .platform-brand:hover .platform-brand-context {
-    text-decoration: underline;
+    text-decoration: underline var(--link-underline-thickness);
   }
 
   /* ----- Management area of a freguesia (/gestao, Admin/layout.tpl) --------
@@ -1318,7 +1360,7 @@
     background: none;
     color: #0c302d;
     font: inherit;
-    text-decoration: underline;
+    text-decoration: underline var(--link-underline-thickness);
     text-underline-offset: 3px;
     cursor: pointer;
   }
@@ -3671,7 +3713,7 @@
     padding: 0;
     font-weight: 600;
     color: var(--tenant-primary-text);
-    text-decoration: underline;
+    text-decoration: underline var(--link-underline-thickness);
     background: none;
     cursor: pointer;
   }
@@ -3988,14 +4030,13 @@
   .site-general-link:hover {
     background-color: var(--header-general-hover);
     color: var(--header-general-fg);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration: underline var(--link-underline-thickness);
   }
 
   .site-general-link[aria-current="page"] {
-    text-decoration: underline;
+    text-decoration: underline var(--link-underline-thickness);
     text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
+    text-underline-offset: var(--link-underline-offset);
   }
 
   /* On the small screens the search is the icon (its name stays for the
@@ -4035,7 +4076,7 @@
   }
 
   .site-brand:hover .site-brand-name {
-    text-decoration: underline;
+    text-decoration: underline var(--link-underline-thickness);
   }
 
   .site-brand-arms {
@@ -4154,8 +4195,7 @@
   }
 
   .now-bar-link:hover .now-bar-text {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration: underline var(--link-underline-thickness);
   }
 
   .now-bar-link .icon {
@@ -5039,7 +5079,7 @@
   }
 
   .now-bar-panel-link:hover .now-bar-panel-value {
-    text-decoration: underline;
+    text-decoration: underline var(--link-underline-thickness);
   }
 
   .now-bar-panel-link .icon {
@@ -5297,8 +5337,7 @@
 
   .site-menu-link:hover {
     color: #1d2528;
-    text-decoration: underline;
-    text-underline-offset: 4px;
+    text-decoration: underline var(--link-underline-thickness);
   }
 
   a.site-menu-link[aria-current="page"],
@@ -5367,9 +5406,7 @@
   .site-submenu a:hover,
   .site-submenu a:focus-visible {
     color: var(--color-primary-text);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
+    text-decoration: underline var(--link-underline-thickness);
   }
 
   .site-submenu a[aria-current="page"] {
@@ -5582,7 +5619,6 @@
 
   .site-footer a:hover {
     color: var(--color-white);
-    text-decoration-thickness: 2px;
   }
 
   /* Pages on social networks (shared/_social_links.tpl): the logo and the
@@ -5771,7 +5807,7 @@
      light red band, the notices separated by a line, no frame of their own.
      Each one: the label of its kind (red #8a1c1c, 9.3:1 on the band, or amber
      #6b4700 for the junta's hours, 8.3:1), when and the title, the only link,
-     always underlined; when and the title with the same size, colour and
+     underlined on hover (an Ágora link of its own); when and the title with the same size, colour and
      weight. Three columns from md, three lines below. */
   .notice-strip {
     border-bottom: 1px solid #e9c4c4;
@@ -5839,12 +5875,11 @@
 
   .notice-strip-name a {
     color: #1d2528;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration-color: transparent;
   }
 
   .notice-strip-name a:hover {
-    text-decoration-thickness: 2px;
+    text-decoration-color: currentColor;
   }
 
   /* On its own page, on white: the same list, closed by a line. */
@@ -6044,7 +6079,7 @@
   a.home-item-title:hover,
   .home-item-title a:hover {
     color: var(--color-primary-text);
-    text-decoration: underline;
+    text-decoration: underline var(--link-underline-thickness);
   }
 
   .home-item-title a {
@@ -6166,7 +6201,7 @@
 
   .home-meeting-title a:hover {
     color: var(--color-primary-text);
-    text-decoration: underline;
+    text-decoration: underline var(--link-underline-thickness);
   }
 
   .home-meeting-when {
@@ -6239,7 +6274,7 @@
 
   .home-featured-title a:hover {
     color: var(--color-primary-text);
-    text-decoration: underline;
+    text-decoration: underline var(--link-underline-thickness);
   }
 
   .home-featured-subtitle {
@@ -6362,8 +6397,8 @@
     gap: 14px;
   }
 
-  /* «Conheça a junta»: the link cards larger, the title always underlined
-     (the page has little else to find). */
+  /* «Conheça a junta»: the link cards larger (the page has little else to
+     find). */
   .home-links.is-large .link-card {
     gap: 6px;
     padding: 18px 20px;
@@ -6371,8 +6406,6 @@
 
   .home-links.is-large .link-card-title {
     font-size: 1.1875rem;
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
 
   .home-links.is-large .link-card-description {
@@ -6852,10 +6885,6 @@
     font-style: italic;
   }
 
-  .rich-text a {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
 
   .rich-text img {
     max-width: 100%;
@@ -8147,8 +8176,6 @@
   font-size: 1.1875rem;
   font-weight: 700;
   line-height: 1.35;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .site-footer-contact-main.is-long {
@@ -8157,7 +8184,7 @@
 }
 
 .site-footer-contact:hover .site-footer-contact-main {
-  text-decoration-thickness: 2px;
+  text-decoration-line: underline;
 }
 
 .site-footer-contact-note {

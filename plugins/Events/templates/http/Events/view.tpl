@@ -1,6 +1,6 @@
 {block name='content'}
 <article class="content py-48">
-    <p class="text-s-regular"><a href="/agenda">← Agenda</a></p>
+    <p class="text-s-regular"><a class="link-standalone" href="/agenda">← Agenda</a></p>
     <h1 class="mt-16 text-2xl-bold md:text-3xl-bold text-neutral-900">{$event->title|escape}</h1>
     {$cover = $event->cover()}
     {if $cover}

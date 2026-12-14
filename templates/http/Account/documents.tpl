@@ -2,7 +2,7 @@
    ($documents, AccountDocuments), newest first, each with its PDF. *}
 {block name='content'}
 <div class="content py-48">
-    <p class="text-s-regular"><a href="/balcao">← Balcão digital</a></p>
+    <p class="text-s-regular"><a class="link-standalone" href="/balcao">← Balcão digital</a></p>
     <h1 class="mt-16 text-2xl-bold text-neutral-900">Os meus documentos</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Os atestados e as declarações que a junta emitiu para si. Cada documento tem um código para quem o recebe confirmar que é verdadeiro.</p>
     {if $documents}

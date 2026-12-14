@@ -15,7 +15,7 @@
                 </div>
             {Form->close}
         </div>
-        <p class="mt-32 text-m-regular"><a href="/denuncias">Fazer uma denúncia</a></p>
+        <p class="mt-32 text-m-regular"><a class="link-standalone" href="/denuncias">Fazer uma denúncia</a></p>
         {else}
         {include file='shared/_flash.tpl'}
         <dl class="mt-24 panel flex flex-col gap-12 text-m-regular">

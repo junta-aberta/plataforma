@@ -1,6 +1,6 @@
 {block name='content'}
 <div class="content py-48">
-    <p class="text-s-regular"><a href="/servicos/{$service->slug|escape}">← {$service->title|escape}</a></p>
+    <p class="text-s-regular"><a class="link-standalone" href="/servicos/{$service->slug|escape}">← {$service->title|escape}</a></p>
     <h1 class="mt-16 text-2xl-bold">Pedir: {$service->title|escape}</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Os campos com * são obrigatórios.{if $service->checksIdentityInPerson()} Para concluir o pedido, a junta confirma a sua identidade ao balcão.{/if}</p>
     <div class="mt-32 max-w-prose">
