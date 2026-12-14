@@ -136,6 +136,10 @@
      on top of it like the other shades. */
   --color-primary-strong: color-mix(in oklab, var(--tenant-primary) 55%, var(--tenant-primary-shade));
   --color-primary-subtle: color-mix(in oklab, #ffffff 92%, var(--tenant-primary));
+  /* The primary 900 of the Ágora (the background of the footer): the colour
+     of the freguesia with 55% black, so white text on it stays above 7:1
+     (AAA) for any colour. */
+  --color-primary-900: color-mix(in oklab, var(--tenant-primary) 45%, #000000);
   --color-primary-text-hover: color-mix(in oklab, var(--tenant-primary-text) 80%, #000000);
 
   --color-secondary: var(--tenant-secondary);
@@ -5607,9 +5611,11 @@
     }
   }
 
-  /* Footer: dark, the opening hours and the contacts (only here). */
+  /* Footer: the primary 900 of the freguesia (the Ágora footer), with the
+     opening hours and the contacts (only here). */
   .site-footer {
-    background-color: var(--color-neutral-900);
+    --footer-line: color-mix(in srgb, var(--color-white) 24%, transparent);
+    background-color: var(--color-primary-900);
     color: var(--color-white);
   }
 
@@ -8017,8 +8023,10 @@
 }
 
 /*
- * Footer of the public site: three columns from xl (opening hours, contacts,
- * information), two from md (the information below), one on the phone.
+ * Footer of the public site: the freguesia and its networks on top; three
+ * columns from xl (opening hours, contacts, the sections of the site), two
+ * from md (the sections below), one on the phone; the legal pages in a row;
+ * the credit.
  * Unlayered, like the rules of the opening hours it styles.
  */
 .site-footer-columns {
@@ -8052,8 +8060,87 @@
 }
 
 .site-footer-subtitle {
-  margin-top: var(--spacing-24);
+  margin-bottom: var(--spacing-8);
   font-weight: 700;
+}
+
+/* The freguesia (the coat of arms on a white plate, drawn for white like in
+   the header of the style «Escuro») and its networks. */
+.site-footer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-24) var(--spacing-48);
+  padding-block: var(--spacing-40) var(--spacing-32);
+}
+
+.site-footer .site-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-16);
+  min-width: 0;
+  text-decoration: none;
+}
+
+.site-footer-arms {
+  display: flex;
+  flex: none;
+  padding: 6px;
+  border-radius: var(--radius-4);
+  background-color: var(--color-white);
+}
+
+.site-footer-arms img {
+  width: 40px;
+  height: auto;
+}
+
+.site-footer-brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.site-footer-brand-name {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.site-footer-brand:hover .site-footer-brand-name {
+  text-decoration: underline var(--link-underline-thickness);
+}
+
+.site-footer-brand-concelho {
+  color: var(--color-neutral-200);
+  font-size: 0.9375rem;
+}
+
+.site-footer-social .social-links {
+  margin-top: 0;
+}
+
+.site-footer-head-row {
+  border-bottom: 1px solid var(--footer-line);
+}
+
+/* The legal pages, in a row (the policies of the Ágora footer). */
+.site-footer-legal {
+  border-top: 1px solid var(--footer-line);
+}
+
+.site-footer-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-32);
+  padding-block: var(--spacing-8);
+}
+
+.site-footer-legal-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
 }
 
 .site-footer .opening-status {
@@ -8096,14 +8183,14 @@
   grid-template-columns: auto 1fr;
   column-gap: var(--spacing-24);
   margin-top: var(--spacing-16);
-  border-bottom: 1px solid var(--color-neutral-700);
+  border-bottom: 1px solid var(--footer-line);
   color: var(--color-neutral-100);
 }
 
 .site-footer-hours dt,
 .site-footer-hours dd {
   padding-block: 9px;
-  border-top: 1px solid var(--color-neutral-700);
+  border-top: 1px solid var(--footer-line);
 }
 
 .site-footer-hours dt {
@@ -8126,8 +8213,8 @@
 }
 
 .site-footer .opening-exceptions {
-  border-color: color-mix(in srgb, var(--color-warning-500) 45%, var(--color-neutral-900));
-  background-color: color-mix(in srgb, var(--color-warning-500) 14%, var(--color-neutral-900));
+  border-color: color-mix(in srgb, var(--color-warning-500) 45%, var(--color-primary-900));
+  background-color: color-mix(in srgb, var(--color-warning-500) 14%, var(--color-primary-900));
   color: var(--color-warning-50);
 }
 
@@ -8154,12 +8241,12 @@
   min-height: 64px;
   padding: 14px var(--spacing-16);
   border-radius: var(--radius-8);
-  background-color: color-mix(in srgb, var(--color-white) 8%, var(--color-neutral-900));
+  background-color: color-mix(in srgb, var(--color-white) 8%, var(--color-primary-900));
   text-decoration: none;
 }
 
 .site-footer .site-footer-contact:hover {
-  background-color: color-mix(in srgb, var(--color-white) 14%, var(--color-neutral-900));
+  background-color: color-mix(in srgb, var(--color-white) 14%, var(--color-primary-900));
 }
 
 .site-footer-contact .icon {
@@ -8217,7 +8304,7 @@
 }
 
 .site-footer-bottom {
-  border-top: 1px solid var(--color-neutral-700);
+  border-top: 1px solid var(--footer-line);
 }
 
 /* «Site feito com Junta Aberta» (the small symbol of the platform, in white

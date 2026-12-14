@@ -61,6 +61,7 @@ use Nata\Routing\Router;
     Router::connect('/pesquisa', ['controller' => 'search', 'action' => 'index']);
     Router::connect('/acessibilidade', ['controller' => 'legal', 'action' => 'accessibility']);
     Router::connect('/privacidade', ['controller' => 'legal', 'action' => 'privacy']);
+    Router::connect('/termos', ['controller' => 'legal', 'action' => 'terms']);
     Router::connect('/robots.txt', ['controller' => 'legal', 'action' => 'robots']);
     Router::connect('/manifest.webmanifest', ['controller' => 'web_app', 'action' => 'manifest']);
     Router::connect('/sw.js', ['controller' => 'web_app', 'action' => 'serviceWorker']);

@@ -182,7 +182,30 @@
             {block name='content'}{/block}
         </main>
 
+        {* The footer of the Ágora (complete variant), on the darkest tone of the
+           freguesia's colour (--color-primary-900): the freguesia and its
+           networks, then the opening hours, the contacts and the sections of
+           the site, then the legal pages, then the credit. *}
         <footer class="site-footer">
+            <div class="site-footer-head-row">
+                <div class="content site-footer-head">
+                    <a href="/" class="site-footer-brand">
+                        {if $tenant->coat_of_arms_path}
+                        <span class="site-footer-arms"><img src="{Images->url path=$tenant->coat_of_arms_path}" alt="" width="40" height="46"></span>
+                        {/if}
+                        <span class="site-footer-brand-text">
+                            <span class="site-footer-brand-name">{$tenant->name|escape}</span>
+                            {if $tenant->concelho}<span class="site-footer-brand-concelho">Concelho de {$tenant->concelho|escape}</span>{/if}
+                        </span>
+                    </a>
+                    {if $social_links}
+                    <section aria-labelledby="footer-social" class="site-footer-social">
+                        <h2 id="footer-social" class="site-footer-subtitle">Siga-nos</h2>
+                        {include file='shared/_social_links.tpl' links=$social_links class='social-links-footer'}
+                    </section>
+                    {/if}
+                </div>
+            </div>
             <div class="content site-footer-columns">
                 {if $opening_hours.set || $opening_hours.note}
                 <section id="horario" aria-labelledby="footer-opening-hours" class="site-footer-hours-section">
@@ -213,20 +236,31 @@
                         </a></li>
                         {/if}
                     </ul>
-                    {if $social_links}
-                    <h3 class="site-footer-subtitle">Siga-nos</h3>
-                    {include file='shared/_social_links.tpl' links=$social_links class='social-links-footer'}
-                    {/if}
                 </section>
-                <section aria-labelledby="footer-information">
-                    <h2 id="footer-information" class="site-footer-title">Informação</h2>
+                {* The secondary navigation of the Ágora: the page of each section
+                   of the menu, and the useful contacts. *}
+                {if $menu || $features.directory}
+                <nav aria-labelledby="footer-navigation" class="site-footer-navigation">
+                    <h2 id="footer-navigation" class="site-footer-title">No site</h2>
                     <ul class="site-footer-links">
+                        {foreach $menu as $group}
+                        <li><a href="{($group.url|default:$group.section_url)|escape}">{$group.label|escape}</a></li>
+                        {/foreach}
                         {if $features.directory}<li><a href="/diretorio"{if $current_path === '/diretorio'} aria-current="page"{/if}>Contactos úteis</a></li>{/if}
+                    </ul>
+                </nav>
+                {/if}
+            </div>
+            <div class="site-footer-legal">
+                <nav aria-labelledby="footer-information" class="content">
+                    <h2 id="footer-information" class="sr-only">Informação legal</h2>
+                    <ul class="site-footer-legal-links">
                         <li><a href="/acessibilidade"{if $current_path === '/acessibilidade'} aria-current="page"{/if}>Declaração de acessibilidade</a></li>
+                        <li><a href="/termos"{if $current_path === '/termos'} aria-current="page"{/if}>Termos e condições</a></li>
                         <li><a href="/privacidade"{if $current_path === '/privacidade'} aria-current="page"{/if}>Política de privacidade</a></li>
                         {if $tenant->complaints_book_url}<li><a href="{$tenant->complaints_book_url|escape}" rel="noopener noreferrer">Livro de reclamações</a></li>{/if}
                     </ul>
-                </section>
+                </nav>
             </div>
             <div class="site-footer-bottom">
                 {* The attribution to Junta Aberta is always shown (MARCA.md); the

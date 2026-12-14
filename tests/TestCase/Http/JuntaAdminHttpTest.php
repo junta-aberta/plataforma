@@ -227,7 +227,7 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->post(self::HOST, '/sair', ['auth__logout' => ['logout' => '1']]);
         $this->get(self::HOST, '/');
         $body = $this->body();
-        $this->assertStringContainsString('<h3 class="site-footer-subtitle">Siga-nos</h3>', $body);
+        $this->assertStringContainsString('<h2 id="footer-social" class="site-footer-subtitle">Siga-nos</h2>', $body);
         $this->assertStringContainsString('<a href="https://facebook.com/freguesia-de-teste-junta-aberta" class="social-link" rel="me noopener">', $body);
         $this->assertStringContainsString('<span>YouTube</span><span class="sr-only"> (página da freguesia)</span>', $body);
         $this->assertStringContainsString('"sameAs":["https://facebook.com/freguesia-de-teste-junta-aberta","https://www.youtube.com/@freguesia-de-teste-junta-aberta"]', $body);

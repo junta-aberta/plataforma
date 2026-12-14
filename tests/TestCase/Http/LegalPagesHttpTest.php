@@ -92,6 +92,17 @@ class LegalPagesHttpTest extends HttpTestCase {
         $this->assertStringContainsString('apagada ao fim de 7 dias', $body);
         $this->assertStringNotContainsString('Mensagens de contacto', $body, 'Disabled module.');
         $this->assertStringContainsString('Para questões sobre os seus dados, contacte a junta', $body, 'No data protection officer yet.');
+
+        // The terms of use (the «Termos e condições» of the Ágora footer).
+        $this->assertStringContainsString('<a href="/termos">Termos e condições</a>', $body);
+        $this->get(self::HOST, '/termos');
+        $this->assertSame(200, $this->statusCode());
+        $body = $this->body();
+        $this->assertStringContainsString('<h1 class="text-2xl-bold md:text-3xl-bold text-neutral-900">Termos e condições</h1>', $body);
+        $this->assertStringContainsString('<a href="/termos" aria-current="page">Termos e condições</a>', $body);
+        $this->assertStringContainsString('Freguesia de Legal Teste', $body);
+        $this->assertStringContainsString('<a href="/privacidade">Política de privacidade</a>', $body);
+        $this->assertStringNotContainsString('Dar e receber', $body, 'Disabled module.');
     }
 
 /**
