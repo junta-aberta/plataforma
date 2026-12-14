@@ -7073,25 +7073,33 @@
     list-style: none;
   }
 
+  /* The Ágora tag (Light): a 2px neutral-900 line, square corners; with
+     the mouse over it, the line and the text in primary-600; pressed, and
+     the chosen one, filled in primary-600 with white text (7:1). No close
+     cross: these choose a filter, they do not remove one. */
   .filter-chip {
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
-    padding: 0 var(--spacing-16);
-    border: 1px solid var(--color-neutral-500);
-    border-radius: 999px;
+    min-height: 48px;
+    padding: var(--spacing-8) var(--spacing-16);
+    border: 2px solid var(--color-neutral-900);
+    border-radius: 4px;
+    background-color: var(--color-white);
     color: var(--color-neutral-900);
+    line-height: 1.4;
     text-decoration: none;
   }
 
   .filter-chip:hover {
-    background-color: var(--color-neutral-100);
+    border-color: var(--color-primary-600);
+    color: var(--color-primary-600);
   }
 
+  .filter-chip:active,
   .filter-chip[aria-current="page"] {
-    border-color: var(--color-primary);
-    background-color: var(--color-primary);
-    color: var(--color-primary-contrast);
+    border-color: var(--color-primary-600);
+    background-color: var(--color-primary-600);
+    color: var(--color-white);
   }
 
   .news-hero-image {

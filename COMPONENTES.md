@@ -190,6 +190,8 @@ Um módulo com estados novos diz o tom de cada um no código (como o `tone` do `
 
 As antigas `.news-categories` e `.news-category-chip`, as ligações a negrito dos contactos úteis e as do «Dar e receber» (`class="tag"`, uma classe que nem existia no CSS) passaram todas a `.filter-chip`.
 
+O desenho é o da «Tag» do Ágora (versão Light): linha de 2 px `neutral-900`, cantos de 4 px, fundo branco, 48 px de altura; com o rato por cima, a linha e o texto em `primary-600`; carregado, e o escolhido, cheio em `primary-600` com texto branco (7:1). Não tem a cruz de fechar: no Ágora a tag mostra um filtro já aplicado e a cruz retira-o, e aqui cada uma escolhe um filtro. O texto nunca é cortado com reticências (a lista passa a outra linha). Se um dia houver filtros aplicados que se retiram (uma pesquisa com vários filtros), é a mesma tag com a cruz, e a ligação de retirar diz o filtro no nome acessível («Retirar o filtro Património»).
+
 ## 7. Linhas separadas, sem moldura: `.divided-list`
 
 Para listas curtas dentro de um bloco: cada linha com um traço de 1 px `neutral-200` por cima, sem caixa e sem espaço entre linhas além da margem interior (16 px). É uma grelha de uma coluna, que um bloco pode partir em mais (os documentos da página inicial, sozinhos, em duas).
