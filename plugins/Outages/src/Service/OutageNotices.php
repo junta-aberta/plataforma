@@ -85,7 +85,7 @@ class OutageNotices {
         $when = Content::formatPeriod($outage->starts_at, $outage->ends_at);
         $paragraphs = [
             sprintf('%s: %s.', $outage->kindLabel(), $when),
-            'Zonas afetadas: ' . trim((string)$outage->area),
+            'Zonas afetadas: ' . $outage->areaText() . '.',
         ];
         if ($outage->operator) {
             $paragraphs[] = 'Entidade: ' . $outage->operator . '.';

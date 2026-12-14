@@ -34,7 +34,7 @@
                 <tr{if $row->review == 'pending'} class="is-soon"{/if}>
                     <td>
                         <a href="{$content_url}/{$row->id}/editar" class="admin-list-title">{$rowName|escape}</a>{if $row->source} <span class="admin-muted text-s-regular">· {$row->operator|escape}</span>{/if}
-                        <span class="admin-list-meta">{$row->area|truncate:80:'…'|escape}</span>
+                        <span class="admin-list-meta">{$row->areaText()|truncate:80:'…'|escape}</span>
                         {if $not_listed[$row->id]}<span class="admin-list-meta text-s-semibold">Já não está na lista da E-REDES: confirme se foi adiado ou cancelado.</span>{/if}
                         <span class="admin-row-actions">
                             {if $row->review == 'pending'}

@@ -35,7 +35,7 @@ class Main extends App {
                 'type' => 'textarea',
                 'name' => 'area',
                 'label' => 'Zonas afetadas',
-                'description' => 'As ruas, os lugares ou os códigos postais, como a entidade os indica.',
+                'description' => 'As ruas, os lugares ou os códigos postais, como a entidade os indica, um por linha.',
                 'maxLength' => 5000,
                 'rows' => 3,
                 'required' => true,

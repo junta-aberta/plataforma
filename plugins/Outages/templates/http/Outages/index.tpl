@@ -12,7 +12,15 @@
         <li id="corte-{$outage->id}" class="panel">
             <h2 class="text-l-bold">{$outage->kindLabel()|escape}</h2>
             <p class="mt-8 text-m-semibold"><time datetime="{Content->isoDate value=$outage->starts_at}">{Content->period start=$outage->starts_at end=$outage->ends_at}</time></p>
-            <p class="mt-8 text-m-regular"><span class="font-semibold">Zonas afetadas:</span> {$outage->area|escape}</p>
+            {$areaLines = $outage->areaLines()}
+            {if $areaLines|count > 1}
+            <p class="mt-8 text-m-semibold">Zonas afetadas:</p>
+            <ul class="mt-4 list-disc pl-24 text-m-regular">
+                {foreach $areaLines as $areaLine}<li>{$areaLine|escape}</li>{/foreach}
+            </ul>
+            {else}
+            <p class="mt-8 text-m-regular"><span class="font-semibold">Zonas afetadas:</span> {$outage->areaText()|escape}</p>
+            {/if}
             {if $outage->operator}<p class="mt-8 text-m-regular"><span class="font-semibold">Entidade:</span> {if $outage->source_url}<a href="{$outage->source_url|escape}" rel="noopener">{$outage->operator|escape}</a>{else}{$outage->operator|escape}{/if}</p>{/if}
             {if $outage->notes}<div class="mt-8 text-m-regular">{Content->paragraphs text=$outage->notes}</div>{/if}
             {if $outage->source == 'eredes'}

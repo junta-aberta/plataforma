@@ -89,7 +89,7 @@ class OutagesHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/gestao/cortes/novo');
         $this->post(self::HOST, '/gestao/cortes/novo', ['outage__main' => [
             'kind' => 'water',
-            'area' => 'Rua do Rio e Largo da Igreja',
+            'area' => "Rua do Rio e Largo da Igreja\nTravessa do Moinho",
             'starts_at' => $tomorrow . 'T09:00',
             'ends_at' => $tomorrow . 'T13:00',
             'operator' => 'Serviços de Águas Fictícios',
@@ -101,7 +101,7 @@ class OutagesHttpTest extends HttpTestCase {
         $this->assertSame(303, $this->statusCode(), $this->body());
         $emails = $this->sentEmails();
         $this->assertSame('rita@exemplo.test', end($emails)['to']);
-        $this->assertStringContainsString('Rua do Rio e Largo da Igreja', end($emails)['body']);
+        $this->assertStringContainsString('Zonas afetadas: Rua do Rio e Largo da Igreja; Travessa do Moinho.', end($emails)['body']);
         $this->get(self::HOST, '/gestao/cortes');
         $this->assertStringContainsString('enviado por email a 1 pessoa', $this->body());
 
@@ -111,7 +111,7 @@ class OutagesHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/gestao/cortes/' . $outage->id . '/editar');
         $this->post(self::HOST, '/gestao/cortes/' . $outage->id . '/editar', ['outage__main' => [
             'kind' => 'water',
-            'area' => 'Rua do Rio e Largo da Igreja',
+            'area' => "Rua do Rio e Largo da Igreja\nTravessa do Moinho",
             'starts_at' => $tomorrow . 'T09:00',
             'ends_at' => $tomorrow . 'T14:00',
             'operator' => 'Serviços de Águas Fictícios',
@@ -126,8 +126,9 @@ class OutagesHttpTest extends HttpTestCase {
         $this->post(self::HOST, '/sair', ['auth__logout' => ['logout' => '1']]);
         $this->get(self::HOST, '/');
         $this->assertStringContainsString('Corte de água', $this->body());
+        $this->assertStringContainsString('Rua do Rio e Largo da Igreja; Travessa do Moinho', $this->body());
         $this->get(self::HOST, '/cortes');
-        $this->assertStringContainsString('Rua do Rio e Largo da Igreja', $this->body());
+        $this->assertStringContainsString('<li>Rua do Rio e Largo da Igreja</li><li>Travessa do Moinho</li>', $this->body());
 
         // The link of the notice cancels the subscription.
         $emails = $this->sentEmails();

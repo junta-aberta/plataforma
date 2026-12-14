@@ -54,7 +54,7 @@ use Nata\ORM\TableRegistry;
     UpcomingDays::register('outages', 'outages', function (int $limit): array {
         $items = [];
         foreach (TableRegistry::get('Outages.Outages')->find('current')->limit($limit)->toArray() as $outage) {
-            $items[] = ['starts_at' => $outage->starts_at, 'ends_at' => $outage->ends_at, 'title' => $outage->kindLabel(), 'url' => '/cortes#corte-' . $outage->id, 'place' => mb_strimwidth((string)$outage->area, 0, 80, '…'), 'kind' => 'notice'];
+            $items[] = ['starts_at' => $outage->starts_at, 'ends_at' => $outage->ends_at, 'title' => $outage->kindLabel(), 'url' => '/cortes#corte-' . $outage->id, 'place' => mb_strimwidth($outage->areaText(), 0, 80, '…'), 'kind' => 'notice'];
         }
 
         return $items;
@@ -66,7 +66,7 @@ use Nata\ORM\TableRegistry;
         $soon = gmdate('Y-m-d H:i:s', time() + 3600 * (int)Configure::read('Outages.alertHours'));
         $items = [];
         foreach (TableRegistry::get('Outages.Outages')->find('current')->andWhere(['Outages.starts_at <=' => $soon])->toArray() as $outage) {
-            $items[] = ['kind' => $outage->kindLabel(), 'tone' => 'urgent', 'title' => mb_strimwidth(trim(preg_replace('/\s+/u', ' ', (string)$outage->area)), 0, 140, '…'), 'url' => '/cortes#corte-' . $outage->id, 'starts_at' => $outage->starts_at, 'ends_at' => $outage->ends_at];
+            $items[] = ['kind' => $outage->kindLabel(), 'tone' => 'urgent', 'title' => mb_strimwidth($outage->areaText(), 0, 140, '…'), 'url' => '/cortes#corte-' . $outage->id, 'starts_at' => $outage->starts_at, 'ends_at' => $outage->ends_at];
         }
 
         return $items;
