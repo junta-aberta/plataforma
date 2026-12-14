@@ -7397,8 +7397,9 @@
     color: var(--color-neutral-700);
   }
 
-  .field:hover:not(:focus):not(:disabled):not(:read-only),
-  select.field:hover:not(:focus):not(:disabled) {
+  /* A field with an error keeps its red border under the pointer. */
+  .field:hover:not(:focus):not(:disabled):not(:read-only):not([aria-invalid="true"]):not(.is-invalid),
+  select.field:hover:not(:focus):not(:disabled):not([aria-invalid="true"]):not(.is-invalid) {
     border-color: var(--color-primary-ui);
   }
 
@@ -7526,11 +7527,8 @@
     background-color: var(--color-danger-50);
   }
 
-  .field-error {
-    margin-top: var(--spacing-8);
-    color: var(--color-danger-800);
-    font-weight: 500;
-  }
+  /* The error under a field: its look is at the end of the file, over the
+     core's (nata.form.min.css, unlayered). */
 
   /* Forms of the Nata form builder (theme templates/Form/junta). */
   .field-group {
@@ -8674,4 +8672,29 @@ html:not(.js) .form-file-uploader.upload-field {
   border-radius: 0;
   background-color: var(--color-danger-50);
   padding: var(--spacing-16);
+}
+
+/* The error under a field, as the Ágora's feedback «danger»: 8px under the
+   control, the solid alert triangle (agora-solid-alert-triangle, 16px) in
+   danger-600 and the text in neutral-700, the size of the field's
+   description (in the Ágora the feedback is the size of the helper text).
+   The core draws a «✕» in a red that fails the contrast with white
+   (#ef4444, 3.8:1); its triangle here is a mask, so it takes the colour. */
+.nata-field-error.field-error > [data-nata-form-error-message] {
+  gap: var(--spacing-8);
+  padding-top: var(--spacing-8);
+  color: var(--color-neutral-700);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.nata-field-error.field-error > [data-nata-form-error-message]:not(:empty)::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  background-color: var(--color-danger-600);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1.9a3 3 0 0 0-2.57 1.44L.96 17.49l-.01.01A3 3 0 0 0 3.52 22h16.96a3 3 0 0 0 2.57-4.5l-.01-.01-8.47-14.14A3 3 0 0 0 12 1.9ZM13 9a1 1 0 1 0-2 0v4a1 1 0 1 0 2 0V9Zm-1 7a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2H12Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1.9a3 3 0 0 0-2.57 1.44L.96 17.49l-.01.01A3 3 0 0 0 3.52 22h16.96a3 3 0 0 0 2.57-4.5l-.01-.01-8.47-14.14A3 3 0 0 0 12 1.9ZM13 9a1 1 0 1 0-2 0v4a1 1 0 1 0 2 0V9Zm-1 7a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2H12Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
