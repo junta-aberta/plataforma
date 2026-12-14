@@ -8309,7 +8309,7 @@
 
 /* «Site feito com Junta Aberta» (the small symbol of the platform, in white
    like the text, never competing with the identity of the freguesia) and
-   «Voltar ao topo». */
+   «Voltar ao topo» (below). */
 .site-footer-credit {
   display: flex;
   flex-wrap: wrap;
@@ -8339,11 +8339,86 @@
   opacity: 0.85;
 }
 
-.site-footer-top {
+/*
+ * «Voltar ao topo» (https://zeroheight.com/1be481dc2/p/72d115): a link at the
+ * end of the footer, the label and the arrow. With JavaScript, from 1360px
+ * wide (room for it beside the content, never over it, also at 200% zoom: a
+ * screen of 1920px then has 960px), the round button of the Ágora in the
+ * bottom right corner, in the colour of the freguesia and primary 900 on
+ * hover, shown from the second screen on (.is-visible, junta-aberta.js), with
+ * the label as a tooltip on hover and focus (14px, on white).
+ */
+.site-footer .back-to-top {
   display: inline-flex;
+  flex-direction: row-reverse;
   align-items: center;
   gap: 6px;
   min-height: 44px;
+}
+
+.site-footer .back-to-top .icon {
+  width: 18px;
+  height: 18px;
+}
+
+@media (min-width: 1360px) and (min-height: 480px) {
+  .js .site-footer .back-to-top {
+    position: fixed;
+    right: var(--spacing-24);
+    bottom: var(--spacing-24);
+    z-index: 40;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: var(--color-primary);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.24);
+    color: var(--color-primary-contrast);
+    text-decoration: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, visibility 0.2s, background-color 0.2s;
+  }
+
+  .js .site-footer .back-to-top.is-visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .js .site-footer .back-to-top:hover {
+    background-color: var(--color-primary-900);
+    color: var(--color-white);
+  }
+
+  .js .site-footer .back-to-top:active {
+    background-color: color-mix(in oklab, var(--color-primary) 80%, #ffffff);
+  }
+
+  .js .site-footer .back-to-top .icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .js .site-footer .back-to-top-label {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 12px);
+    padding: 6px 12px;
+    border-radius: var(--radius-4);
+    background-color: var(--color-white);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+    color: var(--color-neutral-900);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+
+  .js .site-footer .back-to-top:hover .back-to-top-label,
+  .js .site-footer .back-to-top:focus-visible .back-to-top-label {
+    opacity: 1;
+  }
 }
 
 /*

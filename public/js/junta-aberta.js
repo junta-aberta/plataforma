@@ -1441,3 +1441,47 @@
         init();
     }
 }());
+
+/*
+ * «Voltar ao topo» (the back to top of the Ágora, [data-back-to-top] in the
+ * footer): from the second screen on it is .is-visible (the CSS makes it the
+ * round button only where there is room beside the content); it goes to the
+ * top and moves the focus there, to the skip link, the first element of the
+ * page. Without JavaScript it is the link to #topo at the end of the footer.
+ */
+(function () {
+    function init() {
+        var button = document.querySelector('[data-back-to-top]');
+        if (!button) {
+            return;
+        }
+        var pending = false;
+        function update() {
+            pending = false;
+            button.classList.toggle('is-visible', window.scrollY > window.innerHeight);
+        }
+        window.addEventListener('scroll', function () {
+            if (!pending) {
+                pending = true;
+                window.requestAnimationFrame(update);
+            }
+        }, { passive: true });
+        update();
+
+        button.addEventListener('click', function (event) {
+            event.preventDefault();
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+            var target = document.querySelector('.skip-link') || document.getElementById('content');
+            if (target) {
+                target.focus({ preventScroll: true });
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+}());

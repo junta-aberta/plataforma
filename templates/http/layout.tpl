@@ -272,7 +272,12 @@
                         <p>Mantido por {if $maintainer.url}<a href="{$maintainer.url|escape}">{$maintainer.name|escape}</a>{else}{$maintainer.name|escape}{/if}.</p>
                         {/if}
                     </div>
-                    <a href="#topo" class="site-footer-top">Voltar ao topo {include file='shared/_icon.tpl' name='arrow-up' size=16}</a>
+                    {* «Voltar ao topo» (the back to top of the Ágora): with JavaScript,
+                       on a screen with room beside the content (never over it, also
+                       at 200% zoom), a round button in the bottom right corner from
+                       the second screen on; otherwise this link. It goes to the top
+                       and moves the focus there (junta-aberta.js). *}
+                    <a href="#topo" class="back-to-top" data-back-to-top>{include file='shared/_icon.tpl' name='chevron-up'}<span class="back-to-top-label">Voltar ao topo</span></a>
                 </div>
             </div>
         </footer>
