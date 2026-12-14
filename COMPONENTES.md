@@ -4,7 +4,7 @@ As caixas, os cartões, as etiquetas e as listas que as páginas públicas do te
 
 O CSS está em `resources/css/app.css` (compilado para `public/css/app.css` com `npm run build:css`). As cores, os espaços e os cantos vêm dos tokens (`tokens/agora.css`): `--color-*`, `--spacing-*`, `--radius-*`. Breakpoints: só `xs` (360), `md` (768) e `xl` (1280).
 
-Levantamento feito a 2026-12-13, nos 120 templates públicos (sem a gestão nem a plataforma). Já juntados: as caixas (`.callout`), as etiquetas de estado (`.status-badge`), os cartões que são ligações (`.link-card`), os cartões de conteúdo e as grelhas (`.content-card`, `.card-grid`) as listas de itens (`.item-list`), os filtros (`.filter-chip`) e as linhas separadas (`.divided-list`). A secção «Repetições a juntar» da caixa de informação diz o que ainda está duplicado.
+Levantamento feito a 2026-12-13, nos 120 templates públicos (sem a gestão nem a plataforma). Já juntados: as caixas (`.callout`), as etiquetas de estado (`.status-badge`), os cartões que são ligações (`.link-card`), os cartões de conteúdo e as grelhas (`.content-card`, `.card-grid`) as listas de itens (`.item-list`), os filtros (`.filter-chip`) e as linhas separadas (`.divided-list`). A 2026-12-14 não ficou nenhuma repetição conhecida: as últimas («Sem avisos meteorológicos» e as alterações de horário) passaram a `.callout`, e nenhum template público desenha uma caixa com utilitários (contorno, cantos ou fundo).
 
 ## Regras para um módulo novo
 
@@ -43,9 +43,6 @@ O «card general» do Ágora na variante `neutral-100`: fundo `neutral-100`, sem
 </section>
 ```
 
-**Repetições a juntar**
-- `.weather-no-warnings` e `.opening-exceptions` são caixas de 1 px com fundo claro: uma variante `.panel.is-subtle` (contorno 1 px, fundo `neutral-50`) serve às duas.
-
 ## 2. Caixas de estado (aviso, erro, confirmação, informação)
 
 O «status card» do Ágora, na versão clara: **`.callout`**, uma só classe para o site, a gestão e a plataforma. Fundo `-50` do tom, cantos de 4 px, 16 px de margem interior, texto `neutral-900` e, à esquerda, o ícone cheio do tom em `-600` (24 px; 16 px na `is-compact`): `info-mark` (informação), `check-circle` (feito), `alert-circle` (aviso) e `alert-triangle` (erro). O ícone é desenhado pelo CSS (uma máscara no `::before`), por isso nenhum template o escreve. O texto diz o que é; a cor e o ícone só reforçam. Sem tom, e na `is-brand` (fundo `primary-100`), não há ícone. Como o Ágora pede, de preferência uma só por página.
@@ -53,9 +50,9 @@ O «status card» do Ágora, na versão clara: **`.callout`**, uma só classe pa
 | Tom | Para quê | Exemplos |
 |---|---|---|
 | `callout is-info` | O que ter à mão, uma explicação | os documentos antes de um pedido (Services) |
-| `callout is-warning` | Falta alguma coisa, uma consequência antes de confirmar | Facebook, destaques por rever, desativar uma freguesia |
+| `callout is-warning` | Falta alguma coisa, uma consequência antes de confirmar, uma exceção ao habitual | Facebook, destaques por rever, desativar uma freguesia, as alterações de horário (`shared/_opening_hours.tpl`, com `.opening-exceptions` só para o título e a lista; no rodapé, num âmbar escuro) |
 | `callout is-danger` | Um erro, um aviso urgente | «Não encontrámos nenhum pedido…», avisos urgentes (Notices) |
-| `callout is-success` | Feito | a mensagem depois de guardar (`shared/_flash.tpl`), «A palavra-passe ficou definida» |
+| `callout is-success` | Feito, ou tudo bem | a mensagem depois de guardar (`shared/_flash.tpl`), «A palavra-passe ficou definida», «Sem avisos meteorológicos» (Weather) |
 | `callout is-brand` | Em destaque, na cor principal da freguesia, sem sentido de estado | sair de uma lista (Newsletter) |
 | `callout is-warning is-compact` | O aviso pequeno (menos margem, ícone de 16 px) por baixo de um campo da gestão | imagem pequena, notícia publicada |
 
@@ -67,7 +64,7 @@ As margens de fora são utilitários (`mt-24`). Um erro que aparece ao enviar le
 
 **Fora da `.callout`, de propósito:** o `.weather-warning.is-*` (as cores são as do IPMA), e o `.census-headline` (um número grande, não uma mensagem). Um cartão de ligação que pede atenção é um `link-card is-warning` (ver 3).
 
-**Classes antigas, que já não existem:** `.notice-box`, `.notice-urgent`, `.flash`, `.form-alert`, `.form-status`, `.request-needs`, `.field-warning` e `.newsletter-leave`.
+**Classes antigas, que já não existem:** `.notice-box`, `.notice-urgent`, `.flash`, `.form-alert`, `.form-status`, `.request-needs`, `.field-warning`, `.newsletter-leave` e `.weather-no-warnings`.
 
 ## 3. Cartão que é uma ligação: `.link-card`
 

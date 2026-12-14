@@ -37,7 +37,7 @@
         </article>
         {/foreach}
         {else}
-        <p class="weather-no-warnings">{include file='shared/_icon.tpl' name='check' size=24}<span>Sem avisos meteorológicos{if $weather.area} para o {$weather.area|escape}{/if}.</span></p>
+        <p class="callout is-success">Sem avisos meteorológicos{if $weather.area} para o {$weather.area|escape}{/if}.</p>
         {/if}
     </section>
 

@@ -4801,21 +4801,6 @@
     font-size: var(--text-s-regular);
   }
 
-  .weather-no-warnings {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 18px;
-    border: 1px solid var(--color-neutral-200);
-    border-radius: var(--radius-8);
-    background-color: var(--color-neutral-50);
-  }
-
-  .weather-no-warnings .icon {
-    flex: none;
-    color: var(--color-success-600);
-  }
-
   /* A warning: the border and a soft ground in the colour of its level. */
   .weather-warning {
     display: grid;
@@ -8148,21 +8133,10 @@
   vertical-align: 2px;
 }
 
+/* The changes of hours are a callout is-warning (COMPONENTES.md, 2): this
+   only spaces it and styles its title and list. */
 .opening-exceptions {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
   margin-top: var(--spacing-16);
-  padding: 14px var(--spacing-16);
-  border: 1px solid var(--color-warning-300);
-  border-radius: var(--radius-8);
-  background-color: var(--color-warning-50);
-}
-
-.opening-exceptions .icon {
-  flex: none;
-  margin-top: 1px;
-  color: var(--color-warning-700);
 }
 
 .opening-exceptions-title {
@@ -8400,13 +8374,9 @@
 }
 
 .site-footer .opening-exceptions {
-  border-color: color-mix(in srgb, var(--color-warning-500) 45%, var(--color-primary-900));
+  --callout-icon-color: var(--color-warning-300);
   background-color: color-mix(in srgb, var(--color-warning-500) 14%, var(--color-primary-900));
   color: var(--color-warning-50);
-}
-
-.site-footer .opening-exceptions .icon {
-  color: var(--color-warning-300);
 }
 
 .site-footer .opening-exceptions strong,
