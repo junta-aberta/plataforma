@@ -27,9 +27,10 @@
    behind the "Menu" button (only with JavaScript: without it the menu is
    always open).
 
-   Right after the menu, the bar «agora» ($now_bar, App\Core\Home\NowBar,
-   shared/_now_bar.tpl): whether the junta is open now and what the modules
-   add (weather, pharmacy on duty, next bus). The full opening hours are only
+   The bar «agora» ($now_bar, App\Core\Home\NowBar, shared/_now_bar.tpl):
+   whether the junta is open now and what the modules add (weather, pharmacy
+   on duty). From xl it is on the left of the general bar of the header; below,
+   its own row right after the menu. The full opening hours are only
    in the footer (#horario), where the bar's junta item points.
 
    Style of the site ($site_theme, App\Core\Theme\SiteThemes): the class
@@ -104,6 +105,16 @@
                         <span class="menu-toggle-open">{include file='shared/_icon.tpl' name='menu' size=20}Menu</span>
                         <span class="menu-toggle-close">{include file='shared/_icon.tpl' name='close' size=20}Fechar</span>
                     </button>
+                    {/if}
+                    {* The bar «agora» on the computer (from xl); below, it is its
+                       own row after the menu (shared/_now_bar.tpl). *}
+                    {if $now_bar|default:null}
+                    <section aria-labelledby="now-bar-top-title" class="now-bar-in-header" data-now-bar>
+                        <h2 id="now-bar-top-title" class="sr-only">Agora na freguesia</h2>
+                        <ul class="now-bar-list">
+                            {include file='shared/_now_bar_items.tpl' bar=$now_bar}
+                        </ul>
+                    </section>
                     {/if}
                     <div class="site-general-actions">
                         {if $search_enabled}

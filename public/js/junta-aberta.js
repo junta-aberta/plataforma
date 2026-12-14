@@ -1345,8 +1345,9 @@
  * aria-expanded on the button). The button, Escape and a tap outside the bar
  * close it; Escape and the button give the focus back to the button. Without
  * JavaScript the panel is a block under the bar and the button is hidden.
- * On the computer, when even the shortened names do not fit on one line, the
- * bar gets is-crowded and its items go on two lines.
+ * On the computer (the bar in the general bar of the header), when even the
+ * shortened names do not fit on one line, the bar gets is-crowded and its
+ * items go on two lines.
  */
 (function () {
     'use strict';
@@ -1397,12 +1398,16 @@
     }
 
     function init() {
-        var bar = document.querySelector('[data-now-bar]');
-        if (bar && bar.querySelector('.now-bar-list')) {
-            watchWidth(bar);
-        }
-        var button = bar && bar.querySelector('[data-now-bar-toggle]');
-        if (!button) {
+        // Two places (the general bar of the header on the computer, its own
+        // row below xl): the one hidden by the CSS has no width to check.
+        Array.prototype.forEach.call(document.querySelectorAll('[data-now-bar]'), function (place) {
+            if (place.querySelector('.now-bar-list')) {
+                watchWidth(place);
+            }
+        });
+        var button = document.querySelector('[data-now-bar-toggle]');
+        var bar = button && button.closest('[data-now-bar]');
+        if (!bar) {
             return;
         }
 

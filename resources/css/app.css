@@ -5199,6 +5199,54 @@
     }
   }
 
+  /* The bar «agora» on the computer: on the left of the general bar of the
+     header (layout.tpl), in its colours (--header-general-*, chosen by the
+     style), instead of its own row. The row (.now-bar-in-row) is hidden there;
+     below xl it is the other way round. The state of the junta is in words,
+     so the dot only repeats it; on the dark bar it gets a ring in the text
+     colour to stay visible. IPMA's warning keeps its own colours. */
+  .now-bar-in-header {
+    display: none;
+  }
+
+  @media (min-width: 1280px) {
+    .now-bar-in-row {
+      display: none;
+    }
+
+    .now-bar-in-header {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      align-items: center;
+      margin-right: var(--spacing-16);
+      color: var(--header-general-fg);
+    }
+
+    .now-bar-in-header.is-crowded .now-bar-list {
+      flex-wrap: wrap;
+    }
+
+    .now-bar-in-header .now-bar-list > li + li {
+      border-left-color: color-mix(in oklab, var(--header-general-fg) 30%, transparent);
+    }
+
+    .now-bar-in-header .now-bar-link,
+    .now-bar-in-header .now-bar-link:hover,
+    .now-bar-in-header .now-bar-link .icon,
+    .now-bar-in-header .now-bar-note {
+      color: inherit;
+    }
+
+    .now-bar-in-header .now-bar-link.is-current {
+      box-shadow: inset 0 -3px 0 var(--header-current);
+    }
+
+    .site-theme-dark .now-bar-in-header .now-bar-dot {
+      box-shadow: 0 0 0 2px var(--header-general-fg);
+    }
+  }
+
   /* Main menu (layout.tpl, PublicMenu; the design «Menu do site»): Início,
      the sections and Ocorrências. Small screens (and zoom of 200–400%): under
      the name of the freguesia, behind «Menu», a white list where each
@@ -7565,6 +7613,15 @@
     --header-main-hover: var(--color-primary-active);
     --header-current: var(--color-primary-contrast);
     --header-divider: var(--color-primary);
+  }
+
+  /* A coat of arms is drawn for a white page: on the primary colour it sits
+     on a white plate (its padding outside the image's height). */
+  .site-theme-dark .site-brand-arms {
+    box-sizing: content-box;
+    padding: 4px;
+    border-radius: var(--radius-4);
+    background-color: var(--color-white);
   }
 
   .site-theme-dark .site-general-bar :focus-visible,
