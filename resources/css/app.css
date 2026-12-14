@@ -6538,11 +6538,11 @@
 
   @media (min-width: 1280px) {
     .home-hero-media {
-      --hero-height: 380px;
+      --hero-height: 534px;
     }
 
     .home-hero.has-notices .home-hero-media {
-      --hero-height: 300px;
+      --hero-height: 534px;
     }
 
     .task-grid {
