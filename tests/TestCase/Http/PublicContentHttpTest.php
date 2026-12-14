@@ -141,7 +141,7 @@ class PublicContentHttpTest extends HttpTestCase {
         $this->assertStringContainsString('Notícia 01', $this->body());
         $this->assertStringContainsString('Notícia 10', $this->body());
         $this->assertStringNotContainsString('Notícia 11', $this->body());
-        $this->assertStringContainsString('Página 1 de 2', $this->body());
+        $this->assertStringContainsString('href="/noticias" aria-current="page" class="pagination-page"><span class="sr-only">Página </span>1</a>', $this->body());
         $this->assertStringContainsString('href="/noticias?page=2"', $this->body());
 
         $this->get(self::HOST, '/noticias?page=2');

@@ -11,6 +11,7 @@ use App\Controller\App as BaseApp;
 use App\Controller\Traits\FormRendering;
 use App\Core\Auth\GlobalAuthorization;
 use App\Core\Auth\Platform\PlatformLogin;
+use App\Core\Http\PageNumbers;
 use App\Core\Theme\TenantColors;
 use Nata\ORM\Query;
 use Nata\Controller\Controller;
@@ -198,12 +199,14 @@ class App extends Controller {
         $rows = $this->paginate($query)->toArray();
         $paging = $this->request->paging[$query->repository()->alias()] ?? [];
         $page = (int)($paging['page'] ?? 1);
+        $pages = max(1, (int)($paging['pageCount'] ?? 1));
         $this->set('pagination', [
             'page' => $page,
-            'pages' => max(1, (int)($paging['pageCount'] ?? 1)),
+            'pages' => $pages,
             'total' => (int)($paging['count'] ?? 0),
             'previous' => !empty($paging['prevPage']) ? $page - 1 : null,
             'next' => !empty($paging['nextPage']) ? $page + 1 : null,
+            'numbers' => PageNumbers::window($page, $pages),
             'path' => (string)parse_url((string)$this->request->here(), PHP_URL_PATH),
             'query' => $queryString,
         ]);

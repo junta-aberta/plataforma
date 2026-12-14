@@ -2,7 +2,7 @@
    (App\Core\Home\HomeTasks::ICONS, plus search, menu, close, warning and the
    icons of the management area: home, inbox, sliders, external, logout, plus,
    alert, clock, image, message, collapse, check; of the footer: mail, place,
-   arrow-up; of the dashboard: power, news, notice; of the bar «agora»: weather, rain, pharmacy, bus, train; the sky
+   arrow-up; of the dashboard: power, news, notice; of the pagination: chevron-left, chevron-right; of the bar «agora»: weather, rain, pharmacy, bus, train; the sky
    of a day, one per Weather\Service\LocalWeather::SKIES value: sky-clear,
    sky-partly_cloudy, sky-cloudy, sky-showers, sky-rain, sky-fog, sky-snow,
    sky-thunder), $size in px (default 24). It takes the colour of the text (currentColor). *}
@@ -19,6 +19,8 @@
 {elseif $name === 'close'}<path d="M6 6l12 12M18 6L6 18"/>
 {elseif $name === 'warning'}<path d="M12 3L2 20h20z"/><path d="M12 10v4"/><path d="M12 17h.01"/>
 {elseif $name === 'chevron'}<path d="M6 9l6 6 6-6"/>
+{elseif $name === 'chevron-left'}<path d="M15 6l-6 6 6 6"/>
+{elseif $name === 'chevron-right'}<path d="M9 6l6 6-6 6"/>
 {elseif $name === 'home'}<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>
 {elseif $name === 'inbox'}<path d="M4 13l2-8h12l2 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>
 {elseif $name === 'sliders'}<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>

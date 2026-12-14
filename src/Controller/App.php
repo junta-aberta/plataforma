@@ -15,6 +15,7 @@ use App\Core\Content\OpenGraph;
 use App\Core\Content\PhoneNumbers;
 use App\Core\Features\Features;
 use App\Core\Home\NowBar;
+use App\Core\Http\PageNumbers;
 use App\Core\Hours\OpeningHours;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Search\SearchProviders;
@@ -383,18 +384,20 @@ class App extends Controller {
  * Pagination data for the views, from what paginate() left in the request.
  *
  * @param string $alias Alias of the paginated table.
- * @return array{page: int, pages: int, total: int, previous: int|null, next: int|null, path: string}
+ * @return array{page: int, pages: int, total: int, previous: int|null, next: int|null, numbers: array<int, int|null>, path: string, query: string}
  */
     protected function _pagination(string $alias): array {
         $paging = $this->request->paging[$alias] ?? [];
         $page = (int)($paging['page'] ?? 1);
+        $pages = max(1, (int)($paging['pageCount'] ?? 1));
 
         return [
             'page' => $page,
-            'pages' => max(1, (int)($paging['pageCount'] ?? 1)),
+            'pages' => $pages,
             'total' => (int)($paging['count'] ?? 0),
             'previous' => !empty($paging['prevPage']) ? $page - 1 : null,
             'next' => !empty($paging['nextPage']) ? $page + 1 : null,
+            'numbers' => PageNumbers::window($page, $pages),
             'path' => (string)parse_url((string)$this->request->here(), PHP_URL_PATH),
             'query' => '',
         ];
