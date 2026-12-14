@@ -209,6 +209,8 @@ class AppointmentsHttpTest extends HttpTestCase {
             $table->save(['status' => 'booked', 'starts_at' => '2026-12-15 09:00:00', 'ends_at' => '2026-12-15 09:30:00', 'confirmed_at' => '2026-12-10 10:00:00'] + $base);
             $table->save(['name' => 'Rui de Ontem', 'status' => 'booked', 'starts_at' => '2026-12-15 09:30:00', 'ends_at' => '2026-12-15 10:00:00', 'confirmed_at' => '2026-12-14 09:45:00'] + $base);
             $table->save(['name' => 'Por Confirmar', 'status' => 'pending', 'starts_at' => '2026-12-16 09:30:00', 'ends_at' => '2026-12-16 10:00:00'] + $base);
+            // Created at the test's «now», not the clock's: the hold counts from it.
+            $table->updateAll(['created' => '2026-12-14 10:00:00'], ['name' => 'Por Confirmar']);
             $table->save(['name' => 'Antiga', 'status' => 'attended', 'starts_at' => '2026-08-01 09:30:00', 'ends_at' => '2026-08-01 10:00:00'] + $base);
         });
         $sent = $this->withTenant($this->_tenant, fn (): int => (new Bookings($now))->remind());
