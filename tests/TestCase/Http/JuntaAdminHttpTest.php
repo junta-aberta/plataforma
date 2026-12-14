@@ -355,7 +355,7 @@ class JuntaAdminHttpTest extends HttpTestCase {
             'name' => 'Freguesia de Teste',
             'primary_color' => '#1d5c4a',
             'secondary_color' => '#b4632a',
-            'site_theme' => 'light',
+            'site_theme' => 'dark',
         ];
         $cover = ['image' => [['name' => 'capa.jpg', 'type' => 'image/jpeg', 'content' => self::_jpeg(1400, 788)]]];
 
@@ -370,16 +370,16 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->postMultipart(self::HOST, '/gestao/freguesia', ['tenant__settings' => $fields], $cover);
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('Descreva a imagem ou marque-a como decorativa.', $this->body());
-        $this->assertSame('dark', $this->_tenantRow()->site_theme);
+        $this->assertSame('light', $this->_tenantRow()->site_theme);
 
         $this->postMultipart(self::HOST, '/gestao/freguesia', ['tenant__settings' => ['site_theme' => 'xpto'] + $fields + ['image_alt' => 'O largo da igreja']], $cover);
         $this->assertSame(200, $this->statusCode());
-        $this->assertSame('dark', $this->_tenantRow()->site_theme);
+        $this->assertSame('light', $this->_tenantRow()->site_theme);
 
         $this->postMultipart(self::HOST, '/gestao/freguesia', ['tenant__settings' => $fields + ['image_alt' => 'O largo da igreja', 'image_focus' => '50-100']], $cover);
         $this->assertSame(303, $this->statusCode(), $this->body());
         $tenant = $this->_tenantRow();
-        $this->assertSame('light', $tenant->site_theme);
+        $this->assertSame('dark', $tenant->site_theme);
         $this->assertNull($tenant->cover_caption);
         $this->assertSame('O largo da igreja', $tenant->cover_alt);
         $this->assertSame(1400, (int)$tenant->cover_width);
@@ -388,7 +388,7 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->assertFileExists($coverFile);
 
         $this->get(self::HOST, '/');
-        $this->assertStringContainsString('class="site site-theme-light ', $this->body());
+        $this->assertStringContainsString('class="site site-theme-dark ', $this->body());
         $this->assertStringContainsString('alt="O largo da igreja" class="home-hero-image" style="object-position: 50% 100%"', $this->body());
         $this->assertStringNotContainsString('home-hero-caption', $this->body(), 'The description is not a caption.');
         // The blurred sides on wide screens: the same photo, decorative, with the same srcset and sizes (one download).
@@ -408,17 +408,17 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->assertStringContainsString('<p class="home-hero-caption">Largo da Igreja</p>', $this->body());
 
         // The junta admin previews another style; nobody else can.
-        $this->get(self::HOST, '/?estilo=dark');
-        $this->assertStringContainsString('class="site site-theme-dark ', $this->body());
-        $this->assertStringContainsString('Pré-visualização do estilo «Escuro».', $this->body());
+        $this->get(self::HOST, '/?estilo=light');
+        $this->assertStringContainsString('class="site site-theme-light ', $this->body());
+        $this->assertStringContainsString('Pré-visualização do estilo «Claro».', $this->body());
         $this->assertStringContainsString('class="home-hero-image"', $this->body(), 'The same top in every style.');
         $this->get(self::HOST, '/?estilo=xpto');
-        $this->assertStringContainsString('class="site site-theme-light ', $this->body());
+        $this->assertStringContainsString('class="site site-theme-dark ', $this->body());
 
         $this->_cookies = [];
         $this->_login('staff@junta.example');
-        $this->get(self::HOST, '/?estilo=dark');
-        $this->assertStringContainsString('class="site site-theme-light ', $this->body());
+        $this->get(self::HOST, '/?estilo=light');
+        $this->assertStringContainsString('class="site site-theme-dark ', $this->body());
         $this->assertStringNotContainsString('theme-preview-banner', $this->body());
 
         // Removing the cover: the illustration, and the caption goes too.

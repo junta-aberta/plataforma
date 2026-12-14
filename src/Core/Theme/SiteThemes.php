@@ -24,7 +24,7 @@ class SiteThemes {
  *
  * @var string
  */
-    public const DEFAULT = 'dark';
+    public const DEFAULT = 'light';
 
 /**
  * Styles: key => label and description (pt-PT, shown in the management).
@@ -34,13 +34,13 @@ class SiteThemes {
  * @var array<string, array{label: string, description: string}>
  */
     public const THEMES = [
-        'dark' => [
-            'label' => 'Escuro',
-            'description' => 'Barra de topo num tom escuro da cor principal; o brasão e o menu sobre a cor principal.',
-        ],
         'light' => [
             'label' => 'Claro',
             'description' => 'Barra de topo cinzenta; o brasão e o menu sobre branco, com a cor só nos pormenores.',
+        ],
+        'dark' => [
+            'label' => 'Escuro',
+            'description' => 'Barra de topo num tom escuro da cor principal; o brasão e o menu sobre a cor principal.',
         ],
     ];
 

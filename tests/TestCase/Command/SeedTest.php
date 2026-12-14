@@ -204,7 +204,7 @@ class SeedTest extends DatabaseTestCase {
         });
         $this->assertNotEmpty($accountIds);
         // A style and a cover chosen in the management go back to those of the seed.
-        $tenants->updateAll(['site_theme' => 'light', 'cover_path' => null, 'cover_alt' => 'Outra capa', 'cover_width' => 1400], ['id' => (int)$tenant->id]);
+        $tenants->updateAll(['site_theme' => 'dark', 'cover_path' => null, 'cover_alt' => 'Outra capa', 'cover_width' => 1400], ['id' => (int)$tenant->id]);
 
         $filesBefore = DemoReset::files((int)$tenant->id);
         $this->assertNotEmpty($filesBefore);
@@ -216,7 +216,7 @@ class SeedTest extends DatabaseTestCase {
         $this->assertSame((int)$tenant->id, (int)$replaced->id);
         $this->assertSame('demo.junta-aberta.test', $replaced->domain);
         $this->assertNotEmpty($replaced->coat_of_arms_path);
-        $this->assertSame('dark', $replaced->site_theme);
+        $this->assertSame('light', $replaced->site_theme);
         $this->assertNull($replaced->cover_caption, 'The demo cover is an illustration: its description is only the alternative text.');
         $this->assertStringStartsWith('tenants/' . $tenant->id . '/cover/', (string)$replaced->cover_path);
         $this->assertFileExists(FileStorage::publicDir() . str_replace('/', DS, (string)$replaced->cover_path));
