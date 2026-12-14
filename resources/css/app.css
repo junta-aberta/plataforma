@@ -7128,16 +7128,6 @@
     overflow-wrap: anywhere;
   }
 
-  .field-choices input[type="radio"] {
-    width: 20px;
-    height: 20px;
-    accent-color: var(--color-primary-ui);
-  }
-
-  /* The options of a group are plain text: the legend is the bold label. */
-  .field-choices:has(input[type="radio"]) .field-checkbox {
-    font-weight: 400;
-  }
 
   /* Form fields: the Ágora input (https://zeroheight.com/1be481dc2/p/918209-input-text):
      the label in medium weight and the dark tone of the colour, a 60px field
@@ -7236,24 +7226,88 @@
     cursor: pointer;
   }
 
+  /* Checkboxes and radios drawn as the Ágora ones
+     (https://zeroheight.com/1be481dc2/p/88eeb3-checkbox,
+     https://zeroheight.com/1be481dc2/p/02532d-radio-button): a 24px mark with
+     a 2px neutral 900 border, the colour on hover (mark and text), filled with
+     the colour when checked, danger 600 on danger 50 with an error, grey when
+     disabled; the focus line goes around the whole option. The native input
+     stays (keyboard, forms without JavaScript): only its look changes. */
   .field-checkbox {
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-8);
-    min-height: 48px;
+    width: fit-content;
+    min-height: 44px;
     cursor: pointer;
-    font-weight: 600;
+    font-weight: 400;
   }
 
-  .field-checkbox input[type="checkbox"] {
+  .field-checkbox:hover:not(:has(input:disabled)) {
+    color: var(--color-primary-text);
+  }
+
+  .field-checkbox input[type="checkbox"]:not([role="switch"]):not(.sr-only),
+  .field-checkbox input[type="radio"] {
+    flex: none;
     width: 24px;
     height: 24px;
-    accent-color: var(--color-primary-ui);
+    margin: 0;
+    border: 2px solid var(--color-neutral-900);
+    background-color: var(--color-white);
+    cursor: pointer;
+    appearance: none;
   }
 
-  .field-checkbox input[type="checkbox"]:focus-visible {
+  .field-checkbox input[type="checkbox"]:not([role="switch"]):not(.sr-only) {
+    border-radius: var(--radius-4);
+  }
+
+  .field-checkbox input[type="radio"] {
+    border-radius: 50%;
+  }
+
+  .field-checkbox:hover input[type="checkbox"]:not([role="switch"]):not(.sr-only):not(:disabled),
+  .field-checkbox:hover input[type="radio"]:not(:disabled) {
+    border-color: var(--color-primary-ui);
+  }
+
+  .field-checkbox input[type="checkbox"]:not([role="switch"]):not(.sr-only):checked {
+    border-color: var(--color-primary-ui);
+    background: var(--color-primary-ui) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center / 16px no-repeat;
+  }
+
+  .field-checkbox input[type="radio"]:checked {
+    border: 6px solid var(--color-primary-ui);
+    background-color: var(--color-white);
+  }
+
+  .field-checkbox input[type="checkbox"]:not([role="switch"]):not(.sr-only):focus-visible,
+  .field-checkbox input[type="radio"]:focus-visible {
+    outline: none;
+  }
+
+  .field-checkbox:has(input:focus-visible) {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
+  }
+
+  .field-group:has([aria-invalid="true"]) .field-checkbox input[type="checkbox"]:not([role="switch"]):not(.sr-only):not(:checked),
+  .field-group:has([aria-invalid="true"]) .field-checkbox input[type="radio"]:not(:checked) {
+    border-color: var(--color-danger-600);
+    background-color: var(--color-danger-50);
+  }
+
+  .field-checkbox input[type="checkbox"]:not([role="switch"]):not(.sr-only):disabled,
+  .field-checkbox input[type="radio"]:disabled {
+    border-color: var(--color-neutral-400);
+    background-color: var(--color-neutral-200);
+    cursor: not-allowed;
+  }
+
+  .field-checkbox:has(input:disabled) {
+    color: var(--color-neutral-500);
+    cursor: not-allowed;
   }
 
   .field[aria-invalid="true"] {
