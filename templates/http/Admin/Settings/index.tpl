@@ -48,7 +48,7 @@
                     <div class="theme-options">
                         {foreach $site_themes as $key => $theme}
                         <div class="theme-option">
-                            <input type="radio" id="site-theme-{$key}" name="site_theme" value="{$key}" class="theme-option-input"{if $key === $current_theme} checked{/if} aria-describedby="site-theme-{$key}-description">
+                            <input type="radio" id="site-theme-{$key}" name="tenant__settings[site_theme]" value="{$key}" class="theme-option-input"{if $key === $current_theme} checked{/if} aria-describedby="site-theme-{$key}-description">
                             <label for="site-theme-{$key}" class="theme-option-label">
                                 <span class="theme-sketch theme-sketch-{$key}" aria-hidden="true">
                                     <span class="theme-sketch-header"></span>

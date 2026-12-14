@@ -1559,12 +1559,12 @@
   }
 
   /* A short field shares the rows of its line (label, description, input,
-     error), so the inputs side by side line up whatever the length of their
-     descriptions. */
+     optional cue, error), so the inputs side by side line up whatever the
+     length of their descriptions. */
   .admin-form-fields > .field-group:has(input.field, select.field):not(:has(textarea, .field-choices, [data-image-field])) {
     display: grid;
     grid-column: auto;
-    grid-row: span 4;
+    grid-row: span 5;
     grid-template-rows: subgrid;
     row-gap: 0;
   }
@@ -1582,8 +1582,12 @@
     grid-row: 2;
   }
 
-  .admin-form-fields > .field-group > .field-error {
+  .admin-form-fields > .field-group > .field-optional {
     grid-row: 4;
+  }
+
+  .admin-form-fields > .field-group > .field-error {
+    grid-row: 5;
   }
 
   /* In a column, the dates and the selects fill it like the other inputs. */

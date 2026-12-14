@@ -362,7 +362,7 @@ class JuntaAdminHttpTest extends HttpTestCase {
         $this->_login('admin@junta.example');
         $this->get(self::HOST, '/gestao/freguesia');
         foreach (array_keys(SiteThemes::THEMES) as $key) {
-            $this->assertStringContainsString('id="site-theme-' . $key . '" name="site_theme" value="' . $key . '"', $this->body());
+            $this->assertStringContainsString('id="site-theme-' . $key . '" name="tenant__settings[site_theme]" value="' . $key . '"', $this->body());
             $this->assertStringContainsString('href="/?estilo=' . $key . '"', $this->body());
         }
         $this->assertStringContainsString('<legend class="text-l-bold">Fotografia de capa</legend>', $this->body());
