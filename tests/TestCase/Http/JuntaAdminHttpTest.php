@@ -396,7 +396,7 @@ class JuntaAdminHttpTest extends HttpTestCase {
         preg_match_all('#<img src="[^"]+" srcset="([^"]+)" sizes="([^"]+)"[^>]*class="home-hero-(?:fill-)?image"#', $this->body(), $images);
         $this->assertCount(2, $images[1]);
         $this->assertSame($images[1][0], $images[1][1]);
-        $this->assertSame('(min-width: 1200px) 1136px, 100vw', $images[2][0]);
+        $this->assertSame('(min-width: 1280px) 1216px, 100vw', $images[2][0]);
         $this->assertSame($images[2][0], $images[2][1]);
         $this->assertMatchesRegularExpression('#<div class="home-hero-frame" style="--photo-width: \d+px">#', $this->body(), 'Never wider than the photo.');
         $this->assertStringNotContainsString('theme-preview-banner', $this->body());

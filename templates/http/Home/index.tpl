@@ -28,7 +28,7 @@
 <section aria-labelledby="home-tasks" class="home-hero{if $notice_strip} has-notices{/if}">
     <div class="home-hero-media">
         {if $tenant->cover_path}
-        {$hero_sizes = '(min-width: 1200px) 1136px, 100vw'}
+        {$hero_sizes = '(min-width: 1280px) 1216px, 100vw'}
         <div class="home-hero-fill" aria-hidden="true">{Images->img row=$tenant prefix='cover' sizes=$hero_sizes class='home-hero-fill-image' eager=true decorative=true}</div>
         <div class="home-hero-frame"{if $tenant->cover_width} style="--photo-width: {(int)$tenant->cover_width}px"{/if}>
             {Images->img row=$tenant prefix='cover' sizes=$hero_sizes class='home-hero-image' eager=true}

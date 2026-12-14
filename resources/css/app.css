@@ -273,17 +273,36 @@
 }
 
 @layer components {
-  /* Content width. */
+  /* Content width, the Ágora's grid (https://zeroheight.com/1be481dc2/p/47085f):
+     a container of 1216px on the desktop, with margins of 32px on the phone
+     (from 360px; 16px below it, so a 320px screen or a zoom of 400% keeps
+     its width) and 64px from 768px; from 1280px the 1216px are centred (the
+     margin is what is left: 112px at 1440px). The gutter between columns is
+     32px (.card-grid). */
   .content {
     margin-inline: auto;
     width: 100%;
-    max-width: 1200px;
+    max-width: 1216px;
     padding-inline: var(--spacing-16);
+  }
+
+  @media (min-width: 360px) {
+    .content {
+      padding-inline: var(--spacing-32);
+    }
   }
 
   @media (min-width: 768px) {
     .content {
-      padding-inline: var(--spacing-32);
+      max-width: calc(1216px + 2 * var(--spacing-64));
+      padding-inline: var(--spacing-64);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .content {
+      max-width: 1216px;
+      padding-inline: 0;
     }
   }
 
@@ -1054,7 +1073,7 @@
      (mt-32). */
   .card-grid {
     display: grid;
-    gap: var(--spacing-32) var(--spacing-24);
+    gap: var(--spacing-32);
     list-style: none;
   }
 
@@ -6067,8 +6086,8 @@
     object-fit: cover;
   }
 
-  /* The photo in its frame. On screens wider than the content (1200 px, the
-     max-width of .content) the frame takes the width of the content, never
+  /* The photo in its frame. From 1280px, where the content is the Ágora's
+     container of 1216px, the frame takes the width of the content, never
      more than the photo's own width (--photo-width), and the sides show the
      same photo, heavily blurred: the second <img> has the same
      srcset and sizes, so it is the same download, and it is not displayed
@@ -6082,7 +6101,7 @@
     display: none;
   }
 
-  @media (min-width: 1200px) {
+  @media (min-width: 1280px) {
     .home-hero-fill {
       display: block;
       position: absolute;
@@ -6100,7 +6119,7 @@
     }
 
     .home-hero-frame {
-      width: min(calc(1200px - 2 * var(--spacing-32)), var(--photo-width, 100%));
+      width: min(1216px, var(--photo-width, 100%));
       margin-inline: auto;
     }
 
@@ -8481,7 +8500,7 @@
 
 /*
  * «Voltar ao topo» (https://zeroheight.com/1be481dc2/p/72d115): a link at the
- * end of the footer, the label and the arrow. With JavaScript, from 1360px
+ * end of the footer, the label and the arrow. With JavaScript, from 1376px
  * wide (room for it beside the content, never over it, also at 200% zoom: a
  * screen of 1920px then has 960px), the round button of the Ágora in the
  * bottom right corner, in the colour of the freguesia and primary 900 on
@@ -8501,7 +8520,7 @@
   height: 18px;
 }
 
-@media (min-width: 1360px) and (min-height: 480px) {
+@media (min-width: 1376px) and (min-height: 480px) {
   .js .site-footer .back-to-top {
     position: fixed;
     right: var(--spacing-24);

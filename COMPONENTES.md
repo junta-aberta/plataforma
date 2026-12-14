@@ -102,7 +102,7 @@ O tamanho num sítio próprio (as tarefas um pouco maiores a partir de `md`, «C
 
 ## 4. Cartões de conteúdo numa grelha: `.content-card` e `.card-grid`
 
-**A grelha** (`<ul class="mt-32 card-grid">`): 1 coluna, 2 a partir de `md`, 3 a partir de `xl`, 32 px entre linhas e 24 px entre colunas, sem marcas de lista. Com retratos, `card-grid is-portrait` (2, 3 e 4 colunas). A margem de cima é um utilitário. Hoje: locais, associações, galeria, personalidades, contactos úteis, «Dar e receber» e órgãos.
+**A grelha** (`<ul class="mt-32 card-grid">`): 1 coluna, 2 a partir de `md`, 3 a partir de `xl`, 32 px entre linhas e entre colunas (o intervalo da grelha do Ágora: as 3 colunas ocupam 4 das 12 colunas do Ágora, as 2 ocupam 4 das 8), sem marcas de lista. Com retratos, `card-grid is-portrait` (2, 3 e 4 colunas). A margem de cima é um utilitário. Hoje: locais, associações, galeria, personalidades, contactos úteis, «Dar e receber» e órgãos.
 
 **O cartão** (`<li class="content-card">`), um por registo:
 
