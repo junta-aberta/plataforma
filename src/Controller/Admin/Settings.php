@@ -96,9 +96,11 @@ class Settings extends App {
         ]]);
         $this->_setImageVars($cover, 'o topo da página inicial');
         $form->currentUpload('coat_of_arms', ['image' => (string)$tenant->coat_of_arms_path, 'alt' => 'Brasão atual']);
+        $colors = TenantColors::calculate($tenant->primary_color, $tenant->secondary_color);
         $this->set([
             'flash' => $this->_takeFlash(),
-            'color_warnings' => TenantColors::calculate($tenant->primary_color, $tenant->secondary_color)['warnings'],
+            'color_warnings' => $colors['warnings'],
+            'color_scales' => TenantColors::scales($colors['variables']),
             'site_themes' => SiteThemes::THEMES,
             'current_theme' => SiteThemes::resolve($tenant->site_theme),
             'image_legend' => 'Fotografia de capa',

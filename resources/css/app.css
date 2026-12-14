@@ -100,10 +100,12 @@
 
 /*
  * Tenant colours. The --tenant-* variables are set in the <head> of the layout
- * from the database (App\Core\Theme\TenantColors, with guaranteed AA
- * contrast). The hover, active and subtle shades come from the same variables
- * with color-mix(): --tenant-*-shade is black or white, chosen to move the
- * colour away from the text on top of it (the contrast never drops).
+ * from the database (App\Core\Theme\TenantColors: AAA contrast for text, and
+ * the scale 50 to 900 of each colour from App\Core\Theme\ColorScale, with the
+ * contrasts of the Ágora primary scale). The hover and active shades come from
+ * the same variables with color-mix(): --tenant-*-shade is black or white,
+ * chosen to move the colour away from the text on top of it (the contrast
+ * never drops).
  *
  * Default (neutral) values for pages without a tenant, such as the error pages.
  */
@@ -113,11 +115,31 @@
   --tenant-primary-text: #2b363c;
   --tenant-primary-ui: #2b363c;
   --tenant-primary-shade: #000000;
+  --tenant-primary-50: #fcfcfc;
+  --tenant-primary-100: #f5f6f7;
+  --tenant-primary-200: #ebeeef;
+  --tenant-primary-300: #ccd2d5;
+  --tenant-primary-400: #8a989f;
+  --tenant-primary-500: #60737e;
+  --tenant-primary-600: #495b65;
+  --tenant-primary-700: #37444b;
+  --tenant-primary-800: #2a343a;
+  --tenant-primary-900: #1a2124;
   --tenant-secondary: #475164;
   --tenant-secondary-contrast: #ffffff;
   --tenant-secondary-text: #475164;
   --tenant-secondary-ui: #475164;
   --tenant-secondary-shade: #000000;
+  --tenant-secondary-50: #fcfcfc;
+  --tenant-secondary-100: #f5f6f7;
+  --tenant-secondary-200: #eceef0;
+  --tenant-secondary-300: #cdd1d7;
+  --tenant-secondary-400: #8e97a6;
+  --tenant-secondary-500: #667186;
+  --tenant-secondary-600: #4e596c;
+  --tenant-secondary-700: #3b4251;
+  --tenant-secondary-800: #2d333f;
+  --tenant-secondary-900: #1c2028;
 }
 
 /* Monospace (recovery codes, keys): system fonts only. */
@@ -135,11 +157,20 @@
   /* The dark tone of the Ágora hovers (primary 900), moved away from the text
      on top of it like the other shades. */
   --color-primary-strong: color-mix(in oklab, var(--tenant-primary) 55%, var(--tenant-primary-shade));
-  --color-primary-subtle: color-mix(in oklab, #ffffff 92%, var(--tenant-primary));
-  /* The primary 900 of the Ágora (the background of the footer): the colour
-     of the freguesia with 55% black, so white text on it stays above 7:1
-     (AAA) for any colour. */
-  --color-primary-900: color-mix(in oklab, var(--tenant-primary) 45%, #000000);
+  --color-primary-subtle: var(--tenant-primary-100);
+  /* The scale of the freguesia's colour, as the Ágora --color-primary-50 …
+     -900: the same contrast at each step (600 has 7:1 with white, 900 has
+     16:1; 50 to 300 have at least 8:1 with neutral-900). */
+  --color-primary-50: var(--tenant-primary-50);
+  --color-primary-100: var(--tenant-primary-100);
+  --color-primary-200: var(--tenant-primary-200);
+  --color-primary-300: var(--tenant-primary-300);
+  --color-primary-400: var(--tenant-primary-400);
+  --color-primary-500: var(--tenant-primary-500);
+  --color-primary-600: var(--tenant-primary-600);
+  --color-primary-700: var(--tenant-primary-700);
+  --color-primary-800: var(--tenant-primary-800);
+  --color-primary-900: var(--tenant-primary-900);
   --color-primary-text-hover: color-mix(in oklab, var(--tenant-primary-text) 80%, #000000);
 
   --color-secondary: var(--tenant-secondary);
@@ -148,7 +179,17 @@
   --color-secondary-ui: var(--tenant-secondary-ui);
   --color-secondary-hover: color-mix(in oklab, var(--tenant-secondary) 85%, var(--tenant-secondary-shade));
   --color-secondary-active: color-mix(in oklab, var(--tenant-secondary) 70%, var(--tenant-secondary-shade));
-  --color-secondary-subtle: color-mix(in oklab, #ffffff 92%, var(--tenant-secondary));
+  --color-secondary-subtle: var(--tenant-secondary-100);
+  --color-secondary-50: var(--tenant-secondary-50);
+  --color-secondary-100: var(--tenant-secondary-100);
+  --color-secondary-200: var(--tenant-secondary-200);
+  --color-secondary-300: var(--tenant-secondary-300);
+  --color-secondary-400: var(--tenant-secondary-400);
+  --color-secondary-500: var(--tenant-secondary-500);
+  --color-secondary-600: var(--tenant-secondary-600);
+  --color-secondary-700: var(--tenant-secondary-700);
+  --color-secondary-800: var(--tenant-secondary-800);
+  --color-secondary-900: var(--tenant-secondary-900);
 }
 
 @layer base {
@@ -404,7 +445,7 @@
   }
 
   .admin-table tbody tr:hover {
-    background-color: color-mix(in srgb, var(--color-primary-ui) 14%, var(--color-white));
+    background-color: var(--color-primary-200);
   }
 
   .admin-table td:first-child > a:first-child {
@@ -758,6 +799,45 @@
     vertical-align: -0.25rem;
   }
 
+  /* The scales of the freguesia's colours in /gestao/freguesia: a row of ten
+     swatches with the step and the hexadecimal under each (wraps on narrow
+     screens). */
+  .color-scales {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  .color-scale-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    gap: var(--spacing-8);
+    margin-top: var(--spacing-8);
+  }
+
+  .color-scale-steps li {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--text-s-regular);
+    color: var(--color-neutral-800);
+  }
+
+  .color-scale-swatch {
+    height: 2.5rem;
+    margin-bottom: 4px;
+    border: 1px solid var(--color-neutral-300);
+    border-radius: var(--radius-4);
+  }
+
+  .color-scale-step {
+    font-weight: 600;
+    color: var(--color-neutral-900);
+  }
+
+  .color-scale-hex {
+    font-family: var(--font-mono);
+  }
+
   /* Short labels in a row (enabled modules). */
   .tag-list {
     display: flex;
@@ -856,7 +936,7 @@
     width: 40px;
     height: 40px;
     border-radius: var(--radius-8);
-    background-color: color-mix(in oklab, var(--color-primary) 12%, white);
+    background-color: var(--color-primary-200);
     color: var(--color-primary-text);
   }
 
@@ -2417,7 +2497,7 @@
     }
 
     .admin-list tbody tr:hover {
-      background-color: color-mix(in srgb, var(--color-primary-ui) 14%, var(--color-white));
+      background-color: var(--color-primary-200);
     }
   }
 
@@ -3939,7 +4019,7 @@
   }
 
   .census-swatch-1 {
-    background: color-mix(in oklab, var(--tenant-primary) 22%, var(--color-white));
+    background: var(--color-primary-300);
     color: var(--color-neutral-900);
   }
 
@@ -5910,8 +5990,8 @@
   .home-hero {
     display: flex;
     flex-direction: column;
-    border-bottom: 1px solid color-mix(in oklab, var(--color-primary) 14%, white);
-    background-color: color-mix(in oklab, var(--color-primary) 8%, white);
+    border-bottom: 1px solid var(--color-primary-200);
+    background-color: var(--color-primary-100);
   }
 
   .home-hero-media {
@@ -6221,7 +6301,7 @@
   .home-meeting-note {
     padding: var(--spacing-8) 12px;
     border-radius: 6px;
-    background-color: color-mix(in oklab, var(--color-primary) 12%, white);
+    background-color: var(--color-primary-200);
     font-size: 0.9375rem;
   }
 
@@ -6238,7 +6318,7 @@
     flex-direction: column;
     overflow: hidden;
     border-radius: var(--radius-8);
-    background-color: color-mix(in oklab, var(--color-primary) 8%, white);
+    background-color: var(--color-primary-100);
   }
 
   .home-featured-image {
@@ -6810,7 +6890,7 @@
     width: 48px;
     padding-block: 4px;
     border-radius: 6px;
-    border: 1px solid color-mix(in oklab, var(--color-secondary) 22%, white);
+    border: 1px solid var(--color-secondary-300);
     background-color: var(--color-white);
     color: var(--color-secondary-text);
     font-weight: 700;

@@ -15,6 +15,7 @@ Levantamento feito a 2026-12-13, nos 120 templates públicos (sem a gestão nem 
 - As ligações são as do Ágora (`a` no `app.css`): uma ligação no meio do texto (num parágrafo, numa célula, no texto de uma notícia) está sublinhada e o sublinhado sai com o rato por cima; uma ligação isolada (numa lista, num cartão) não está sublinhada e o sublinhado aparece com o rato por cima. Uma ligação sozinha num `<p>` («← Notícias», «Ver todas as notícias») leva `class="link-standalone"`. Com o botão do rato carregado, o sublinhado fica tracejado.
 - Classes novas em inglês, com o nome do papel e não do módulo quando servem a mais de um (`.callout`, não `.census-headline`).
 - Cores fixas (`#…`) só onde a cor tem significado próprio fora da marca da freguesia: os níveis de aviso do IPMA e do perigo de incêndio. O resto usa tokens.
+- Um tom mais claro ou mais escuro da cor da freguesia é um tom da escala (`--color-primary-50` … `-900`, `--color-secondary-*`), como no Ágora: fundos suaves de 50 a 200, linhas de 200 a 300, texto e contornos de 600 para cima, o rodapé em 900. Nunca uma mistura nova com `color-mix()`; o texto escuro sobre 50 a 300 e o branco sobre 600 a 900 têm sempre 7:1 ou mais.
 
 ## Parciais partilhados
 

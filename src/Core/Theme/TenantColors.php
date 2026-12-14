@@ -8,13 +8,19 @@
 namespace App\Core\Theme;
 
 /**
- * CSS variables of a freguesia's colours, with guaranteed AA contrast.
+ * CSS variables of a freguesia's colours, with AAA contrast for text, as the Ágora
+ * asks («preferencialmente AAA e em raras e específicas excepções AA»).
  *
  * For each colour (primary, secondary):
- *  --tenant-<colour>: background of buttons and bands; darkened if no text
- *    (white or neutral-900) reaches 4.5:1 on it;
- *  --tenant-<colour>-contrast: text on the colour, white or neutral-900 (≥ 4.5:1);
- *  --tenant-<colour>-text: the colour as text or link on white (≥ 4.5:1);
+ *  --tenant-<colour>-50 … -900: the tonal scale of the colour (ColorScale), with
+ *    the contrasts of the Ágora primary scale (600 has 7:1 with white);
+ *  --tenant-<colour>: background of buttons and bands; the colour itself when a
+ *    text (white or neutral-900) reaches 7:1 on it, otherwise the colour lightened
+ *    (with neutral-900) or darkened (with white) just enough, whichever changes it
+ *    less, with the same hue and chroma;
+ *  --tenant-<colour>-contrast: text on the colour, white or neutral-900 (≥ 7:1);
+ *  --tenant-<colour>-text: the colour as text or link on white (≥ 7:1: the colour,
+ *    or the step 600 of its scale);
  *  --tenant-<colour>-ui: outlines, icons and indicators on white (≥ 3:1);
  *  --tenant-<colour>-shade: black or white, for the hover/active tones (color-mix
  *    in the CSS): moves the colour away from the text, never lowers the contrast.
@@ -46,11 +52,11 @@ class TenantColors {
     public const DEFAULT_COLOR = '#2b363c';
 
 /**
- * Minimum contrast for text (AA, normal text).
+ * Minimum contrast for text (AAA, normal text).
  *
  * @var float
  */
-    public const TEXT_MINIMUM = 4.5;
+    public const TEXT_MINIMUM = 7.0;
 
 /**
  * Minimum contrast for graphical components (AA, 1.4.11).
@@ -78,6 +84,23 @@ class TenantColors {
         }
 
         return ['variables' => $variables, 'warnings' => $warnings];
+    }
+
+/**
+ * The two scales, to show them in the back office.
+ *
+ * @param array<string, string> $variables Variables from calculate().
+ * @return array<string, array<int, string>> Label (Cor principal, Cor secundária) => step => #rrggbb.
+ */
+    public static function scales(array $variables): array {
+        $scales = [];
+        foreach (['primary' => 'Cor principal', 'secondary' => 'Cor secundária'] as $name => $label) {
+            foreach (array_keys(ColorScale::LUMINANCE) as $step) {
+                $scales[$label][$step] = $variables['--tenant-' . $name . '-' . $step];
+            }
+        }
+
+        return $scales;
     }
 
 /**
@@ -109,6 +132,7 @@ class TenantColors {
             $color = self::DEFAULT_COLOR;
         }
         $color = Contrast::normalize($color);
+        $scale = ColorScale::generate($color);
 
         // Text on the colour: white or neutral-900, whichever has more contrast.
         $background = $color;
@@ -116,10 +140,9 @@ class TenantColors {
         $darkContrast = Contrast::ratio(self::NEUTRAL_900, $background);
         $textOnColor = $whiteContrast >= $darkContrast ? self::WHITE : self::NEUTRAL_900;
         if (max($whiteContrast, $darkContrast) < self::TEXT_MINIMUM) {
-            $background = Contrast::darkenUntil($color, self::WHITE, self::TEXT_MINIMUM);
-            $textOnColor = self::WHITE;
+            [$background, $textOnColor] = self::_closestBackground($color);
             $warnings[] = sprintf(
-                'Nenhum texto (branco ou escuro) tem contraste suficiente sobre a cor %s %s: nos fundos com texto é usada %s.',
+                'Nenhum texto (branco ou escuro) chega ao contraste AAA (7:1) sobre a cor %s %s: nos fundos com texto é usado o tom %s, da mesma cor.',
                 $label,
                 $color,
                 $background
@@ -127,9 +150,9 @@ class TenantColors {
         }
 
         // The colour as text or link on white.
-        $asText = Contrast::darkenUntil($color, self::WHITE, self::TEXT_MINIMUM);
+        $asText = Contrast::ratio($color, self::WHITE) >= self::TEXT_MINIMUM ? $color : $scale[600];
         if ($asText !== $color) {
-            $warnings[] = sprintf('A cor %s %s tem pouco contraste como texto sobre branco: nos textos e links é usada %s.', $label, $color, $asText);
+            $warnings[] = sprintf('A cor %s %s não chega ao contraste AAA (7:1) como texto sobre branco: nos textos e ligações é usado o tom %s, da mesma cor.', $label, $color, $asText);
         }
 
         // Outlines, icons and indicators on white.
@@ -138,7 +161,11 @@ class TenantColors {
             $warnings[] = sprintf('A cor %s %s tem pouco contraste em contornos e ícones sobre branco: é usada %s.', $label, $color, $asUi);
         }
 
-        $variables = [
+        $variables = [];
+        foreach ($scale as $step => $tone) {
+            $variables['-' . $step] = $tone;
+        }
+        $variables += [
             '' => $background,
             '-contrast' => $textOnColor,
             '-text' => $asText,
@@ -147,6 +174,30 @@ class TenantColors {
         ];
 
         return [$variables, $warnings];
+    }
+
+/**
+ * The colour, lightened or darkened as little as possible, with a text that has 7:1
+ * on it: lighter with neutral-900, or darker with white, whichever is closer.
+ *
+ * @param string $color The freguesia's colour (#rrggbb).
+ * @return array{0: string, 1: string} Background and text.
+ */
+    private static function _closestBackground(string $color): array {
+        // Luminances where each text reaches the minimum (WCAG ratio formula).
+        $lightest = (Contrast::luminance(self::WHITE) + 0.05) / self::TEXT_MINIMUM - 0.05;
+        $darkest = (Contrast::luminance(self::NEUTRAL_900) + 0.05) * self::TEXT_MINIMUM - 0.05;
+        $darker = ColorScale::withLuminance($color, $lightest, false);
+        $lighter = ColorScale::withLuminance($color, $darkest, true);
+
+        $logLuminance = log(Contrast::luminance($color) + 0.05);
+        $darkerDistance = abs(log(Contrast::luminance($darker) + 0.05) - $logLuminance);
+        $lighterDistance = abs(log(Contrast::luminance($lighter) + 0.05) - $logLuminance);
+        if ($lighterDistance < $darkerDistance && Contrast::ratio(self::NEUTRAL_900, $lighter) >= self::TEXT_MINIMUM) {
+            return [$lighter, self::NEUTRAL_900];
+        }
+
+        return [$darker, self::WHITE];
     }
 
 }

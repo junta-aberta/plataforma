@@ -4,8 +4,8 @@
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">O que aparece no cabeçalho e no rodapé do site, nos emails e nos atestados. O endereço do site, o concelho e o distrito são definidos pela plataforma.</p>
     {include file='shared/_flash.tpl'}
     {if $color_warnings}
-    <div class="mt-24 callout is-danger">
-        <p>As cores foram ajustadas para se lerem bem:</p>
+    <div class="mt-24 callout is-info">
+        <p>Para os textos se lerem bem (contraste AAA, de pelo menos 7:1, como pede o Ágora), o site usa nalguns sítios um tom mais claro ou mais escuro das cores escolhidas:</p>
         <ul class="mt-8 list-disc pl-24">
             {foreach $color_warnings as $warning}<li>{$warning|escape}</li>{/foreach}
         </ul>
@@ -36,6 +36,20 @@
                     <legend class="text-l-bold">Identidade</legend>
                     {Form->field name='primary_color'}
                     {Form->field name='secondary_color'}
+                    {* The scales of the two colours (App\Core\Theme\ColorScale), as the site uses them. *}
+                    <div class="color-scales">
+                        <p class="field-description">Os tons de cada cor que o site usa (do 50, o mais claro, ao 900), com o mesmo contraste dos tons do Ágora. Mudam com a cor, depois de guardar.</p>
+                        {foreach $color_scales as $label => $scale}
+                        <div class="color-scale">
+                            <p class="text-m-bold">{$label|escape}</p>
+                            <ol class="color-scale-steps">
+                                {foreach $scale as $step => $hex}
+                                <li><span class="color-scale-swatch" style="background-color: {$hex|escape}" aria-hidden="true"></span><span class="color-scale-step">{$step}</span> <span class="color-scale-hex">{$hex|escape}</span></li>
+                                {/foreach}
+                            </ol>
+                        </div>
+                        {/foreach}
+                    </div>
                     {Form->field name='coat_of_arms'}
                 </fieldset>
 

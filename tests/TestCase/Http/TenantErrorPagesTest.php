@@ -7,6 +7,7 @@
 
 namespace TestCase\Http;
 
+use App\Core\Theme\TenantColors;
 use TestCase\HttpTestCase;
 
 /**
@@ -101,7 +102,7 @@ class TenantErrorPagesTest extends HttpTestCase {
         $this->assertSame(500, $this->statusCode());
         $this->assertStringContainsString('<title>Não foi possível mostrar esta página</title>', $this->body());
         $this->assertStringNotContainsString('Freguesia de Erros Teste', $this->body(), 'Not the tenant page of TenantErrorPages.');
-        $this->assertStringNotContainsString('--tenant-primary:#1f5f8b', $this->body());
+        $this->assertStringNotContainsString('--tenant-primary:' . $this->_tenantPrimary(), $this->body());
     }
 
 /**
@@ -136,8 +137,18 @@ class TenantErrorPagesTest extends HttpTestCase {
         $this->assertStringContainsString('<title>' . $title . ' · ' . $tenantName . '</title>', $body);
         $this->assertStringContainsString('<h1 class="text-2xl-bold">' . $title . '</h1>', $body);
         $this->assertMatchesRegularExpression('#<header class="site-header">.*' . preg_quote($tenantName, '#') . '#s', $body);
-        $this->assertStringContainsString('--tenant-primary:#1f5f8b', $body);
+        $this->assertStringContainsString('--tenant-primary:' . $this->_tenantPrimary(), $body);
         $this->assertStringContainsString('<meta name="robots" content="noindex">', $body);
+    }
+
+
+/**
+ * The primary colour that the test tenant (#1f5f8b) gets on its pages.
+ *
+ * @return string
+ */
+    private function _tenantPrimary(): string {
+        return TenantColors::calculate('#1f5f8b', null)['variables']['--tenant-primary'];
     }
 
 }

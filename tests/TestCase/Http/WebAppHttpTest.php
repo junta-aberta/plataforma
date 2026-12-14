@@ -40,7 +40,8 @@ class WebAppHttpTest extends HttpTestCase {
  */
     protected function setUp(): void {
         parent::setUp();
-        $this->_tenant = $this->createTenant('app', ['name' => 'União das Freguesias de Vale e Monte', 'primary_color' => '#1f5f8b', 'opening_hours' => array_fill_keys(range(1, 7), [['09:00', '17:00']])]);
+        // A colour with 7:1 for white text, used as it is (TenantColors).
+        $this->_tenant = $this->createTenant('app', ['name' => 'União das Freguesias de Vale e Monte', 'primary_color' => '#1f4e8c', 'opening_hours' => array_fill_keys(range(1, 7), [['09:00', '17:00']])]);
     }
 
 /**
@@ -53,7 +54,7 @@ class WebAppHttpTest extends HttpTestCase {
         $this->get(self::HOST, '/');
         $this->assertSame(200, $this->statusCode());
         $this->assertStringContainsString('<link rel="manifest" href="/manifest.webmanifest">', $this->body());
-        $this->assertStringContainsString('<meta name="theme-color" content="#1f5f8b">', $this->body());
+        $this->assertStringContainsString('<meta name="theme-color" content="#1f4e8c">', $this->body());
         $this->assertStringContainsString('class="now-bar', $this->body());
 
         $this->get(self::HOST, '/manifest.webmanifest');
@@ -66,7 +67,7 @@ class WebAppHttpTest extends HttpTestCase {
         $this->assertSame('/', $manifest['scope']);
         $this->assertSame('standalone', $manifest['display']);
         $this->assertSame('pt-PT', $manifest['lang']);
-        $this->assertSame('#1f5f8b', $manifest['theme_color']);
+        $this->assertSame('#1f4e8c', $manifest['theme_color']);
         $this->assertSame(AppIcons::PLATFORM_ICONS, $manifest['icons']);
     }
 
