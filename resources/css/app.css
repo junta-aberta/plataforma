@@ -453,12 +453,19 @@
     font-weight: 600;
   }
   /* Flash messages (Alert helper). */
-  /* Box of information (no hover: not a link). */
+  /* Box of information (no hover: not a link), the Ágora's card general
+     in neutral-100: a grey background with no border, radius 4px, padding
+     24px (32px from md). */
   .panel {
     padding: var(--spacing-24);
-    border: 2px solid var(--color-neutral-200);
-    border-radius: var(--radius-8);
-    background-color: var(--color-white);
+    border-radius: 4px;
+    background-color: var(--color-neutral-100);
+  }
+
+  @media (min-width: 768px) {
+    .panel {
+      padding: var(--spacing-32);
+    }
   }
 
   /* Public indicators (/indicadores): the main figures, side by side. */
@@ -854,78 +861,125 @@
     font-weight: 600;
   }
 
-  /* A message box with a bar on the left (COMPONENTES.md), one for the
+  /* A message box, the Ágora's status card (COMPONENTES.md), one for the
      whole site and the management: is-info (what to have at hand),
      is-warning (something missing, a consequence before confirming),
      is-danger (an error, an urgent notice), is-success (done), is-brand (in
-     the freguesia's colour, with no meaning of state). is-compact is the
-     small one under a field. The text says what it is: the colour only
-     helps. */
+     the freguesia's colour, with no meaning of state). The light variant of
+     the Ágora: the -50 background of the state, the text in neutral-900 and
+     the solid icon of the state in its -600 tone (info mark, check circle,
+     alert circle, alert triangle), drawn here as a mask so no template
+     repeats it; the text still says what it is, the colour and the icon only
+     help. is-compact is the small one under a field. Without a state, a
+     neutral-100 box with no icon. */
   .callout {
-    padding: var(--spacing-16) var(--spacing-24);
-    border-left: 8px solid var(--color-neutral-500);
-    background-color: var(--color-neutral-50);
+    position: relative;
+    padding: var(--spacing-16);
+    border-radius: 4px;
+    background-color: var(--color-neutral-100);
     color: var(--color-neutral-900);
   }
 
+  .callout:is(.is-info, .is-success, .is-warning, .is-danger) {
+    padding-left: calc(var(--spacing-16) + 24px + var(--spacing-8));
+  }
+
+  .callout:is(.is-info, .is-success, .is-warning, .is-danger)::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--spacing-16) + 0.75em - 12px);
+    left: var(--spacing-16);
+    width: 24px;
+    height: 24px;
+    background-color: var(--callout-icon-color);
+    -webkit-mask: var(--callout-icon) center / contain no-repeat;
+    mask: var(--callout-icon) center / contain no-repeat;
+  }
+
   .callout.is-info {
-    border-left-color: var(--color-informative-500);
+    --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1C5.92 1 1 5.92 1 12s4.92 11 11 11 11-4.92 11-11S18.08 1 12 1Zm0 6a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2H12Zm1 5a1 1 0 1 0-2 0v4a1 1 0 1 0 2 0v-4Z'/%3E%3C/svg%3E");
+    --callout-icon-color: var(--color-informative-600);
     background-color: var(--color-informative-50);
   }
 
+  .callout.is-success {
+    --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 23c6.08 0 11-4.92 11-11S18.08 1 12 1 1 5.92 1 12s4.92 11 11 11Zm5.71-14.71a1 1 0 0 1 0 1.41l-6 6.01a1 1 0 0 1-1.42 0l-3-3a1 1 0 1 1 1.42-1.41L11 13.6l5.29-5.3a1 1 0 0 1 1.42 0Z'/%3E%3C/svg%3E");
+    --callout-icon-color: var(--color-success-600);
+    background-color: var(--color-success-50);
+  }
+
   .callout.is-warning {
-    border-left-color: var(--color-warning-500);
+    --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1C5.92 1 1 5.92 1 12s4.92 11 11 11 11-4.92 11-11S18.08 1 12 1Zm1 7a1 1 0 1 0-2 0v4a1 1 0 1 0 2 0V8Zm-1 7a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2H12Z'/%3E%3C/svg%3E");
+    --callout-icon-color: var(--color-warning-600);
     background-color: var(--color-warning-50);
   }
 
   .callout.is-danger {
-    border-left-color: var(--color-danger-700);
+    --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1.9a3 3 0 0 0-2.57 1.44L.96 17.49l-.01.01A3 3 0 0 0 3.52 22h16.96a3 3 0 0 0 2.57-4.5l-.01-.01-8.47-14.14A3 3 0 0 0 12 1.9ZM13 9a1 1 0 1 0-2 0v4a1 1 0 1 0 2 0V9Zm-1 7a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2H12Z'/%3E%3C/svg%3E");
+    --callout-icon-color: var(--color-danger-600);
     background-color: var(--color-danger-50);
   }
 
-  .callout.is-success {
-    border-left-color: var(--color-success-700);
-    background-color: var(--color-success-50);
-  }
-
   .callout.is-brand {
-    border-left-color: var(--tenant-primary-ui);
-    background-color: var(--color-neutral-50);
+    background-color: var(--color-primary-100);
   }
 
   .callout.is-compact {
-    padding: var(--spacing-8) var(--spacing-16);
-    border-left-width: 4px;
+    padding: var(--spacing-8) 12px;
   }
 
-  .callout.is-compact.is-warning {
-    border-left-color: var(--color-warning-700);
+  .callout.is-compact:is(.is-info, .is-success, .is-warning, .is-danger) {
+    padding-left: calc(12px + 16px + var(--spacing-8));
   }
 
-  /* A card that is a link (COMPONENTES.md): the whole card is the <a>, the
-     border and the title take the main colour on hover. Parts: -icon,
-     -text, -title, -description (and -value, a large number). is-compact
-     is one line with an arrow; is-stacked puts the parts one under the
-     other; is-warning adds the warning bar (the text says what to do). */
+  .callout.is-compact::before {
+    top: calc(var(--spacing-8) + 0.75em - 8px);
+    left: 12px;
+    width: 16px;
+    height: 16px;
+  }
+
+  /* A card that is a link (COMPONENTES.md), the Ágora's card general with a
+     blocked link: the whole card is the <a>, a neutral-100 box (white on the
+     tinted blocks of the home page) with radius 4px and a 2px border that
+     takes primary-900 on hover, and a press that shrinks it a little
+     (scale .95, not with reduced motion). Parts: -icon, -text, -title,
+     -description (and -value, a large number). is-compact is one line with
+     an arrow; is-stacked puts the parts one under the other; is-warning is
+     on the warning-50 of the status card (the text says what to do). */
   .link-card {
     display: flex;
     flex: 1;
     align-items: flex-start;
-    gap: 14px;
+    gap: var(--spacing-16);
     height: 100%;
     min-height: 72px;
-    padding: 14px 16px;
-    border: 1px solid var(--color-neutral-300);
-    border-radius: var(--radius-8);
-    background-color: var(--color-white);
+    padding: var(--spacing-16);
+    border: 2px solid transparent;
+    border-radius: 4px;
+    background-color: var(--color-neutral-100);
     color: var(--color-neutral-900);
     text-decoration: none;
+    transition: transform 0.2s;
   }
 
   .link-card:hover {
-    border-color: var(--color-primary-ui);
-    box-shadow: 0 0 0 1px var(--color-primary-ui);
+    border-color: var(--color-primary-900);
     color: var(--color-neutral-900);
+  }
+
+  .link-card:active {
+    transform: scale(0.95);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .link-card {
+      transition: none;
+    }
+
+    .link-card:active {
+      transform: none;
+    }
   }
 
   .link-card-icon {
@@ -935,22 +989,22 @@
     justify-content: center;
     width: 40px;
     height: 40px;
-    border-radius: var(--radius-8);
-    background-color: var(--color-primary-200);
+    border-radius: 4px;
+    background-color: var(--color-primary-100);
     color: var(--color-primary-text);
   }
 
   .link-card-text {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
   }
 
   .link-card-title {
     color: var(--color-primary-text);
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.4;
   }
 
   .link-card:hover .link-card-title {
@@ -960,8 +1014,8 @@
 
   .link-card-description {
     color: var(--color-neutral-800);
-    font-size: 0.9375rem;
-    line-height: 1.4;
+    font-size: 1rem;
+    line-height: 1.5;
   }
 
   .link-card-value {
@@ -991,7 +1045,6 @@
   }
 
   .link-card.is-warning {
-    border-left: 8px solid var(--color-warning-500);
     background-color: var(--color-warning-50);
   }
 
@@ -1031,8 +1084,9 @@
 
   /* The card of a record in a grid (COMPONENTES.md): the photo on top
      (-media, 4:3; is-portrait 3:4), the title with the link, a line of
-     details (-meta) and the text. is-framed puts it in a white box with a
-     border (the parts inside are the module's). An anchor to it
+     details (-meta) and the text. is-framed is the Ágora's card general with
+     the image on top: a neutral-100 box with radius 4px, the photo touching
+     its top corners (the parts inside are the module's). An anchor to it
      (#personalidade-x) marks it. */
   .content-card {
     display: flex;
@@ -1076,9 +1130,8 @@
   .content-card.is-framed {
     gap: 0;
     overflow: hidden;
-    border: 1px solid var(--color-neutral-300);
-    border-radius: var(--radius-8);
-    background-color: var(--color-white);
+    border-radius: 4px;
+    background-color: var(--color-neutral-100);
   }
 
   .content-card.is-framed:target {
@@ -1146,7 +1199,7 @@
     flex: 1;
     flex-direction: column;
     gap: var(--spacing-8);
-    padding: var(--spacing-16) var(--spacing-24) var(--spacing-24);
+    padding: var(--spacing-24);
   }
 
   /* ----- Platform identity (Junta Aberta): the management, the platform
@@ -6485,6 +6538,13 @@
 
   /* «Conheça a junta»: the link cards larger (the page has little else to
      find). */
+  /* On the tinted blocks of the home page (the hero, «Encontre também»)
+     the link cards are the white card general. */
+  .task-grid .link-card,
+  .home-links .link-card {
+    background-color: var(--color-white);
+  }
+
   .home-links.is-large .link-card {
     gap: 6px;
     padding: 18px 20px;

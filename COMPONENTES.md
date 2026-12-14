@@ -32,7 +32,7 @@ Levantamento feito a 2026-12-13, nos 120 templates públicos (sem a gestão nem 
 
 ## 1. Caixa de informação: `.panel`
 
-Contorno de 2 px `neutral-200`, cantos de 8 px, fundo branco, 24 px de margem interior. Não é uma ligação (sem efeito ao passar o rato).
+O «card general» do Ágora na variante `neutral-100`: fundo `neutral-100`, sem contorno, cantos de 4 px, 24 px de margem interior (32 px a partir de `md`). Não é uma ligação (sem efeito ao passar o rato).
 
 É a caixa mais usada: mais de 30 vezes em 25 templates (documentos, ocorrências, serviços, mercados, hortas, farmácias, autocarros, indicadores, tempo, canal de denúncia, …). O espaço por dentro faz-se com utilitários: `panel flex flex-col gap-12`.
 
@@ -46,9 +46,9 @@ Contorno de 2 px `neutral-200`, cantos de 8 px, fundo branco, 24 px de margem in
 **Repetições a juntar**
 - `.weather-no-warnings` e `.opening-exceptions` são caixas de 1 px com fundo claro: uma variante `.panel.is-subtle` (contorno 1 px, fundo `neutral-50`) serve às duas.
 
-## 2. Caixas de borda esquerda (aviso, erro, confirmação, informação)
+## 2. Caixas de estado (aviso, erro, confirmação, informação)
 
-Uma faixa de 8 px à esquerda na cor do tom e um fundo claro do mesmo tom: **`.callout`**, uma só classe para o site, a gestão e a plataforma. O texto diz o que é; a cor só reforça.
+O «status card» do Ágora, na versão clara: **`.callout`**, uma só classe para o site, a gestão e a plataforma. Fundo `-50` do tom, cantos de 4 px, 16 px de margem interior, texto `neutral-900` e, à esquerda, o ícone cheio do tom em `-600` (24 px; 16 px na `is-compact`): `info-mark` (informação), `check-circle` (feito), `alert-circle` (aviso) e `alert-triangle` (erro). O ícone é desenhado pelo CSS (uma máscara no `::before`), por isso nenhum template o escreve. O texto diz o que é; a cor e o ícone só reforçam. Sem tom, e na `is-brand` (fundo `primary-100`), não há ícone. Como o Ágora pede, de preferência uma só por página.
 
 | Tom | Para quê | Exemplos |
 |---|---|---|
@@ -57,7 +57,7 @@ Uma faixa de 8 px à esquerda na cor do tom e um fundo claro do mesmo tom: **`.c
 | `callout is-danger` | Um erro, um aviso urgente | «Não encontrámos nenhum pedido…», avisos urgentes (Notices) |
 | `callout is-success` | Feito | a mensagem depois de guardar (`shared/_flash.tpl`), «A palavra-passe ficou definida» |
 | `callout is-brand` | Em destaque, na cor principal da freguesia, sem sentido de estado | sair de uma lista (Newsletter) |
-| `callout is-warning is-compact` | O aviso pequeno (4 px) por baixo de um campo da gestão | imagem pequena, notícia publicada |
+| `callout is-warning is-compact` | O aviso pequeno (menos margem, ícone de 16 px) por baixo de um campo da gestão | imagem pequena, notícia publicada |
 
 ```html
 <p role="alert" class="mt-24 callout is-danger">Este link já não é válido. <a href="/criar-conta">Peça um novo</a>.</p>
@@ -71,7 +71,7 @@ As margens de fora são utilitários (`mt-24`). Um erro que aparece ao enviar le
 
 ## 3. Cartão que é uma ligação: `.link-card`
 
-O cartão inteiro é o `<a>`: contorno de 1 px `neutral-300`, cantos de 8 px, fundo branco; ao passar o rato, o contorno e uma sombra de 1 px na cor principal e o título sublinhado. Ocupa a altura toda da célula da grelha.
+O «card general» do Ágora com a ligação no cartão todo: o cartão inteiro é o `<a>`, fundo `neutral-100` (branco nos blocos com fundo da página inicial: as tarefas e «Encontre também»), cantos de 4 px e um contorno de 2 px transparente que fica `primary-900` ao passar o rato, com o título sublinhado; ao carregar, encolhe um pouco (`scale(.95)`, sem movimento com `prefers-reduced-motion`). Ocupa a altura toda da célula da grelha.
 
 | Parte | Para quê |
 |---|---|
@@ -86,7 +86,7 @@ O cartão inteiro é o `<a>`: contorno de 1 px `neutral-300`, cantos de 8 px, fu
 | (nenhuma) | Ícone ao lado do texto | tarefas da página inicial, balcão digital |
 | `is-compact` | Uma linha com a seta → | «Encontre também» |
 | `is-stacked` | As partes umas por baixo das outras | «Conheça a junta», painel da plataforma |
-| `is-warning` | A barra de aviso (há alguma coisa a fazer; o texto di-lo) | painel da plataforma |
+| `is-warning` | O fundo `warning-50` do aviso (há alguma coisa a fazer; o texto di-lo) | painel da plataforma |
 
 ```html
 <a href="/servicos/atestado" class="link-card">
@@ -124,7 +124,7 @@ O tamanho num sítio próprio (as tarefas um pouco maiores a partir de `md`, «C
 </ul>
 ```
 
-`content-card is-framed` põe o cartão numa caixa branca com contorno: a capa encosta ao contorno e o resto vai num `.content-card-body` (a margem interior). Hoje: «Dar e receber», serviços, feiras e associações (onde o logótipo inteiro num quadro, os contactos e a sede são partes do módulo, `.association-card-*`). Uma âncora para o cartão (`#personalidade-x`) marca-o com um contorno na cor principal.
+`content-card is-framed` é o «card general» do Ágora com a imagem em cima: uma caixa `neutral-100` sem contorno, com cantos de 4 px; a capa encosta aos cantos de cima e o resto vai num `.content-card-body` (a margem interior). Hoje: «Dar e receber», serviços, feiras e associações (onde o logótipo inteiro num quadro, os contactos e a sede são partes do módulo, `.association-card-*`). Uma âncora para o cartão (`#personalidade-x`) marca-o com um contorno na cor principal.
 
 ```html
 <ul class="mt-32 card-grid is-wide">
