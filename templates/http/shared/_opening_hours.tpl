@@ -15,7 +15,7 @@
  *}
 {if $hours.set}
 {if isset($subject) && $hours.now}
-<p class="opening-status{if $hours.open} is-open{/if} is-state-{$hours.now.state|escape}{if isset($text_class)} {$text_class}{/if}"><span><span class="opening-status-headline">{$subject|escape} {$hours.now.word|escape}</span>{if $hours.now.detail} <span class="opening-status-detail">· {$hours.now.detail|escape}</span>{/if}</span></p>
+<p class="opening-status{if $hours.open} is-open{/if} is-state-{$hours.now.state|escape}{if isset($text_class)} {$text_class}{/if}"><span><span class="opening-status-headline">{$subject|escape} {$hours.now.word|escape}</span>{if $hours.now.detail} <span class="opening-status-detail"><span class="opening-status-separator">· </span>{$hours.now.detail|escape}</span>{/if}</span></p>
 {else}
 <p class="opening-status{if $hours.open} is-open{/if}{if isset($text_class)} {$text_class}{/if}"><span><span class="opening-status-headline">{$hours.headline|escape}</span>{if $hours.detail} <span class="opening-status-detail">{$hours.detail|escape}</span>{/if}</span></p>
 {/if}

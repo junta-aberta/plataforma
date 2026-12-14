@@ -8302,18 +8302,36 @@
   font-weight: 600;
 }
 
+/* In the footer the junta's state is a card like the contacts beside it
+   (the same background): the dot, «Junta fechada» large on the first line
+   and the next change under it, without the «·» that joins them on one
+   line elsewhere. */
 .site-footer .opening-status {
-  align-items: center;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 14px;
+  padding: var(--spacing-16);
+  border-radius: var(--radius-8);
+  background-color: color-mix(in srgb, var(--color-white) 8%, var(--color-primary-900));
   color: var(--color-white);
-  font-size: 1.3125rem;
+  font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.3;
 }
 
+.site-footer .opening-status > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.site-footer .opening-status-separator {
+  display: none;
+}
+
 .site-footer .opening-status::before {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
+  margin-top: 0.4em;
   background-color: var(--color-neutral-300);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-neutral-300) 18%, transparent);
 }
@@ -8335,6 +8353,8 @@
 
 .site-footer .opening-status-detail {
   color: var(--color-neutral-200);
+  font-size: 1.0625rem;
+  font-weight: 400;
 }
 
 .site-footer-hours {
