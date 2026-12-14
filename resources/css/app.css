@@ -4222,18 +4222,42 @@
     font-weight: 700;
   }
 
-  /* Where a page is (shared/_breadcrumb.tpl). */
+  /* Where a page is (shared/_breadcrumb.tpl): the Ágora breadcrumbs
+     (https://zeroheight.com/1be481dc2/p/754082-breadcrumbs): 14px text, an
+     arrow between the items (decorative, not read), each link at least
+     44 x 44 to touch, and the current page, not a link, in neutral 700. */
   .breadcrumb ol {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    color: var(--color-neutral-800);
-    font-size: 0.9375rem;
+    align-items: center;
+    column-gap: var(--spacing-8);
+    color: var(--color-neutral-700);
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+  }
+
+  .breadcrumb li {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-height: 44px;
   }
 
   .breadcrumb li + li::before {
-    content: "›";
-    margin-right: 6px;
+    content: "›" / "";
+    color: var(--color-neutral-700);
+  }
+
+  .breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .breadcrumb a:focus-visible {
+    outline-offset: -2px;
   }
 
   /* ----- Farmácia de serviço (/farmacias, plugins/Pharmacies). */
