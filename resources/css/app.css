@@ -2237,9 +2237,10 @@
   .admin-filters .field,
   .admin-filters .field-select {
     min-height: 44px;
-    border-width: 1px;
-    border-color: #8c9898;
-    border-radius: 6px;
+    padding: var(--spacing-8) var(--spacing-16);
+    border-width: 2px;
+    border-color: var(--color-neutral-700);
+    border-radius: var(--radius-4);
     font-size: 0.9375rem;
   }
 
@@ -7138,18 +7139,23 @@
     font-weight: 400;
   }
 
-  /* Form fields (Ágora states: neutral border, magenta focus). */
+  /* Form fields: the Ágora input (https://zeroheight.com/1be481dc2/p/918209-input-text):
+     the label in medium weight and the dark tone of the colour, a 60px field
+     with a 2px neutral border, the colour on hover, the focus line inside with
+     square corners, and the error in danger 600 on danger 50. */
   .field-label {
     display: block;
     margin-bottom: var(--spacing-8);
-    font-weight: 600;
+    font-weight: 500;
+    color: var(--color-primary-text-hover);
   }
 
   .field {
     display: block;
     width: 100%;
-    min-height: 48px;
-    padding: var(--spacing-8) var(--spacing-16);
+    min-height: 60px;
+    padding: var(--spacing-16);
+    line-height: 1.5rem;
     border: 2px solid var(--color-neutral-700);
     border-radius: var(--radius-4);
     background-color: var(--color-white);
@@ -7174,7 +7180,7 @@
     align-items: center;
     justify-content: center;
     width: 44px;
-    height: 40px;
+    height: 44px;
     border-radius: var(--radius-4);
     color: var(--color-neutral-700);
     cursor: pointer;
@@ -7190,22 +7196,29 @@
     color: var(--color-neutral-700);
   }
 
-  .field:hover {
-    border-color: var(--color-neutral-900);
+  .field:hover:not(:focus):not(:disabled):not(:read-only),
+  select.field:hover:not(:focus):not(:disabled) {
+    border-color: var(--color-primary-ui);
   }
 
-  .field:focus-visible {
+  .field:focus-visible,
+  .field:focus {
+    border-radius: 0;
     outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-    border-color: var(--color-neutral-900);
+    outline-offset: -2px;
   }
 
   /* A <select> always matches :read-only (it is not a text control): only a
-     disabled one looks blocked. */
-  .field:disabled,
+     disabled one looks blocked. Read-only text: grey background, the same
+     border, as in the Ágora. */
   .field:read-only:not(select) {
+    cursor: text;
+    background-color: var(--color-neutral-50);
+  }
+
+  .field:disabled {
     cursor: not-allowed;
-    border-color: var(--color-neutral-100);
+    border-color: var(--color-neutral-200);
     background-color: var(--color-neutral-100);
   }
 
@@ -7244,7 +7257,8 @@
   }
 
   .field[aria-invalid="true"] {
-    border-color: var(--color-danger-700);
+    border-color: var(--color-danger-600);
+    background-color: var(--color-danger-50);
   }
 
   .field-error {
@@ -7273,7 +7287,8 @@
   }
 
   .field.is-invalid {
-    border-color: var(--color-danger-700);
+    border-color: var(--color-danger-600);
+    background-color: var(--color-danger-50);
   }
 
   /* The error elements stay in the page (aria-describedby, role="alert"), empty
