@@ -24,7 +24,7 @@
                 {if $item->status == 'reserved'}<p class="mt-8 text-m-regular text-neutral-800">Já está prometido a alguém, mas pode deixar o seu contacto caso a entrega não aconteça.</p>{/if}
                 <div class="mt-16">
                     {Form->open form='Giveaways.GiveawayContact/Main'}
-                        <div class="flex flex-col gap-24">
+                        <div class="form-fields">
                             {Form->field name='message'}
                             <div><button type="submit" class="button">Enviar mensagem</button></div>
                         </div>

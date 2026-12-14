@@ -32,12 +32,13 @@
         <h2 id="denunciar" class="text-xl-bold">Fazer uma denúncia</h2>
         <div class="mt-16">
             {Form->open form='Whistleblowing.Report/Submit'}
-                <div class="flex flex-col gap-24">
+                <div class="form-fields">
                     {Form->field name='category'}
                     {Form->field name='description'}
                     {Form->field name='involved'}
                     {Form->field name='anonymous'}
-                    <fieldset class="flex flex-col gap-24">
+                    {* Shown only with «Com a minha identificação» (junta-aberta.js, data-shown-when); without JavaScript the legend says when. *}
+                    <fieldset class="form-fields" data-shown-when="anonymous" data-shown-value="0">
                         <legend class="text-m-bold">A sua identificação (só se não for anónima)</legend>
                         {Form->field name='name'}
                         {Form->field name='email'}

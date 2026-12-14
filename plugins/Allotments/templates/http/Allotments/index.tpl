@@ -40,7 +40,7 @@
         <p class="mt-8 text-m-regular text-neutral-800">A candidatura entra na lista de espera depois de a confirmar no email que lhe enviamos. O mesmo link mostra o seu lugar na lista.</p>
         <div class="mt-24">
             {Form->open form='Allotments.AllotmentApplication/Main'}
-                <div class="flex flex-col gap-24">
+                <div class="form-fields">
                     {Form->field name='garden_id'}
                     {Form->field name='name'}
                     {Form->field name='email'}

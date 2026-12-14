@@ -5,7 +5,7 @@
     <h1 class="mt-16 text-2xl-bold">Módulos</h1>
     <div class="mt-32 max-w-prose">
         {Form->open form='Platform/Features'}
-            <div class="flex flex-col gap-24">
+            <div class="form-fields">
                 {Form->field name='features'}
                 <div class="flex flex-wrap gap-16">
                     <button type="submit" class="button">Guardar</button>

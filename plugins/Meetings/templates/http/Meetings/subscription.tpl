@@ -7,7 +7,7 @@
         <p class="mt-16 text-m-regular">Este email recebe os avisos das reuniões {$subscription->orgaosSentence()|escape}: quando são marcadas, na véspera, se forem canceladas e quando a ata é publicada.</p>
         <div class="mt-24">
             {Form->open form='Meetings.MeetingSubscription/Main'}
-                <div class="flex flex-col gap-24">
+                <div class="form-fields">
                     {Form->field name='orgaos'}
                     <div><button type="submit" class="button">Guardar</button></div>
                 </div>

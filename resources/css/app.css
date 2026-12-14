@@ -7490,6 +7490,15 @@
     flex-direction: column;
   }
 
+  /* The fields of a public form, one under the other: 32px between them, so
+     what is under a field («Este campo é opcional», the error) reads as its
+     own and not as the start of the next one. */
+  .form-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-32);
+  }
+
 
   /* A step smaller than the label (16px on the public pages, whose text is
      18px), so the label reads first; never below 16px there. */

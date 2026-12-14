@@ -54,13 +54,13 @@
         {Form->open form='Services.ServiceRequest/Main'}
             <div class="flex flex-col gap-32">
                 {if $step == 'dados'}
-                <div class="flex flex-col gap-24">
+                <div class="form-fields">
                     {Form->field name='name'}
                     {if !$auth_user}{Form->field name='email'}{/if}
                     {Form->field name='phone'}
                 </div>
                 {elseif $step == 'pedido'}
-                <div class="flex flex-col gap-24">
+                <div class="form-fields">
                     {foreach $field_names as $field_name}
                     {Form->field name=$field_name}
                     {/foreach}
@@ -68,7 +68,7 @@
                 {elseif $step == 'testemunhas'}
                 <p class="text-m-regular text-neutral-800">{if $witness_names|count == 1}A testemunha vem{else}As testemunhas vêm{/if} à junta consigo, com o documento de identificação.{if $service->witnesses_registered} {if $witness_names|count == 1}Tem{else}Têm{/if} de estar {if $witness_names|count == 1}recenseada{else}recenseadas{/if} nesta freguesia.{/if}</p>
                 {foreach $witness_names as $number => $names}
-                <fieldset class="flex flex-col gap-24">
+                <fieldset class="form-fields">
                     <legend class="text-l-bold">{if $witness_names|count == 1}Testemunha{else}Testemunha {$number}{/if}</legend>
                     {foreach $names as $field_name}
                     {Form->field name=$field_name}

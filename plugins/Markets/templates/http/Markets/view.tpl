@@ -34,7 +34,7 @@
             <p class="mt-8 text-m-regular text-neutral-800">Para vender nesta feira. A candidatura chega à junta depois de a confirmar no email que lhe enviamos; a resposta, e a banca, vêm por email.{if $market->applications_until} Candidaturas até {Content->date value=$market->applications_until format='date'}.{/if}</p>
             <div class="mt-24">
                 {Form->open form='Markets.MarketApplication/Main'}
-                    <div class="flex flex-col gap-24">
+                    <div class="form-fields">
                         {Form->field name='name'}
                         {Form->field name='business_name'}
                         {Form->field name='email'}

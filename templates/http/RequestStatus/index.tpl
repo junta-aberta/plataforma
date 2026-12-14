@@ -6,7 +6,7 @@
 
         <div class="mt-24 max-w-[480px]">
             {Form->open form='Inbox/Lookup'}
-                <div class="flex flex-col gap-24">
+                <div class="form-fields">
                     {Form->field name='code'}
                     {Form->field name='email'}
                     <div>

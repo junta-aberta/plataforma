@@ -6,7 +6,7 @@
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Mudar o domínio muda o endereço do site e dos links dos emails já enviados; o domínio antigo deixa de responder.</p>
     <div class="mt-32 max-w-prose">
         {Form->open form='Platform/Tenant'}
-            <div class="flex flex-col gap-24">
+            <div class="form-fields">
                 {Form->field name='name'}
                 {Form->field name='domain'}
                 {Form->field name='slug'}

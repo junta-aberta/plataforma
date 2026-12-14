@@ -7,7 +7,7 @@
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">A pessoa recebe um email da {$tenant->name|escape} com um link para escolher a palavra-passe. Se o email já tiver conta no site da freguesia, essa conta passa a ter acesso à gestão.</p>
     <div class="mt-32 max-w-prose">
         {Form->open form='User/Staff'}
-            <div class="flex flex-col gap-24">
+            <div class="form-fields">
                 {Form->field name='name'}
                 {Form->field name='email'}
                 {Form->field name='role'}

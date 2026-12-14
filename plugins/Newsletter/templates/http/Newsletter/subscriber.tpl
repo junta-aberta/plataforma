@@ -27,7 +27,7 @@
         <p class="mt-24 text-m-regular">Este email recebe {$subscriber->listsSentence()|escape}. Escolha o que quer receber:</p>
         <div class="mt-16">
             {Form->open form='Newsletter.Subscriber/Main'}
-                <div class="flex flex-col gap-24">
+                <div class="form-fields">
                     <fieldset class="newsletter-switches">
                         <legend class="sr-only">O que quer receber</legend>
                         {Form->field name='alerts'}

@@ -8,7 +8,7 @@
     <div class="mt-32 max-w-prose">
         {Form->open form='Platform/Tenant'}
             <div class="flex flex-col gap-32">
-                <fieldset class="flex flex-col gap-24">
+                <fieldset class="form-fields">
                     <legend class="mb-16 text-l-bold">Identificação</legend>
                     {Form->field name='name'}
                     {Form->field name='domain'}
@@ -17,7 +17,7 @@
                     {Form->field name='distrito'}
                     {Form->field name='concelho_code'}
                 </fieldset>
-                <fieldset class="flex flex-col gap-24">
+                <fieldset class="form-fields">
                     <legend class="mb-16 text-l-bold">Contactos e cores</legend>
                     {Form->field name='email'}
                     {Form->field name='phone'}
@@ -26,7 +26,7 @@
                     {Form->field name='secondary_color'}
                 </fieldset>
                 {Form->field name='features'}
-                <fieldset class="flex flex-col gap-24">
+                <fieldset class="form-fields">
                     <legend class="mb-16 text-l-bold">Administrador da junta</legend>
                     <p class="-mt-8 text-m-regular text-neutral-800">Opcional: pode convidá-lo depois, na página da freguesia. Recebe o email em nome da freguesia.</p>
                     {Form->field name='admin_name'}

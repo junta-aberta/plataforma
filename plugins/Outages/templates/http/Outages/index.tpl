@@ -38,7 +38,7 @@
         <p class="mt-8 text-m-regular text-neutral-800">Quando a junta publicar um corte, recebe um email. Pode cancelar a qualquer momento, no link de cada email.</p>
         <div class="mt-16">
             {Form->open form='Outages.OutageSubscription/Main'}
-                <div class="flex flex-col gap-24">
+                <div class="form-fields">
                     {Form->field name='email'}
                     <div><button type="submit" class="button">Inscrever</button></div>
                 </div>

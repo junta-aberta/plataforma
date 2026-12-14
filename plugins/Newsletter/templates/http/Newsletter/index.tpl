@@ -9,7 +9,7 @@
         {include file='shared/_flash.tpl'}
         <div class="mt-24">
             {Form->open form='Newsletter.Subscriber/Main'}
-                <div class="flex flex-col gap-24">
+                <div class="form-fields">
                     {Form->field name='email'}
                     <fieldset class="newsletter-switches">
                         <legend class="field-label">O que quer receber</legend>

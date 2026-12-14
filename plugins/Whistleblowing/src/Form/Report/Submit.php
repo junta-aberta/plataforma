@@ -27,6 +27,13 @@ class Submit extends App {
         parent::initialize();
 
         $staff = $this->config('mode') === 'staff';
+        // Who reports: asked only when the report is not anonymous. With
+        // JavaScript the fields show only then (data-shown-when, as the
+        // questions of one case of the services); without it they stay, and
+        // the legend of the public page (or, in the management, the
+        // description of each field) says when to fill them in.
+        $identified = ['data-shown-when' => 'anonymous', 'data-shown-value' => '0'];
+        $staffNote = $staff ? ['description' => 'Só com identificação.'] : [];
         $elements = [];
         if ($staff) {
             $channels = Reports::CHANNELS;
@@ -72,29 +79,27 @@ class Submit extends App {
                 'type' => 'text',
                 'name' => 'name',
                 'label' => 'Nome',
-                'description' => 'Só com identificação.',
                 'maxLength' => 150,
                 'required' => false,
-                'attrs' => ['autocomplete' => $staff ? 'off' : 'name'],
-            ],
+                'attrs' => ['autocomplete' => $staff ? 'off' : 'name'] + $identified,
+            ] + $staffNote,
             [
                 'type' => 'email',
                 'name' => 'email',
                 'label' => 'Email',
-                'description' => $staff ? 'Só com identificação.' : 'Só com identificação. Avisamos quando houver novidades, sem escrever o conteúdo da denúncia.',
+                'description' => $staff ? 'Só com identificação.' : 'Avisamos quando houver novidades, sem escrever o conteúdo da denúncia.',
                 'maxLength' => 254,
                 'required' => false,
-                'attrs' => ['autocomplete' => $staff ? 'off' : 'email', 'inputmode' => 'email', 'spellcheck' => 'false'],
+                'attrs' => ['autocomplete' => $staff ? 'off' : 'email', 'inputmode' => 'email', 'spellcheck' => 'false'] + $identified,
             ],
             [
                 'type' => 'text',
                 'name' => 'phone',
                 'label' => 'Telefone',
-                'description' => 'Só com identificação.',
                 'maxLength' => 30,
                 'required' => false,
-                'attrs' => ['autocomplete' => $staff ? 'off' : 'tel', 'inputmode' => 'tel'],
-            ],
+                'attrs' => ['autocomplete' => $staff ? 'off' : 'tel', 'inputmode' => 'tel'] + $identified,
+            ] + $staffNote,
         ]);
         $this->elements()->loadAll($elements);
     }

@@ -8,7 +8,7 @@
         <p class="mt-16 text-m-regular">Escreva a referência e a chave que recebeu ao fazer a denúncia.</p>
         <div class="mt-24">
             {Form->open form='Whistleblowing.Report/Access'}
-                <div class="flex flex-col gap-24">
+                <div class="form-fields">
                     {Form->field name='reference'}
                     {Form->field name='key'}
                     <div><button type="submit" class="button">Abrir a denúncia</button></div>
@@ -49,7 +49,7 @@
         {/if}
         <div class="mt-24">
             {Form->open form='Whistleblowing.Report/Message'}
-                <div class="flex flex-col gap-24">
+                <div class="form-fields">
                     {Form->field name='body'}
                     <div><button type="submit" class="button">Enviar mensagem</button></div>
                 </div>

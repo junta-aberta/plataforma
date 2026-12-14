@@ -38,7 +38,7 @@
 
         <div class="mt-32">
         {Form->open form='Issues.Issue/Report'}
-            <div class="flex flex-col gap-24">
+            <div class="form-fields">
                 {if $step == 'onde'}
                     {* Shown by junta-aberta.js only when the browser has geolocation. *}
                     {capture name='geolocation'}

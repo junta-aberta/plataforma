@@ -6,7 +6,7 @@
         <p class="mt-8 text-m-regular text-neutral-800">O anúncio fica no site enquanto o objeto estiver disponível (pode renová-lo). Quem o quiser escreve-lhe pelo site e a mensagem chega ao seu email; o seu email só fica a ser conhecido quando responder.</p>
         <div class="mt-32">
             {Form->open form='Giveaways.GiveawayItem/Main'}
-                <div class="flex flex-col gap-24">
+                <div class="form-fields">
                     {Form->field name='title'}
                     {Form->field name='category'}
                     {Form->field name='description'}

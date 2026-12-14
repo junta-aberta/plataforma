@@ -36,7 +36,7 @@
         <h2 id="hora" class="text-xl-bold">{$date_label|escape}</h2>
         <div class="mt-16">
             {Form->open form='Appointments.Appointment/Book'}
-                <div class="flex flex-col gap-24">
+                <div class="form-fields">
                     {Form->field name='subject'}
                     <div class="appointment-times">{Form->field name='time'}</div>
                     {Form->field name='name'}

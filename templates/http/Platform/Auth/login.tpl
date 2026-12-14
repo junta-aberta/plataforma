@@ -4,7 +4,7 @@
         <h1 class="text-2xl-bold">Entrar</h1>
         <div class="mt-24">
             {Form->open form='Platform/Login'}
-                <div class="flex flex-col gap-24">
+                <div class="form-fields">
                     {Form->field name='email'}
                     {Form->field name='password'}
                     <div><button type="submit" class="button">Continuar</button></div>

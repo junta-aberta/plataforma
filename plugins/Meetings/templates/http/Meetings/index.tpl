@@ -31,7 +31,7 @@
         <p class="mt-8 text-m-regular text-neutral-800">Recebe um email quando uma reunião aberta ao público é marcada, outro na véspera, se for cancelada e quando a ata é publicada. Pode mudar ou cancelar a qualquer momento, no link de cada email.</p>
         <div class="mt-16">
             {Form->open form='Meetings.MeetingSubscription/Main'}
-                <div class="flex flex-col gap-24">
+                <div class="form-fields">
                     {Form->field name='email'}
                     {Form->field name='orgaos'}
                     <div><button type="submit" class="button">Inscrever</button></div>

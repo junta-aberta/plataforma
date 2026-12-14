@@ -6,7 +6,7 @@
             <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Uma pergunta, uma sugestão, uma reclamação ou um elogio? Escreva-nos: a mensagem chega à junta e a resposta vem por email. Para um problema na rua (um buraco, um candeeiro apagado), use as <a href="/ocorrencias">ocorrências</a>.</p>
             <div class="mt-32 max-w-prose">
                 {Form->open form='Requests.ContactRequest/Send'}
-                    <div class="flex flex-col gap-24">
+                    <div class="form-fields">
                         {Form->field name='type'}
                         {Form->field name='subject'}
                         {Form->field name='message'}
