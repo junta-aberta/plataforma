@@ -18,9 +18,26 @@ use LogicException;
  *
  * The core never depends on a module: each module registers its tasks in its
  * own bootstrap (`HomeTasks::register()`). The home page shows the tasks of the
- * enabled features, by position.
+ * enabled features, by position, at most LIMIT of them (one row of the grid on
+ * a computer), and below them the link to the whole list of what the junta
+ * does (`HomeTasks::registerOverview()`: «Ver todos os serviços da junta»),
+ * which is not a task.
  */
 class HomeTasks {
+
+/**
+ * Most tasks shown: one row of the grid from 1280 px.
+ *
+ * @var int
+ */
+    public const LIMIT = 4;
+
+/**
+ * Registered links to the whole list: name => definition.
+ *
+ * @var array<string, array{feature: string, label: string, url: string}>
+ */
+    private static array $_overviews = [];
 
 /**
  * Icons a task may have (drawn by templates/http/shared/_icon.tpl).
@@ -84,7 +101,39 @@ class HomeTasks {
             }
         }
 
-        return $visible;
+        return array_slice($visible, 0, self::LIMIT);
+    }
+
+/**
+ * Registers the link to the whole list of what the junta does, shown below the
+ * tasks (only the first one of an enabled feature).
+ *
+ * @param string $name Unique name (e.g. 'services.catalog').
+ * @param string $feature Feature that enables it.
+ * @param string $label Text of the link (pt-PT: "Ver todos os serviços da junta").
+ * @param string $url Local path.
+ * @return void
+ */
+    public static function registerOverview(string $name, string $feature, string $label, string $url): void {
+        if (!Surfaces::admit($feature, Surfaces::HOME, $name)) {
+            return;
+        }
+        self::$_overviews[$name] = ['feature' => $feature, 'label' => $label, 'url' => $url];
+    }
+
+/**
+ * The link to the whole list for the current tenant, or null.
+ *
+ * @return array{label: string, url: string}|null
+ */
+    public static function overview(): ?array {
+        foreach (self::$_overviews as $overview) {
+            if (Features::enabled($overview['feature'])) {
+                return ['label' => $overview['label'], 'url' => $overview['url']];
+            }
+        }
+
+        return null;
     }
 
 /**
@@ -94,6 +143,7 @@ class HomeTasks {
  */
     public static function reset(): void {
         self::$_tasks = [];
+        self::$_overviews = [];
     }
 
 }

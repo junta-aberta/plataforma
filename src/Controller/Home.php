@@ -72,6 +72,7 @@ class Home extends App {
         $this->set([
             'notice_strip' => $strip,
             'home_tasks' => HomeTasks::forCurrentTenant(),
+            'home_tasks_overview' => HomeTasks::overview(),
             'upcoming_days' => $upcoming,
             'featured' => $featured,
             'home_sections' => $sections,

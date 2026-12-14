@@ -6193,6 +6193,12 @@
     display: flex;
   }
 
+  /* «Ver todos os serviços da junta»: the whole list, right below the tasks
+     (the hero is a column with a 24 px gap, and the link is 44 px high). */
+  .task-grid-overview {
+    margin-top: calc(-1 * var(--spacing-16));
+  }
+
   /* The parts shared by the blocks of the home page: the head (title and the
      link to the whole list), the kicker, the title and the details of an item,
      and the rows with a line between them. */
@@ -6642,6 +6648,20 @@
       gap: 14px;
     }
 
+    /* One task takes the row; with three, the last one does, so no card is
+       left alone beside an empty cell. */
+    .task-grid.has-1 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .task-grid.has-3 {
+      grid-auto-rows: auto;
+    }
+
+    .task-grid.has-3 > li:last-child {
+      grid-column: 1 / -1;
+    }
+
     .task-grid .link-card {
       min-height: 88px;
       padding: var(--spacing-16) 18px;
@@ -6780,8 +6800,21 @@
       --hero-height: 534px;
     }
 
+    /* One row: as many columns as tasks (HomeTasks::LIMIT, 4, at most). */
     .task-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .task-grid.has-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .task-grid.has-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .task-grid.has-3 > li:last-child {
+      grid-column: auto;
     }
 
     .home-upcoming-grid.has-meeting {

@@ -64,7 +64,7 @@ use Nata\ORM\TableRegistry;
     }, '/servicos?tipo=documentos', 'document', function (): bool {
         return TableRegistry::get('Services.Services')->find('published')->andWhere(['Services.issues_document' => 1])->count() > 0;
     });
-    HomeTasks::register('services.catalog', 'services', 30, 'Serviços da junta', 'Todos os pedidos que a junta trata, com prazos e documentos.', '/servicos', 'grid');
+    HomeTasks::registerOverview('services.catalog', 'services', 'Ver todos os serviços da junta', '/servicos');
     Configure::write('Features.adminUrls.services', '/gestao/servicos');
     Configure::write('Features.adminGroups.services', 'services');
     Configure::write('Features.adminNames.services', 'Catálogo de serviços');

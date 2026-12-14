@@ -161,6 +161,11 @@ class SeedTest extends DatabaseTestCase {
             $this->assertNotNull($urgent, 'An urgent notice in force.');
             $this->assertGreaterThan(gmdate('Y-m-d H:i:s'), (string)$urgent->occurs_from, 'It happens in the coming days.');
             $this->assertSame('Composição do agregado familiar, residência, situação económica e mais 2.', HomeTasks::forCurrentTenant()[0]['description']);
+            // One row of tasks (the demo has every module), and the whole
+            // catalog as the link below them, never as a fifth card.
+            $this->assertSame(['Pedir um atestado', 'Marcar atendimento', 'Reportar uma ocorrência', 'Contactar a junta'], array_column(HomeTasks::forCurrentTenant(), 'label'));
+            $this->assertCount(HomeTasks::LIMIT, HomeTasks::forCurrentTenant());
+            $this->assertSame(['label' => 'Ver todos os serviços da junta', 'url' => '/servicos'], HomeTasks::overview());
             $this->assertSame('Maria Exemplo', Features::config('services')['signatory_name']);
             $residence = TableRegistry::get('Services.Services')->find()->where(['Services.slug' => 'atestado-de-residencia'])->first();
             $this->assertSame(['nif', 'morada', 'reside_desde', 'finalidade'], array_map(fn ($field) => $field->field_key, TableRegistry::get('Services.ServiceFields')->ofService((int)$residence->id)));

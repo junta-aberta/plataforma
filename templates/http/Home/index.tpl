@@ -52,7 +52,7 @@
             {/if}
         </div>
         {if $home_tasks}
-        <ul class="task-grid">
+        <ul class="task-grid has-{$home_tasks|count}">
             {foreach $home_tasks as $task}
             <li>
                 <a href="{$task.url|escape}" class="link-card">
@@ -65,6 +65,9 @@
             </li>
             {/foreach}
         </ul>
+        {/if}
+        {if $home_tasks_overview}
+        <p class="task-grid-overview"><a href="{$home_tasks_overview.url|escape}" class="more-link">{$home_tasks_overview.label|escape} <span aria-hidden="true">→</span></a></p>
         {/if}
     </div>
 </section>
