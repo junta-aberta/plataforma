@@ -17,7 +17,7 @@ A tabela é lida pelo `GlossaryInflectorTest`: cada linha começa pelo singular 
 |---|---|---|---|---|---|
 | `freguesia` | `freguesias` | `Freguesia` | `freguesias` | `freguesia_id` | Só na interface e em documentação: no código, a freguesia é um `tenant` (tabela `tenants`, `tenant_id`). |
 | `junta` | `juntas` | `Junta` | `juntas` | `junta_id` | Papel `junta_admin` (`Roles::JUNTA_ADMIN`). |
-| `assembleia` | `assembleias` | `Assembleia` | `assembleias` | `assembleia_id` | Valor `assembleia` de `orgao_members.orgao` (módulo `Orgaos`). |
+| `assembleia` | `assembleias` | `Assembleia` | `assembleias` | `assembleia_id` | Valor `assembleia` de `orgao_members.orgao` (módulo `Orgaos`) e de `meetings.orgao` (módulo `Meetings`). |
 | `executivo` | `executivos` | `Executivo` | `executivos` | `executivo_id` | Papel `executivo` (`Roles::EXECUTIVO`); valor `executivo` de `orgao_members.orgao`. |
 | `orgao` | `orgaos` | `Orgao` | `orgaos` | `orgao_id` | Módulo `plugins/Orgaos`, feature `orgaos`; tabela `orgao_members` (coluna `orgao`). Um mandato é `office_term` (traduzido). |
 | `fregues` | `fregueses` | `Fregues` | `fregueses` | `fregues_id` | Papel `fregues` (`Roles::FREGUES`). |
@@ -52,7 +52,7 @@ As formas compostas seguem as mesmas regras: `JuntaEdital` ⇒ tabela `junta_edi
 
 **Na prática:** reúne em sessões ordinárias e extraordinárias, cujas convocatórias e deliberações com eficácia externa são publicitadas por edital.
 
-**No código:** ainda não usado. Quando o módulo `Orgaos` tiver sessões da assembleia, o termo é `assembleia` (sem `_freguesia`: no contexto de um tenant, não há outra assembleia).
+**No código:** o valor `assembleia` de `orgao_members.orgao` (módulo `Orgaos`: os membros da assembleia em cada mandato) e de `meetings.orgao` (módulo `Meetings`: as sessões da assembleia, em `/reunioes?orgao=assembleia`). Sem `_freguesia`: no contexto de um tenant, não há outra assembleia.
 
 ### executivo
 
@@ -90,7 +90,7 @@ As formas compostas seguem as mesmas regras: `JuntaEdital` ⇒ tabela `junta_edi
 
 **Na prática:** editais de convocatória da assembleia, de deliberações, de consultas públicas, de concursos. A data de afixação conta: um edital tem efeitos jurídicos e tem de ficar registado o que foi publicado e quando.
 
-**No código:** `edital` / `editais` (módulo `Editais` previsto, ainda não criado). Fica em português precisamente porque **não é um aviso** (ver abaixo).
+**No código:** `edital` / `editais`: a categoria `edital` do módulo `Documents` (`Documents.categories`, em `/documentos?categoria=edital`), sem módulo próprio; a data da publicação fica em `documents.published_at`. Fica em português precisamente porque **não é um aviso** (ver abaixo).
 
 ### concelho
 
