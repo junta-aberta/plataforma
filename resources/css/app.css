@@ -8076,7 +8076,7 @@
 
   @media (min-width: 1280px) {
     .citizen-space-layout {
-      grid-template-columns: minmax(0, 1fr) 24rem;
+      grid-template-columns: minmax(0, 1fr) 30rem;
       column-gap: 64px;
       align-items: start;
     }
