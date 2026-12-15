@@ -137,6 +137,11 @@ class CitizenSpaceHttpTest extends HttpTestCase {
         $this->assertSame(303, $this->statusCode(), $this->body());
         $this->assertSame(1, $this->withTenant($this->_tenant, fn () => TableRegistry::get('CitizenSpace.CitizenSpaces')->find()->count()));
 
+        // In the form, each entity is a section of the accordion with how many of its services are checked.
+        $this->get(self::HOST, '/gestao/espaco-cidadao');
+        $this->assertStringContainsString('data-accordion-group', $this->body());
+        $this->assertStringContainsString('<span data-accordion-checked>1</span> de ' . count(Catalogue::entities()[$entityKey]['services']) . ' marcados', $this->body());
+
         // The site.
         $this->_cookies = [];
         $this->get(self::HOST, '/espaco-cidadao');

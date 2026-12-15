@@ -1485,3 +1485,133 @@
         init();
     }
 }());
+
+/*
+ * Accordion (the Ágora's, COMPONENTES.md): each <section class="accordion">
+ * of a [data-accordion-group] gets a button in its heading (aria-expanded,
+ * aria-controls, the chevron) and its panel closes with hidden="until-found":
+ * the browser's find and a link to something inside (#servico-…) still open
+ * it (the beforematch event keeps the button in step; where until-found does
+ * not exist, the hash opens it). Before the group, one button opens or closes
+ * all of them (its texts are the group's data-accordion-open-all and
+ * data-accordion-close-all). data-accordion-open starts with all open.
+ * A heading with [data-accordion-checked] keeps the number of the checked
+ * boxes of its panel ("3 de 8 marcados", in the forms of the gestão).
+ * Without JavaScript every section is open.
+ */
+(function () {
+    'use strict';
+
+    var CHEVRON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" focusable="false"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.29289 8.29289C5.68342 7.90237 6.31658 7.90237 6.70711 8.29289L12 13.5858L17.2929 8.29289C17.6834 7.90237 18.3166 7.90237 18.7071 8.29289C19.0976 8.68342 19.0976 9.31658 18.7071 9.70711L12.7071 15.7071C12.3166 16.0976 11.6834 16.0976 11.2929 15.7071L5.29289 9.70711C4.90237 9.31658 4.90237 8.68342 5.29289 8.29289Z"/></svg>';
+
+    function setOpen(item, open) {
+        item.button.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+            item.panel.removeAttribute('hidden');
+        } else {
+            item.panel.setAttribute('hidden', 'until-found');
+        }
+    }
+
+    function initGroup(group) {
+        var items = Array.prototype.slice.call(group.querySelectorAll('.accordion')).map(function (section) {
+            var heading = section.querySelector('.accordion-heading');
+            var panel = section.querySelector('.accordion-panel');
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'accordion-button';
+            button.setAttribute('aria-controls', panel.id);
+            var title = document.createElement('span');
+            title.className = 'accordion-title';
+            while (heading.firstChild) {
+                title.appendChild(heading.firstChild);
+            }
+            var icon = document.createElement('span');
+            icon.className = 'accordion-icon';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.innerHTML = CHEVRON;
+            button.appendChild(title);
+            button.appendChild(icon);
+            heading.appendChild(button);
+            // A section of checkboxes: "<span data-accordion-checked>N</span> de M marcados" follows them.
+            var checked = heading.querySelector('[data-accordion-checked]');
+            if (checked) {
+                panel.addEventListener('change', function () {
+                    checked.textContent = String(panel.querySelectorAll('input[type="checkbox"]:checked').length);
+                });
+            }
+            return { button: button, panel: panel };
+        });
+        if (items.length === 0) {
+            return;
+        }
+
+        var toolbar = document.createElement('div');
+        toolbar.className = 'accordion-toolbar';
+        var all = document.createElement('button');
+        all.type = 'button';
+        all.className = 'button button-secondary button-small';
+        toolbar.appendChild(all);
+        group.parentNode.insertBefore(toolbar, group);
+
+        function allOpen() {
+            return items.every(function (item) {
+                return item.button.getAttribute('aria-expanded') === 'true';
+            });
+        }
+
+        function refreshAll() {
+            all.textContent = allOpen() ? group.getAttribute('data-accordion-close-all') : group.getAttribute('data-accordion-open-all');
+        }
+
+        var startOpen = group.hasAttribute('data-accordion-open');
+        items.forEach(function (item) {
+            setOpen(item, startOpen);
+            item.button.addEventListener('click', function () {
+                setOpen(item, item.button.getAttribute('aria-expanded') !== 'true');
+                refreshAll();
+            });
+            item.panel.addEventListener('beforematch', function () {
+                item.button.setAttribute('aria-expanded', 'true');
+                item.panel.removeAttribute('hidden');
+                refreshAll();
+            });
+        });
+        all.addEventListener('click', function () {
+            var open = !allOpen();
+            items.forEach(function (item) {
+                setOpen(item, open);
+            });
+            refreshAll();
+        });
+
+        // A link to something inside a closed section (#servico-…) opens it.
+        function openTarget() {
+            var id = window.location.hash.slice(1);
+            var target = id ? document.getElementById(decodeURIComponent(id)) : null;
+            if (!target) {
+                return;
+            }
+            items.forEach(function (item) {
+                if (item.panel.contains(target) && item.button.getAttribute('aria-expanded') !== 'true') {
+                    setOpen(item, true);
+                    refreshAll();
+                    target.scrollIntoView();
+                }
+            });
+        }
+        window.addEventListener('hashchange', openTarget);
+        openTarget();
+        refreshAll();
+    }
+
+    function init() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-accordion-group]'), initGroup);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+}());

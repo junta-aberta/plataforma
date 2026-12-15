@@ -209,6 +209,27 @@ Num fundo com cor, o bloco escolhe a cor do traço com `--divided-list-color` (a
 
 Ficam fora, de propósito: o resumo do horário na gestão (`.hours-summary`, traço por baixo e não por cima) e o `.forecast-day` no telemóvel (é um cartão no computador).
 
+## 7a. Secções que abrem e fecham: `.accordion`
+
+O Accordion do Ágora, para uma lista longa de grupos semelhantes, em que a pessoa procura um (as áreas do Espaço Cidadão). Nunca para o que é essencial. O título de cada secção é um cabeçalho do nível certo na página. O `junta-aberta.js` faz o resto:
+
+- põe no título um botão com `aria-expanded`, `aria-controls` e o chevron (para baixo fecha, para cima abre);
+- fecha cada painel com `hidden="until-found"`, por isso a pesquisa do browser e uma ligação para algo lá dentro abrem-no;
+- acrescenta por cima o botão para abrir ou fechar todas, com os textos de `data-accordion-open-all` e `data-accordion-close-all`.
+
+Com `data-accordion-open` começam todas abertas (o resultado de uma pesquisa). Sem JavaScript, estão todas abertas e o título é um cabeçalho normal. A partir de `md`, o conteúdo de cada painel tem o traço de 2 px da cor à esquerda.
+
+Também serve na gestão, para um formulário com muitos grupos de caixas (os serviços do Espaço Cidadão, por entidade): o campo vai dentro do painel, num `<div>`, com a `legend` só para os leitores de ecrã (`'label.hidden' => true`), e o título leva `<span class="accordion-count"><span data-accordion-checked>N</span> de M marcados</span>`, que o `junta-aberta.js` atualiza quando se marca uma caixa.
+
+```html
+<div class="accordion-group" data-accordion-group data-accordion-open-all="Abrir todas as áreas" data-accordion-close-all="Fechar todas as áreas">
+    <section class="accordion" aria-labelledby="area-x">
+        <h3 id="area-x" class="accordion-heading">Título</h3>
+        <div id="area-x-painel" class="accordion-panel">…</div>
+    </section>
+</div>
+```
+
 ## 8. Página «Tempo e avisos» (referência)
 
 Foi a primeira página refeita com estas regras: o `.panel` para «Agora», «Hoje» e o perigo de incêndio, o `.section-head` com `.section-head-link` em «Próximos dias», a `.ipma-badge` partilhada com a barra «agora» e o `shared/_breadcrumb.tpl`. As classes próprias (`.weather-*`, `.forecast-day`, `.fire-scale`) são só as que não existem noutro lado: o cartão de aviso nas cores do IPMA, os cinco dias e a escala de cinco níveis.

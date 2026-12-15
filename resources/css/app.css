@@ -1198,6 +1198,106 @@
     padding-block: var(--spacing-24);
   }
 
+  /* Accordion (the Ágora's, COMPONENTES.md): sections that open and close,
+     each <section class="accordion"> with its <h3 class="accordion-heading">
+     and <div class="accordion-panel">, inside <div class="accordion-group"
+     data-accordion-group>. Without JavaScript every section is open and the
+     heading is a plain heading. junta-aberta.js puts a button in the heading
+     (aria-expanded, aria-controls, the chevron down to open and up to close),
+     closes the sections (hidden="until-found", so the browser's find and a
+     link to something inside still open them) and adds the button to open
+     or close all of them; data-accordion-open opens all of them (a search). */
+  .accordion-group {
+    border-top: 1px solid var(--color-neutral-200);
+  }
+
+  .accordion {
+    border-bottom: 1px solid var(--color-neutral-700);
+  }
+
+  .accordion:hover {
+    border-bottom-color: var(--color-primary-600);
+  }
+
+  .accordion-heading {
+    padding-block: var(--spacing-24);
+    font-size: var(--text-m-bold);
+    line-height: var(--text-m-bold--line-height);
+    font-weight: 700;
+    color: var(--color-neutral-900);
+  }
+
+  .js .accordion-heading {
+    padding-block: 0;
+  }
+
+  .accordion-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    width: 100%;
+    min-height: 44px;
+    padding-block: var(--spacing-24);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .accordion-button:hover {
+    color: var(--color-primary-600);
+  }
+
+  .accordion-button:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+
+  .accordion-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--color-primary-600);
+    transition: transform var(--duration-default);
+  }
+
+  .accordion-button[aria-expanded="true"] .accordion-icon {
+    transform: rotate(180deg);
+  }
+
+  .accordion-panel {
+    padding-bottom: var(--spacing-24);
+  }
+
+  /* Under the title: how many boxes of the section are checked. */
+  .accordion-count {
+    display: block;
+    margin-top: var(--spacing-4);
+    @apply text-s-regular;
+    color: var(--color-neutral-700);
+  }
+
+  /* hidden="until-found" keeps the box: no space under a closed section. */
+  .accordion-panel[hidden] {
+    padding-bottom: 0;
+  }
+
+  @media (min-width: 768px) {
+    .accordion-panel > * {
+      padding-left: var(--spacing-16);
+      border-left: 2px solid var(--color-primary-600);
+    }
+  }
+
+  .accordion-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--spacing-32);
+    margin-bottom: var(--spacing-16);
+  }
+
   /* A list of records one under the other (COMPONENTES.md): news, events,
      meetings, notices, documents. is-divided puts a line under each item
      (not under a panel or a callout, which have their own box); is-loose

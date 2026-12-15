@@ -64,10 +64,13 @@
         {if $search !== ''}
         <p role="status" class="mt-16 text-s-regular text-neutral-800">{if $groups}Serviços com «{$search|escape}»:{else}Nenhum serviço com «{$search|escape}». Pergunte na junta: a lista pode não ter todos.{/if}</p>
         {/if}
+        {if $groups}
+        <div class="mt-32 accordion-group" data-accordion-group data-accordion-open-all="Abrir todas as áreas" data-accordion-close-all="Fechar todas as áreas"{if $search !== ''} data-accordion-open{/if}>
         {foreach $groups as $entity_key => $group}
-        <section aria-labelledby="entidade-{$entity_key|escape}" class="mt-32">
-            <h3 id="entidade-{$entity_key|escape}" class="text-l-bold">{$group.label|escape}</h3>
-            <ul class="mt-8 divided-list citizen-space-services">
+        <section aria-labelledby="entidade-{$entity_key|escape}" class="accordion">
+            <h3 id="entidade-{$entity_key|escape}" class="accordion-heading">{$group.label|escape}</h3>
+            <div id="entidade-{$entity_key|escape}-servicos" class="accordion-panel">
+            <ul class="divided-list citizen-space-services">
                 {foreach $group.services as $key => $service}
                 <li id="servico-{$key|escape}">
                     <span>{$service.name|escape}</span>
@@ -75,8 +78,11 @@
                 </li>
                 {/foreach}
             </ul>
+            </div>
         </section>
         {/foreach}
+        </div>
+        {/if}
         {else}
         <p class="mt-8 text-m-regular">Pergunte na junta que serviços pode tratar no Espaço Cidadão.</p>
         {/if}

@@ -63,6 +63,8 @@ class Main extends App {
                 'label' => $entity['label'],
                 'options' => array_map(fn (array $service): string => $service['name'], $entity['services']),
                 'label.optional' => false,
+                // The accordion's heading shows the entity; the legend stays for screen readers
+                'label.hidden' => true,
             ];
         }
         $elements[] = [
