@@ -3,11 +3,13 @@
    of the junta) with its contacts and the note for who comes; the services of
    the State it offers, by entity, each with its official page, and a search
    (a normal GET form, ?q=); the other services; the counters next to it; and
-   where the list of services comes from. From xl, two columns: the services
-   on the left, where and when on the right (first on a phone). *}
+   where the list of services comes from. From xl, two columns: the title and
+   the services on the left, where and when on the right, level with the
+   title (on a phone, after the title). *}
 {block name='content'}
 <div class="content page">
     {include file='shared/_breadcrumb.tpl' current='Espaço Cidadão'}
+    <div class="citizen-space-layout">
     <div class="citizen-space-head">
         {if $logo}
         <img src="{$logo.url|escape}" width="{$logo.width}" height="{$logo.height}" alt="" class="citizen-space-logo">
@@ -18,7 +20,6 @@
         </div>
     </div>
 
-    <div class="mt-32 citizen-space-layout">
     <div class="citizen-space-aside">
     <section aria-labelledby="citizen-space-where" class="panel flex flex-col gap-12">
         <h2 id="citizen-space-where" class="text-l-bold">Onde e quando</h2>
