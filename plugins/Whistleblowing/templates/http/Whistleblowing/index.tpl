@@ -1,7 +1,7 @@
 {* The reporting channel: what it is for, how a report is handled, the
    other ways to report and the form. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold">Canal de denúncia</h1>
         <p class="mt-16 text-l-regular">Para denunciar uma infração de que teve conhecimento no trabalho com a junta: como trabalhador, prestador de serviços, fornecedor, voluntário ou estagiário, mesmo que a relação já tenha terminado ou ainda não tenha começado.</p>

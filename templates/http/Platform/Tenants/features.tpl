@@ -1,6 +1,6 @@
 {* Modules of a freguesia. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <p class="text-s-regular"><a href="/freguesias/{$tenant->id}">← {$tenant->name|escape}</a></p>
     <h1 class="mt-16 text-2xl-bold">Módulos</h1>
     <div class="mt-32 max-w-prose">

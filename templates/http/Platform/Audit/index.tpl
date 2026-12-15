@@ -1,7 +1,7 @@
 {* The audit_log: filters by freguesia and by group of actions (GET), the
    table (latest first) and pagination. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <h1 class="text-2xl-bold">Auditoria</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Tudo o que fica registado: entradas, contas, papéis e permissões, alterações às freguesias e cada acesso da plataforma aos dados de uma freguesia. Os acessos de leitura (um por cada página vista aqui) só aparecem em «Tudo» ou em «Acessos globais aos dados».</p>
 

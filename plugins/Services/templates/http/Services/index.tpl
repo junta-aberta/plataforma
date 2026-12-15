@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         {if $documents_only}
         <p class="text-s-regular"><a class="link-standalone" href="/servicos">← Todos os serviços</a></p>

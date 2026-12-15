@@ -2,7 +2,7 @@
    the links to share it; beside it (below it before xl), the other people of
    the same area. *}
 {block name='content'}
-<article class="content py-48">
+<article class="content page">
     <p class="text-s-regular"><a class="link-standalone" href="/personalidades">← Personalidades</a></p>
     <p class="mt-16 kicker"><a class="link-standalone" href="/personalidades?tipo={$person->kindSlug()|escape}">{$person->kindLabel()|escape}</a></p>
     <h1 class="mt-8 text-2xl-bold md:text-3xl-bold text-neutral-900">{$person->name|escape}</h1>

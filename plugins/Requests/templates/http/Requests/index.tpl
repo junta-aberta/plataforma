@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="grid gap-48 xl:grid-cols-[2fr_1fr]">
         <div>
             <h1 class="text-2xl-bold text-neutral-900">Contacto</h1>

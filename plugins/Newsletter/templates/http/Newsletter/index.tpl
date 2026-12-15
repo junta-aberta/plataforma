@@ -2,7 +2,7 @@
    each one; the other email notices of the site (meetings, outages), which
    keep their own subscription. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold text-neutral-900">Receber por email</h1>
         <p class="mt-8 text-m-regular text-neutral-800">Saiba o que se passa na freguesia sem ter de vir ao site. Escolha o que quer receber: os alertas, logo que acontecem, e a newsletter, uma vez por semana. Enviamos-lhe um email para confirmar.</p>

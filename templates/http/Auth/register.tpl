@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-[480px]">
         <h1 class="text-2xl-bold">Criar conta ou recuperar o acesso</h1>
         <p class="mt-8 text-m-regular text-neutral-800">Com uma conta pode pedir atestados e acompanhar os seus pedidos. Indique o seu nome e email: enviamos-lhe um link para escolher a palavra-passe. Se já tem conta, o link serve para escolher uma nova.</p>

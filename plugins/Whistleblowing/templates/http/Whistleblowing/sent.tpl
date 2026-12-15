@@ -1,6 +1,6 @@
 {* After sending: the reference and the key, shown once. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold">Denúncia recebida</h1>
         {if $codes}

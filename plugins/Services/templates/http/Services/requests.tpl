@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <p class="text-s-regular"><a class="link-standalone" href="/servicos">← Serviços</a></p>
         <h1 class="mt-16 text-2xl-bold">Os meus pedidos</h1>

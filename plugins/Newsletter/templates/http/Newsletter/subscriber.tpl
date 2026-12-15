@@ -2,7 +2,7 @@
    yet), leave one list (?sair=, the link at the end of each email), the
    switches, and cancel everything. Every change is a POST. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold text-neutral-900">Receber por email</h1>
         {include file='shared/_flash.tpl'}

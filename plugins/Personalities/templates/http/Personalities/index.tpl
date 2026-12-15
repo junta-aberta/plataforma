@@ -2,7 +2,7 @@
    the cards, in the junta's order: the photo, the area, the name (a link
    only with a biography), the years and who they were. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <h1 class="text-2xl-bold text-neutral-900">Personalidades</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">As pessoas que marcaram a freguesia: quem foram e o que deixaram.</p>
 

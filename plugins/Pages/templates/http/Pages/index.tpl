@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <h1 class="text-2xl-bold text-neutral-900">Páginas</h1>
     {if $pages}
     <ul class="mt-32 flex flex-col gap-16 list-none">

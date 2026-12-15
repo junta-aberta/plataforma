@@ -1,7 +1,7 @@
 {* New freguesia, in four groups: identification, contacts and colours,
    modules, first junta admin (optional). *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <p class="text-s-regular"><a href="/freguesias">← Freguesias</a></p>
     <h1 class="mt-16 text-2xl-bold">Nova freguesia</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">O site fica disponível no domínio assim que o DNS apontar para esta instalação. O resto (horário, brasão, conteúdos) é a junta que o preenche na sua gestão.</p>

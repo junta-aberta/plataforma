@@ -2,7 +2,7 @@
    photos (shared/_gallery.tpl) and the links to share it (plain links, no
    scripts of the networks). *}
 {block name='content'}
-<article class="content py-48">
+<article class="content page">
     <p class="text-s-regular"><a class="link-standalone" href="/atividade">← Atividade da junta</a></p>
     <p class="mt-16 kicker"><a class="link-standalone" href="/atividade?categoria={$entry->categorySlug()|escape}">{$entry->categoryLabel()|escape}</a></p>
     <h1 class="mt-8 text-2xl-bold md:text-3xl-bold text-neutral-900">{$entry->title|escape}</h1>

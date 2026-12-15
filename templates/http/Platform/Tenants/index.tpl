@@ -1,7 +1,7 @@
 {* List of the freguesias: search and state filter (GET), the table with the
    counts and the state of each one, pagination. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="flex flex-wrap items-center justify-between gap-16">
         <h1 class="text-2xl-bold">Freguesias</h1>
         <a href="/freguesias/nova" class="button">Nova freguesia</a>

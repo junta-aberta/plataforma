@@ -1,6 +1,6 @@
 {* Identification of a freguesia (the platform's part of its data). *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <p class="text-s-regular"><a href="/freguesias/{$tenant->id}">← {$tenant->name|escape}</a></p>
     <h1 class="mt-16 text-2xl-bold">Editar dados</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Mudar o domínio muda o endereço do site e dos links dos emails já enviados; o domínio antigo deixa de responder.</p>

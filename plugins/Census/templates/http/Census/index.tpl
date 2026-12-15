@@ -5,7 +5,7 @@
    numbers as charts (the year filter, the tiles, the bars) from the JSON
    below, and each table stays one button away. *}
 {block name='content'}
-<div class="content py-48" data-census>
+<div class="content page" data-census>
     <div class="max-w-prose">
         <h1 class="text-2xl-bold text-neutral-900">A freguesia em números</h1>
         <p class="mt-8 text-m-regular text-neutral-800">Quantos somos, que idades temos e onde vivemos, segundo os Censos do INE.</p>

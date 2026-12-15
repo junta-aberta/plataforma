@@ -1,5 +1,5 @@
 {block name='content'}
-<article class="content py-48">
+<article class="content page">
     <h1 class="text-2xl-bold md:text-3xl-bold text-neutral-900">{$page->title|escape}</h1>
     {$cover = $page->cover()}
     {if $cover}

@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold">Candidatura n.º {$application->number}</h1>
         {include file='shared/_flash.tpl'}

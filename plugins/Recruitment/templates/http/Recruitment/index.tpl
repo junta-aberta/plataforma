@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <h1 class="text-2xl-bold text-neutral-900">Recrutamento</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Os procedimentos concursais da junta de freguesia: o aviso de abertura, as listas de candidatos, as atas do júri e a lista de ordenação final. O aviso completo e a candidatura estão também na Bolsa de Emprego Público.</p>
 

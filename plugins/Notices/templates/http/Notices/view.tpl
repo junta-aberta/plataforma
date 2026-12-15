@@ -1,5 +1,5 @@
 {block name='content'}
-<article class="content py-48">
+<article class="content page">
     <p class="text-s-regular"><a class="link-standalone" href="/avisos">← Avisos</a></p>
     {if $notice->urgent}<p class="mt-16 text-s-bold text-danger-700">Aviso urgente</p>{/if}
     <h1 class="mt-8 text-2xl-bold md:text-3xl-bold text-neutral-900">{$notice->title|escape}</h1>

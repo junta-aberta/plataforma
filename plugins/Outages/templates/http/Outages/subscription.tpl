@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold">Avisos de cortes por email</h1>
         <p class="mt-16 text-m-regular">{if $subscription->confirmed_at}Este email recebe os avisos de cortes da freguesia.{else}Confirme que quer receber por email os avisos de cortes da freguesia.{/if}</p>

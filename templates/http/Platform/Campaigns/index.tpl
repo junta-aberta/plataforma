@@ -3,7 +3,7 @@
    latest ones, with the time. The days are local dates: shown from noon UTC,
    which is the same day in the display timezone. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <h1 class="text-2xl-bold">Campanhas</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">As visitas que chegam a uma freguesia com <code>?utm_source=…</code> no endereço (por exemplo, o código QR de um flyer: <code>?utm_source=flyer-v1</code>). Fica registada a freguesia, a origem e a hora da visita; nada mais (nem o IP nem o browser). Os robôs não contam. A visita segue logo para o endereço sem os parâmetros.</p>
 

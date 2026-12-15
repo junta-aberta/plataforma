@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold text-neutral-900">Cortes de luz, água e outros</h1>
         <p class="mt-8 text-m-regular text-neutral-800">Os cortes programados que afetam a freguesia, publicados pela junta a partir dos avisos das entidades. As avarias não se preveem: para essas, contacte a entidade.</p>

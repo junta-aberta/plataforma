@@ -4,7 +4,7 @@
    the last of the day in sight), with the source and the licence of each
    network. Without a schedule ahead, says so. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold text-neutral-900">{$page_title|escape}</h1>
         <p class="mt-8 text-m-regular text-neutral-800">As partidas que faltam hoje nas paragens da freguesia, pelos horários publicados. {if $has_buses}Não são em tempo real: o autocarro pode passar mais cedo ou mais tarde.{else}Não são em tempo real: o comboio pode atrasar-se.{/if}</p>

@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold">Falta só confirmar</h1>
         <p role="status" class="mt-16 text-m-regular text-neutral-800">Enviámos-lhe um email com um link. Abra-o e carregue em «Confirmar a marcação». A hora fica guardada para si durante {$minutes} minutos; depois disso, só se continuar livre.</p>

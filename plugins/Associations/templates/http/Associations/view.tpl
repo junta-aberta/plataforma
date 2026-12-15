@@ -2,7 +2,7 @@
    (below it before xl), the logo, the contacts and the seat with the map
    and «Direções». *}
 {block name='content'}
-<article class="content py-48">
+<article class="content page">
     <p class="text-s-regular"><a class="link-standalone" href="/associacoes">← Associações e instituições</a></p>
     <p class="mt-16 kicker"><a class="link-standalone" href="/associacoes?tipo={$association->kindSlug()|escape}">{$association->kindLabel()|escape}</a></p>
     <h1 class="mt-8 text-2xl-bold md:text-3xl-bold text-neutral-900">{$association->name|escape}</h1>

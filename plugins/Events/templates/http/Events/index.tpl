@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="agenda-head">
         <h1 class="text-2xl-bold text-neutral-900">Agenda</h1>
         <nav aria-label="Forma de ver a agenda" class="agenda-views">

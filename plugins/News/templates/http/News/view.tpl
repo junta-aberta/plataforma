@@ -7,13 +7,13 @@
 {block name='content'}
 {if $preview}
 <div class="preview-banner" role="note">
-    <div class="content flex flex-wrap items-center justify-between gap-16 py-16">
+    <div class="content flex flex-wrap items-center justify-between gap-16">
         <p class="text-m-semibold">Pré-visualização: {$item->statusLabel()|lower|escape}. Ainda não é o que está no site{if $item->isOut()}, até guardar{/if}.</p>
         <a href="{$edit_url|escape}" class="button button-secondary">Voltar ao editor</a>
     </div>
 </div>
 {/if}
-<div class="content py-48 news-layout">
+<div class="content page news-layout">
 <article class="news-layout-main">
     <p class="text-s-regular"><a class="link-standalone" href="/noticias">← Notícias</a></p>
     {if $category}<p class="kicker mt-16"><a class="link-standalone" href="/noticias?categoria={$category->slug|escape}">{$category->name|escape}</a></p>{/if}

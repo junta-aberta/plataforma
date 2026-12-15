@@ -3,7 +3,7 @@
    title and the h1 say the step; the list of steps is not navigation (the
    person goes back with «Voltar» or changes a part from the review). *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <p class="text-s-regular"><a class="link-standalone" href="{$back_url|escape}">← {$back_label|escape}</a></p>
         <p class="mt-16 text-m-regular text-neutral-800">Pedir: {$service->title|escape}</p>
