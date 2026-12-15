@@ -6,7 +6,7 @@ Plataforma open source para juntas de freguesia: site público, back-office e, m
 
 Licença: [EUPL-1.2](LICENSE). Avisos de terceiros: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). O nome e o logótipo não fazem parte da licença: ver [MARCA.md](MARCA.md).
 
-> Estado: esqueleto. A estrutura, a separação por freguesia, os módulos e o tema estão feitos. As funcionalidades de cada módulo ainda não.
+> Estado: em validação com as primeiras juntas. Os módulos (em `plugins/`) estão feitos e testados, e a demonstração está em [demo.junta-aberta.pt](https://demo.junta-aberta.pt). Ainda não está em produção em nenhuma junta.
 
 ## Tecnologia
 
