@@ -46,8 +46,6 @@
                 </dl>
             </section>
             {/foreach}
-        {else}
-            <p class="{if $step == 'dados'}mt-24 {/if}text-m-regular text-neutral-800">Os campos com * são obrigatórios.</p>
         {/if}
 
         <div class="mt-32">

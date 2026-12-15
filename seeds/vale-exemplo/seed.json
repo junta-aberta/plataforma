@@ -213,8 +213,8 @@
         ],
         "notices": [
             {
-                "title": "Corte de água na Rua Principal e na Travessa do Moinho",
-                "body": "Para ligar a nova conduta à rede de abastecimento, a água vai estar cortada na Rua Principal (números 1 a 120) e em toda a Travessa do Moinho.\n\nGuarde água para as necessidades básicas. Quando a água voltar, pode sair turva durante alguns minutos: deixe-a correr até ficar limpa.\n\nPara mais informações, contacte a junta ou os serviços municipalizados.",
+                "title": "Rua da Escola fechada ao trânsito para repavimentação",
+                "body": "Para repavimentar a Rua da Escola, entre o Largo da Feira e a Rua do Rio, a rua vai estar fechada ao trânsito durante a manhã.\n\nO acesso à escola faz-se a pé pelo Largo da Feira. Os autocarros desviam pela Avenida Central e param no Largo da Igreja.\n\nPara mais informações, contacte a junta.",
                 "urgent": 1,
                 "occurs_from": "@+2 days 09:00",
                 "occurs_until": "@+2 days 13:00",

@@ -61,6 +61,8 @@ class WeatherPageTest extends TestCase {
         $this->assertSame('De hoje, domingo, às 15h00 até amanhã, segunda-feira, às 6h00.', $warning['when']);
         $this->assertCount(2, $warning['advice']);
         $this->assertSame('Em vigor até quarta-feira, 16 de dezembro, às 9h00.', WeatherPage::period('2026-12-13 08:00:00', '2026-12-16 09:00:00', $now));
+        $this->assertSame('Amanhã, segunda-feira, das 9h00 às 15h00.', WeatherPage::period('2026-12-14 09:00:00', '2026-12-14 15:00:00', $now));
+        $this->assertSame('Hoje, domingo, das 15h00 às 18h00.', WeatherPage::period('2026-12-13 15:00:00', '2026-12-13 18:00:00', $now));
         $this->assertSame([], WeatherPage::warning(['type' => 'Outro', 'level' => 'yellow', 'label' => 'Amarelo', 'starts_at' => '', 'ends_at' => '2026-12-14 06:00:00', 'text' => ''], 1, $now)['advice']);
     }
 

@@ -138,8 +138,8 @@
                         {/if}
                         <span class="site-brand-text">
                             <span class="site-brand-name">{$tenant->name|escape}</span>
-                            {if $tenant->concelho}
-                            <span class="site-brand-concelho"><span class="sr-only">Concelho de </span>{$tenant->concelho|escape}</span>
+                            {if $tenant->brandConcelho()}
+                            <span class="site-brand-concelho"><span class="sr-only">Concelho de </span>{$tenant->brandConcelho()|escape}</span>
                             {/if}
                         </span>
                     </a>
@@ -195,7 +195,7 @@
                         {/if}
                         <span class="site-footer-brand-text">
                             <span class="site-footer-brand-name">{$tenant->name|escape}</span>
-                            {if $tenant->concelho}<span class="site-footer-brand-concelho"><span class="sr-only">Concelho de </span>{$tenant->concelho|escape}</span>{/if}
+                            {if $tenant->brandConcelho()}<span class="site-footer-brand-concelho"><span class="sr-only">Concelho de </span>{$tenant->brandConcelho()|escape}</span>{/if}
                         </span>
                     </a>
                     {if $social_links}
