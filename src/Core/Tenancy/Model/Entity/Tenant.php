@@ -55,6 +55,22 @@ class Tenant extends Entity {
     }
 
 /**
+ * The concelho under the name of the freguesia in the header and the footer:
+ * none when the name already says it («Freguesia de Guimarães», concelho
+ * Guimarães), where the second line would only repeat the first.
+ *
+ * @return string|null
+ */
+    public function brandConcelho(): ?string {
+        $concelho = trim((string)$this->get('concelho'));
+        if ($concelho === '' || preg_match('/(^|\P{L})' . preg_quote($concelho, '/') . '(\P{L}|$)/iu', (string)$this->get('name')) === 1) {
+            return null;
+        }
+
+        return $concelho;
+    }
+
+/**
  * The address in two lines, for the footer: the street and, when it has
  * one, the postal code with the place («Largo da Junta, 1» and «0000-000
  * Vale Exemplo»); an address without a postal code stays on the first line.

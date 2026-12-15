@@ -147,8 +147,9 @@ class WeatherPage {
 
 /**
  * When a warning is in force, in words: «De hoje, domingo, às 15h00 até
- * amanhã, segunda-feira, às 6h00.»; one already in force: «Em vigor até
- * amanhã, segunda-feira, às 6h00.»
+ * amanhã, segunda-feira, às 6h00.»; within one day: «Amanhã, quarta-feira,
+ * das 9h00 às 15h00.»; one already in force: «Em vigor até amanhã,
+ * segunda-feira, às 6h00.»
  *
  * @param string $start Start (UTC).
  * @param string $end End (UTC).
@@ -164,7 +165,21 @@ class WeatherPage {
             return 'Em vigor até ' . self::_moment($endLocal, $now) . '.';
         }
 
+        if ($startLocal->format('Y-m-d') === $endLocal->format('Y-m-d')) {
+            return self::_upperFirst(self::_day($startLocal, $now)) . ', das ' . $startLocal->format('G\hi') . ' às ' . $endLocal->format('G\hi') . '.';
+        }
+
         return 'De ' . self::_moment($startLocal, $now) . ' até ' . self::_moment($endLocal, $now) . '.';
+    }
+
+/**
+ * The first letter in capitals («amanhã» → «Amanhã»).
+ *
+ * @param string $text The text.
+ * @return string
+ */
+    private static function _upperFirst(string $text): string {
+        return mb_strtoupper(mb_substr($text, 0, 1)) . mb_substr($text, 1);
     }
 
 /**
@@ -357,17 +372,28 @@ class WeatherPage {
  * @return string
  */
     private static function _moment(DateTimeImmutable $moment, DateTimeImmutable $now): string {
+        return self::_day($moment, $now) . ', às ' . $moment->format('G\hi');
+    }
+
+/**
+ * The day of a moment, relative to now: «hoje, domingo», «amanhã,
+ * segunda-feira», «quarta-feira, 16 de dezembro».
+ *
+ * @param \DateTimeImmutable $moment The moment (Lisbon).
+ * @param \DateTimeImmutable $now Now (Lisbon).
+ * @return string
+ */
+    private static function _day(DateTimeImmutable $moment, DateTimeImmutable $now): string {
         $days = (int)$now->setTime(0, 0)->diff($moment->setTime(0, 0))->format('%r%a');
         $weekday = self::WEEKDAYS[(int)$moment->format('N')];
-        $time = 'às ' . $moment->format('G\hi');
         if ($days === 0) {
-            return 'hoje, ' . $weekday . ', ' . $time;
+            return 'hoje, ' . $weekday;
         }
         if ($days === 1) {
-            return 'amanhã, ' . $weekday . ', ' . $time;
+            return 'amanhã, ' . $weekday;
         }
 
-        return $weekday . ', ' . $moment->format('j') . ' de ' . self::MONTHS[(int)$moment->format('n')] . ', ' . $time;
+        return $weekday . ', ' . $moment->format('j') . ' de ' . self::MONTHS[(int)$moment->format('n')];
     }
 
 }

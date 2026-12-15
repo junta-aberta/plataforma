@@ -32,10 +32,6 @@
         </section>
         {/foreach}
         {/if}
-        {if $step != 'rever'}
-        <p class="{if $step == 'onde'}mt-8 {/if}text-m-regular text-neutral-800">Os campos com * são obrigatórios.</p>
-        {/if}
-
         <div class="mt-32">
         {Form->open form='Issues.Issue/Report'}
             <div class="form-fields">

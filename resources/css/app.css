@@ -6199,6 +6199,17 @@
     margin-top: calc(-1 * var(--spacing-16));
   }
 
+  /* «Nesta secção» (shared/_section_links.tpl): a block of its own after the
+     content of the page; right below the title on a page that is only the
+     list. */
+  .section-links {
+    margin-top: var(--spacing-48);
+  }
+
+  h1 + .section-links {
+    margin-top: var(--spacing-24);
+  }
+
   /* The parts shared by the blocks of the home page: the head (title and the
      link to the whole list), the kicker, the title and the details of an item,
      and the rows with a line between them. */
