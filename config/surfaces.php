@@ -48,6 +48,7 @@ return [
     'newsletter' => ['home_links', 'menu'],
     'census' => ['menu'],
     'dog_licences' => [],
+    'citizen_space' => ['home_links', 'menu', 'search'],
     'requests' => ['home', 'menu'],
     'issues' => ['home', 'menu'],
     'cemetery' => ['home_links', 'menu', 'search'],

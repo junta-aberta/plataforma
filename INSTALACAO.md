@@ -182,6 +182,16 @@ O comando lê o limite da API do OpenStreetMap e só a parte necessária da buil
 
 O Apache serve os `.pmtiles` com pedidos Range (é o comportamento normal de um ficheiro estático); o `public/.htaccess` dá-lhes o tipo, nunca os comprime (a compressão estragaria os Range) e serve os `.mjs` como JavaScript. Se a Cloudflare estiver à frente, não pode haver regras que transformem os `.pmtiles`.
 
+## Logótipo do Espaço Cidadão (opcional)
+
+O logótipo da Rede de Espaços Cidadão é uma marca da ARTE, I.P. (antiga AMA), por isso não vem no código. É igual para todas as freguesias e define-se uma vez para a instalação, depois de a ARTE autorizar o uso:
+
+```sh
+sudo -u juntaaberta-php -- sh -c 'cd /var/www/junta-aberta.pt && php bin/nata.php installation_file --key=citizen_space.logo --file=<caminho do PNG>'
+```
+
+Aceita PNG, JPEG ou WebP até 2 MB (nunca SVG); o ficheiro fica em `public/tenants/installation/`. Para o trocar, corre-se o mesmo comando com outro ficheiro; para o tirar, `--key=citizen_space.logo --remove`. Sem opções, o comando lista os ficheiros da instalação e diz se cada um está definido. Sem logótipo, a página `/espaco-cidadao` mostra-se sem ele.
+
 ## Ficheiros num armazenamento de objetos (opcional)
 
 Por omissão, os ficheiros das freguesias ficam no disco do servidor (`storage/tenants/` e `public/tenants/`). Podem ir para um armazenamento de objetos compatível com S3 (Cloudflare R2, Hetzner, DigitalOcean Spaces, Amazon S3): cada ficheiro guarda o store (`public` ou `private`) e a chave, e tudo passa pelos stores do NataPHP.

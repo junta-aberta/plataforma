@@ -45,6 +45,7 @@
             "Newsletter\\": "plugins/Newsletter/src/",
             "Census\\": "plugins/Census/src/",
             "DogLicences\\": "plugins/DogLicences/src/",
+            "CitizenSpace\\": "plugins/CitizenSpace/src/",
             "Appointments\\": "plugins/Appointments/src/",
             "Outages\\": "plugins/Outages/src/",
             "Inventory\\": "plugins/Inventory/src/",

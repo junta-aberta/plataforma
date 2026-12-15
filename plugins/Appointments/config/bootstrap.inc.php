@@ -11,6 +11,7 @@
  */
 
 use App\Core\Admin\DayAgenda;
+use App\Core\Content\ActionLinks;
 use App\Core\Home\HomeTasks;
 use App\Core\Navigation\PublicMenu;
 use App\Core\Notify\Notifications;
@@ -27,6 +28,8 @@ use Nata\ORM\TableRegistry;
     Configure::write('Features.adminUrls.appointments', '/gestao/marcacoes');
     Configure::write('Features.adminGroups.appointments', 'services');
     Configure::write('Features.adminShortcuts.appointments', ['label' => 'Nova marcação', 'url' => '/gestao/marcacoes/nova', 'group' => 'records']);
+    // Booking at the desk, for the pages of other modules (the Espaço Cidadão).
+    ActionLinks::register('appointments.book', 'appointments', fn (): array => ['label' => 'Marcar atendimento', 'url' => '/marcar']);
 
     Configure::write('Appointments', [
         // The settings until the junta changes them (/gestao/marcacoes/configuracao).

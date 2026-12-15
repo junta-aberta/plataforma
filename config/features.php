@@ -33,6 +33,7 @@ return [
     'newsletter' => 'Newsletter e alertas',
     'census' => 'Censos',
     'dog_licences' => 'Licenças de canídeos',
+    'citizen_space' => 'Espaço Cidadão',
     'requests' => 'Contacto',
     'issues' => 'Ocorrências',
     'cemetery' => 'Cemitério',
