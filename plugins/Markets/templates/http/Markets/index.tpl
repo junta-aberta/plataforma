@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold text-neutral-900">Feiras e mercados</h1>
         <p class="mt-8 text-m-regular text-neutral-800">As feiras e os mercados que a junta organiza: quando e onde são e, para quem quer vender, como se candidatar a uma banca.</p>

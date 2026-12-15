@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-[480px]">
         <h1 class="text-2xl-bold">Entrar</h1>
         <div class="mt-24">

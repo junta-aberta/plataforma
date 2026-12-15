@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold text-neutral-900">Ocorrências</h1>
         <p class="mt-16 text-m-regular text-neutral-800">Um buraco na estrada, um candeeiro apagado, lixo por recolher? Diga-nos onde é: a ocorrência chega à junta e pode acompanhar o que acontece a seguir.</p>

@@ -1,7 +1,7 @@
 {* Terms of use of the tenant's site («Termos e condições» in the footer),
    generated from its data and the enabled features, like the privacy policy. *}
 {block name='content'}
-<article class="content py-48 legal-page">
+<article class="content page legal-page">
     <h1 class="text-2xl-bold md:text-3xl-bold text-neutral-900">Termos e condições</h1>
     <p class="mt-24">Estes termos explicam como pode usar o site da {$tenant->name|escape}: o que pode fazer aqui, o que a junta espera de quem envia pedidos ou conteúdos e o que a junta assegura.</p>
 

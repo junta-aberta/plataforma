@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <p class="text-s-regular"><a class="link-standalone" href="/feiras">← Feiras e mercados</a></p>
     <div class="mt-16 max-w-prose">
         <h1 class="text-2xl-bold text-neutral-900">{$market->name|escape}</h1>

@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="flex flex-wrap items-end justify-between gap-16">
         <div class="max-w-prose">
             <h1 class="text-2xl-bold text-neutral-900">Dar e receber</h1>

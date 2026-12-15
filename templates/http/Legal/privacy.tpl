@@ -1,7 +1,7 @@
 {* Privacy policy of the tenant, generated from its data and the treatments of
    the core and of the enabled modules ($privacy_notices, PrivacyNotices). *}
 {block name='content'}
-<article class="content py-48 legal-page">
+<article class="content page legal-page">
     <h1 class="text-2xl-bold md:text-3xl-bold text-neutral-900">Política de privacidade</h1>
     <p class="mt-24">Esta página explica que dados pessoais o site da {$tenant->name|escape} recolhe, para quê, durante quanto tempo os guarda e como pode exercer os seus direitos, nos termos do Regulamento Geral sobre a Proteção de Dados (RGPD).</p>
 

@@ -1,7 +1,7 @@
 {* Invitation of a management account of a freguesia (by omission, its junta
    admin). *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <p class="text-s-regular"><a href="/freguesias/{$tenant->id}">← {$tenant->name|escape}</a></p>
     <h1 class="mt-16 text-2xl-bold">Convidar uma conta de gestão</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">A pessoa recebe um email da {$tenant->name|escape} com um link para escolher a palavra-passe. Se o email já tiver conta no site da freguesia, essa conta passa a ter acesso à gestão.</p>

@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <h1 class="text-2xl-bold text-neutral-900">Avisos</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Informações da junta em vigor: cortes, obras, alterações ao atendimento.</p>
     {if $notices}

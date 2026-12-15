@@ -1,7 +1,7 @@
 {* The published news; the tenant's categories as filters (?categoria=<slug>),
    when it has any. The side column (_aside.tpl) beside the list from xl. *}
 {block name='content'}
-<div class="content py-48 news-layout">
+<div class="content page news-layout">
     <div class="news-layout-main">
         <h1 class="text-2xl-bold text-neutral-900">{if $current_category}Notícias: {$current_category->name|escape}{else}Notícias{/if}</h1>
         {if $categories}

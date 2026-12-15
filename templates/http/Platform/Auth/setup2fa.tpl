@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-[560px]">
         <h1 class="text-2xl-bold">Configurar a verificação em dois passos</h1>
         {if $recovery_codes}

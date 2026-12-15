@@ -3,7 +3,7 @@
    with the map and JavaScript; the list is the way to them without it) and
    the cards of the places, in the junta's order. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <h1 class="text-2xl-bold text-neutral-900">Locais de interesse</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">O que ver e visitar na freguesia: o património, as igrejas e capelas, a natureza, os espaços de lazer e as festas.</p>
 

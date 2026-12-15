@@ -2,7 +2,7 @@
    without JavaScript), the free times of the chosen day and the form. With
    a session, the account's appointments ahead first. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold text-neutral-900">Marcar atendimento</h1>
         <p class="mt-8 text-m-regular text-neutral-800">Escolha o dia e a hora para ser atendido no balcão da junta, sem esperar.{if $mode === 'public'} Enviamos-lhe um email para confirmar a marcação.{/if}</p>

@@ -4,7 +4,7 @@
    and the rural fire danger, which goes after the next days from November to
    April when it is reduced on both days. The source at the end. *}
 {block name='content'}
-<div class="content weather-page">
+<div class="content page weather-page">
     {include file='shared/_breadcrumb.tpl' current='Tempo e avisos'}
     <div class="weather-head">
         <h1 class="text-2xl-bold text-neutral-900">Tempo e avisos</h1>

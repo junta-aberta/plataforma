@@ -2,7 +2,7 @@
    its management accounts and its latest activity, each in a panel with the
    action that changes it. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <p class="text-s-regular"><a href="/freguesias">← Freguesias</a></p>
     <div class="mt-16 flex flex-wrap items-start justify-between gap-16">
         <div>

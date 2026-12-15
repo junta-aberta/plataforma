@@ -1,7 +1,7 @@
 {* "Balcão digital": the pages of the account ($account_links, registered by the
    modules), the management for the management roles, and "Sair". *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <h1 class="text-2xl-bold text-neutral-900">Balcão digital</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Olá, {$auth_user->name|escape}. Aqui encontra os seus pedidos à junta.</p>
     {if $account_links || $is_management}

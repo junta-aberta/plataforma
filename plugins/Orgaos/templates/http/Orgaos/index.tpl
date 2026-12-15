@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <h1 class="text-2xl-bold text-neutral-900">Órgãos da freguesia</h1>
     {if $term}
     <p class="mt-8 text-m-regular text-neutral-800">Mandato {$term->name|escape}{if !$is_current} (anterior){/if}.</p>

@@ -187,6 +187,37 @@ class ArchitectureTest extends TestCase {
     }
 
 /**
+ * The space above and below a public page is set in one place (.page in
+ * app.css): every public page's body is `<div class="content page">` and no
+ * public template puts py-*, pt-* or pb-* on a .content container. The home
+ * page (its own sections) and the layouts are not pages.
+ *
+ * @return void
+ */
+    public function testPublicPagesShareTheirSpacing(): void {
+        $files = array_merge(self::_files(ROOT . 'templates' . DS . 'http', ['tpl']), self::_files(ROOT . 'plugins', ['tpl']));
+        $problems = [];
+        foreach ($files as $file) {
+            $path = str_replace(DS, '/', self::_relative($file));
+            if (!str_contains($path, 'templates/http/') || preg_match('#/(Admin|Platform)/#', $path)) {
+                continue;
+            }
+            $contents = (string)preg_replace('/\{\*.*?\*\}/s', '', (string)file_get_contents($file));
+            if (preg_match_all('/class="content\b[^"]*\b(p[tby]-\d+)/', $contents, $matches)) {
+                foreach ($matches[1] as $utility) {
+                    $problems[] = $path . ': ' . $utility . ' on .content (use .page)';
+                }
+            }
+            $isPage = str_contains($contents, "{block name='content'}") && !preg_match('#(^|/)(layout|error_layout)\.tpl$|templates/http/Home/index\.tpl$#', $path);
+            if ($isPage && !str_contains($contents, 'class="content page')) {
+                $problems[] = $path . ': the body is not <div class="content page">';
+            }
+        }
+
+        $this->assertSame([], $problems);
+    }
+
+/**
  * Accessible public layout: lang, viewport without zoom lock, skip link and landmarks.
  *
  * @return void

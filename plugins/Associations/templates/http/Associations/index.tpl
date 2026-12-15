@@ -3,7 +3,7 @@
    point (only with the map and JavaScript; the cards have the same) and the
    cards, in the junta's order. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <h1 class="text-2xl-bold text-neutral-900">Associações e instituições</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Os clubes, as coletividades e as instituições da freguesia: o que fazem e como os contactar.</p>
 

@@ -11,7 +11,7 @@
    names are exactly those of LegalInformation::EVALUATIONS. Do not change the
    classes, the order of the elements nor those names. *}
 {block name='content'}
-<article class="content py-48 legal-page accessibility-statement">
+<article class="content page legal-page accessibility-statement">
     <h1 class="text-2xl-bold md:text-3xl-bold text-neutral-900">Declaração de acessibilidade</h1>
     <p class="mt-8 text-s-regular text-neutral-700">Atualizada a <time datetime="{$evaluated_on|escape}">{Content->date value=$evaluated_on}</time></p>
 

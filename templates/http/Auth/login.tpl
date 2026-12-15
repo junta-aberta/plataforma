@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-[480px]">
         <h1 class="text-2xl-bold">Entrar</h1>
         <p class="mt-8 text-m-regular text-neutral-800">Área reservada da {$tenant->name|escape}.</p>

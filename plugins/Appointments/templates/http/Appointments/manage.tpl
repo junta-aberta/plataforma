@@ -1,7 +1,7 @@
 {* The page of an appointment (the link of the emails): confirm, see,
    cancel. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold">A sua marcação</h1>
         {include file='shared/_flash.tpl'}

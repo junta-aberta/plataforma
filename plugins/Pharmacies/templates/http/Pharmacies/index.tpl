@@ -6,7 +6,7 @@
    pharmacies of the freguesia with their state; when the schedule was
    updated. *}
 {block name='content'}
-<div class="content pharmacy-page">
+<div class="content page pharmacy-page">
     {include file='shared/_breadcrumb.tpl' current='Farmácia de serviço'}
     <h1 class="text-2xl-bold text-neutral-900">Farmácia de serviço</h1>
 

@@ -1,7 +1,7 @@
 {* Following a report: the reference and the key, then the state, the
    measures, the result and the messages. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold">Acompanhar uma denúncia</h1>
         {if !$report}

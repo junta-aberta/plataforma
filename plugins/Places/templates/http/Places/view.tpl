@@ -4,7 +4,7 @@
    freguesia, the directions), how to visit it, the access, what there is on
    the spot, the contacts and the other places of the same category. *}
 {block name='content'}
-<article class="content py-48">
+<article class="content page">
     <p class="text-s-regular"><a class="link-standalone" href="/locais">← Locais de interesse</a></p>
     <p class="mt-16 kicker"><a class="link-standalone" href="/locais?categoria={$place->categorySlug()|escape}">{$place->categoryLabel()|escape}</a></p>
     <h1 class="mt-8 text-2xl-bold md:text-3xl-bold text-neutral-900">{$place->name|escape}</h1>

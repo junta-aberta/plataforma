@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="flex flex-wrap items-center justify-between gap-16">
         <h1 class="text-2xl-bold text-neutral-900">Os meus anúncios</h1>
         <a href="/dar-e-receber/oferecer" class="button">Oferecer um objeto</a>

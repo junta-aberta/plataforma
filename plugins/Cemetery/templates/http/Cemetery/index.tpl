@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold text-neutral-900">Cemitério</h1>
         <p class="mt-8 text-m-regular text-neutral-800">Horários, informação e, onde a junta o permite, a pesquisa de onde está sepultada uma pessoa.</p>

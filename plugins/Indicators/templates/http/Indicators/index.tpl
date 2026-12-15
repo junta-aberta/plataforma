@@ -2,7 +2,7 @@
    months or a year, links), by type, and the tables of the modules. Only
    counts and averages; tables with headings, no chart to read. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold text-neutral-900">Indicadores</h1>
         <p class="mt-8 text-m-regular text-neutral-800">Quantos pedidos chegaram à junta pelo site, quantos foram resolvidos e quanto tempo demorou a resposta. Os números são calculados automaticamente e não mostram quem pediu nem o quê.</p>

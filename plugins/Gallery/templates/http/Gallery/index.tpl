@@ -1,7 +1,7 @@
 {* Photo gallery: the published albums ($albums, with their photos), each
    with its cover, its day and its number of photos. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <h1 class="text-2xl-bold text-neutral-900">Galeria</h1>
     <p class="mt-8 max-w-prose text-m-regular text-neutral-800">Fotografias das festas, das obras e das atividades da freguesia.</p>
 

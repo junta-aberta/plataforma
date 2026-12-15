@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <h1 class="text-2xl-bold text-neutral-900">Pesquisa</h1>
 
     <form method="get" action="/pesquisa" role="search" class="mt-24 flex flex-wrap items-end gap-16">

@@ -6,7 +6,7 @@
    where the list of services comes from. From xl, two columns: the services
    on the left, where and when on the right (first on a phone). *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     {include file='shared/_breadcrumb.tpl' current='Espaço Cidadão'}
     <div class="citizen-space-head">
         {if $logo}

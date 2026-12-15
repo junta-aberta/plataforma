@@ -1,7 +1,7 @@
 {* Confirmation of the activation or deactivation of a freguesia: what happens,
    then a plain POST with the CSRF token. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <p class="text-s-regular"><a href="/freguesias/{$tenant->id}">← {$tenant->name|escape}</a></p>
     {if $tenant->active}
     <h1 class="mt-16 text-2xl-bold">Desativar a {$tenant->name|escape}?</h1>

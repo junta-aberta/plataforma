@@ -2,7 +2,7 @@
    four tiles (each a link to the matching list), the shortcuts, the latest
    freguesias and the latest activity. *}
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="flex flex-wrap items-center justify-between gap-16">
         <div>
             <h1 class="text-2xl-bold">Painel</h1>

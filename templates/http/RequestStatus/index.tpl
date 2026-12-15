@@ -1,5 +1,5 @@
 {block name='content'}
-<div class="content py-48">
+<div class="content page">
     <div class="max-w-prose">
         <h1 class="text-2xl-bold">Consultar um pedido</h1>
         <p class="mt-8 text-m-regular text-neutral-800">Veja em que ponto está um pedido que fez à junta. Escreva o código que vem nos emails da junta sobre o pedido e o email que usou.</p>
