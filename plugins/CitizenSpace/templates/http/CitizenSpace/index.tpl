@@ -3,7 +3,8 @@
    of the junta) with its contacts and the note for who comes; the services of
    the State it offers, by entity, each with its official page, and a search
    (a normal GET form, ?q=); the other services; the counters next to it; and
-   where the list of services comes from. *}
+   where the list of services comes from. From xl, two columns: the services
+   on the left, where and when on the right (first on a phone). *}
 {block name='content'}
 <div class="content py-48">
     {include file='shared/_breadcrumb.tpl' current='Espaço Cidadão'}
@@ -17,7 +18,9 @@
         </div>
     </div>
 
-    <section aria-labelledby="citizen-space-where" class="mt-32 panel flex flex-col gap-12 max-w-prose">
+    <div class="mt-32 citizen-space-layout">
+    <div class="citizen-space-aside">
+    <section aria-labelledby="citizen-space-where" class="panel flex flex-col gap-12">
         <h2 id="citizen-space-where" class="text-l-bold">Onde e quando</h2>
         {if $space->place || $space->address}
         <p class="text-m-regular">{if $space->place}{$space->place|escape}{/if}{if $space->place && $space->address}<br>{/if}{if $space->address}{$space->address|escape}{/if}</p>
@@ -40,10 +43,12 @@
     </section>
 
     {if $space->notes}
-    <div class="mt-24 callout is-info max-w-prose">{Content->paragraphs text=$space->notes}</div>
+    <div class="callout is-info">{Content->paragraphs text=$space->notes}</div>
     {/if}
+    </div>
 
-    <section aria-labelledby="citizen-space-services" class="mt-48">
+    <div class="citizen-space-main">
+    <section aria-labelledby="citizen-space-services">
         <h2 id="citizen-space-services" class="text-xl-bold">Serviços</h2>
         {if $service_count > 0}
         <p class="mt-8 max-w-prose text-m-regular text-neutral-800">{if $service_count == 1}1 serviço{else}{$service_count} serviços{/if}, por entidade. Cada um tem a ligação para a página oficial, se preferir tratar sozinho pela internet.</p>
@@ -105,5 +110,7 @@
     {if $source.url}
     <p class="mt-48 max-w-prose text-s-regular text-neutral-800">Os nomes e as ligações dos serviços vêm do <a href="{$source.url|escape}">{$source.label|escape}</a>, verificados a {$source.checked_on|escape}. Cada Espaço Cidadão faz uma parte dos serviços da rede, e a junta marcou os que faz aqui. Em caso de dúvida, pergunte na junta.</p>
     {/if}
+    </div>
+    </div>
 </div>
 {/block}
