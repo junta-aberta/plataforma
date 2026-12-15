@@ -2887,6 +2887,16 @@
                 "published": 1
             }
         ],
+        "citizen_spaces": [
+            {
+                "place": "Na sede da junta, rés do chão, à esquerda da entrada",
+                "services": ["s000000458", "s000000462", "s000000544", "s000000459", "s000000019", "s000007272", "s000009417", "s000009995", "s000007899", "s000009090", "s000000688", "s000000679", "s000000980", "s000003047", "s000001543", "s000001541", "s000000508", "s000000515", "s000000978", "s000000542", "s000000543", "s000000911", "s000000605", "s000000831", "s000007982"],
+                "other_services": "Ajuda a entregar a declaração do IRS no Portal das Finanças\nPedido da tarifa social de energia",
+                "counters": ["sns24", "ctt"],
+                "notes": "Traga o Cartão de Cidadão e, se o tiver, o telemóvel com a Chave Móvel Digital. Para renovar o Cartão de Cidadão, venha com tempo: o atendimento demora cerca de 20 minutos.",
+                "published": 1
+            }
+        ],
         "dog_licences": [
             {
                 "kind": "first",

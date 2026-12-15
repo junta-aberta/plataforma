@@ -8011,6 +8011,47 @@
     border-radius: 8px;
   }
 
+  /* The Espaço Cidadão (/espaco-cidadao): the logo of the network, uploaded
+     by the junta, whole and never cropped, beside the title (under it on a
+     phone); each service in a line with the link to its official page on the
+     right (under the name on a phone). */
+  .citizen-space-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-16) var(--spacing-32);
+    margin-top: var(--spacing-16);
+  }
+
+  .citizen-space-logo {
+    width: auto;
+    max-width: 15rem;
+    height: auto;
+    max-height: 5rem;
+    object-fit: contain;
+  }
+
+  .citizen-space-services > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-8) var(--spacing-24);
+    scroll-margin-top: var(--spacing-24);
+  }
+
+  .citizen-space-services > li:target {
+    background: var(--color-primary-50);
+    box-shadow: -8px 0 0 var(--color-primary-50), 8px 0 0 var(--color-primary-50);
+  }
+
+  .citizen-space-online {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
   .association-card-contacts {
     display: flex;
     flex-direction: column;

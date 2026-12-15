@@ -39,6 +39,8 @@ final class AuditActions {
         'auth.password_link_created' => 'Link de palavra-passe enviado',
         'auth.password_set' => 'Palavra-passe definida',
         'auth.platform_admin_created' => 'Administrador da plataforma criado',
+        'installation.file_set' => 'Ficheiro da instalação definido',
+        'installation.file_removed' => 'Ficheiro da instalação retirado',
         'tenancy.tenant_created' => 'Freguesia criada',
         'tenancy.tenant_updated' => 'Dados da freguesia alterados',
         'tenancy.tenant_activated' => 'Freguesia ativada',
