@@ -8056,6 +8056,42 @@
     box-shadow: -8px 0 0 var(--color-primary-50), 8px 0 0 var(--color-primary-50);
   }
 
+  /* The page of the Espaço Cidadão: from xl, the services on the left and
+     where and when on the right (on a phone, where and when come first, as in
+     the HTML). */
+  .citizen-space-layout {
+    display: grid;
+    gap: var(--spacing-48);
+  }
+
+  .citizen-space-aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-24);
+  }
+
+  .citizen-space-main {
+    min-width: 0;
+  }
+
+  @media (min-width: 1280px) {
+    .citizen-space-layout {
+      grid-template-columns: minmax(0, 1fr) 24rem;
+      column-gap: 64px;
+      align-items: start;
+    }
+
+    .citizen-space-aside {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .citizen-space-main {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+
   .citizen-space-online {
     display: inline-flex;
     align-items: center;
