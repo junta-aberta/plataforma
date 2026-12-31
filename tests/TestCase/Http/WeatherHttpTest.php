@@ -127,7 +127,7 @@ class WeatherHttpTest extends HttpTestCase {
         // on /tempo) and, with a warning in force now, the warning.
         $this->assertMatchesRegularExpression('#<a class="now-bar-link" href="/tempo">\s*<svg[^>]*>\s*<g[^>]*><path d="M7.5 14h10.*?<span class="sr-only">Temperatura agora: </span>\s*<strong>12°</strong>\s*(<span class="sr-only">[^<]+</span>\s*)?<span class="now-bar-alert is-orange now-bar-alert-inline">.*?Aviso laranja: vento#s', $this->body());
         $this->assertStringNotContainsString('9° a 17°', $this->body());
-        $this->assertMatchesRegularExpression('#<a class="now-bar-alert-line" href="/tempo">.*?Aviso laranja: vento</span></span>\s*<span>até às 23h59</span>#s', $this->body(), 'The second line of the phone.');
+        $this->assertMatchesRegularExpression('#<div class="now-bar-alert-line">\s*<a class="now-bar-alert is-orange" href="/tempo">.*?<span class="now-bar-text">Aviso laranja: vento</span><span class="sr-only">, até às 23h59</span></a>\s*</div>#s', $this->body(), 'The second line of the phone: only the label, until when for screen readers.');
         $this->get('tempo.localhost', '/pesquisa');
         $this->assertStringContainsString('Aviso laranja: vento', $this->body(), 'On every page.');
     }

@@ -5390,20 +5390,33 @@
       display: inline-flex;
     }
 
+    /* The alert: only its label, on one line (the icon and the colour of
+       the level), as a link to /tempo. */
     .now-bar-alert-line {
       display: flex;
       align-items: center;
-      gap: var(--spacing-8);
-      min-height: 44px;
-      padding: 4px var(--spacing-16);
+      padding: 6px var(--spacing-16);
       border-top: 1px solid var(--color-neutral-200);
-      color: var(--color-neutral-900);
-      font-size: 0.9375rem;
+    }
+
+    .now-bar-alert-line .now-bar-alert {
+      max-width: 100%;
+      min-height: 32px;
       text-decoration: none;
     }
 
-    .now-bar-alert-line .now-bar-chevron {
-      margin-left: auto;
+    .now-bar-alert-line .now-bar-alert .icon {
+      flex: none;
+    }
+
+    .now-bar-alert-line .now-bar-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .now-bar-alert-line .now-bar-alert:hover .now-bar-text {
+      text-decoration: underline;
     }
 
     /* Without JavaScript the panel is a block under the bar; with it, it opens
