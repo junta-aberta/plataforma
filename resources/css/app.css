@@ -5300,7 +5300,6 @@
     transform: rotate(180deg);
   }
 
-  .now-bar-alert-line,
   .now-bar-panel,
   .now-bar-narrow {
     display: none;
@@ -5364,7 +5363,6 @@
 
     .now-bar-junta .now-bar-chevron,
     .now-bar-wide,
-    .now-bar-alert-inline,
     .now-bar-item.is-more {
       display: none;
     }
@@ -5390,33 +5388,26 @@
       display: inline-flex;
     }
 
-    /* The alert: only its label, on one line (the icon and the colour of
-       the level), as a link to /tempo. */
-    .now-bar-alert-line {
-      display: flex;
-      align-items: center;
-      padding: 6px var(--spacing-16);
-      border-top: 1px solid var(--color-neutral-200);
+    /* The alert of an item (the temperature, a link to /tempo): only the
+       warning icon, in the colour of the level, in place of the item's own
+       icon (the sky), so the junta keeps its width; the words stay for
+       screen readers. */
+    .now-bar-item.has-alert .now-bar-link > .icon:first-child {
+      display: none;
     }
 
-    .now-bar-alert-line .now-bar-alert {
-      max-width: 100%;
-      min-height: 32px;
-      text-decoration: none;
+    .now-bar-alert-inline {
+      order: -1;
+      padding: 2px 4px;
     }
 
-    .now-bar-alert-line .now-bar-alert .icon {
-      flex: none;
-    }
-
-    .now-bar-alert-line .now-bar-text {
+    .now-bar-alert-inline .now-bar-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
       overflow: hidden;
-      text-overflow: ellipsis;
+      clip: rect(0 0 0 0);
       white-space: nowrap;
-    }
-
-    .now-bar-alert-line .now-bar-alert:hover .now-bar-text {
-      text-decoration: underline;
     }
 
     /* Without JavaScript the panel is a block under the bar; with it, it opens

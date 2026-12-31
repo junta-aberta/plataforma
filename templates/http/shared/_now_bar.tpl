@@ -15,9 +15,9 @@
    the first line, with «Mais» (only when there are `more` items), which opens
    a panel over the content (public/js/junta-aberta.js: the button, Escape and
    a tap outside close it, and the focus goes back to the button; without
-   JavaScript the panel is a normal block under the bar); an alert has a
-   second line, always visible, with only its label (the icon and the colour
-   of the level; until when, for screen readers). The item of the page being shown (`current`:
+   JavaScript the panel is a normal block under the bar); the alert of an
+   item stays beside it as a badge with only the icon, in the colour of its
+   level (its words for screen readers). The item of the page being shown (`current`:
    the temperature on /tempo) has aria-current and a continuous underline,
    without the arrow. *}
 <section aria-labelledby="now-bar-title" class="now-bar now-bar-in-row{if $bar.has_more} has-more{/if}" data-now-bar>
@@ -30,11 +30,6 @@
         <button type="button" class="now-bar-more" aria-expanded="false" aria-controls="now-bar-panel" data-now-bar-toggle>Mais{include file='shared/_icon.tpl' name='chevron' size=14}</button>
         {/if}
     </div>
-    {if $bar.alert}
-    <div class="now-bar-alert-line">
-        <a class="now-bar-alert is-{$bar.alert.level|escape}" href="{$bar.alert.url|escape}">{include file='shared/_icon.tpl' name='warning' size=16}<span class="now-bar-text">{$bar.alert.label|escape}</span>{if $bar.alert.until}<span class="sr-only">, {$bar.alert.until|escape}</span>{/if}</a>
-    </div>
-    {/if}
     {if $bar.has_more}
     <div id="now-bar-panel" class="now-bar-panel" data-now-bar-panel>
         <ul>
